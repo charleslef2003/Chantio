@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Produit SaaS « Chantio ». La couleur --brand vient de l'entreprise connectée (Mon compte › Entreprise).
-   Démo : PolySurface (charbon #231F20, vert #77BD23). Polices : Roboto Condensed + Montserrat. */
+   Couleurs Chantio par défaut (vert #77BD23) ; chaque entreprise choisit les siennes. Polices : Roboto Condensed + Montserrat. */
 :root{
   --brand:#77bd23;
   --bg:#f3f3f3; --panel:#ffffff; --ink:#231f20; --muted:#5f5a5b; --line:#dbdada;
@@ -457,10 +457,11 @@ main{max-width:1240px;padding:24px clamp(16px,3vw,36px) 64px;gap:20px}
 }
 @media (max-width:1199px){.col-wide{display:none}}
 
-/* ---- Téléphone : barre de navigation en bas pour tout le monde ---- */
+/* ---- Téléphone : menu latéral seulement (bouton ☰), pas de barre en bas ---- */
 @media (max-width:767px){
   body{font-size:15px}
-  main{padding:16px 14px calc(110px + env(safe-area-inset-bottom,0px));gap:14px}
+  main{padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px));gap:14px}
+  .bottomnav{display:none!important}
   .panel{padding:16px;border-radius:16px}
   .tile{padding:12px 14px}
   .tile b{font-size:1.45rem}
@@ -470,7 +471,7 @@ main{max-width:1240px;padding:24px clamp(16px,3vw,36px) 64px;gap:20px}
   .bottomnav a,.bottomnav button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:54px;color:var(--bar-ink);opacity:.62;text-decoration:none;font:600 .66rem/1.1 var(--body);padding:6px 2px;border-radius:14px;border:0;background:none;cursor:pointer;text-align:center;transition:background .15s,opacity .15s}
   .bottomnav a[aria-current="page"]{opacity:1;color:color-mix(in srgb,var(--brand) 75%,#ffffff);background:rgba(255,255,255,.07)}
   .bottomnav svg.ic,.bottomnav svg{width:23px;height:23px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .acct{grid-template-columns:1fr}
   dialog.mail{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
   th,td{padding:10px 8px}
@@ -655,9 +656,8 @@ window.CHANTIO_CLOUD = {
    En production : ces fonctions seront remplacées par un vrai serveur (API + base de données).
    ===================================================================== */
 const PRODUCT = "Chantio";
-/* Logo PolySurface intégré (l'entreprise de démo) : s'affiche même hors ligne et sur le lien téléphone. */
-const DEMO_LOGO_URL = "https://polysurface.ca/wp-content/uploads/nouveau-logo-fond-gris.png";
-const DEMO_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABBsAAAFFCAIAAAAinHKzAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAABAFpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDEwLjAtYzAwMCA3OS5kMDRjYzE2OTgsIDIwMjUvMDcvMDItMTI6MTg6MTMgICAgICAgICI+IDxyZGY6UkRGIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+IDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiIHhtbG5zOnhtcE1NPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvbW0vIiB4bWxuczpzdFJlZj0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL3NUeXBlL1Jlc291cmNlUmVmIyIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0idXVpZDo1RDIwODkyNDkzQkZEQjExOTE0QTg1OTBEMzE1MDhDOCIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDpDMTI1MkY0MUJDRDExMUYxODJBOUM4Rjg3QzNBRTREQSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpDMTI1MkY0MEJDRDExMUYxODJBOUM4Rjg3QzNBRTREQSIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBJbGx1c3RyYXRvciAzMC44IChNYWNpbnRvc2gpIj4gPHhtcE1NOkRlcml2ZWRGcm9tIHN0UmVmOmluc3RhbmNlSUQ9InV1aWQ6M2M2NzUwNTctMDk0Ni0wZDQ5LTg4NzYtNTk2MTczOGY3M2EyIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlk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";
+/* La démo est générique : aucun logo d'entreprise intégré au code. */
+const DEMO_LOGO = "", DEMO_LOGO_URL = "-";
 const ACC_KEY = "ops-saas-accounts-v1", SES_KEY = "ops-saas-session", OLD_KEY = "ops-chantier-v1";
 const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [] });
 /* Fichiers des documents : gardés dans IndexedDB (plus d'espace que localStorage) */
@@ -672,7 +672,7 @@ function lsSet(k, v, store = localStorage) { try { store.setItem(k, v); return t
 function lsDel(k, store = localStorage) { try { store.removeItem(k); } catch (e) {} }
 let A = { users: [], orgs: [] };
 try { const r = lsGet(ACC_KEY); if (r) A = Object.assign({ users: [], orgs: [] }, JSON.parse(r)); } catch (e) {}
-A.orgs.forEach(o => { if (o.logo === DEMO_LOGO_URL) o.logo = DEMO_LOGO; });
+
 function saveAccounts() { if (!lsSet(ACC_KEY, JSON.stringify(A))) toast("Impossible d'enregistrer dans ce navigateur."); }
 const dataKey = id => "ops-saas-data-" + id;
 function loadData(orgId) { try { const r = lsGet(dataKey(orgId)); return r ? Object.assign(blankData(), JSON.parse(r)) : blankData(); } catch (e) { return blankData(); } }
@@ -816,7 +816,7 @@ function renderAuth() {
       h("div", { class: "duo", style: "display:grid;grid-template-columns:1fr 1fr;gap:8px" },
         h("button", { class: "btn primary wide", type: "button", onclick: () => startDemo("admin") }, "Démo patron"),
         h("button", { class: "btn wide", type: "button", onclick: () => startDemo("employe") }, "Démo employé")),
-      h("p", { class: "note" }, "Démo PolySurface remplie d'exemples. « Patron » voit tout ; « Employé » voit le portail de pointage, comme sur un cellulaire.")];
+      h("p", { class: "note" }, "Entreprise de démonstration remplie d'exemples. « Patron » voit tout ; « Employé » voit le portail de pointage, comme sur un cellulaire.")];
   } else {
     body = [h("h2", null, "Essai gratuit de 14 jours"), seg, msg,
       h("form", { class: "stack", onsubmit: async ev => {
@@ -827,7 +827,7 @@ function renderAuth() {
         if (A.users.some(u => u.email === email)) return fail("Un compte existe déjà avec ce courriel. Connectez-vous plutôt.");
         if (pw.length < 8) return fail("Le mot de passe doit contenir au moins 8 caractères.");
         if (!f.s_terms.checked) return fail("Acceptez les conditions d'utilisation pour continuer.");
-        const org = { id: uid(), name: f.s_org.value.trim(), neq: "", address: "", phone: "", logo: "", brand: "#e8590c", settings: defaultSettings(), plan: { id: "essai", trialEnds: Date.now() + 14 * 864e5 }, createdAt: Date.now() };
+        const org = { id: uid(), name: f.s_org.value.trim(), neq: "", address: "", phone: "", logo: "", brand: "#77bd23", settings: defaultSettings(), plan: { id: "essai", trialEnds: Date.now() + 14 * 864e5 }, createdAt: Date.now() };
         const u = { id: uid(), orgId: org.id, email, name: f.s_name.value.trim(), phone: "", role: "admin", employeeId: null, createdAt: Date.now(), lastLogin: Date.now() };
         await setPassword(u, pw); A.orgs.push(org); A.users.push(u); saveAccounts(); lsSet(dataKey(org.id), JSON.stringify(blankData()));
         setSession(u.id, true); S.acct = "entreprise"; location.hash = "#compte"; boot(); toast("Bienvenue ! Commencez par ajouter votre logo et vos couleurs.");
@@ -847,12 +847,12 @@ function renderAuth() {
 async function startDemo(role = "admin") {
   let org = A.orgs.find(o => o.demo);
   if (!org) {
-    org = { id: uid(), demo: true, name: "PolySurface", neq: "", address: "Québec", phone: "", logo: DEMO_LOGO, brand: "#77bd23", settings: defaultSettings(), plan: { id: "pro" }, createdAt: Date.now() };
+    org = { id: uid(), demo: true, name: "Entreprise Démo", neq: "", address: "Québec", phone: "", logo: "", brand: "#77bd23", settings: defaultSettings(), plan: { id: "pro" }, createdAt: Date.now() };
     A.orgs.push(org);
     let old = null; try { const r = lsGet(OLD_KEY); if (r) old = JSON.parse(r); } catch (e) {}
     const data = old && Array.isArray(old.employees) ? Object.assign(blankData(), old) : sampleData();
     lsSet(dataKey(org.id), JSON.stringify(data));
-    const u = { id: uid(), orgId: org.id, email: "demo@polysurface.exemple", name: "Utilisateur démo", phone: "", role: "admin", employeeId: null, demo: true, createdAt: Date.now() };
+    const u = { id: uid(), orgId: org.id, email: "demo@chantio.exemple", name: "Utilisateur démo", phone: "", role: "admin", employeeId: null, demo: true, createdAt: Date.now() };
     await setPassword(u, randomPw()); A.users.push(u); saveAccounts();
   }
   let u;
@@ -866,12 +866,12 @@ async function startDemo(role = "admin") {
       if (!data.projects.some(p => p.status !== "termine")) data.projects.push({ id: uid(), code: "EX-100", name: "Chantier démo", client: "", address: "", status: "actif", budget: 0, sample: true, createdAt: Date.now() });
       lsSet(dataKey(org.id), JSON.stringify(data));
     }
-    if (!u) { u = { id: uid(), orgId: org.id, email: "employe@polysurface.exemple", name: e.name.replace(/^Exemple – /, ""), phone: "", role: "employe", employeeId: e.id, demoEmp: true, createdAt: Date.now() }; await setPassword(u, randomPw()); A.users.push(u); }
+    if (!u) { u = { id: uid(), orgId: org.id, email: "employe@chantio.exemple", name: e.name.replace(/^Exemple – /, ""), phone: "", role: "employe", employeeId: e.id, demoEmp: true, createdAt: Date.now() }; await setPassword(u, randomPw()); A.users.push(u); }
     else u.employeeId = e.id;
     saveAccounts();
   } else u = A.users.find(x => x.orgId === org.id && x.demo) || A.users.find(x => x.orgId === org.id && x.role === "admin");
   setSession(u.id, false); if (role === "employe") location.hash = "#pointage"; boot();
-  toast(role === "employe" ? "Démo employé : " + u.name + "." : "Démo ouverte : compte administrateur de PolySurface.");
+  toast(role === "employe" ? "Démo employé : " + u.name + "." : "Démo ouverte : compte administrateur de l'entreprise de démonstration.");
 }
 
 /* =====================================================================
@@ -936,6 +936,7 @@ function route() {
   if (!ME) return;
   const [v, sub] = location.hash.slice(1).split("/"), home = can.manage() ? "accueil" : can.view("pointage") ? "pointage" : "semaine";
   S.view = VIEW_NAMES[v] && can.view(v) ? v : home; S.tsEmp = S.view === "employes" && sub ? sub : null;
+  applyBrand(ORG?.brand); /* une couleur essayée mais non enregistrée ne reste pas affichée */
   if (S.tsEmp) scrollTo(0, 0); S.punchOut = false; S.switchProj = false; S.editEntry = null; S.confirmDel = null; S.newSecret = null; render(false);
 }
 addEventListener("hashchange", route);
@@ -2371,6 +2372,39 @@ function aSecurity() {
   ];
 }
 
+/* Logo : retire un fond uni (couleur des coins), rogne l'espace vide et réduit la taille. Retourne un PNG transparent. */
+async function cleanLogo(src, maxW = 720) {
+  const img = new Image(); img.src = src; await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const id = g.getImageData(0, 0, W, H), d = id.data, at = (x, y) => (y * W + x) * 4;
+  const corners = [at(0, 0), at(W - 1, 0), at(0, H - 1), at(W - 1, H - 1)];
+  const opaqueCorners = corners.every(i => d[i + 3] > 240);
+  const bg = [0, 1, 2].map(k => Math.round(corners.reduce((s, i) => s + d[i + k], 0) / 4));
+  const uniform = opaqueCorners && corners.every(i => Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) < 30);
+  if (uniform) {
+    const t0 = 18, t1 = 70; /* distance de couleur : sous t0 = fond (transparent), au-dessus de t1 = logo (opaque), entre les deux = contour adouci */
+    for (let i = 0; i < d.length; i += 4) {
+      const dist = Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]);
+      if (dist >= t1) continue;
+      const a = Math.max(0, (dist - t0) / (t1 - t0));
+      if (a <= 0) { d[i + 3] = 0; continue; }
+      for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, Math.round((d[i + k] - bg[k] * (1 - a)) / a)));
+      d[i + 3] = Math.round(d[i + 3] * a);
+    }
+    g.putImageData(id, 0, 0);
+  }
+  /* Rognage : plus petit rectangle qui contient le logo, avec une petite marge */
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[at(x, y) + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return { url: src, changed: false };
+  const m = Math.round(Math.max(x1 - x0, y1 - y0) * 0.02);
+  x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(W - 1, x1 + m); y1 = Math.min(H - 1, y1 + m);
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, k = Math.min(1, maxW / cw), out = document.createElement("canvas");
+  out.width = Math.max(1, Math.round(cw * k)); out.height = Math.max(1, Math.round(ch * k));
+  const og = out.getContext("2d"); og.imageSmoothingQuality = "high"; og.drawImage(c, x0, y0, cw, ch, 0, 0, out.width, out.height);
+  return { url: out.toDataURL("image/png"), changed: uniform || cw < W || ch < H, removedBg: uniform };
+}
 function aCompany() {
   let logo = ORG.logo;
   const prev = h("div", { class: "logoprev" }, logo ? h("img", { src: logo, alt: "Aperçu du logo" }) : h("span", { class: "note", style: "color:#ccc" }, "Aucun logo"));
@@ -2390,13 +2424,23 @@ function aCompany() {
       h("div", { class: "row" }, prev,
         h("div", { style: "display:grid;gap:8px" },
           h("label", { class: "btn sm" }, "Téléverser une image…", h("input", { type: "file", accept: "image/png,image/jpeg,image/svg+xml,image/webp", hidden: true, onchange: ev => {
-            const file = ev.target.files[0]; if (!file) return; if (file.size > 400 * 1024) return toast("Image trop lourde : 400 Ko maximum en version de test.");
-            const fr = new FileReader(); fr.onload = () => { logo = fr.result; setPrev(); }; fr.readAsDataURL(file); } })),
+            const file = ev.target.files[0]; if (!file) return; if (file.size > 8 * 1024 * 1024) return toast("Image trop lourde : 8 Mo maximum.");
+            const fr = new FileReader();
+            fr.onload = async () => {
+              try { const r = await cleanLogo(fr.result); logo = r.url; toast(r.removedBg ? "Fond retiré et logo rogné. Enregistrez pour le garder." : "Logo ajusté. Enregistrez pour le garder."); }
+              catch (e) { logo = fr.result; }
+              if (logo.length > 600 * 1024) { logo = ORG.logo; return toast("Logo trop lourd même après réduction. Essayez une image plus simple."); }
+              setPrev();
+            };
+            fr.readAsDataURL(file); } })),
+          h("button", { class: "btn sm ghost", type: "button", disabled: !logo, title: "Rend le fond uni transparent et enlève l'espace vide autour", onclick: async () => {
+            try { const r = await cleanLogo(logo); if (!r.changed) return toast("Ce logo n'a pas de fond uni à retirer."); logo = r.url; setPrev(); toast("Fond retiré. Cliquez « Enregistrer l'entreprise » pour le garder."); }
+            catch (e) { toast("Impossible de traiter cette image."); } } }, "Retirer le fond"),
           h("button", { class: "btn sm ghost", type: "button", onclick: () => { logo = ""; setPrev(); } }, "Retirer le logo"))),
-      h("span", { class: "note" }, "Le logo s'affiche sur fond foncé dans le menu. Un PNG transparent ou clair donne le meilleur résultat.")),
+      h("span", { class: "note" }, "Le fond uni du logo est retiré automatiquement pour qu'il s'intègre au menu. Un PNG transparent donne le meilleur résultat.")),
     h("div", { style: "grid-column:1/-1;display:grid;gap:8px" }, h("span", { class: "lbl" }, "Couleur principale"),
       h("div", { class: "row" }, colorIn, h("div", { class: "swatches" }, BRAND_PRESETS.map(c => h("button", { type: "button", title: c, "aria-label": "Couleur " + c, style: "background:" + c, onclick: () => { colorIn.value = c; applyBrand(c); } })))),
-      h("span", { class: "note" }, "Utilisée pour les boutons, le menu actif et les accents. L'aperçu change en direct ; enregistrez pour la garder.")),
+      h("span", { class: "note" }, "Utilisée pour les boutons, le menu actif et les accents. L'aperçu change en direct : cliquez « Enregistrer l'entreprise » pour l'appliquer à tous vos employés.")),
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer l'entreprise"), h("button", { class: "btn", type: "button", onclick: () => { applyBrand(ORG.brand); render(false); } }, "Annuler les changements")));
 
   const backup = section("Données", "Téléchargez une copie complète de vos données ou restaurez une sauvegarde.",
@@ -2629,7 +2673,7 @@ async function pushChanges() {
 save = function () { if (ORG) busy = busy.then(pushChanges).catch(e => console.warn(e)); };
 
 /* ---------- Entreprise et utilisateurs ---------- */
-const orgRow = o => ({ name: o.name, neq: o.neq || "", address: o.address || "", phone: o.phone || "", logo: o.logo || "", brand: o.brand || "#e8590c", settings: o.settings || {}, plan: o.plan || {} });
+const orgRow = o => ({ name: o.name, neq: o.neq || "", address: o.address || "", phone: o.phone || "", logo: o.logo || "", brand: o.brand || "#77bd23", settings: o.settings || {}, plan: o.plan || {} });
 const toOrg = r => ({ id: r.id, name: r.name, neq: r.neq, address: r.address, phone: r.phone, logo: r.logo, brand: r.brand, settings: r.settings, plan: r.plan, createdAt: Date.parse(r.created_at) });
 const toUser = m => ({ id: m.user_id, orgId: m.org_id, role: m.role, employeeId: m.employee_id, name: m.name, email: m.email, phone: m.phone || "", lastLogin: m.last_login ? Date.parse(m.last_login) : null, createdAt: Date.parse(m.created_at) });
 const invToUser = i => ({ id: "inv-" + i.id, pending: true, orgId: i.org_id, role: i.role, employeeId: i.employee_id, name: i.name, email: i.email, createdAt: Date.parse(i.created_at) });
