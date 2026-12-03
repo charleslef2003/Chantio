@@ -508,6 +508,55 @@ main{max-width:1240px;padding:24px clamp(16px,3vw,36px) 64px;gap:20px}
 .chip.pick{display:inline-flex;align-items:center;gap:6px}
 .chip.pick[aria-pressed="true"]::before{content:"✓";font-weight:800}
 .avatar.xs{width:22px;height:22px;font-size:.62rem;flex:none}
+/* Section Employés : cartes aérées au lieu d'un grand tableau */
+.emp-list{display:grid;gap:10px}
+.emp-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:16px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.emp-card:hover,.emp-card:focus-visible{border-color:color-mix(in srgb,var(--brand) 55%,var(--line));box-shadow:var(--shadow-lg,0 6px 20px rgba(0,0,0,.08));outline:none}
+.emp-card.off{opacity:.6}
+.emp-card .avatar{width:44px;height:44px;font-size:.95rem}
+.emp-id{display:grid;gap:2px;min-width:0}
+.emp-id b{font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emp-extra{font-size:.8rem;color:var(--muted);margin-top:2px}
+.emp-hours{display:grid;justify-items:end;line-height:1.1}
+.emp-hours b{font-family:var(--display);font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
+.emp-st{min-width:118px;display:flex;justify-content:flex-end}
+.emp-go{font-size:1.6rem;color:var(--muted);line-height:1}
+.tile .note{display:block;margin-top:4px}
+.tile.vac b{color:var(--vac,#1f9d6b)}
+.ts-details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+.ts-details>summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--accent-text,var(--ink))}
+.ts-details[open]{padding-bottom:16px}
+.ts-details .ts-cards{margin-top:4px}
+.ts-tbl td{padding-top:12px;padding-bottom:12px;vertical-align:top}
+.ts-tbl .ts-empty td{padding-top:8px;padding-bottom:8px;color:var(--muted)}
+.ts-tbl tr.wk-tot td{padding:12px 14px!important;background:var(--accent-soft,rgba(0,0,0,.03));border-top:1px solid var(--line)}
+.wk-tot-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;font-weight:600}
+.wk-tot-line>b{margin-left:auto;font-family:var(--display);font-size:1.25rem}
+.ts-tbl tr.grand-tot td{padding:18px 14px!important;border-top:2px solid var(--ink,#111)}
+.grand-tot-line{display:flex;align-items:center;gap:12px}
+.grand-tot-line .lbl{font-weight:700;font-size:1rem}
+.grand-tot-line>b{margin-left:auto;font-family:var(--display);font-size:2rem;font-weight:800;letter-spacing:-.02em}
+@media (max-width:640px){
+  .emp-card{grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;padding:14px}
+  .emp-st{grid-column:2/4;justify-content:flex-start;min-width:0}
+  .emp-go{display:none}
+  .emp-hours b{font-size:1.25rem}
+  /* Feuille de temps sur cellulaire : chaque journée devient un petit bloc, rien ne dépasse à droite */
+  .ts-tbl{min-width:0!important;width:100%}
+  .ts-tbl thead{display:none}
+  .ts-tbl,.ts-tbl tbody,.ts-tbl tfoot{display:block}
+  .ts-tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+  .ts-tbl td{display:block;padding:0!important;border:0!important}
+  .ts-tbl tbody tr>td:nth-child(2){grid-column:1/-1;grid-row:2}
+  .ts-tbl tbody tr>td:nth-child(3){grid-column:2;grid-row:1;text-align:right}
+  .ts-tbl tbody tr>td:nth-child(4){grid-column:1;grid-row:3}
+  .ts-tbl tbody tr>td:nth-child(5){grid-column:2;grid-row:3}
+  .ts-tbl tbody tr.ts-empty>td:nth-child(n+4){display:none}
+  .ts-tbl tr.wk-sep,.ts-tbl tr.ts-edit,.ts-tbl tr.wk-tot,.ts-tbl tr.grand-tot{display:block;padding:0}
+  .ts-tbl tr.wk-sep td,.ts-tbl tr.ts-edit td,.ts-tbl tr.wk-tot td,.ts-tbl tr.grand-tot td{grid-column:auto;grid-row:auto}
+  .ts-tbl tr.wk-sep td{padding:10px 4px!important}
+  .grand-tot-line>b{font-size:1.6rem}
+}
 .doc-aud{display:grid;gap:10px;padding:12px 14px;margin:-4px 0 6px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--accent-soft)}
 .doc.sel{background:var(--accent-soft)}
 /* Paie de vacances (4 %) */
@@ -1009,7 +1058,8 @@ async function punchOut(eid, { activity = "", note = "", silent = false } = {}) 
     const outLoc = await getLoc();
     entry = { id: uid(), employeeId: eid, projectId: a.projectId, date: iso(new Date(a.start)), hours, start: a.start, end: now,
       breakMin: Math.round(taken), unpaidMin: ph.unpaid, activity, note, source: "pointage", gps: !!SET().gps, locIn: a.loc || null, locOut: outLoc,
-      status: SET().requireApproval || long ? "soumis" : "approuve", createdBy: ME.id, createdAt: now };
+      /* Un punch n'est jamais approuvé tout seul : il attend toujours l'approbation d'un administrateur ou d'un contremaître */
+      status: "soumis", createdBy: ME.id, createdAt: now };
     D.entries.push(entry);
   }
   save();
@@ -1616,10 +1666,9 @@ function vMyHours() {
         h("thead", null, h("tr", null, h("th", null, "Jour"), h("th", { class: "n" }, "Entrée"), h("th", { class: "n" }, "Sortie"), h("th", { class: "n" }, "Total"))),
         h("tbody", null, rows))));
   });
-  const tiles = h("div", { class: "tiles t4" },
+  const tiles = h("div", { class: "tiles t3" },
     h("div", { class: "tile" }, h("span", { class: "lbl" }, "Total"), h("b", { class: "num" }, fmtH(grand))),
     h("div", { class: "tile" }, h("span", { class: "lbl" }, "Jours travaillés"), h("b", { class: "num" }, daysWorked)),
-    h("div", { class: "tile bank" }, h("span", { class: "lbl" }, "Mises en banque"), h("b", { class: "num" }, fmtHM(otTot * bankRate()))),
     h("div", { class: "tile bank" }, h("span", { class: "lbl" }, "Ma banque d'heures"), h("b", { class: "num" }, fmtHM(bankBalance(me.id)))));
   return [h("h2", null, "Mes heures"), nav, tiles,
     ...weeks.filter(Boolean),
@@ -1820,11 +1869,10 @@ function entryEditor(e) {
     ev.preventDefault(); const f = ev.target, r = calc(f), hours = r ? r.hours : Number(String(f.x_hours.value).replace(",", "."));
     if (!f.x_date.value) return toast("Choisissez une date.");
     if (!(hours > 0 && hours <= 24)) return toast("Le total doit être entre " + nf.format(step) + " et 24 heures. Vérifiez l'entrée, la sortie et la pause.");
-    if (!f.x_reason.value.trim()) return toast("Indiquez la raison de la correction.");
     const before = { date: e.date, start: e.start || null, end: e.end || null, breakMin: e.breakMin || 0, hours: e.hours, projectId: e.projectId || null, note: e.note || "" };
     Object.assign(e, { date: f.x_date.value, hours, breakMin: r ? r.breakMin : Number(f.x_brk.value) || 0, projectId: f.x_proj ? f.x_proj.value || null : e.projectId || null, note: f.x_note.value.trim() });
     if (r) { e.start = r.start; e.end = r.end; e.unpaidMin = r.unpaidMin; } else { delete e.start; delete e.end; delete e.unpaidMin; }
-    (e.edits ||= []).push({ by: ME.id, at: Date.now(), reason: f.x_reason.value.trim(), before });
+    (e.edits ||= []).push({ by: ME.id, at: Date.now(), before });
     save(); S.editEntry = null; toast("Heures modifiées : " + fmtH(hours) + " pour " + empName(e.employeeId) + "."); render(false);
   } },
     h("label", { class: "f" }, "Date", h("input", { name: "x_date", id: "x_date", type: "date", required: true, value: e.date })),
@@ -1834,10 +1882,9 @@ function entryEditor(e) {
     h("label", { class: "f" }, h("span", null, "Total (h) ", h("span", { class: "hint" }, "calculé si entrée et sortie")), h("input", { name: "x_hours", id: "x_hours", type: "number", min: "0", step: String(step), value: e.hours })),
     projOn() ? h("label", { class: "f" }, "Chantier", h("select", { name: "x_proj", id: "x_proj", value: e.projectId || "" }, h("option", { value: "" }, "Sans chantier"), D.projects.map(p => h("option", { value: p.id }, (p.code ? p.code + " · " : "") + p.name)))) : null,
     h("label", { class: "f" }, "Note", h("input", { name: "x_note", id: "x_note", value: e.note || "" })),
-    h("label", { class: "f" }, "Raison de la correction", h("input", { name: "x_reason", id: "x_reason", required: true, placeholder: "Oubli de punch out, erreur…" })),
     h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer la correction"), h("button", { class: "btn", type: "button", onclick: () => { S.editEntry = null; render(false); } }, "Annuler")));
   const hist = e.edits?.length ? h("div", { class: "note", style: "display:grid;gap:2px;margin-top:6px" }, h("b", null, "Historique des corrections"),
-    e.edits.map(x => { const u = A.users.find(v => v.id === x.by), b = x.before; return h("span", null, new Date(x.at).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) + " · " + (u?.name || "Administrateur") + " · « " + x.reason + " » · avant : " + (b.start ? hm(b.start) + "–" + hm(b.end) + ", " : "") + nf.format(b.hours) + " h"); })) : null;
+    e.edits.map(x => { const u = A.users.find(v => v.id === x.by), b = x.before; return h("span", null, new Date(x.at).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) + " · " + (u?.name || "Administrateur") + (x.reason ? " · « " + x.reason + " »" : "") + " · avant : " + (b.start ? hm(b.start) + "–" + hm(b.end) + ", " : "") + nf.format(b.hours) + " h"); })) : null;
   return h("div", null, form, hist);
 }
 
@@ -1947,8 +1994,9 @@ function vEmployees() {
     h("label", { class: "chk" }, h("input", { id: "m_active", name: "m_active", type: "checkbox", checked: ed ? ed.active !== false : true }), "Actif"),
     canInvite ? h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_invite", name: "m_invite", type: "checkbox", checked: true }), "Créer son accès employé et lui envoyer ses infos de connexion par courriel") : null,
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter l'employé"),
-      ed ? h("button", { class: "btn", type: "button", onclick: () => { S.editEmp = null; render(false); } }, "Annuler") : null));
-  if (S.tsEmp && emp(S.tsEmp)) return vTimesheet(emp(S.tsEmp));
+      ed ? h("button", { class: "btn", type: "button", onclick: () => { S.editEmp = null; render(false); } }, "Annuler") : null,
+      ed && can.admin() ? h("span", { class: "spacer" }) : null,
+      ed && can.admin() ? h("button", { class: "btn sm ghost danger", type: "button", onclick: () => askDeleteEmp(ed) }, "Supprimer l'employé") : null));
   S.empQ ??= "";
   const q = S.empQ.trim().toLowerCase();
   const list = [...D.employees].filter(e => !q || (e.name + " " + (e.trade || "")).toLowerCase().includes(q))
@@ -1959,33 +2007,31 @@ function vEmployees() {
     if (can.admin() && e.email && e.active !== false) return h("button", { class: "btn sm", type: "button", onclick: () => invite(e) }, "Inviter");
     return h("span", { class: "muted" }, "—");
   };
+  if (S.tsEmp && emp(S.tsEmp)) return vTimesheet(emp(S.tsEmp), access);
   const [pFrom, pTo] = payRange();
-  const stop = ev => ev.stopPropagation();
-  let gReg = 0, gSup = 0, gTot = 0, gCost = 0;
-  const rows = list.map(e => {
-    const p = payCalc(e, pFrom), off = e.active === false, bal = bankBalance(e.id); gReg += p.reg; gSup += p.otWorked; gTot += p.total; gCost += p.cost;
-    const st = !p.entries.length ? h("span", { class: "muted" }, "—") : p.pending ? h("span", { class: "pill yel" }, p.pending + " à approuver") : h("span", { class: "pill grn" }, "Approuvé");
-    const dash = v => v ? fmtHM(v) : h("span", { class: "zero" }, "—");
-    return h("tr", { class: "click" + (off ? " off" : ""), tabindex: "0", title: "Ouvrir la feuille de temps de " + e.name,
-      onclick: () => { location.hash = "#employes/" + e.id; }, onkeydown: ev => { if (ev.key === "Enter") location.hash = "#employes/" + e.id; } },
-      h("td", null, h("div", { class: "who" }, h("span", { class: "avatar" + (D.active[e.id] ? " on" : "") }, initials(e.name)),
-        h("div", { style: "min-width:0" }, h("b", null, e.name), h("div", { class: "note" }, [e.trade, off ? "Inactif" : null].filter(Boolean).join(" · ") || "—")))),
-      h("td", { class: "n" }, dash(p.reg)), h("td", { class: "n" }, dash(p.otWorked)),
-      h("td", { class: "n" }, p.total ? h("b", null, fmtHM(p.total)) : h("span", { class: "zero" }, "0:00")),
-      h("td", { class: "n" }, bal ? h("span", { class: "pill bank" }, fmtHM(bal)) : h("span", { class: "zero" }, "—")),
-      showPay ? h("td", { class: "n" }, p.cost ? money.format(p.cost) : h("span", { class: "zero" }, "—")) : null,
-      showPay ? h("td", { class: "n" }, (v => v ? h("span", { class: "vac-amt" }, money.format(v)) : h("span", { class: "zero" }, "—"))(vacBalance(e.id))) : null,
-      h("td", null, st),
-      h("td", { class: "col-wide", style: "white-space:nowrap", onclick: stop }, access(e)),
-      h("td", { style: "white-space:nowrap", onclick: stop }, h("button", { class: "btn sm", onclick: () => { S.editEmp = e.id; S.empForm = true; render(false); scrollTo({ top: 0, behavior: "smooth" }); } }, "Modifier"),
-        can.admin() ? h("button", { class: "btn sm ghost danger", type: "button", style: "margin-left:6px", onclick: () => askDeleteEmp(e) }, "Supprimer") : null));
+  let gTot = 0, gCost = 0, gPend = 0;
+  /* Une carte simple par employé : nom, heures payées de la période, état de l'approbation */
+  const cards = list.map(e => {
+    const p = payCalc(e, pFrom), off = e.active === false, bal = bankBalance(e.id), vac = vacBalance(e.id); gTot += p.total; gCost += p.cost; gPend += p.pending;
+    const st = !p.entries.length ? h("span", { class: "pill off" }, "Aucune heure") : p.pending ? h("span", { class: "pill yel" }, p.pending + " à approuver") : h("span", { class: "pill grn" }, "Tout approuvé");
+    const extra = [bal ? "Banque " + fmtHM(bal) : null, showPay && p.cost ? "Brut " + money.format(p.cost) : null, vac && e.rate ? "Vacances " + fmtHM(vac / e.rate) : null].filter(Boolean);
+    const open = () => { location.hash = "#employes/" + e.id; };
+    return h("div", { class: "emp-card" + (off ? " off" : ""), role: "link", tabindex: "0", title: "Ouvrir la feuille de temps de " + e.name,
+      onclick: open, onkeydown: ev => { if (ev.key === "Enter") open(); } },
+      h("span", { class: "avatar" + (D.active[e.id] ? " on" : "") }, initials(e.name)),
+      h("div", { class: "emp-id" }, h("b", null, e.name),
+        h("span", { class: "note" }, [e.trade, off ? "Inactif" : null, D.active[e.id] ? "Au travail" : null].filter(Boolean).join(" · ") || "—"),
+        extra.length ? h("span", { class: "emp-extra" }, extra.join("  ·  ")) : null),
+      h("div", { class: "emp-hours" }, h("b", { class: "num" }, fmtHM(p.total)), h("span", { class: "note" }, "payées")),
+      h("div", { class: "emp-st" }, st),
+      h("span", { class: "emp-go", "aria-hidden": "true" }, "›"));
   });
-  const table = D.employees.length ? h("section", { class: "panel" },
-    h("div", { class: "tblwrap" }, h("table", { class: "tsl" },
-      h("thead", null, h("tr", null, h("th", null, "Employé"), h("th", { class: "n" }, "Rég."), h("th", { class: "n", title: "Heures au-delà de " + nf.format(SET().otLimit) + " h par semaine, mises en banque" }, "+ Banque"), h("th", { class: "n", title: "Heures payées : régulières + prises dans la banque" }, "Payé"), h("th", { class: "n" }, "Solde banque"), showPay ? h("th", { class: "n" }, "Brut") : null, showPay ? h("th", { class: "n", title: "Paie de vacances accumulée, moins les versements" }, nf.format(vacRate() * 100) + " % accumulé") : null, h("th", null, "Approbation"), h("th", { class: "col-wide" }, "Accès"), h("th", null, ""))),
-      h("tbody", null, rows.length ? rows : h("tr", null, h("td", { colspan: "9", class: "muted" }, "Aucun employé ne correspond à « " + S.empQ + " »."))),
-      h("tfoot", null, h("tr", null, h("td", null, "Total de la période"), h("td", { class: "n" }, fmtHM(gReg)), h("td", { class: "n" }, fmtHM(gSup)), h("td", { class: "n" }, fmtHM(gTot)), h("td"), showPay ? h("td", { class: "n" }, money.format(gCost)) : null, showPay ? h("td", { class: "n" }, money.format(list.reduce((s, e) => s + vacBalance(e.id), 0))) : null, h("td", { colspan: "3" }))))),
-    h("p", { class: "note" }, "Cliquez sur un employé pour ouvrir sa feuille de temps. Pour garder l'historique de paie d'un employé qui part, rendez-le plutôt inactif."))
+  const table = D.employees.length ? [
+    h("div", { class: "tiles t3" },
+      h("div", { class: "tile" }, h("span", { class: "lbl" }, "Heures payées"), h("b", { class: "num" }, fmtHM(gTot))),
+      showPay ? h("div", { class: "tile" }, h("span", { class: "lbl" }, "Salaire brut"), h("b", { class: "num" }, money.format(gCost))) : null,
+      h("div", { class: "tile" + (gPend ? " warn" : "") }, h("span", { class: "lbl" }, "Entrées à approuver"), h("b", { class: "num" }, gPend))),
+    h("div", { class: "emp-list" }, cards.length ? cards : h("p", { class: "muted", style: "margin:8px 4px" }, "Aucun employé ne correspond à « " + S.empQ + " »."))]
     : emptyBox("Aucun employé pour l'instant. Ajoutez votre équipe avec le bouton ci-dessus.", can.admin() && !D.projects.length ? h("button", { class: "btn primary", onclick: loadSamples }, "Charger des exemples") : null);
   const showForm = S.empForm || ed || !D.employees.length;
   const head = h("div", { class: "row" }, h("h2", null, "Employés"), h("span", { class: "spacer" }),
@@ -1994,11 +2040,13 @@ function vEmployees() {
     D.employees.length ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { S.empForm = false; S.editEmp = null; render(false); } }, "Fermer") : null), form) : null;
   const tools = D.employees.length ? h("div", { class: "row" }, payNav(),
     h("input", { id: "emp_q", type: "search", placeholder: "Rechercher par nom…", value: S.empQ, style: "max-width:240px", oninput: ev => { S.empQ = ev.target.value; render(); } })) : null;
-  return [head, formPanel, tools, table];
+  return [head, formPanel, tools, ...(Array.isArray(table) ? table : [table])];
 }
 
 /* ---------- Feuilles de temps : période de paie de 2 semaines ---------- */
-const fmtHM = n => { const m = Math.round((n || 0) * 60); return Math.floor(m / 60) + ":" + pad(m % 60); };
+const fmtHM = n => { const t = Math.round((n || 0) * 60), m = Math.abs(t); return (t < 0 ? "−" : "") + Math.floor(m / 60) + ":" + pad(m % 60); };
+/* « 7:30 », « 7,5 » ou « 8 » → heures décimales */
+const parseHM = s => { s = String(s || "").trim().replace(",", "."); const m = s.match(/^(\d+)\s*[:h]\s*(\d{1,2})$/i); return m ? Number(m[1]) + Number(m[2]) / 60 : Number(s) || 0; };
 function payRange() {
   if (!S.payStart) S.payStart = addDays(weekStartOf(new Date()), -7);
   return [S.payStart, addDays(S.payStart, 13)];
@@ -2073,31 +2121,33 @@ function payCalc(e, from) {
   return { reg, sup, otWorked, banked, taken, worked: reg + otWorked, total: reg + taken + sup, cost: (reg + taken) * rate + sup * rate * otRate, pending, entries, byEntry, days: days.size, breaks, edits, weeks };
 }
 
-/* Carte « Paie de vacances » : 4 % accumulé, versements et solde */
+/* Carte « Vacances » : le 4 % affiché en heures (montant ÷ taux horaire). Les versements restent enregistrés en $ derrière. */
 function vacPanel(e) {
+  const vH = v => e.rate ? fmtHM(v / e.rate) : "—";
   const pct = nf.format(vacRate() * 100), earned = vacEarned(e.id), paidL = (D.vacPaid?.[e.id] || []).slice().sort((a, b) => b.date.localeCompare(a.date)), paid = vacPaidTotal(e.id), bal = vacBalance(e.id);
   const kv = (k, v, cls) => h("div", { class: "kv" + (cls ? " " + cls : "") }, h("span", null, k), h("b", null, v));
   const form = S.vacForm === e.id ? h("form", { class: "vac-form", onsubmit: ev => {
-    ev.preventDefault(); const f = ev.target, amt = Math.round(Number(String(f.v_amt.value).replace(",", ".")) * 100) / 100;
-    if (!(amt > 0)) return toast("Entrez un montant plus grand que 0.");
+    ev.preventDefault(); const f = ev.target, hrs = parseHM(f.v_amt.value), amt = Math.round(hrs * (e.rate || 0) * 100) / 100;
+    if (!e.rate) return toast("Ajoutez d'abord un taux horaire dans la fiche.");
+    if (!(hrs > 0)) return toast("Entrez un nombre d'heures plus grand que 0 (ex. 8 ou 7:30).");
     if (!f.v_date.value) return toast("Choisissez la date du versement.");
     D.vacPaid ??= {}; (D.vacPaid[e.id] ??= []).push({ id: uid(), date: f.v_date.value, amount: amt, by: ME.id, createdAt: Date.now() });
-    save(); S.vacForm = null; toast("Versement de " + money.format(amt) + " enregistré pour " + e.name + "."); render(false);
+    save(); S.vacForm = null; toast(fmtHM(hrs) + " de vacances payées à " + e.name + "."); render(false);
   } },
-    h("label", { class: "f" }, "Montant versé", h("input", { id: "v_amt", name: "v_amt", type: "number", min: "0.01", step: "0.01", inputmode: "decimal", value: bal > 0 ? bal.toFixed(2) : "" })),
+    h("label", { class: "f" }, "Heures payées", h("input", { id: "v_amt", name: "v_amt", inputmode: "decimal", placeholder: "ex. 8 ou 7:30", value: bal > 0 && e.rate ? fmtHM(bal / e.rate) : "" })),
     h("label", { class: "f" }, "Date", h("input", { id: "v_date", name: "v_date", type: "date", value: TODAY })),
     h("div", { class: "row", style: "gap:8px" }, h("button", { class: "btn sm primary", type: "submit" }, "Enregistrer"), h("button", { class: "btn sm ghost", type: "button", onclick: () => { S.vacForm = null; render(false); } }, "Annuler"))) : null;
-  return h("div", { class: "panel vac-panel" }, h("h3", null, "Paie de vacances (" + pct + " %)"),
-    kv("Accumulé depuis le début", money.format(earned)),
-    kv("Déjà versé", paid ? "− " + money.format(paid) : money.format(0)),
-    h("div", { class: "kv tot vac" }, h("span", null, pct + " % accumulé à verser"), h("b", null, money.format(bal))),
-    form || h("button", { class: "btn sm", type: "button", style: "margin-top:8px", disabled: bal <= 0, onclick: () => { S.vacForm = e.id; render(false); setTimeout(() => document.getElementById("v_amt")?.select(), 0); } }, "Enregistrer un versement"),
-    paidL.length ? h("div", { class: "vac-hist" }, h("div", { class: "note" }, "Versements"), paidL.slice(0, 5).map(p => h("div", { class: "row", style: "gap:8px" },
-      h("span", { class: "note" }, dMonth.format(parse(p.date))), h("span", { class: "spacer" }), h("b", { class: "num" }, money.format(p.amount)),
+  return h("div", { class: "panel vac-panel" }, h("h3", null, "Vacances (" + pct + " % en heures)"),
+    kv("Accumulées depuis le début", vH(earned)),
+    kv("Déjà payées", paid ? "− " + vH(paid) : "0:00"),
+    h("div", { class: "kv tot vac" }, h("span", null, "Vacances à payer"), h("b", null, vH(bal))),
+    form || h("button", { class: "btn sm", type: "button", style: "margin-top:8px", disabled: bal <= 0, onclick: () => { S.vacForm = e.id; render(false); setTimeout(() => document.getElementById("v_amt")?.select(), 0); } }, "Payer des vacances"),
+    paidL.length ? h("div", { class: "vac-hist" }, h("div", { class: "note" }, "Vacances payées"), paidL.slice(0, 5).map(p => h("div", { class: "row", style: "gap:8px" },
+      h("span", { class: "note" }, dMonth.format(parse(p.date))), h("span", { class: "spacer" }), h("b", { class: "num" }, vH(p.amount)),
       confirmBtn("vp" + p.id, "Retirer", () => { D.vacPaid[e.id] = D.vacPaid[e.id].filter(x => x.id !== p.id); save(); toast("Versement retiré."); render(false); })))) : null,
-    !e.rate ? h("p", { class: "note", style: "margin:6px 0 0" }, "Ajoutez un taux horaire dans la fiche pour calculer le " + pct + " %.") : null);
+    !e.rate ? h("p", { class: "note", style: "margin:6px 0 0" }, "Ajoutez un taux horaire dans la fiche pour calculer les vacances.") : null);
 }
-function vTimesheet(e) {
+function vTimesheet(e, access) {
   const admin = can.admin(), showPay = admin, [from, to] = payRange(), p = payCalc(e, from);
   const others = [...D.employees].filter(x => x.active !== false || x.id === e.id).sort((a, b) => a.name.localeCompare(b.name)), idx = others.findIndex(x => x.id === e.id);
   const goEmp = d => { const n = others[(idx + d + others.length) % others.length]; S.editEntry = null; location.hash = "#employes/" + n.id; };
@@ -2115,13 +2165,26 @@ function vTimesheet(e) {
     h("div", { class: "ts-info" },
       kv("Téléphone", e.phone || "—"), kv("Courriel", e.email || "—"),
       showPay ? kv("Taux horaire", e.rate ? money.format(e.rate) : "—") : null,
-      kv("Accès à l'app", u ? "Compte lié" : "Aucun"),
+      h("div", { class: "kv" }, h("span", null, "Accès à l'app"), h("span", { style: "display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-end" }, access ? access(e) : (u ? "Compte lié" : "Aucun"))),
       kv("Heures depuis le 1er janv.", fmtHM(ytd)),
       h("div", { class: "kv bank" }, h("span", null, "Banque d'heures"), h("b", null, fmtHM(bankBalance(e.id))))),
     h("button", { class: "btn sm", type: "button", onclick: () => { S.tsEmp = null; S.editEmp = e.id; S.empForm = true; location.hash = "#employes"; } }, "Modifier la fiche"));
 
   const head = h("div", { class: "row" }, h("h2", { style: "margin:0" }, "Feuille de temps"), h("span", { class: "spacer" }),
     h("button", { class: "btn primary", type: "button", disabled: !p.pending, onclick: () => { p.entries.forEach(x => { if (x.status !== "approuve") { x.status = "approuve"; x.approvedBy = ME.id; } }); save(); toast("Période approuvée pour " + e.name + "."); render(false); } }, p.pending ? "Approuver tout (" + p.pending + ")" : "Tout est approuvé"));
+  /* En haut : 4 chiffres clairs. Le détail de la paie est replié dans « Voir le détail de la paie ». */
+  const pct = nf.format(vacRate() * 100), vBal = vacBalance(e.id);
+  const sumTiles = h("div", { class: "tiles t4" },
+    h("div", { class: "tile" }, h("span", { class: "lbl" }, "Heures payables"), h("b", { class: "num" }, fmtHM(p.total)),
+      p.taken ? h("span", { class: "note" }, "dont " + fmtHM(p.taken) + " de la banque") : p.banked ? h("span", { class: "note" }, "+" + fmtHM(p.banked) + " mises en banque") : null),
+    showPay ? h("div", { class: "tile" }, h("span", { class: "lbl" }, "Salaire brut"), h("b", { class: "num" }, money.format(p.cost)),
+      e.rate ? h("span", { class: "note" }, "Vacances : +" + fmtHM(p.cost * vacRate() / e.rate)) : null) : null,
+    h("div", { class: "tile" + (p.pending ? " warn" : "") }, h("span", { class: "lbl" }, "À approuver"), h("b", { class: "num" }, p.pending),
+      h("span", { class: "note" }, p.days + " jour" + (p.days > 1 ? "s" : "") + " travaillé" + (p.days > 1 ? "s" : ""))),
+    showPay ? h("div", { class: "tile vac" }, h("span", { class: "lbl" }, "Vacances"), h("b", { class: "num" }, e.rate ? fmtHM(vBal / e.rate) : "—"), h("span", { class: "note" }, "heures à payer")) : h("div", { class: "tile bank" }, h("span", { class: "lbl" }, "Banque d'heures"), h("b", { class: "num" }, fmtHM(bankBalance(e.id)))));
+  S.tsDetail ??= false;
+  const details = h("details", { class: "ts-details", open: S.tsDetail || S.vacForm === e.id, ontoggle: ev => { S.tsDetail = ev.currentTarget.open; } },
+    h("summary", null, "Voir le détail de la paie et des vacances"));
   const cards = h("div", { class: "ts-cards" },
     h("div", { class: "panel" }, h("h3", null, "Heures payables"),
       kv("Heures régulières", fmtHM(p.reg)),
@@ -2129,13 +2192,14 @@ function vTimesheet(e) {
       h("div", { class: "kv tot" }, h("span", null, "Heures payables"), h("b", null, fmtHM(p.total))),
       p.banked ? h("div", { class: "kv bank" }, h("span", null, "Mises en banque (non payées)"), h("b", null, fmtHM(p.banked))) : null,
       showPay ? h("div", { class: "kv tot" }, h("span", null, "Salaire brut"), h("b", null, money.format(p.cost))) : null,
-      showPay ? h("div", { class: "kv vac" }, h("span", null, "Paie de vacances " + nf.format(vacRate() * 100) + " % (période)"), h("b", null, money.format(p.cost * vacRate()))) : null),
+      showPay && e.rate ? h("div", { class: "kv vac" }, h("span", null, "Vacances gagnées (période)"), h("b", null, "+" + fmtHM(p.cost * vacRate() / e.rate))) : null),
     showPay ? vacPanel(e) : null,
     h("div", { class: "panel" }, h("h3", null, "Période de paie"),
       kv("Jours travaillés", p.days), kv("Pauses", p.breaks ? fmtHM(p.breaks / 60) : "0:00"),
       kv("Entrées à approuver", p.pending), kv("Entrées corrigées", p.edits)));
+  details.append(cards);
 
-  const cols = showPay ? 9 : 8, body = [];
+  const cols = 5, body = [];
   for (let w = 0; w < 2; w++) {
     const ws = addDays(from, w * 7); let wTot = 0;
     const wRows = [];
@@ -2144,9 +2208,8 @@ function vTimesheet(e) {
       const dayLbl = h("td", { class: "ts-day" }, dDay.format(d).replace(/\.$/, ""), isToday ? h("span", { class: "pill act", style: "margin-left:6px" }, "Auj.") : null);
       if (!list.length) {
         const lv = live && iso(new Date(live.start)) === k;
-        wRows.push(h("tr", { class: isToday ? "today-row" : "" }, dayLbl, h("td", { class: "num" }, lv ? [hm(live.start) + " – ", h("span", { class: "pill act" }, "en cours")] : h("span", { class: "zero" }, "--:--  –  --:--")),
-          h("td", { class: "n" }, h("span", { class: "zero" }, "—")), h("td", { class: "n" }, h("span", { class: "zero" }, "—")), h("td", { class: "n" }, h("span", { class: "zero" }, "—")), h("td", { class: "n" }, h("span", { class: "zero" }, "—")),
-          showPay ? h("td", { class: "n" }, h("span", { class: "zero" }, "—")) : null, h("td"), h("td")));
+        wRows.push(h("tr", { class: "ts-empty" + (isToday ? " today-row" : "") }, dayLbl, h("td", { class: "num" }, lv ? [hm(live.start) + " – ", h("span", { class: "pill act" }, "en cours")] : h("span", { class: "zero" }, "Pas travaillé")),
+          h("td", { class: "n" }, h("span", { class: "zero" }, "—")), h("td"), h("td")));
         continue;
       }
       list.forEach((x, j) => {
@@ -2155,18 +2218,16 @@ function vTimesheet(e) {
         const ok = x.status === "approuve";
         wRows.push(h("tr", { class: (isToday ? "today-row " : "") + (S.editEntry === x.id ? "sel" : "") },
           j === 0 ? dayLbl : h("td"),
-          h("td", { class: "num", style: "white-space:nowrap" }, x.start ? hm(x.start) + " – " + hm(x.end) : h("span", { class: "muted" }, "Saisie manuelle"),
+          h("td", { class: "num" }, h("div", { style: "white-space:nowrap" }, x.start ? hm(x.start) + " – " + hm(x.end) : h("span", { class: "muted" }, "Saisie manuelle")),
+            (x.unpaidMin ?? x.breakMin) ? h("div", { class: "note" }, (x.unpaidMin ?? x.breakMin) + " min de pause non payée") : null,
             locLinks(x),
             x.note ? h("div", { class: "note", style: "white-space:normal" }, x.note) : null,
             x.edits?.length ? h("div", { class: "note", style: "color:var(--warn);white-space:normal" }, "Corrigé par " + (editor?.name || "un administrateur")) : null),
-          h("td", { class: "n", title: x.breakMin ? "Pauses prises : " + x.breakMin + " min" : "" }, (x.unpaidMin ?? x.breakMin) ? (x.unpaidMin ?? x.breakMin) + " min" : h("span", { class: "zero" }, "—")),
-          h("td", { class: "n" }, fmtHM(b.reg)), h("td", { class: "n" }, b.sup ? h("b", { style: "color:var(--bank)", title: "Mis en banque" }, "+" + fmtHM(b.sup)) : h("span", { class: "zero" }, "—")),
-          h("td", { class: "n" }, h("b", null, fmtHM(x.hours))),
-          showPay ? h("td", { class: "n" }, money.format(b.cost)) : null,
+          h("td", { class: "n" }, h("b", null, fmtHM(x.hours)), b.sup ? h("div", { class: "note", style: "color:var(--bank)" }, "+" + fmtHM(b.sup) + " banque") : null),
           h("td", null, h("button", { class: "pill " + (ok ? "grn" : "yel"), style: "border:0;cursor:pointer;font:inherit;font-size:.78rem", type: "button", title: ok ? "Retirer l'approbation" : "Approuver cette entrée",
             onclick: () => { x.status = ok ? "soumis" : "approuve"; if (!ok) x.approvedBy = ME.id; save(); render(false); } }, ok ? "Approuvée" : "À approuver")),
-          h("td", { style: "white-space:nowrap" }, admin ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { S.editEntry = S.editEntry === x.id ? null : x.id; render(false); } }, S.editEntry === x.id ? "Fermer" : "Modifier") : null)));
-        if (S.editEntry === x.id && admin) wRows.push(h("tr", { class: "sel" }, h("td", { colspan: String(cols) }, entryEditor(x))));
+          h("td", { style: "white-space:nowrap;text-align:right" }, admin ? h("button", { class: "btn sm", type: "button", onclick: () => { S.editEntry = S.editEntry === x.id ? null : x.id; render(false); } }, S.editEntry === x.id ? "Fermer" : "Modifier") : null)));
+        if (S.editEntry === x.id && admin) wRows.push(h("tr", { class: "sel ts-edit" }, h("td", { colspan: String(cols) }, entryEditor(x))));
       });
     }
     const W = p.weeks[w], OT = SET().otLimit, bal = bankBalance(e.id, W.wk), wEnd = iso(addDays(ws, 6));
@@ -2182,16 +2243,22 @@ function vTimesheet(e) {
     }
     body.push(h("tr", { class: "wk-sep" }, h("td", { colspan: String(cols) }, h("div", { class: "wk-line" },
       h("span", null, "Semaine du " + dMonth.format(ws).replace(/ \d{4}$/, "")),
-      h("span", { class: "note" }, fmtHM(wTot) + " travaillées" + (W.take ? " · payées " + fmtHM(wTot + W.take) : "")),
-      showPay && e.rate ? h("span", { class: "note wk-vac", title: "Salaire brut de la semaine et paie de vacances calculée dessus" }, "Brut " + money.format(weekGross(e.id, W.wk, W.total)) + " · " + nf.format(vacRate() * 100) + " % : " + money.format(weekGross(e.id, W.wk, W.total) * vacRate())) : null,
-      bankActs.length ? h("span", { class: "wk-bank" }, bankActs) : null))), ...wRows);
+      showPay && e.rate ? h("span", { class: "note wk-vac", title: "Salaire brut de la semaine et vacances gagnées (" + nf.format(vacRate() * 100) + " %, en heures)" }, "Brut " + money.format(weekGross(e.id, W.wk, W.total)) + " · Vacances +" + fmtHM(weekGross(e.id, W.wk, W.total) * vacRate() / e.rate)) : null,
+      bankActs.length ? h("span", { class: "wk-bank" }, bankActs) : null))), ...wRows,
+      /* Total de la semaine, en bas de ses 7 jours */
+      h("tr", { class: "wk-tot" }, h("td", { colspan: String(cols) }, h("div", { class: "wk-tot-line" },
+        h("span", null, "Total de la semaine"),
+        W.take ? h("span", { class: "note" }, "payées " + fmtHM(wTot + W.take) + " (dont " + fmtHM(W.take) + " de la banque)") : W.ot ? h("span", { class: "note", style: "color:var(--bank)" }, "+" + fmtHM(W.ot * bankRate()) + " en banque") : null,
+        h("b", { class: "num" }, fmtHM(wTot))))));
   }
   const table = h("section", { class: "panel" }, h("div", { class: "tblwrap" }, h("table", { class: "ts-tbl" },
-    h("thead", null, h("tr", null, h("th", null, "Date"), h("th", null, "Temps pointé"), h("th", { class: "n", title: "Minutes de pause non payées retirées du temps pointé" }, "Non payé"), h("th", { class: "n" }, "Rég."), h("th", { class: "n", title: "Heures au-delà de " + nf.format(SET().otLimit) + " h, mises en banque" }, "Banque"), h("th", { class: "n" }, "Heures"), showPay ? h("th", { class: "n" }, "Coût") : null, h("th", null, "Statut"), h("th", null, ""))),
+    h("thead", null, h("tr", null, h("th", null, "Jour"), h("th", null, "Heures pointées"), h("th", { class: "n" }, "Total"), h("th", null, "Statut"), h("th", null, ""))),
     h("tbody", null, body),
-    h("tfoot", null, h("tr", null, h("td", { colspan: "3" }, "Total travaillé"), h("td", { class: "n" }, fmtHM(p.reg)), h("td", { class: "n" }, fmtHM(p.otWorked)), h("td", { class: "n" }, fmtHM(p.worked)), showPay ? h("td", { class: "n" }, money.format(p.cost)) : null, h("td", { colspan: "2" }))))),
+    h("tfoot", null, h("tr", { class: "grand-tot" }, h("td", { colspan: String(cols) }, h("div", { class: "grand-tot-line" },
+      h("div", null, h("div", { class: "lbl" }, "Total des 2 semaines"), h("div", { class: "note" }, "Payées : " + fmtHM(p.total) + (p.banked ? " · +" + fmtHM(p.banked) + " en banque" : ""))),
+      h("b", { class: "num" }, fmtHM(p.worked)))))))),
     !admin ? h("p", { class: "note" }, "Seul un administrateur peut modifier des heures. Vous pouvez les approuver.") : null);
-  return [h("div", { class: "ts" }, side, h("div", { class: "ts-main" }, head, payNav(), cards, table))];
+  return [h("div", { class: "ts" }, side, h("div", { class: "ts-main" }, head, payNav(), sumTiles, table, details))];
 }
 
 /* ---------- Vue : Rapports ---------- */
@@ -2488,7 +2555,7 @@ function aSettings() {
     h("label", { class: "f" }, "Chaque heure au-delà donne", h("select", { id: "t_bank", value: String(s.bankRate ?? 1) }, [["1", "1 h en banque"], ["1.5", "1,5 h en banque (normes du travail)"]].map(([v, l]) => h("option", { value: v }, l)))),
     h("label", { class: "f" }, h("span", null, "Paie de vacances ", h("span", { class: "hint" }, "(% du salaire brut)")), h("select", { id: "t_vac", value: String(s.vacRate ?? 4) }, [["4", "4 % (moins de 3 ans)"], ["6", "6 % (3 ans et plus)"]].map(([v, l]) => h("option", { value: v }, l)))),
     h("label", { class: "f" }, "Saisie des heures par tranche de", h("select", { id: "t_step", value: String(s.step) }, [["0.25", "15 minutes"], ["0.5", "30 minutes"], ["1", "1 heure"]].map(([v, l]) => h("option", { value: v }, l)))),
-    h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "t_appr", type: "checkbox", checked: s.requireApproval }), "Les heures saisies doivent être approuvées par un administrateur ou un contremaître"),
+    h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "t_appr", type: "checkbox", checked: s.requireApproval }), "Les heures entrées à la main par les employés doivent être approuvées (les punchs sont toujours à approuver)"),
     h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "t_gps", type: "checkbox", checked: s.gps }), "Enregistrer la position GPS au punch in et au punch out (l'employé est averti à l'écran)"),
     h("h3", { style: "grid-column:1/-1;margin:10px 0 0" }, "Pauses et dîner"), brTable,
     h("div", null, h("button", { class: "btn primary", type: "submit" }, "Enregistrer les paramètres")));
@@ -2607,6 +2674,30 @@ addEventListener("keydown", ev => {
   if (ev.key === "Escape" && mq.matches && !document.body.classList.contains("nav-closed")) setNav(false);
   if ((ev.key === "m" || ev.key === "M") && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) setNav(document.body.classList.contains("nav-closed"));
 });
+
+/* ---------- Mise à jour automatique : quand une nouvelle version est en ligne, l'app se recharge toute seule ---------- */
+(function autoUpdate() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const src = () => fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : null).catch(() => null);
+  const sig = t => { let x = 0; for (let i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) | 0; return t.length + ":" + x; };
+  let base = null, last = 0, pending = false;
+  src().then(t => { if (t) base = sig(t); });
+  const idle = () => !document.querySelector("dialog[open]") && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "");
+  async function check() {
+    if (!base || document.hidden || Date.now() - last < 60e3) return;
+    last = Date.now();
+    const t = await src(); if (!t || sig(t) === base) return;
+    pending = true; tryReload();
+  }
+  function tryReload() {
+    if (!pending) return;
+    if (idle()) { toast("Nouvelle version de Chantio : mise à jour…"); setTimeout(() => location.reload(), 1500); pending = false; }
+    else setTimeout(tryReload, 5000);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  addEventListener("pageshow", check);
+  setInterval(check, 15 * 60e3);
+})();
 
 if (!window.CHANTIO_CLOUD?.on) boot();
 </script>
