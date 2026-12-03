@@ -286,6 +286,63 @@ table.ts-tbl tr.wk-sep td{background:var(--bg);font-weight:700;font-size:.82rem;
 .hnav .arrow{font-size:1.4rem;line-height:1;width:44px;height:40px;padding:0;justify-content:center}
 .hnav-go{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)}
 .hnav-go input{width:auto;padding:5px 8px}
+/* ---- Mes heures (employé) : grande carte + liste de jours, lisible d'un coup d'œil ---- */
+.mh-hero{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:14px;box-shadow:var(--shadow,0 1px 2px rgba(0,0,0,.04))}
+.mh-seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+.mh-seg button{-webkit-appearance:none;appearance:none;border:0;background:none;border-radius:9px;min-height:40px;font:600 .9rem/1 var(--body);color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mh-seg button[aria-pressed="true"],.mh-seg button[aria-pressed="true"]:hover,.mh-seg button[aria-pressed="true"]:active{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mh-period{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px}
+.mh-arrow{-webkit-appearance:none;appearance:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:1.5rem;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.mh-arrow:active{background:var(--bg)}
+.mh-plabel{display:grid;justify-items:center;gap:2px;text-align:center}
+.mh-plabel b{font-family:var(--display);font-size:1.05rem}
+.mh-today{-webkit-appearance:none;appearance:none;border:0;background:none;color:var(--accent-text);font:600 .82rem var(--body);padding:2px 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mh-big{display:grid;justify-items:center;gap:0;padding:4px 0}
+.mh-big b{font-family:var(--display);font-size:2.6rem;line-height:1.1;letter-spacing:-.02em}
+.mh-big span{color:var(--muted);font-size:.9rem}
+.mh-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.mh-stats>div{flex:1 1 0;min-width:96px;background:var(--bg);border-radius:14px;padding:10px 8px;display:grid;justify-items:center;text-align:center}
+.mh-stats b{font-family:var(--display);font-size:1.2rem}
+.mh-stats b.bank{color:var(--bank)}
+.mh-stats span{color:var(--muted);font-size:.78rem}
+.mh-week{display:grid;gap:8px}
+.mh-whead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:4px 4px 0}
+.mh-whead h3{margin:0;font-size:1.05rem}
+.mh-wtot{display:grid;justify-items:end;gap:2px}
+.mh-wtot b{font-family:var(--display);font-size:1.3rem}
+.mh-sub{color:var(--muted);font-size:.82rem}
+.mh-days{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.mh-day{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.mh-day:first-child{border-top:0}
+.mh-day.today{background:color-mix(in srgb,var(--brand) 9%,var(--panel))}
+.mh-date{width:48px;height:50px;border-radius:12px;background:var(--bg);display:grid;place-content:center;justify-items:center;line-height:1.05}
+.mh-date span{font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+.mh-date b{font-family:var(--display);font-size:1.2rem}
+.mh-day.today .mh-date{background:var(--brand);color:var(--accent-ink)}
+.mh-day.today .mh-date span{color:inherit;opacity:.8}
+.mh-mid{display:grid;gap:2px;min-width:0}
+.mh-wd{font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mh-time{font-size:.95rem;font-variant-numeric:tabular-nums}
+.mh-notes{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.mh-chip{font-size:.72rem;font-weight:600;background:var(--bg);color:var(--muted);border-radius:99px;padding:2px 8px}
+.mh-chip.warn{background:color-mix(in srgb,var(--warn) 14%,var(--panel));color:var(--warn)}
+.mh-note{font-size:.8rem;color:var(--ink);font-style:italic;flex-basis:100%}
+.mh-hrs{font-family:var(--display);font-size:1.2rem;font-weight:700;white-space:nowrap;text-align:right;display:grid;justify-items:end}
+.mh-hrs small{font:600 .7rem var(--body);color:var(--accent-text)}
+.mh-hrs.zero{color:var(--line);font-weight:500}
+.mh-hrs.mh-live{font:700 .85rem var(--body);color:var(--accent-text);display:flex;align-items:center;gap:6px}
+.mh-dot{width:9px;height:9px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 60%,transparent);animation:mhpulse 1.6s infinite}
+@keyframes mhpulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.mh-day.off{padding-top:8px;padding-bottom:8px}
+.mh-day.off .mh-date{height:40px;background:none}
+.mh-day.off .mh-wd{font-weight:500;color:var(--muted)}
+.mh-day.off .mh-sub{font-size:.78rem}
+.mh-day.future{opacity:.55}
+.mh-tag{font-size:.7rem;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--bg);color:var(--muted)}
+.mh-tag.act{background:var(--brand);color:var(--accent-ink)}
+.mh-tag.bank{background:var(--bank-soft);color:var(--bank)}
+.mh-empty{text-align:center;color:var(--muted);margin:4px 0}
+.mh-help{font-size:.82rem;color:var(--muted);text-align:center;margin:4px 12px}
 .tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tiles.t3 .tile{padding:10px}
 .tiles.t3 .tile b{font-size:1.25rem}
@@ -404,7 +461,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 @media (hover:hover){.chip:not([aria-pressed="true"]):hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}}
 /* Choix actif (Semaine / Mois, filtres…) : couleur de l'entreprise, texte toujours lisible, même après un toucher */
 .chip[aria-pressed="true"],.chip[aria-pressed="true"]:hover,.chip[aria-pressed="true"]:active,.chip[aria-pressed="true"]:focus{background:var(--brand);border-color:var(--brand);color:var(--accent-ink,#fff)}
+.chip{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
 .chip:active{transform:scale(.97)}
+.chip:not([aria-pressed="true"]):active{background:color-mix(in srgb,var(--brand) 14%,var(--panel));color:var(--ink)}
 .seg button[aria-pressed="true"]:hover,.seg button[aria-pressed="true"]:active{background:var(--ink);color:var(--bg)}
 /* Le fond de l'app va jusqu'en bas de l'écran (aucune bande blanche sous la page ni sous la barre de l'iPhone) */
 html{background:var(--bg);min-height:100%}
@@ -1130,7 +1189,7 @@ function renderChrome() {
   if (ORG.logo) { const img = h("img", { src: ORG.logo, alt: ORG.name }); img.onerror = () => { img.replaceWith(word); }; b.replaceChildren(img, ini, h("small", null, PRODUCT)); }
   else b.replaceChildren(word, ini, h("small", null, PRODUCT));
   document.getElementById("brandMini").textContent = ORG.name;
-  document.getElementById("meCard").replaceChildren(h("span", { class: "avatar" }, initials(ME.name)), h("div", null, h("b", null, ME.name), h("small", null, ROLES[ME.role])));
+  document.getElementById("meCard").replaceChildren(h("span", { class: "avatar" }, initials(ME.name)), h("div", null, h("b", null, ME.name)));
   document.getElementById("topAvatar").textContent = initials(ME.name);
   document.querySelectorAll("#tabs a").forEach(a => a.hidden = !can.view(a.dataset.view));
   const wl = document.querySelector('#tabs a[data-view="semaine"]'); wl.lastChild.textContent = can.manage() ? "Présences" : "Mes heures";
@@ -1878,16 +1937,15 @@ function vMyHours() {
   const goDate = v => { if (!v) return; const d = fromIso(v); S.myAnchor = mode === "mois" ? new Date(d.getFullYear(), d.getMonth(), 1) : weekStartOf(d); render(false); };
   const firstDate = mine.reduce((m, e) => e.date < m ? e.date : m, TODAY);
   const atStart = mode === "mois" ? iso(new Date(anc.getFullYear(), anc.getMonth(), 1)) <= firstDate.slice(0, 7) + "-01" : iso(weekStarts.at(-1)) <= firstDate;
-  const nav = h("section", { class: "panel hnav" },
-    h("div", { class: "chips", role: "group", "aria-label": "Période affichée" },
-      [["sem", "Semaine"], ["2sem", "2 semaines"], ["mois", "Mois"]].map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": String(mode === k), onclick: () => setMode(k) }, l))),
-    h("div", { class: "hnav-row" },
-      h("button", { class: "btn sm arrow", type: "button", "aria-label": "Période précédente", title: atStart ? "Aucune heure avant cette période" : "Période précédente", onclick: () => step(-1) }, "‹"),
-      h("b", { class: "hnav-lbl" }, label, isFuture ? h("span", { class: "pill off", style: "margin-left:8px;vertical-align:middle" }, "À venir") : null),
-      h("button", { class: "btn sm arrow", type: "button", "aria-label": "Période suivante", title: "Période suivante", onclick: () => step(1) }, "›")),
-    h("div", { class: "hnav-row" },
-      h("button", { class: "btn sm", type: "button", disabled: atNow, onclick: () => { S.myAnchor = mode === "mois" ? new Date(now.getFullYear(), now.getMonth(), 1) : cur; render(false); } }, "Aujourd'hui"),
-      h("label", { class: "hnav-go" }, "Aller au", h("input", { id: "my_go", "data-reset": "1", type: "date", value: "", ...pickDate(goDate) }))));
+  /* Heures lisibles pour tous : 8 h, 8 h 30 */
+  const hh = n => { const m = Math.round((n || 0) * 60); return Math.floor(m / 60) + " h" + (m % 60 ? " " + pad(m % 60) : ""); };
+  const wdFmt = new Intl.DateTimeFormat("fr-CA", { weekday: "long" });
+  const seg = h("div", { class: "mh-seg", role: "group", "aria-label": "Période affichée" },
+    [["sem", "Semaine"], ["2sem", "2 semaines"], ["mois", "Mois"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(mode === k), onclick: () => setMode(k) }, l)));
+  const period = h("div", { class: "mh-period" },
+    h("button", { class: "mh-arrow", type: "button", "aria-label": "Période précédente", title: atStart ? "Aucune heure avant cette période" : "Période précédente", onclick: () => step(-1) }, "‹"),
+    h("div", { class: "mh-plabel" }, h("b", null, label), isFuture ? h("span", { class: "mh-tag" }, "À venir") : !atNow ? h("button", { class: "mh-today", type: "button", onclick: () => { S.myAnchor = mode === "mois" ? new Date(now.getFullYear(), now.getMonth(), 1) : cur; render(false); } }, "Revenir à aujourd'hui") : null),
+    h("button", { class: "mh-arrow", type: "button", "aria-label": "Période suivante", title: "Période suivante", onclick: () => step(1) }, "›"));
   let grand = 0, otTot = 0, daysWorked = 0;
   const weeks = weekStarts.map(ws => {
     const days = [...Array(7)].map((_, i) => addDays(ws, i)).filter(inRange);
@@ -1901,41 +1959,48 @@ function vMyHours() {
       const first = Math.min(...timed.map(e => e.start), live ? live.start : Infinity), last = Math.max(...timed.map(e => e.end), -Infinity);
       const pauses = list.reduce((s, e) => s + (e.unpaidMin ?? e.breakMin ?? 0), 0);
       const notes = list.map(e => e.note).filter(Boolean);
-      const empty = !list.length && !live, future = key > TODAY;
-      return h("tr", { class: key === TODAY ? "today-row" : "", style: empty ? "color:var(--muted)" : "" },
-        h("td", null, h("b", { style: "white-space:nowrap;margin-right:6px;" + (empty ? "font-weight:500" : "") }, dDay.format(d).replace(/\.$/, "")),
-          key === TODAY ? h("span", { class: "pill act" }, "Aujourd'hui") : null,
-          timed.length > 1 ? h("div", { class: "note" }, timed.map(e => hm(e.start) + "–" + hm(e.end)).join(" · ")) : null,
-          list.length && !timed.length ? h("div", { class: "note" }, "Ajouté par le bureau") : null,
-          pauses ? h("div", { class: "note" }, "Non payé : " + pauses + " min") : null,
-          notes.length ? h("div", { class: "note", style: "color:var(--ink)" }, "Note : " + notes.join(" · ")) : null,
-          list.some(e => e.edits?.length) ? h("div", { class: "note", style: "color:var(--warn)" }, "Corrigé par le bureau") : null),
-        h("td", { class: "n" }, isFinite(first) ? hm(first) : h("span", { class: "zero" }, "—")),
-        h("td", { class: "n" }, live ? h("span", { class: "pill act" }, "En cours") : isFinite(last) ? hm(last) : h("span", { class: "zero" }, "—")),
-        h("td", { class: "n" }, tot ? h("b", null, nf.format(tot) + " h") : live ? h("span", { class: "note" }, "…") : h("span", { class: "zero" }, future ? "" : "0")));
+      const empty = !list.length && !live, future = key > TODAY, isToday = key === TODAY;
+      const wd = wdFmt.format(d).replace(/^./, c => c.toUpperCase());
+      const date = h("div", { class: "mh-date" }, h("span", null, wd.slice(0, 3)), h("b", null, d.getDate()));
+      if (empty) return h("li", { class: "mh-day off" + (isToday ? " today" : "") + (future ? " future" : "") }, date,
+        h("div", { class: "mh-mid" }, h("span", { class: "mh-wd" }, wd), h("span", { class: "mh-sub" }, isToday ? "Aujourd'hui · pas encore pointé" : future ? "À venir" : "Pas travaillé")),
+        h("span", { class: "mh-hrs zero" }, "—"));
+      const times = timed.length ? timed.map(e => hm(e.start) + " → " + hm(e.end)) : [];
+      if (live) times.push(hm(live.start) + " → maintenant");
+      const notesEl = [
+        pauses ? h("span", { class: "mh-chip" }, "Dîner non payé " + pauses + " min") : null,
+        list.length && !timed.length ? h("span", { class: "mh-chip" }, "Ajouté par le bureau") : null,
+        list.some(e => e.edits?.length) ? h("span", { class: "mh-chip warn" }, "Corrigé par le bureau") : null,
+        notes.length ? h("span", { class: "mh-note" }, "« " + notes.join(" · ") + " »") : null].filter(Boolean);
+      return h("li", { class: "mh-day" + (isToday ? " today" : "") + (live ? " is-live" : "") }, date,
+        h("div", { class: "mh-mid" },
+          h("span", { class: "mh-wd" }, wd, isToday ? h("span", { class: "mh-tag act" }, "Aujourd'hui") : null),
+          times.length ? h("span", { class: "mh-time" }, times.join("  ·  ")) : null,
+          notesEl.length ? h("div", { class: "mh-notes" }, notesEl) : null),
+        live && !tot ? h("span", { class: "mh-hrs mh-live" }, h("i", { class: "mh-dot" }), "En cours") : h("span", { class: "mh-hrs" }, hh(tot), live ? h("small", null, "+ en cours") : null));
     });
     grand += wTot;
     const ot = Math.max(0, fullWeek - OT); otTot += ot;
-    const back = Math.round((cur - ws) / 6048e5), title = back === 0 ? "Cette semaine" : back === 1 ? "Semaine dernière" : back === -1 ? "Semaine prochaine" : back < 0 ? "Semaine du " + dMonth.format(ws).replace(/ \d{4}$/, "") : "Semaine du " + dMonth.format(ws).replace(/ \d{4}$/, "");
-    if (!days.length) return null;
-    return h("section", { class: "panel" },
-      h("div", { class: "row", style: "margin-bottom:6px" },
-        h("h3", { style: "margin:0" }, title),
-        h("span", { class: "note" }, dMonth.format(days[0]).replace(/ \d{4}$/, "") + " au " + dMonth.format(days.at(-1)).replace(/ \d{4}$/, "")),
-        h("span", { class: "spacer" }), h("b", { class: "num", style: "font-family:var(--display);font-size:1.4rem" }, fmtH(wTot)),
-        ot ? h("span", { class: "pill bank", title: "Heures au-delà de " + nf.format(SET().otLimit) + " h, calculées sur la semaine complète" }, "+" + fmtHM(ot * bankRate()) + " en banque") : null),
-      h("div", { class: "tblwrap" }, h("table", { class: "myhours" },
-        h("thead", null, h("tr", null, h("th", null, "Jour"), h("th", { class: "n" }, "Entrée"), h("th", { class: "n" }, "Sortie"), h("th", { class: "n" }, "Total"))),
-        h("tbody", null, rows))));
+    const back = Math.round((cur - ws) / 6048e5), title = back === 0 ? "Cette semaine" : back === 1 ? "Semaine dernière" : back === -1 ? "Semaine prochaine" : "Semaine du " + dMonth.format(ws).replace(/ \d{4}$/, "");
+    if (!days.length || (mode === "mois" && iso(days[0]) > TODAY)) return null;
+    return h("section", { class: "mh-week" },
+      h("div", { class: "mh-whead" },
+        h("div", null, h("h3", null, title), h("span", { class: "mh-sub" }, dMonth.format(days[0]).replace(/ \d{4}$/, "") + " au " + dMonth.format(days.at(-1)).replace(/ \d{4}$/, ""))),
+        h("div", { class: "mh-wtot" }, h("b", null, hh(wTot)),
+          ot ? h("span", { class: "mh-tag bank", title: "Heures au-delà de " + nf.format(SET().otLimit) + " h dans la semaine" }, "+" + hh(ot * bankRate()) + " en banque") : null)),
+      h("ul", { class: "mh-days" }, rows));
   });
-  const tiles = h("div", { class: "tiles t3" },
-    h("div", { class: "tile" }, h("span", { class: "lbl" }, "Total"), h("b", { class: "num" }, fmtH(grand))),
-    h("div", { class: "tile" }, h("span", { class: "lbl" }, "Jours travaillés"), h("b", { class: "num" }, daysWorked)),
-    h("div", { class: "tile bank" }, h("span", { class: "lbl" }, "Ma banque d'heures"), h("b", { class: "num" }, fmtHM(bankBalance(me.id)))));
-  return [h("h2", null, "Mes heures"), nav, tiles,
+  const hero = h("section", { class: "mh-hero" },
+    seg, period,
+    h("div", { class: "mh-big" }, h("b", null, hh(grand)), h("span", null, "travaillées" + (a && atNow ? " (sans le quart en cours)" : ""))),
+    h("div", { class: "mh-stats" },
+      h("div", null, h("b", null, daysWorked), h("span", null, daysWorked > 1 ? "jours travaillés" : "jour travaillé")),
+      h("div", null, h("b", { class: "bank" }, hh(bankBalance(me.id))), h("span", null, "dans ma banque")),
+      otTot ? h("div", null, h("b", { class: "bank" }, "+" + hh(otTot * bankRate())), h("span", null, "mises en banque")) : null));
+  return [h("h2", null, "Mes heures"), hero,
     ...weeks.filter(Boolean),
-    grand === 0 && !a ? h("p", { class: "muted", style: "text-align:center" }, isFuture ? "Période à venir : les heures s'afficheront ici une fois travaillées." : "Aucune heure enregistrée pour cette période.") : null,
-    h("p", { class: "note" }, "Les pauses payées sont incluses dans le total ; le dîner non payé est retiré. Une erreur ? Avisez votre directeur des opérations, qui peut corriger l'entrée.")];
+    grand === 0 && !a ? h("p", { class: "mh-empty" }, isFuture ? "Période à venir : vos heures s'afficheront ici." : "Aucune heure pour cette période.") : null,
+    h("p", { class: "mh-help" }, "Le dîner non payé est déjà retiré du total. Une erreur dans vos heures ? Avisez votre responsable : il peut la corriger.")];
 }
 
 /* Présences (gestionnaires) : « Par période de paie » = un tableau par employé (style feuille de temps) ;
