@@ -401,7 +401,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 /* Puces, onglets, tableaux */
 .pill{padding:3px 10px;font-size:.76rem;font-weight:600;letter-spacing:.01em}
 .chip{padding:6px 14px;font-weight:600;transition:background .15s,color .15s}
-.chip:hover{color:var(--ink)}
+@media (hover:hover){.chip:not([aria-pressed="true"]):hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}}
+/* Choix actif (Semaine / Mois, filtres…) : couleur de l'entreprise, texte toujours lisible, même après un toucher */
+.chip[aria-pressed="true"],.chip[aria-pressed="true"]:hover,.chip[aria-pressed="true"]:active,.chip[aria-pressed="true"]:focus{background:var(--brand);border-color:var(--brand);color:var(--accent-ink,#fff)}
+.chip:active{transform:scale(.97)}
+.seg button[aria-pressed="true"]:hover,.seg button[aria-pressed="true"]:active{background:var(--ink);color:var(--bg)}
+/* Le fond de l'app va jusqu'en bas de l'écran (aucune bande blanche sous la page ni sous la barre de l'iPhone) */
+html{background:var(--bg);min-height:100%}
+body{min-height:100vh;min-height:100dvh}
 .seg{border-radius:12px}
 .seg button{border-radius:9px}
 th{font-size:.75rem;font-weight:600;color:var(--muted);padding:10px 12px}
@@ -2239,7 +2246,9 @@ function entryEditor(e) {
     h("label", { class: "f" }, h("span", null, "Total (h) ", h("span", { class: "hint" }, "calculé si entrée et sortie")), h("input", { name: "x_hours", id: "x_hours", type: "number", min: "0", step: String(step), value: e.hours })),
     projOn() ? h("label", { class: "f" }, "Chantier", h("select", { name: "x_proj", id: "x_proj", value: e.projectId || "" }, h("option", { value: "" }, "Sans chantier"), D.projects.map(p => h("option", { value: p.id }, (p.code ? p.code + " · " : "") + p.name)))) : null,
     h("label", { class: "f" }, "Note", h("input", { name: "x_note", id: "x_note", value: e.note || "" })),
-    h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer la correction"), h("button", { class: "btn", type: "button", onclick: () => { S.editEntry = null; render(false); } }, "Annuler")));
+    h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer la correction"), h("button", { class: "btn", type: "button", onclick: () => { S.editEntry = null; render(false); } }, "Annuler"),
+      h("span", { class: "spacer" }),
+      confirmBtn("x" + e.id, "Supprimer ces heures", () => { D.entries = D.entries.filter(x => x.id !== e.id); S.editEntry = null; save(); toast(fmtH(e.hours) + " supprimées pour " + empName(e.employeeId) + "."); render(false); })));
   const hist = e.edits?.length ? h("div", { class: "note", style: "display:grid;gap:2px;margin-top:6px" }, h("b", null, "Historique des corrections"),
     e.edits.map(x => { const u = A.users.find(v => v.id === x.by), b = x.before; return h("span", null, new Date(x.at).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) + " · " + (u?.name || "Administrateur") + (x.reason ? " · « " + x.reason + " »" : "") + " · avant : " + (b.start ? hm(b.start) + "–" + hm(b.end) + ", " : "") + nf.format(b.hours) + " h"); })) : null;
   return h("div", null, form, hist);
