@@ -304,6 +304,8 @@ table.ts-tbl tr.wk-sep td{background:var(--bg);font-weight:700;font-size:.82rem;
 .mh-stats>div{flex:1 1 0;min-width:96px;background:var(--bg);border-radius:14px;padding:10px 8px;display:grid;justify-items:center;text-align:center}
 .mh-stats b{font-family:var(--display);font-size:1.2rem}
 .mh-stats b.bank{color:var(--bank)}
+.mh-stats b.vac{color:#0e9f6e}
+.mh-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}
 .mh-stats span{color:var(--muted);font-size:.78rem}
 .mh-week{display:grid;gap:8px}
 .mh-whead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:4px 4px 0}
@@ -624,7 +626,24 @@ main{max-width:1240px;padding:24px clamp(16px,3vw,36px) 64px;gap:20px}
   .acct{grid-template-columns:1fr}
   dialog.mail{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
   th,td{padding:10px 8px}
+  /* Portail employé : pas de menu latéral. Barre d'onglets fixe en bas, comme une vraie app. */
+  body.role-employe .menubtn,body.role-employe .side,body.role-employe .scrim{display:none!important}
+  body.role-employe .bottomnav{display:grid!important;left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--line);
+    background:color-mix(in srgb,var(--panel) 94%,transparent);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(0,0,0,.06);gap:0}
+  body.role-employe .bottomnav a{color:var(--muted);opacity:1;font-size:.68rem;min-height:52px;border-radius:12px;-webkit-tap-highlight-color:transparent}
+  body.role-employe .bottomnav a[aria-current="page"]{color:var(--accent-text);background:none}
+  body.role-employe .bottomnav a[aria-current="page"] svg{background:color-mix(in srgb,var(--brand) 18%,transparent);border-radius:99px;padding:3px 14px;width:52px;height:30px;box-sizing:border-box}
+  body.role-employe .bottomnav svg{width:52px;height:30px;padding:3px 14px;box-sizing:border-box}
+  body.role-employe main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body.role-employe .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body.role-employe .topbar{padding-left:16px}
+  /* En haut : le nom de l'entreprise (le titre de la page est déjà dans la page) */
+  body.role-employe .crumb{display:none}
+  body.role-employe .topbar .brand-mini{display:inline!important;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--ink);text-transform:none;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 }
+.emp-logout{width:100%;justify-content:center;color:var(--danger,#c0392b)}
+/* Jamais de défilement de côté (gauche / droite) dans la page */
+html,body{overflow-x:clip;max-width:100%}
 
 /* iPhone / iPad (Safari) : les champs date et heure débordent ou s'écrasent quand ils sont vides */
 @supports (-webkit-touch-callout: none){
@@ -1029,7 +1048,7 @@ const projOn = () => !OFF_VIEWS.includes("chantiers"); /* chantiers masqués : p
 const PLANS_ON = false;
 const ROLE_DESC = PLANS_ON
   ? { admin: "Accès complet : paie, utilisateurs, abonnement et paramètres.", contremaitre: "Gère les heures, les chantiers et les employés, et approuve les semaines. Pas d'accès à l'abonnement ni aux utilisateurs.", employe: "Saisit ses propres heures seulement." }
-  : { admin: "Accès complet : paie, utilisateurs et paramètres.", contremaitre: "Gère les heures, les chantiers et les employés, et approuve les semaines. Pas d'accès aux utilisateurs ni aux paramètres.", employe: "Saisit ses propres heures seulement." };
+  : { admin: "Accès complet : paie, utilisateurs et paramètres.", contremaitre: "Tout, sauf : paramètres de l'entreprise et de travail, approbation des factures, rôles et accès des utilisateurs.", employe: "Saisit ses propres heures seulement." };
 const PLANS = {
   essai: { name: "Essai gratuit", price: 0, per: "14 jours", max: 10, feats: ["Toutes les fonctions", "Jusqu'à 10 employés", "Aucune carte requise"] },
   demarrage: { name: "Démarrage", price: 49, per: "/ mois", max: 10, feats: ["Jusqu'à 10 employés", "Feuilles de temps et chantiers", "Exports CSV de paie"] },
@@ -1668,7 +1687,7 @@ function vReceipts() {
 
   const months = {}; list.forEach(r => (months[r.date.slice(0, 7)] ||= []).push(r));
   const row = r => {
-    const own = r.employeeId === ME.employeeId, canDel = can.admin() || (own && r.status === "soumise");
+    const own = r.employeeId === ME.employeeId, canDel = can.admin() || ((can.manage() || own) && r.status === "soumise");
     return h("div", { class: "rc st-" + r.status },
       r.thumb ? h("button", { class: "th", type: "button", "aria-label": "Voir la facture", style: "background-image:url(" + r.thumb + ")", onclick: () => openReceipt(r) })
         : h("button", { class: "th ftype pdf", type: "button", "aria-label": "Ouvrir le PDF", onclick: () => openReceipt(r) }, "PDF"),
@@ -1679,7 +1698,7 @@ function vReceipts() {
         h("span", { class: "pill " + (r.status === "traitee" ? "grn" : "yel") }, R_ST[r.status])),
       h("div", { class: "acts" },
         h("button", { class: "btn sm", type: "button", onclick: () => openReceipt(r) }, "Voir"),
-        mgr ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { r.status = r.status === "traitee" ? "soumise" : "traitee"; save(); render(); } }, r.status === "traitee" ? "Retirer l'approbation" : "Approuver") : null,
+        can.admin() ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { r.status = r.status === "traitee" ? "soumise" : "traitee"; save(); render(); } }, r.status === "traitee" ? "Retirer l'approbation" : "Approuver") : null,
         canDel ? h("button", { class: "btn sm ghost danger", type: "button", onclick: () => askDeleteReceipt(r) }, "Supprimer") : r.status === "traitee" ? h("span", { class: "note", style: "align-self:center" }, "Approuvée : ne peut plus être supprimée") : null));
   };
   const groups = Object.keys(months).sort().reverse().map(m => {
@@ -1907,7 +1926,8 @@ function vMyHours() {
   const a = D.active[me.id], OT = SET().otLimit, cur = weekStartOf(new Date());
   const mine = D.entries.filter(e => e.employeeId === me.id);
   /* Navigation dans le temps : semaine, 2 semaines ou mois */
-  S.myMode ||= "2sem";
+  S.myMode ||= payWeeks() === 2 ? "2sem" : "sem";
+  if (S.myMode === "2sem" && payWeeks() === 1) { S.myMode = "sem"; S.myAnchor = null; }
   if (!S.myAnchor) S.myAnchor = S.myMode === "mois" ? new Date(new Date().getFullYear(), new Date().getMonth(), 1) : cur;
   const mode = S.myMode, anc = S.myAnchor, now = new Date();
   let weekStarts, inRange = () => true, label, atNow;
@@ -1917,12 +1937,14 @@ function vMyHours() {
     inRange = d => d.getMonth() === m;
     label = monthFmt.format(first).replace(/^./, c => c.toUpperCase()); atNow = y === now.getFullYear() && m === now.getMonth();
   } else {
-    weekStarts = mode === "sem" ? [anc] : [anc, addDays(anc, -7)];
-    const from = weekStarts.at(-1), to = addDays(anc, 6);
+    /* « Période de paie » : suit les vraies périodes de paie de l'entreprise (Paramètres) */
+    const ps = mode === "sem" ? anc : curPayStart(anc);
+    weekStarts = mode === "sem" ? [anc] : [addDays(ps, 7), ps];
+    const from = weekStarts.at(-1), to = addDays(weekStarts[0], 6);
     label = dMonth.format(from).replace(/ \d{4}$/, "") + " au " + dMonth.format(to);
-    atNow = iso(anc) === iso(cur);
+    atNow = mode === "sem" ? iso(anc) === iso(cur) : iso(ps) === iso(curPayStart());
   }
-  const isFuture = mode === "mois" ? anc > now : anc > cur && (mode === "sem" || addDays(anc, -7) > cur);
+  const isFuture = mode === "mois" ? anc > now : weekStarts.at(-1) > cur;
   const step = dir => {
     if (mode === "mois") S.myAnchor = new Date(anc.getFullYear(), anc.getMonth() + dir, 1);
     else S.myAnchor = addDays(anc, dir * (mode === "sem" ? 7 : 14));
@@ -1941,7 +1963,8 @@ function vMyHours() {
   const hh = n => { const m = Math.round((n || 0) * 60); return Math.floor(m / 60) + " h" + (m % 60 ? " " + pad(m % 60) : ""); };
   const wdFmt = new Intl.DateTimeFormat("fr-CA", { weekday: "long" });
   const seg = h("div", { class: "mh-seg", role: "group", "aria-label": "Période affichée" },
-    [["sem", "Semaine"], ["2sem", "2 semaines"], ["mois", "Mois"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(mode === k), onclick: () => setMode(k) }, l)));
+    [["sem", "Semaine"], payWeeks() === 2 ? ["2sem", "Ma paie"] : null, ["mois", "Mois"]].filter(Boolean).map(([k, l]) => h("button", { type: "button", "aria-pressed": String(mode === k), onclick: () => setMode(k) }, l)));
+  seg.style.gridTemplateColumns = "repeat(" + seg.children.length + ",1fr)";
   const period = h("div", { class: "mh-period" },
     h("button", { class: "mh-arrow", type: "button", "aria-label": "Période précédente", title: atStart ? "Aucune heure avant cette période" : "Période précédente", onclick: () => step(-1) }, "‹"),
     h("div", { class: "mh-plabel" }, h("b", null, label), isFuture ? h("span", { class: "mh-tag" }, "À venir") : !atNow ? h("button", { class: "mh-today", type: "button", onclick: () => { S.myAnchor = mode === "mois" ? new Date(now.getFullYear(), now.getMonth(), 1) : cur; render(false); } }, "Revenir à aujourd'hui") : null),
@@ -1996,6 +2019,7 @@ function vMyHours() {
     h("div", { class: "mh-stats" },
       h("div", null, h("b", null, daysWorked), h("span", null, daysWorked > 1 ? "jours travaillés" : "jour travaillé")),
       h("div", null, h("b", { class: "bank" }, hh(bankBalance(me.id))), h("span", null, "dans ma banque")),
+      me.rate ? h("div", null, h("b", { class: "vac" }, hh(Math.max(0, vacBalance(me.id)) / me.rate)), h("span", null, "de vacances")) : null,
       otTot ? h("div", null, h("b", { class: "bank" }, "+" + hh(otTot * bankRate())), h("span", null, "mises en banque")) : null));
   return [h("h2", null, "Mes heures"), hero,
     ...weeks.filter(Boolean),
@@ -2024,7 +2048,7 @@ function leaveHours(eid, from, to) {
     .reduce((s, l) => s + (l.hours || 8) * workDays(l.from > from ? l.from : from, l.to < to ? l.to : to), 0);
 }
 function vPayPeriod() {
-  const [fromD, toD] = payRange(), from = iso(fromD), to = iso(toD), admin = can.admin();
+  const [fromD, toD] = payRange(), from = iso(fromD), to = iso(toD), admin = can.manage();
   S.presQ ??= ""; S.presF ||= {};
   const inRange = D.entries.filter(x => x.date >= from && x.date <= to);
   const rows = D.employees.filter(e => e.active !== false || inRange.some(x => x.employeeId === e.id))
@@ -2209,7 +2233,7 @@ function cellCalc(f, day, step) {
 }
 function paintCell() {
   const d = CELL.dlg; if (!d) return;
-  const { eid, day } = CELL, admin = can.admin(), step = SET().step;
+  const { eid, day } = CELL, admin = can.manage(), step = SET().step;
   const list = D.entries.filter(e => e.employeeId === eid && e.date === day).sort((a, b) => (a.start || a.createdAt) - (b.start || b.createdAt));
   const tot = list.reduce((s, e) => s + e.hours, 0);
   const move = n => { CELL.day = iso(addDays(parse(CELL.day), n)); S.editEntry = null; S.confirmDel = null; paintCell(); };
@@ -2260,7 +2284,7 @@ function weekDetail(wk) {
   const title = h("div", { class: "row" }, h("h3", { style: "margin:0" }, S.filterEmp ? "Détail · " + empName(S.filterEmp) : can.manage() ? "Détail des entrées" : "Mes entrées"),
     S.filterEmp ? h("button", { class: "btn sm", onclick: () => { S.filterEmp = null; render(); } }, "Voir tout le monde") : null);
   if (!list.length) return h("section", { class: "panel" }, title, h("p", { class: "muted" }, "Aucune heure saisie pour cette semaine."));
-  const admin = can.admin(), cols = 7;
+  const admin = can.manage(), cols = 7;
   return h("section", { class: "panel" }, title, h("div", { class: "tblwrap" }, h("table", null,
     h("thead", null, h("tr", null, h("th", null, "Jour"), h("th", null, "Employé"), h("th", null, "Entrée – sortie"), h("th", null, projOn() ? "Chantier / note" : "Note"), h("th", { class: "n" }, "Heures"), h("th", null, "Statut"), h("th", null, ""))),
     h("tbody", null, list.flatMap(e => {
@@ -2397,9 +2421,11 @@ const sinValid = s => { let sum = 0; for (let i = 0; i < 9; i++) { let d = Numbe
 
 /* ---------- Vue : Employés ---------- */
 function vEmployees() {
-  const ed = S.editEmp ? emp(S.editEmp) : null, showPay = can.admin();
+  const ed = S.editEmp ? emp(S.editEmp) : null, showPay = can.manage(), showSin = can.admin();
   const linked = id => A.users.find(u => u.orgId === ORG.id && u.employeeId === id);
   const canInvite = can.admin() && !(ed && linked(ed.id));
+  /* Directeur opérations : peut supprimer un employé sans accès à l'app (les accès restent à l'administrateur) */
+  const canDelEmp = e => can.admin() || (can.manage() && !linked(e.id));
   const invite = async (e, role = "employe") => {
     if (!validEmail(e.email || "")) return toast("Ajoutez un courriel valide à la fiche de " + e.name + ".");
     if (A.users.some(u => u.email === e.email)) return toast("Ce courriel a déjà un compte.");
@@ -2410,8 +2436,8 @@ function vEmployees() {
     ev.preventDefault(); const f = ev.target;
     const data = { name: f.m_name.value.trim(), trade: f.m_trade.value.trim(), phone: f.m_phone.value.trim(), email: f.m_email.value.trim().toLowerCase(), active: f.m_active.checked };
     if (showPay) data.rate = Number(String(f.m_rate.value).replace(",", ".")) || 0;
-    data.address = f.m_addr.value.trim();
-    if (showPay) {
+    if (showSin) data.address = f.m_addr.value.trim();
+    if (showSin) {
       const sin = f.m_sin.value.replace(/\D/g, "");
       if (sin && sin.length !== 9) return toast("Le numéro d'assurance sociale doit avoir 9 chiffres.");
       if (sin && !sinValid(sin)) return toast("Ce numéro d'assurance sociale n'est pas valide. Vérifiez les chiffres.");
@@ -2435,19 +2461,19 @@ function vEmployees() {
     h("datalist", { id: "trades" }, TRADES.map(t => h("option", { value: t }))),
     h("label", { class: "f" }, "Téléphone", h("input", { id: "m_phone", name: "m_phone", type: "tel", value: ed?.phone ?? "" })),
     h("label", { class: "f" }, "Courriel", h("input", { id: "m_email", name: "m_email", type: "email", autocomplete: "off", placeholder: "nom@exemple.com", value: ed?.email ?? "" })),
-    h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse civique", h("input", { id: "m_addr", name: "m_addr", autocomplete: "off", placeholder: "123, rue Principale, Québec (Québec) G1A 1A1", value: ed?.address ?? "" })),
-    showPay ? h("label", { class: "f" }, h("span", null, "Numéro d'assurance sociale ", h("span", { class: "hint" }, "(visible par l'administrateur)")), h("input", { id: "m_sin", name: "m_sin", inputmode: "numeric", autocomplete: "off", placeholder: "123 456 789", value: ed?.sin ? fmtSin(ed.sin) : "" })) : null,
+    showSin ? h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse civique", h("input", { id: "m_addr", name: "m_addr", autocomplete: "off", placeholder: "123, rue Principale, Québec (Québec) G1A 1A1", value: ed?.address ?? "" })) : null,
+    showSin ? h("label", { class: "f" }, h("span", null, "Numéro d'assurance sociale ", h("span", { class: "hint" }, "(visible par l'administrateur)")), h("input", { id: "m_sin", name: "m_sin", inputmode: "numeric", autocomplete: "off", placeholder: "123 456 789", value: ed?.sin ? fmtSin(ed.sin) : "" })) : null,
     showPay ? h("label", { class: "f" }, "Taux horaire ($)", h("input", { id: "m_rate", name: "m_rate", type: "number", min: "0", step: "0.01", value: ed?.rate || "" })) : null,
     (() => { const lu = ed ? linked(ed.id) : null, self = lu && lu.id === ME.id;
       return can.admin() ? h("label", { class: "f" }, h("span", null, "Rôle dans l'app ", h("span", { class: "hint" }, self ? "(votre propre compte)" : "")),
         h("select", { id: "m_role", name: "m_role", value: lu?.role || "employe", disabled: self },
-          [["employe", "Employé : pointe ses heures, voit son portail"], ["contremaitre", "Directeur opérations : approuve les heures de l'équipe"], ["admin", "Administrateur : accès complet (paie, réglages)"]].map(([k, l]) => h("option", { value: k }, l)))) : null; })(),
+          [["employe", "Employé : pointe ses heures, voit son portail"], ["contremaitre", "Directeur opérations : tout, sauf paramètres, factures à approuver et accès"], ["admin", "Administrateur : accès complet (paie, réglages)"]].map(([k, l]) => h("option", { value: k }, l)))) : null; })(),
     h("label", { class: "chk" }, h("input", { id: "m_active", name: "m_active", type: "checkbox", checked: ed ? ed.active !== false : true }), "Actif"),
     canInvite ? h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_invite", name: "m_invite", type: "checkbox", checked: true }), "Créer son accès à l'app et lui envoyer l'invitation par courriel") : null,
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter l'employé"),
       ed ? h("button", { class: "btn", type: "button", onclick: () => { S.editEmp = null; render(false); } }, "Annuler") : null,
-      ed && can.admin() ? h("span", { class: "spacer" }) : null,
-      ed && can.admin() ? h("button", { class: "btn sm ghost danger", type: "button", onclick: () => askDeleteEmp(ed) }, "Supprimer l'employé") : null));
+      ed && canDelEmp(ed) ? h("span", { class: "spacer" }) : null,
+      ed && canDelEmp(ed) ? h("button", { class: "btn sm ghost danger", type: "button", onclick: () => askDeleteEmp(ed) }, "Supprimer l'employé") : null));
   S.empQ ??= "";
   const q = S.empQ.trim().toLowerCase();
   const list = [...D.employees].filter(e => !q || (e.name + " " + (e.trade || "")).toLowerCase().includes(q))
@@ -2610,7 +2636,7 @@ function vacPanel(e) {
     !e.rate ? h("p", { class: "note", style: "margin:6px 0 0" }, "Ajoutez un taux horaire dans la fiche pour calculer les vacances.") : null);
 }
 function vTimesheet(e, access) {
-  const admin = can.admin(), showPay = admin, [from, to] = payRange(), p = payCalc(e, from);
+  const admin = can.manage(), showPay = admin, [from, to] = payRange(), p = payCalc(e, from);
   const others = [...D.employees].filter(x => x.active !== false || x.id === e.id).sort((a, b) => a.name.localeCompare(b.name)), idx = others.findIndex(x => x.id === e.id);
   const goEmp = d => { const n = others[(idx + d + others.length) % others.length]; S.editEntry = null; location.hash = "#employes/" + n.id; };
   const u = A.users.find(x => x.orgId === ORG.id && x.employeeId === e.id), live = D.active[e.id];
@@ -2626,8 +2652,8 @@ function vTimesheet(e, access) {
       live ? h("span", { class: "pill grn", style: "margin-top:6px" }, "Au travail depuis " + hm(live.start)) : e.active === false ? h("span", { class: "pill off", style: "margin-top:6px" }, "Inactif") : null)),
     h("div", { class: "ts-info" },
       kv("Téléphone", e.phone || "—"), kv("Courriel", e.email || "—"),
-      kv("Adresse", e.address || "—"),
-      showPay ? h("div", { class: "kv" }, h("span", null, "NAS"), e.sin
+      can.admin() ? kv("Adresse", e.address || "—") : null,
+      can.admin() ? h("div", { class: "kv" }, h("span", null, "NAS"), e.sin
         ? h("b", { style: "display:inline-flex;gap:8px;align-items:center" }, S.showSin === e.id ? fmtSin(e.sin) : "••• ••• " + e.sin.slice(-3),
             h("button", { class: "linkbtn", type: "button", style: "font-size:.78rem", onclick: () => { S.showSin = S.showSin === e.id ? null : e.id; render(false); } }, S.showSin === e.id ? "Cacher" : "Afficher"))
         : h("b", null, "—")) : null,
@@ -2765,7 +2791,7 @@ function csvCell(v) { const s = typeof v === "number" ? String(Math.round(v * 10
 function downloadBlob(name, blob) { const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Fichier téléchargé : " + name); }
 function downloadCsv(name, rows) { downloadBlob(name, new Blob(["﻿" + rows.map(r => r.map(csvCell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" })); }
 function vReports() {
-  const R = computeReport(), r = S.rep, showPay = can.admin();
+  const R = computeReport(), r = S.rep, showPay = can.manage();
   const ctrl = h("section", { class: "panel" }, h("form", { class: "grid", onsubmit: ev => ev.preventDefault() },
     h("label", { class: "f" }, "Période", h("select", { id: "r_period", value: r.period, onchange: ev => {
       r.period = ev.target.value;
@@ -2862,7 +2888,9 @@ function vAccount() {
   const nav = h("nav", { class: "subnav", "aria-label": "Sections du compte" }, tabs.map(([k, l]) => h("button", { type: "button", "aria-current": String(S.acct === k), onclick: () => { S.acct = k; S.confirmDel = null; S.newSecret = null; render(false); } }, icon(k), l)));
   const body = { profil: aProfile, securite: aSecurity, entreprise: aCompany, parametres: aSettings, utilisateurs: aUsers, courriels: aOutbox, abonnement: aBilling }[S.acct]();
   return [h("div", { class: "row" }, h("h2", null, "Mon compte"), h("span", { class: "spacer" }), h("span", { class: "muted" }, ORG.name + " · " + ROLES[ME.role])),
-    h("div", { class: "acct" }, nav, h("div", { class: "acct-body" }, body))];
+    h("div", { class: "acct" }, nav, h("div", { class: "acct-body" }, body)),
+    /* Portail employé (pas de menu latéral) : déconnexion toujours visible ici */
+    ME.role === "employe" ? h("button", { class: "btn emp-logout", type: "button", onclick: () => { logout(); toast("Vous êtes déconnecté."); } }, "Se déconnecter") : null];
 }
 function section(title, desc, ...kids) { return h("section", { class: "panel" }, h("h3", null, title), desc ? h("p", { class: "sect-desc" }, desc) : null, kids); }
 
@@ -3197,8 +3225,12 @@ function flat() {
   const m = new Map(), admin = ME?.role === "admin";
   for (const c of ARRS) for (const x of D[c] || []) if (x && x.id != null) {
     let data = x;
-    // Le NAS est rangé à part (zone « sin »), lisible par l'administrateur seulement
-    if (c === "employees" && "sin" in x) { const { sin, ...rest } = x; data = rest; if (admin && sin) m.set("sin|" + x.id, { coll: "sin", id: String(x.id), employee_id: String(x.id), data: { sin } }); }
+    // NAS et adresse civique : rangés à part (zone « sin »), lisibles par l'administrateur seulement.
+    // (Lancer supabase-adresse.sql avant de mettre cette version en ligne.)
+    if (c === "employees" && ("sin" in x || "address" in x)) {
+      const { sin, address, ...rest } = x; data = rest;
+      if (admin && (sin || address)) m.set("sin|" + x.id, { coll: "sin", id: String(x.id), employee_id: String(x.id), data: { ...(sin ? { sin } : {}), ...(address ? { address } : {}) } });
+    }
     m.set(c + "|" + x.id, { coll: c, id: String(x.id), employee_id: c === "employees" ? String(x.id) : (x.employeeId ?? null), data });
   }
   for (const [k, c] of Object.entries(MAPS)) for (const [eid, v] of Object.entries(D[k] || {})) if (v != null) m.set(c + "|" + eid, { coll: c, id: eid, employee_id: eid, data: v });
@@ -3213,11 +3245,11 @@ async function loadAll() {
   }
   const nd = Object.assign(blankData(), { active: {}, bank: {}, vacPaid: {} }), snap = new Map(), sins = {};
   for (const r of rows) {
-    if (r.coll === "sin") sins[r.id] = r.data?.sin || "";
+    if (r.coll === "sin") sins[r.id] = r.data || {};
     else if (ARRS.includes(r.coll)) nd[r.coll].push(r.data); else if (REV[r.coll]) nd[REV[r.coll]][r.id] = r.data;
     snap.set(r.coll + "|" + r.id, JSON.stringify(r.data));
   }
-  for (const e of nd.employees) if (sins[e.id]) e.sin = sins[e.id];
+  for (const e of nd.employees) { const p = sins[e.id]; if (p?.sin) e.sin = p.sin; if (p?.address) e.address = p.address; }
   D = nd; SNAP = snap;
 }
 const isDenied = e => e && (e.code === "42501" || /row-level security|permission|interdit|réservé/i.test(e.message || ""));
