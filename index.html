@@ -782,7 +782,7 @@ function toast(msg) { document.querySelector(".toast")?.remove(); const t = h("d
 const ACTIVITIES = ["Coffrage", "Charpente", "Gypse", "Finition", "Démolition", "Excavation", "Électricité", "Plomberie", "Toiture", "Transport / livraison", "Nettoyage", "Réunion / administration"];
 const STATUSES = { soumission: ["Soumission", "off"], actif: ["Actif", "act"], pause: ["En pause", "warn"], termine: ["Terminé", "ok"] };
 const TRADES = ["Charpentier-menuisier", "Manœuvre", "Électricien", "Plombier", "Opérateur", "Contremaître", "Peintre", "Couvreur", "Applicateur", "Apprenti"];
-const ROLES = { admin: "Administrateur", contremaitre: "Contremaître", employe: "Employé" };
+const ROLES = { admin: "Administrateur", contremaitre: "Directeur opérations", employe: "Employé" };
 /* Sections masquées pour l'instant (les données restent). Retirer du tableau pour réactiver. */
 const OFF_VIEWS = ["chantiers"];
 const projOn = () => !OFF_VIEWS.includes("chantiers"); /* chantiers masqués : pas de champ « Chantier » dans Semaine */
@@ -790,7 +790,7 @@ const ROLE_DESC = { admin: "Accès complet : paie, utilisateurs, abonnement et p
 const PLANS = {
   essai: { name: "Essai gratuit", price: 0, per: "14 jours", max: 10, feats: ["Toutes les fonctions", "Jusqu'à 10 employés", "Aucune carte requise"] },
   demarrage: { name: "Démarrage", price: 49, per: "/ mois", max: 10, feats: ["Jusqu'à 10 employés", "Feuilles de temps et chantiers", "Exports CSV de paie"] },
-  pro: { name: "Pro", price: 99, per: "/ mois", max: 50, feats: ["Jusqu'à 50 employés", "Rôles contremaître et employé", "Rapports de coûts par chantier", "Soutien prioritaire"] },
+  pro: { name: "Pro", price: 99, per: "/ mois", max: 50, feats: ["Jusqu'à 50 employés", "Rôles directeur opérations et employé", "Rapports de coûts par chantier", "Soutien prioritaire"] },
   entreprise: { name: "Entreprise", price: null, per: "sur mesure", max: Infinity, feats: ["Employés illimités", "Plusieurs succursales", "Intégration paie (Employeur D, Nethris…)", "Accompagnement dédié"] },
 };
 const BRAND_PRESETS = ["#77bd23", "#0073ce", "#e8590c", "#c0261b", "#7a3fd1", "#0f8a7e", "#d9a400", "#231f20"];
@@ -1673,7 +1673,7 @@ function vMyHours() {
   return [h("h2", null, "Mes heures"), nav, tiles,
     ...weeks.filter(Boolean),
     grand === 0 && !a ? h("p", { class: "muted", style: "text-align:center" }, isFuture ? "Période à venir : les heures s'afficheront ici une fois travaillées." : "Aucune heure enregistrée pour cette période.") : null,
-    h("p", { class: "note" }, "Les pauses payées sont incluses dans le total ; le dîner non payé est retiré. Une erreur ? Avisez votre contremaître, qui peut corriger l'entrée.")];
+    h("p", { class: "note" }, "Les pauses payées sont incluses dans le total ; le dîner non payé est retiré. Une erreur ? Avisez votre directeur des opérations, qui peut corriger l'entrée.")];
 }
 
 /* Semaine (gestionnaires) : une seule grille. Filtre par employé ; clic sur une case = ajouter / modifier les heures du jour */
@@ -1960,21 +1960,32 @@ function askDeleteEmp(e) {
   document.body.append(d); d.showModal(); inp.focus();
 }
 
+/* Numéro d'assurance sociale : 9 chiffres, validé avec la clé de contrôle (algorithme de Luhn) */
+const fmtSin = s => String(s || "").replace(/\D/g, "").replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
+const sinValid = s => { let sum = 0; for (let i = 0; i < 9; i++) { let d = Number(s[i]) * (i % 2 ? 2 : 1); sum += d > 9 ? d - 9 : d; } return sum % 10 === 0; };
+
 /* ---------- Vue : Employés ---------- */
 function vEmployees() {
   const ed = S.editEmp ? emp(S.editEmp) : null, showPay = can.admin();
   const linked = id => A.users.find(u => u.orgId === ORG.id && u.employeeId === id);
   const canInvite = can.admin() && !(ed && linked(ed.id));
-  const invite = async e => {
+  const invite = async (e, role = "employe") => {
     if (!validEmail(e.email || "")) return toast("Ajoutez un courriel valide à la fiche de " + e.name + ".");
     if (A.users.some(u => u.email === e.email)) return toast("Ce courriel a déjà un compte.");
-    const done = await giveAccess({ id: uid(), orgId: ORG.id, email: e.email, name: e.name, phone: e.phone || "", role: "employe", employeeId: e.id, mustChange: true, createdAt: Date.now() }, "invite");
+    const done = await giveAccess({ id: uid(), orgId: ORG.id, email: e.email, name: e.name, phone: e.phone || "", role: ROLES[role] ? role : "employe", employeeId: e.id, mustChange: true, createdAt: Date.now() }, "invite");
     if (!done) toast("Accès créé pour " + e.email + "."); render(false);
   };
   const form = h("form", { class: "grid", onsubmit: async ev => {
     ev.preventDefault(); const f = ev.target;
     const data = { name: f.m_name.value.trim(), trade: f.m_trade.value.trim(), phone: f.m_phone.value.trim(), email: f.m_email.value.trim().toLowerCase(), active: f.m_active.checked };
     if (showPay) data.rate = Number(String(f.m_rate.value).replace(",", ".")) || 0;
+    data.address = f.m_addr.value.trim();
+    if (showPay) {
+      const sin = f.m_sin.value.replace(/\D/g, "");
+      if (sin && sin.length !== 9) return toast("Le numéro d'assurance sociale doit avoir 9 chiffres.");
+      if (sin && !sinValid(sin)) return toast("Ce numéro d'assurance sociale n'est pas valide. Vérifiez les chiffres.");
+      data.sin = sin;
+    }
     if (!data.name) return toast("Le nom est requis.");
     if (data.email && !validEmail(data.email)) return toast("Ce courriel n'est pas valide.");
     const sendInv = canInvite && f.m_invite?.checked && data.email && data.active;
@@ -1983,16 +1994,25 @@ function vEmployees() {
     if (data.active && activeCount >= max) return toast("Votre forfait permet " + max + " employés actifs. Passez au forfait supérieur dans Mon compte › Abonnement.");
     let rec = ed; if (ed) Object.assign(ed, data); else D.employees.push(rec = { id: uid(), rate: 0, ...data, createdAt: Date.now() });
     save(); S.editEmp = null; S.empForm = false; f.querySelectorAll("input").forEach(i => i.dataset.reset = "1");
-    if (sendInv) await invite(rec); else { toast(ed ? "Employé mis à jour." : "Employé ajouté."); render(false); }
+    /* Rôle dans l'app : à l'invitation, ou changement pour un compte déjà lié (pas le sien) */
+    const role = f.m_role?.value || "employe", lu = ed ? linked(ed.id) : null;
+    if (lu && lu.id !== ME.id && lu.role !== role && can.admin()) { lu.role = role; saveAccounts(); }
+    if (sendInv) await invite(rec, role); else { toast(ed ? "Employé mis à jour." : "Employé ajouté."); render(false); }
   } },
     h("label", { class: "f" }, "Nom complet", h("input", { id: "m_name", name: "m_name", required: true, value: ed?.name ?? "" })),
     h("label", { class: "f" }, "Métier", h("input", { id: "m_trade", name: "m_trade", list: "trades", value: ed?.trade ?? "" })),
     h("datalist", { id: "trades" }, TRADES.map(t => h("option", { value: t }))),
     h("label", { class: "f" }, "Téléphone", h("input", { id: "m_phone", name: "m_phone", type: "tel", value: ed?.phone ?? "" })),
     h("label", { class: "f" }, "Courriel", h("input", { id: "m_email", name: "m_email", type: "email", autocomplete: "off", placeholder: "nom@exemple.com", value: ed?.email ?? "" })),
+    h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse civique", h("input", { id: "m_addr", name: "m_addr", autocomplete: "off", placeholder: "123, rue Principale, Québec (Québec) G1A 1A1", value: ed?.address ?? "" })),
+    showPay ? h("label", { class: "f" }, h("span", null, "Numéro d'assurance sociale ", h("span", { class: "hint" }, "(visible par l'administrateur)")), h("input", { id: "m_sin", name: "m_sin", inputmode: "numeric", autocomplete: "off", placeholder: "123 456 789", value: ed?.sin ? fmtSin(ed.sin) : "" })) : null,
     showPay ? h("label", { class: "f" }, "Taux horaire ($)", h("input", { id: "m_rate", name: "m_rate", type: "number", min: "0", step: "0.01", value: ed?.rate || "" })) : null,
+    (() => { const lu = ed ? linked(ed.id) : null, self = lu && lu.id === ME.id;
+      return can.admin() ? h("label", { class: "f" }, h("span", null, "Rôle dans l'app ", h("span", { class: "hint" }, self ? "(votre propre compte)" : "")),
+        h("select", { id: "m_role", name: "m_role", value: lu?.role || "employe", disabled: self },
+          [["employe", "Employé : pointe ses heures, voit son portail"], ["contremaitre", "Directeur opérations : approuve les heures de l'équipe"], ["admin", "Administrateur : accès complet (paie, réglages)"]].map(([k, l]) => h("option", { value: k }, l)))) : null; })(),
     h("label", { class: "chk" }, h("input", { id: "m_active", name: "m_active", type: "checkbox", checked: ed ? ed.active !== false : true }), "Actif"),
-    canInvite ? h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_invite", name: "m_invite", type: "checkbox", checked: true }), "Créer son accès employé et lui envoyer ses infos de connexion par courriel") : null,
+    canInvite ? h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_invite", name: "m_invite", type: "checkbox", checked: true }), "Créer son accès à l'app et lui envoyer l'invitation par courriel") : null,
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter l'employé"),
       ed ? h("button", { class: "btn", type: "button", onclick: () => { S.editEmp = null; render(false); } }, "Annuler") : null,
       ed && can.admin() ? h("span", { class: "spacer" }) : null,
@@ -2164,6 +2184,11 @@ function vTimesheet(e, access) {
       live ? h("span", { class: "pill grn", style: "margin-top:6px" }, "Au travail depuis " + hm(live.start)) : e.active === false ? h("span", { class: "pill off", style: "margin-top:6px" }, "Inactif") : null)),
     h("div", { class: "ts-info" },
       kv("Téléphone", e.phone || "—"), kv("Courriel", e.email || "—"),
+      kv("Adresse", e.address || "—"),
+      showPay ? h("div", { class: "kv" }, h("span", null, "NAS"), e.sin
+        ? h("b", { style: "display:inline-flex;gap:8px;align-items:center" }, S.showSin === e.id ? fmtSin(e.sin) : "••• ••• " + e.sin.slice(-3),
+            h("button", { class: "linkbtn", type: "button", style: "font-size:.78rem", onclick: () => { S.showSin = S.showSin === e.id ? null : e.id; render(false); } }, S.showSin === e.id ? "Cacher" : "Afficher"))
+        : h("b", null, "—")) : null,
       showPay ? kv("Taux horaire", e.rate ? money.format(e.rate) : "—") : null,
       h("div", { class: "kv" }, h("span", null, "Accès à l'app"), h("span", { style: "display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-end" }, access ? access(e) : (u ? "Compte lié" : "Aucun"))),
       kv("Heures depuis le 1er janv.", fmtHM(ytd)),
