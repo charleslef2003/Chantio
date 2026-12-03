@@ -71,6 +71,9 @@ form.stack{display:grid;gap:12px}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .err{background:var(--bad-soft);color:var(--bad);border-radius:6px;padding:8px 12px;font-weight:600;font-size:.9rem}
 .info{background:var(--accent-soft);color:var(--accent-text);border-radius:6px;padding:8px 12px;font-size:.88rem}
+.info.scan-rien,.info.scan-echec{background:var(--warn-soft);color:var(--warn)}
+.spin{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .linkbtn{border:0;background:none;padding:0;color:var(--accent-text);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:820px){.auth{grid-template-columns:1fr}.auth-side{padding:28px 20px}.auth-side ul,.auth-side .fine{display:none}}
 
@@ -457,6 +460,57 @@ main{max-width:1240px;padding:24px clamp(16px,3vw,36px) 64px;gap:20px}
 }
 @media (max-width:1199px){.col-wide{display:none}}
 
+/* ---- Ordinateur et iPad : barre d'icônes claire à gauche, nom de l'entreprise en haut, contenu sur fond teinté ---- */
+.org-ini{display:none}
+@media (min-width:768px){
+  :root{--side-w:84px;--top-h:64px;--canvas:color-mix(in srgb,var(--brand) 7%,var(--bg))}
+  .side{background:var(--panel);color:var(--muted);border-right:0;overflow-x:hidden}
+  body.nav-closed .side{transform:none}
+  body.nav-closed .content,.content{margin-left:var(--side-w)}
+  .content{background:var(--panel);min-height:100vh}
+  .content::before{content:"";position:fixed;top:var(--top-h);left:var(--side-w);right:0;bottom:0;background:var(--canvas);border-top-left-radius:28px;pointer-events:none}
+  main{position:relative}
+  .menubtn,.crumb{display:none}
+  .topbar{background:var(--panel);border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none;min-height:var(--top-h);padding:8px clamp(16px,2.5vw,32px)}
+  .topbar .brand-mini,body.nav-closed .topbar .brand-mini{display:inline;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--ink);letter-spacing:-.01em;text-transform:none}
+  .side .brand{padding:0;min-height:var(--top-h);justify-items:center;align-content:center}
+  .side .brand .word,.side .brand small{display:none}
+  .side .brand img{display:none} /* trop petit dans la barre : le logo est affiché en grand à l'accueil */
+  .org-ini{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--brand) 16%,var(--panel));color:var(--ink);font-weight:700;font-size:.78rem;letter-spacing:.02em}
+  nav.tabs{padding:8px 0;gap:2px}
+  nav.tabs a{position:relative;flex-direction:column;justify-content:center;gap:5px;min-height:66px;padding:8px 4px;border-radius:0;opacity:1;background:none;color:var(--muted);font-size:.68rem;font-weight:500;line-height:1.15;text-align:center}
+  nav.tabs a svg.ic{width:23px;height:23px}
+  nav.tabs a:hover{background:none;color:var(--ink)}
+  nav.tabs a[aria-current="page"]{background:none;color:var(--accent-text);font-weight:700}
+  nav.tabs a[aria-current="page"] svg.ic{fill:color-mix(in srgb,var(--brand) 22%,transparent)}
+  nav.tabs a[aria-current="page"]::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+  .side-foot{padding:10px 6px 16px;justify-items:center;gap:8px}
+  .mecard{padding:0;background:none}
+  .mecard:hover{background:none}
+  .mecard div,.side .powered,.testtag{display:none}
+  .side-foot .row{padding:0;justify-content:center}
+  .side .linkbtn{color:var(--muted);opacity:1;font-size:.66rem;text-align:center;text-decoration:none}
+  .side .linkbtn:hover{color:var(--ink)}
+  /* Jamais de défilement : les boutons rapetissent pour tout faire entrer dans la hauteur de l'écran */
+  .side{overflow:hidden}
+  .side .brand{flex:none}
+  nav.tabs{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;padding:4px 0;gap:0}
+  nav.tabs a{flex:0 1 66px;min-height:40px;overflow:hidden}
+  .side-foot{flex:none;padding:8px 6px 12px;gap:4px}
+  .side-foot .avatar{width:32px;height:32px;font-size:.75rem}
+}
+@media (min-width:768px) and (max-height:700px){
+  :root{--top-h:56px}
+  nav.tabs a{gap:3px;font-size:.62rem}
+  nav.tabs a svg.ic{width:20px;height:20px}
+  nav.tabs a[aria-current="page"]::before{top:8px;bottom:8px}
+}
+@media (min-width:768px) and (max-height:560px){
+  nav.tabs a{font-size:0;gap:0;min-height:34px}
+  nav.tabs a svg.ic{width:19px;height:19px}
+  .side .linkbtn{font-size:.6rem}
+}
+
 /* ---- Téléphone : menu latéral seulement (bouton ☰), pas de barre en bas ---- */
 @media (max-width:767px){
   body{font-size:15px}
@@ -477,6 +531,12 @@ main{max-width:1240px;padding:24px clamp(16px,3vw,36px) 64px;gap:20px}
   th,td{padding:10px 8px}
 }
 
+/* iPhone / iPad (Safari) : les champs date et heure débordent ou s'écrasent quand ils sont vides */
+@supports (-webkit-touch-callout: none){
+  input[type=date],input[type=time],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:1.3}
+  input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+  .hnav-go input{min-width:150px;display:inline-block}
+}
 /* Écrans tactiles (téléphone, iPad) : cibles plus grandes, pas de zoom iOS sur les champs */
 @media (pointer:coarse){
   input,select,textarea{font-size:16px;min-height:46px}
@@ -600,6 +660,11 @@ form.grid.cell-add{grid-template-columns:repeat(4,minmax(0,1fr))}
 .home-hero h2{color:#fff;margin:2px 0 4px;font-size:clamp(1.5rem,3.2vw,2.1rem)}
 .home-hero p{margin:0;opacity:.92;max-width:52ch}
 .home-date{font-size:.9rem;opacity:.85;font-weight:600}
+/* Logo de l'entreprise à l'accueil : sur une carte blanche, bien aéré */
+.home-logo{flex:none;display:grid;place-items:center;background:#fff;border-radius:18px;padding:14px 20px;min-height:96px;min-width:120px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.home-logo img{display:block;max-width:200px;max-height:68px;width:auto;height:auto;object-fit:contain}
+.home-hero.has-logo{justify-content:flex-start}
+.home-hero.has-logo .home-greet{flex:1 1 260px;min-width:0}
 .home-clock{display:grid;justify-items:end;line-height:1}
 .home-clock span{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,6vw,3.6rem);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .home-clock small{margin-top:6px;opacity:.9;font-weight:600}
@@ -612,7 +677,7 @@ a.tile.link:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 .offlist{display:grid;gap:8px}
 .off-it{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media (max-width:1100px){.home-grid{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.home-hero{padding:18px}.home-clock{justify-items:start}}
+@media (max-width:600px){.home-hero{padding:18px}.home-clock{justify-items:start}.home-logo{min-height:80px;padding:12px 16px}.home-logo img{max-width:170px;max-height:56px}}
 /* Congés */
 .lvs{display:grid;gap:10px}
 .lv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--panel);border-left:4px solid #ecc94b}
@@ -742,6 +807,12 @@ function setSession(userId, remember) { const v = JSON.stringify({ userId, at: D
 function logout() { lsDel(SES_KEY); lsDel(SES_KEY, sessionStorage); ME = ORG = null; D = blankData(); S.auth = { mode: "login" }; showAuth(); }
 
 /* ---------- Utilitaires ---------- */
+/* Calendriers sur cellulaire : sur iPhone, « change » arrive pendant qu'on choisit la date ;
+   redessiner l'écran à ce moment referme le calendrier. On applique donc la date à la fermeture. */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const pickDate = fn => IOS
+  ? { onchange: ev => { ev.target.dataset.pick = "1"; }, onblur: ev => { const el = ev.target; if (el.dataset.pick) { delete el.dataset.pick; setTimeout(() => fn(el.value), 0); } } }
+  : { onchange: ev => fn(ev.target.value) };
 function h(tag, props, ...kids) {
   const el = document.createElement(tag); let val;
   if (props) for (const [k, v] of Object.entries(props)) {
@@ -942,10 +1013,10 @@ function boot() {
 }
 function renderChrome() {
   const b = document.getElementById("orgBrand");
-  const word = h("div", { class: "word" }, ORG.name);
-  if (ORG.logo) { const img = h("img", { src: ORG.logo, alt: ORG.name }); img.onerror = () => { img.replaceWith(word); }; b.replaceChildren(img, h("small", null, PRODUCT)); }
-  else b.replaceChildren(word, h("small", null, PRODUCT));
-  document.getElementById("brandMini").textContent = ORG.name + " ·";
+  const word = h("div", { class: "word" }, ORG.name), ini = h("span", { class: "org-ini", "aria-hidden": "true" }, initials(ORG.name));
+  if (ORG.logo) { const img = h("img", { src: ORG.logo, alt: ORG.name }); img.onerror = () => { img.replaceWith(word); }; b.replaceChildren(img, ini, h("small", null, PRODUCT)); }
+  else b.replaceChildren(word, ini, h("small", null, PRODUCT));
+  document.getElementById("brandMini").textContent = ORG.name;
   document.getElementById("meCard").replaceChildren(h("span", { class: "avatar" }, initials(ME.name)), h("div", null, h("b", null, ME.name), h("small", null, ROLES[ME.role])));
   document.getElementById("topAvatar").textContent = initials(ME.name);
   document.querySelectorAll("#tabs a").forEach(a => a.hidden = !can.view(a.dataset.view));
@@ -1214,6 +1285,74 @@ async function shrinkImage(file, max, q) {
   } finally { URL.revokeObjectURL(url); }
 }
 function clearDraft() { if (S.rcptDraft?.url) URL.revokeObjectURL(S.rcptDraft.url); S.rcptDraft = null; }
+
+/* ---------- Lecture automatique de la facture (photo → fournisseur, date, paiement, total) ---------- */
+const PAY_MODES = ["Visa", "Mastercard", "Amex", "Débit (Interac)", "Comptant", "Chèque", "Virement", "Autre"];
+let TESS = null;
+const loadTess = () => TESS ||= new Promise((res, rej) => {
+  const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+  s.onload = () => window.Tesseract ? res(window.Tesseract) : rej(new Error("ocr")); s.onerror = () => { TESS = null; s.remove(); rej(new Error("ocr")); };
+  document.head.append(s);
+});
+const normTxt = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+const KNOWN_VENDORS = [["HOME DEPOT", "Home Depot"], ["RENO-DEPOT|RENO DEPOT", "Réno-Dépôt"], ["RONA", "Rona"], ["BMR", "BMR"], ["CANAC", "Canac"], ["PATRICK MORIN", "Patrick Morin"],
+  ["CANADIAN TIRE", "Canadian Tire"], ["LOWE'?S", "Lowe's"], ["COSTCO", "Costco"], ["WAL-?MART", "Walmart"], ["DOLLARAMA", "Dollarama"], ["PRINCESS AUTO", "Princess Auto"],
+  ["SHERWIN", "Sherwin-Williams"], ["BENJAMIN MOORE", "Benjamin Moore"], ["SIKA", "Sika"], ["MAPEI", "Mapei"], ["HILTI", "Hilti"], ["WURTH", "Würth"], ["FASTENAL", "Fastenal"],
+  ["GRAINGER", "Grainger"], ["ACKLANDS", "Acklands-Grainger"], ["NAPA", "NAPA"], ["UAP", "UAP"], ["LEE VALLEY", "Lee Valley"], ["AMAZON", "Amazon"], ["TIGRE GEANT", "Tigre Géant"],
+  ["ULTRAMAR", "Ultramar"], ["PETRO-?CAN", "Petro-Canada"], ["ESSO", "Esso"], ["SHELL", "Shell"], ["IRVING", "Irving"], ["COUCHE-?TARD|CIRCLE K", "Couche-Tard"], ["SONIC", "Sonic"],
+  ["CREVIER", "Crevier"], ["HARNOIS", "Harnois"], ["TIM HORTONS", "Tim Hortons"], ["MCDONALD", "McDonald's"], ["SUBWAY", "Subway"], ["METRO", "Metro"], ["\\bIGA\\b", "IGA"],
+  ["\\bMAXI\\b", "Maxi"], ["SUPER C", "Super C"], ["PROVIGO", "Provigo"], ["STAPLES|BUREAU EN GROS", "Bureau en Gros"]];
+const MONTHS_TXT = { JAN: 1, JANV: 1, FEV: 2, FEVR: 2, FEB: 2, MAR: 3, MARS: 3, AVR: 4, APR: 4, MAI: 5, MAY: 5, JUN: 6, JUIN: 6, JUL: 7, JUIL: 7, AOU: 8, AOUT: 8, AUG: 8, SEP: 9, SEPT: 9, OCT: 10, NOV: 11, DEC: 12 };
+function parseReceiptText(text, pastVendors = []) {
+  const T = normTxt(text), lines = T.split(/\n+/).map(l => l.trim()).filter(Boolean), out = {};
+  /* Fournisseur : d'abord ceux déjà utilisés, puis une liste connue, sinon la première ligne lisible */
+  for (const v of [...pastVendors].sort((a, b) => b.length - a.length)) { const k = normTxt(v).trim(); if (k.length >= 3 && T.includes(k)) { out.vendor = v; break; } }
+  if (!out.vendor) for (const [re, name] of KNOWN_VENDORS) if (new RegExp("(^|[^A-Z])(" + re + ")([^A-Z]|$)").test(T)) { out.vendor = name; break; }
+  if (!out.vendor) {
+    const l = lines.slice(0, 6).find(l => { const letters = (l.match(/[A-Z]/g) || []).length; return letters >= 3 && letters / l.replace(/\s/g, "").length > 0.7 && !/BIENVENUE|WELCOME|FACTURE|RECU|RECEIPT|MERCI|CLIENT|COPIE/.test(l); });
+    if (l) out.vendor = l.replace(/[^A-Z0-9&' -]/g, "").trim().toLowerCase().replace(/(^|[\s-])\S/g, c => c.toUpperCase()).slice(0, 40);
+  }
+  /* Date : la plus récente qui n'est pas dans le futur (au plus 2 ans) */
+  const today = new Date(), min = new Date(today.getFullYear() - 2, today.getMonth(), today.getDate()), cands = [];
+  const add = (y, m, d) => { y = Number(y); m = Number(m); d = Number(d); if (y < 100) y += 2000; const dt = new Date(y, m - 1, d); if (dt.getMonth() === m - 1 && dt.getDate() === d && dt <= today && dt >= min) cands.push(dt); };
+  for (const x of T.matchAll(/\b(20\d{2})\s?[-\/.]\s?(\d{1,2})\s?[-\/.]\s?(\d{1,2})\b/g)) add(x[1], x[2], x[3]);
+  for (const x of T.matchAll(/\b(\d{1,2})\s?[-\/.]\s?(\d{1,2})\s?[-\/.]\s?(20\d{2}|\d{2})\b/g)) { add(x[3], x[2], x[1]); add(x[3], x[1], x[2]); }
+  for (const x of T.matchAll(/\b(\d{1,2})(?:ER)?\s*([A-Z]{3,5})\.?\s*,?\s*(20\d{2})\b/g)) if (MONTHS_TXT[x[2]]) add(x[3], MONTHS_TXT[x[2]], x[1]);
+  for (const x of T.matchAll(/\b([A-Z]{3,5})\.?\s*(\d{1,2}),?\s*(20\d{2})\b/g)) if (MONTHS_TXT[x[1]]) add(x[3], MONTHS_TXT[x[1]], x[2]);
+  if (cands.length) out.date = iso(cands.sort((a, b) => b - a)[0]);
+  /* Mode de paiement */
+  out.pay = /AMEX|AMERICAN EXPRESS/.test(T) ? "Amex" : /MASTER ?CARD|\bMC\b/.test(T) ? "Mastercard" : /\bVISA\b/.test(T) ? "Visa"
+    : /INTERAC|\bDEBIT\b|\bDEB\b/.test(T) ? "Débit (Interac)" : /COMPTANT|\bCASH\b|ESPECES/.test(T) ? "Comptant" : /CHEQUE/.test(T) ? "Chèque" : "";
+  /* Montant total */
+  const amt = s => { s = s.replace(/\s/g, ""); s = /,\d{2}$/.test(s) ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, ""); const n = Number(s); return n >= 0 ? n : null; };
+  let best = null;
+  for (const l of lines) if (/TOTAL|MONTANT|A PAYER/.test(l) && !/SOUS|SUB|TPS|TVQ|GST|QST|HST|TVH|TAXE?S?\b|ECONOMI|RABAIS|SAVING|ARTICLES?|ITEMS?/.test(l)) {
+    const ms = [...l.matchAll(/(\d{1,3}(?:[ ,.]\d{3})*[.,]\d{2})(?!\d)/g)]; if (ms.length) { const n = amt(ms[ms.length - 1][1]); if (n != null && (best == null || n > best)) best = n; }
+  }
+  if (best != null) out.amount = best;
+  return out;
+}
+function applyGuess(g) {
+  const set = (id, v) => { const el = document.getElementById(id); if (el && v != null && v !== "" && !el.dataset.touched) el.value = v; };
+  set("r_date", g.date); set("r_vendor", g.vendor); set("r_pay", g.pay); set("r_amount", g.amount != null ? g.amount.toFixed(2).replace(".", ",") : "");
+}
+async function scanReceipt(dr) {
+  dr.scan = "lecture"; dr.pct = 0;
+  const msg = () => document.getElementById("r_scan_pct");
+  let w = null;
+  try {
+    const T = await loadTess();
+    w = await T.createWorker(["fra", "eng"], 1, { logger: m => { if (m.status === "recognizing text" && S.rcptDraft === dr) { dr.pct = Math.round(m.progress * 100); const el = msg(); if (el) el.textContent = dr.pct + " %"; } } });
+    const { data } = await w.recognize(dr.blob);
+    if (S.rcptDraft !== dr) return;
+    dr.guess = parseReceiptText(data.text, (D.receipts || []).map(r => r.vendor).filter(Boolean));
+    const found = ["vendor", "date", "pay", "amount"].filter(k => dr.guess[k] != null && dr.guess[k] !== "").length;
+    dr.scan = found ? "ok" : "rien";
+    applyGuess(dr.guess);
+  } catch (e) { console.warn("Lecture facture :", e); if (S.rcptDraft === dr) dr.scan = "echec"; }
+  finally { if (w) w.terminate().catch(() => {}); }
+  if (S.rcptDraft === dr && S.view === "factures") render(true);
+}
 async function pickReceipt(file) {
   if (!file) return;
   const isImg = file.type.startsWith("image/"), isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
@@ -1222,8 +1361,10 @@ async function pickReceipt(file) {
   let blob = file, thumb = null;
   if (isImg) { try { blob = (await shrinkImage(file, 1800, 0.82)) || file; thumb = await blobToUrl(await shrinkImage(file, 160, 0.7)); } catch (e) { blob = file; } }
   clearDraft();
-  S.rcptDraft = { blob, thumb, type: isImg ? blob.type || file.type : "application/pdf", name: file.name, url: isImg ? URL.createObjectURL(blob) : null };
-  render(false); document.getElementById("r_amount")?.focus();
+  const dr = S.rcptDraft = { blob, thumb, type: isImg ? blob.type || file.type : "application/pdf", name: file.name, url: isImg ? URL.createObjectURL(blob) : null };
+  if (isImg) dr.scan = "lecture";
+  render(false);
+  if (isImg) scanReceipt(dr); else document.getElementById("r_amount")?.focus();
 }
 async function saveReceipt(f) {
   const dr = S.rcptDraft; if (!dr) return;
@@ -1234,7 +1375,7 @@ async function saveReceipt(f) {
   if (raw && !(amount >= 0)) return toast("Le montant n'est pas valide.");
   const eid = can.manage() ? f.r_emp.value : ME.employeeId;
   if (!eid) return toast("Choisissez l'employé.");
-  const r = { id: uid(), employeeId: eid, by: ME.id, date, amount, vendor: f.r_vendor.value.trim(), note: f.r_note.value.trim(), status: "soumise", type: dr.type, size: dr.blob.size, name: dr.name, thumb: dr.thumb, createdAt: Date.now() };
+  const r = { id: uid(), employeeId: eid, by: ME.id, date, amount, vendor: f.r_vendor.value.trim(), pay: f.r_pay.value, note: f.r_note.value.trim(), status: "soumise", type: dr.type, size: dr.blob.size, name: dr.name, thumb: dr.thumb, createdAt: Date.now() };
   try { await idb.put(rKey(r.id), dr.blob); } catch (e) { return toast("Impossible d'enregistrer la facture : espace insuffisant dans ce navigateur."); }
   (D.receipts ||= []).push(r); save(); clearDraft();
   f.querySelectorAll("input").forEach(i => i.dataset.reset = "1");
@@ -1249,7 +1390,7 @@ async function openReceipt(r) {
   document.querySelector("dialog.mail")?.remove();
   const d = h("dialog", { class: "mail", "aria-label": "Facture" },
     h("div", { class: "mail-head" }, h("div", { class: "mail-subj" }, (r.vendor || "Facture") + (r.amount != null ? " · " + money.format(r.amount) : "")),
-      h("div", null, rDay.format(fromIso(r.date)) + " " + r.date.slice(0, 4) + " · " + empName(r.employeeId))),
+      h("div", null, rDay.format(fromIso(r.date)) + " " + r.date.slice(0, 4) + " · " + empName(r.employeeId) + (r.pay ? " · " + r.pay : ""))),
     h("div", { class: "mail-body rview" }, h("img", { src: url, alt: "Photo de la facture" })),
     h("div", { class: "mail-foot" }, h("span", { style: "flex:1" }),
       h("button", { class: "btn", type: "button", onclick: () => downloadBlob(fname, blob) }, "Télécharger"),
@@ -1299,7 +1440,7 @@ function vReceipts() {
       h("button", { class: "btn sm arrow", type: "button", "aria-label": "Mois suivant", title: "Mois suivant", onclick: () => goMonth(new Date(rm.getFullYear(), rm.getMonth() + 1, 1)) }, "›")) : null,
     byMonth ? h("div", { class: "hnav-row" },
       h("button", { class: "btn sm", type: "button", disabled: atNow, onclick: () => goMonth(now) }, "Ce mois-ci"),
-      h("label", { class: "hnav-go" }, "Aller au", h("input", { id: "rc_go", "data-reset": "1", type: "month", value: "", onchange: ev => { if (ev.target.value) goMonth(fromIso(ev.target.value + "-01")); } }))) : null);
+      h("label", { class: "hnav-go" }, "Aller au", h("input", { id: "rc_go", "data-reset": "1", type: "month", value: "", ...pickDate(v => { if (v) goMonth(fromIso(v + "-01")); }) }))) : null);
   const list = all.filter(r => (!byMonth || r.date.slice(0, 7) === mKey) && (!S.rcptEmp || r.employeeId === S.rcptEmp) && (!S.rcptSt || r.status === S.rcptSt))
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
   const mTot = list.reduce((s, r) => s + (r.amount || 0), 0), pend = list.filter(r => r.status === "soumise").length;
@@ -1311,12 +1452,12 @@ function vReceipts() {
 
   const cam = h("input", { type: "file", accept: "image/*", capture: "environment", hidden: true, onchange: ev => { pickReceipt(ev.target.files[0]); ev.target.value = ""; } });
   const pick = h("input", { type: "file", accept: "image/*,application/pdf", hidden: true, onchange: ev => { pickReceipt(ev.target.files[0]); ev.target.value = ""; } });
-  const camIc = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'; return s; };
+  const camIc = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10"/>'; return s; };
   let capture;
   const dr = S.rcptDraft;
   if (!dr) {
     capture = h("section", { class: "panel" }, h("div", { class: "snap" },
-      h("button", { class: "btn primary big", type: "button", onclick: () => cam.click() }, camIc(), "Prendre une facture en photo"),
+      h("button", { class: "btn primary big", type: "button", onclick: () => cam.click() }, camIc(), "Scanner une facture"),
       h("button", { class: "linkbtn", type: "button", onclick: () => pick.click() }, "ou choisir une photo / un PDF déjà sur l'appareil"),
       h("span", { class: "note" }, "Placez la facture à plat, bien éclairée, et cadrez-la au complet."), cam, pick));
   } else {
@@ -1325,11 +1466,17 @@ function vReceipts() {
     const prev = dr.url ? h("img", { src: dr.url, alt: "Aperçu de la facture" }) : h("div", { class: "ftype pdf", style: "width:88px;height:104px;font-size:.9rem" }, "PDF");
     capture = h("section", { class: "panel" }, h("h3", null, "Nouvelle facture"),
       h("div", { class: "rprev" }, prev,
-        h("form", { class: "grid", onsubmit: ev => { ev.preventDefault(); saveReceipt(ev.target); } },
-          h("label", { class: "f" }, "Date de la facture", h("input", { id: "r_date", name: "r_date", type: "date", required: true, max: iso(new Date()), value: iso(new Date()) })),
-          h("label", { class: "f" }, "Montant total ($)", h("input", { id: "r_amount", name: "r_amount", inputmode: "decimal", autocomplete: "off", placeholder: "0,00" })),
-          h("label", { class: "f" }, "Fournisseur", h("input", { id: "r_vendor", name: "r_vendor", list: "r_vendors", autocomplete: "off", placeholder: "Ex. : Rona, Home Depot, Ultramar" })),
+        h("form", { class: "grid", oninput: ev => { ev.target.dataset.touched = "1"; }, onsubmit: ev => { ev.preventDefault(); saveReceipt(ev.target); } },
+          dr.scan ? h("div", { class: "info scan-" + dr.scan, style: "grid-column:1/-1" },
+            dr.scan === "lecture" ? [h("span", { class: "spin", "aria-hidden": "true" }), "Lecture de la facture… ", h("b", { id: "r_scan_pct" }, (dr.pct || 0) + " %"), h("span", { class: "muted" }, " Vous pouvez déjà remplir les champs.")]
+              : dr.scan === "ok" ? [h("b", null, "Facture lue automatiquement. "), "Vérifiez les champs avant d'enregistrer."]
+              : dr.scan === "rien" ? "La photo n'a pas pu être lue clairement. Remplissez les champs à la main."
+              : "Lecture automatique non disponible (connexion internet requise). Remplissez les champs à la main.") : null,
+          h("label", { class: "f" }, "Fournisseur", h("input", { id: "r_vendor", name: "r_vendor", list: "r_vendors", autocomplete: "off", placeholder: "Ex. : Rona, Home Depot, Ultramar", value: dr.guess?.vendor || "" })),
           h("datalist", { id: "r_vendors" }, vendors.map(v => h("option", { value: v }))),
+          h("label", { class: "f" }, "Date de l'achat", h("input", { id: "r_date", name: "r_date", type: "date", required: true, max: iso(new Date()), value: dr.guess?.date || iso(new Date()) })),
+          h("label", { class: "f" }, "Mode de paiement", h("select", { id: "r_pay", name: "r_pay", value: dr.guess?.pay || "" }, h("option", { value: "" }, "— Choisir —"), PAY_MODES.map(p => h("option", { value: p }, p)))),
+          h("label", { class: "f" }, "Montant total ($)", h("input", { id: "r_amount", name: "r_amount", inputmode: "decimal", autocomplete: "off", placeholder: "0,00", value: dr.guess?.amount != null ? dr.guess.amount.toFixed(2).replace(".", ",") : "" })),
           mgr ? h("label", { class: "f" }, "Employé", h("select", { id: "r_emp", name: "r_emp", required: true, value: mine ? mine.id : "" }, h("option", { value: "" }, "— Choisir —"), emps.map(e => h("option", { value: e.id }, e.name)))) : null,
           h("label", { class: "f", style: "grid-column:1/-1" }, "Note (optionnel)", h("input", { id: "r_note", name: "r_note", autocomplete: "off", placeholder: "Ex. : essence camion, matériel chantier Laval" })),
           h("div", { class: "row", style: "grid-column:1/-1" },
@@ -1344,8 +1491,8 @@ function vReceipts() {
     h("div", { class: "chips", role: "group", "aria-label": "Statut" },
       [["", "Toutes"], ["soumise", "Non approuvées"], ["traitee", "Approuvées"]].map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.rcptSt === k), onclick: () => { S.rcptSt = k; render(); } }, l))),
     h("span", { class: "spacer" }),
-    list.length ? h("button", { class: "btn sm", type: "button", onclick: () => downloadCsv(byMonth ? "factures-" + mKey + ".csv" : "factures.csv", [["Date de la facture", "Mois", "Employé", "Fournisseur", "Montant", "Statut", "Note", "Ajoutée le"],
-      ...list.map(r => [r.date, r.date.slice(0, 7), empName(r.employeeId), r.vendor, r.amount ?? "", R_ST[r.status], r.note, new Date(r.createdAt).toLocaleDateString("fr-CA")])]) }, "Exporter (CSV)") : null) : null;
+    list.length ? h("button", { class: "btn sm", type: "button", onclick: () => downloadCsv(byMonth ? "factures-" + mKey + ".csv" : "factures.csv", [["Date de la facture", "Mois", "Employé", "Fournisseur", "Mode de paiement", "Montant", "Statut", "Note", "Ajoutée le"],
+      ...list.map(r => [r.date, r.date.slice(0, 7), empName(r.employeeId), r.vendor, r.pay || "", r.amount ?? "", R_ST[r.status], r.note, new Date(r.createdAt).toLocaleDateString("fr-CA")])]) }, "Exporter (CSV)") : null) : null;
 
   const months = {}; list.forEach(r => (months[r.date.slice(0, 7)] ||= []).push(r));
   const row = r => {
@@ -1355,7 +1502,7 @@ function vReceipts() {
         : h("button", { class: "th ftype pdf", type: "button", "aria-label": "Ouvrir le PDF", onclick: () => openReceipt(r) }, "PDF"),
       h("div", { style: "min-width:0" },
         h("div", { class: "t" }, rDay.format(fromIso(r.date)) + " · " + (r.vendor || "Facture")),
-        h("div", { class: "meta" }, mgr ? h("span", null, empName(r.employeeId)) : null, r.note ? h("span", null, r.note) : null)),
+        h("div", { class: "meta" }, mgr ? h("span", null, empName(r.employeeId)) : null, r.pay ? h("span", null, r.pay) : null, r.note ? h("span", null, r.note) : null)),
       h("div", { class: "amt" }, h("b", null, r.amount != null ? money.format(r.amount) : "—"),
         h("span", { class: "pill " + (r.status === "traitee" ? "grn" : "yel") }, R_ST[r.status])),
       h("div", { class: "acts" },
@@ -1370,7 +1517,7 @@ function vReceipts() {
         h("span", { class: "muted" }, rs.length + " facture" + (rs.length > 1 ? "s" : "") + " · ", h("b", { class: "num", style: "color:var(--ink)" }, money.format(tot)))),
       rs.map(row));
   });
-  const body = !all.length ? h("section", { class: "panel" }, emptyBox(mgr ? "Aucune facture pour l'instant. Les factures prises en photo par vos employés apparaîtront ici, classées par mois." : "Aucune facture pour l'instant. Prenez vos factures en photo : elles seront classées par mois selon leur date."))
+  const body = !all.length ? h("section", { class: "panel" }, emptyBox(mgr ? "Aucune facture pour l'instant. Les factures scannées par vos employés apparaîtront ici, classées par mois." : "Aucune facture pour l'instant. Scannez vos factures : elles seront classées par mois selon leur date."))
     : !list.length ? h("section", { class: "panel" }, h("p", { class: "muted", style: "margin:0;text-align:center" }, byMonth ? (future ? "Mois à venir : aucune facture pour l'instant." : "Aucune facture en " + monthFmt.format(rm) + (S.rcptEmp || S.rcptSt ? " avec ces filtres." : ".")) : "Aucune facture ne correspond à ces filtres.")) : groups;
   const fine = h("p", { class: "note" }, "Version de test : les photos restent dans ce navigateur. En production, elles seront envoyées au bureau automatiquement.");
   return [head, mine || mgr ? capture : null, all.length ? rnav : null, all.length ? rtiles : null, filters, ...[body].flat(), fine];
@@ -1500,7 +1647,7 @@ function vLeaves() {
   } },
     mgr ? h("label", { class: "f" }, "Employé", h("select", { id: "l_emp", name: "l_emp" }, emps.map(e => h("option", { value: e.id }, e.name)))) : null,
     h("label", { class: "f" }, "Type", h("select", { id: "l_type", name: "l_type" }, Object.entries(LV_TYPES).map(([k, v]) => h("option", { value: k }, v)))),
-    h("label", { class: "f" }, "Du", h("input", { id: "l_from", name: "l_from", type: "date", required: true, min: mgr ? null : TODAY })),
+    h("label", { class: "f" }, "Du", h("input", { id: "l_from", name: "l_from", type: "date", required: true, min: mgr ? null : TODAY, onchange: ev => { const t = document.getElementById("l_to"); if (t) { t.min = ev.target.value || (mgr ? "" : TODAY); if (t.value && ev.target.value && t.value < ev.target.value) t.value = ev.target.value; } } })),
     h("label", { class: "f" }, h("span", null, "Au ", h("span", { class: "hint" }, "(vide = 1 jour)")), h("input", { id: "l_to", name: "l_to", type: "date", min: mgr ? null : TODAY })),
     h("label", { class: "f" }, h("span", null, "Heures ", h("span", { class: "hint" }, "(journée partielle)")), h("input", { id: "l_hours", name: "l_hours", type: "number", min: "0.5", max: "24", step: "0.5", inputmode: "decimal", placeholder: "Journée complète" })),
     h("label", { class: "f", style: "grid-column:1/-1" }, "Note (optionnel)", h("input", { id: "l_note", name: "l_note", placeholder: mgr ? "Ex. : vacances de la construction" : "Ex. : voyage, rendez-vous médical…" })),
@@ -1538,8 +1685,10 @@ function vHome() {
   const offWeek = D.leaves.filter(l => l.status === "approuve" && l.from <= we && l.to >= ws).sort((a, b) => a.from.localeCompare(b.from));
   const todo = [pend.length ? fmtH(pendH) + " à approuver" : null, lvP.length ? lvP.length + " demande" + (lvP.length > 1 ? "s" : "") + " de congé" : null, rc ? rc + " facture" + (rc > 1 ? "s" : "") : null].filter(Boolean);
 
-  const hero = h("section", { class: "home-hero" },
-    h("div", null,
+  let logo = null;
+  if (ORG.logo) { const img = h("img", { src: ORG.logo, alt: ORG.name }); logo = h("div", { class: "home-logo" }, img); img.onerror = () => logo.remove(); }
+  const hero = h("section", { class: "home-hero" + (logo ? " has-logo" : "") }, logo,
+    h("div", { class: "home-greet" },
       h("span", { class: "home-date" }, dLong.format(now).replace(/^./, c => c.toUpperCase())),
       h("h2", null, (hr < 12 ? "Bon matin" : hr < 18 ? "Bonjour" : "Bonsoir") + " " + first + " !"),
       h("p", null, todo.length ? "À faire aujourd'hui : " + todo.join(" · ") + "." : "Tout est à jour. Rien n'attend votre approbation.")),
@@ -1625,7 +1774,7 @@ function vMyHours() {
       h("button", { class: "btn sm arrow", type: "button", "aria-label": "Période suivante", title: "Période suivante", onclick: () => step(1) }, "›")),
     h("div", { class: "hnav-row" },
       h("button", { class: "btn sm", type: "button", disabled: atNow, onclick: () => { S.myAnchor = mode === "mois" ? new Date(now.getFullYear(), now.getMonth(), 1) : cur; render(false); } }, "Aujourd'hui"),
-      h("label", { class: "hnav-go" }, "Aller au", h("input", { id: "my_go", "data-reset": "1", type: "date", value: "", onchange: ev => goDate(ev.target.value) }))));
+      h("label", { class: "hnav-go" }, "Aller au", h("input", { id: "my_go", "data-reset": "1", type: "date", value: "", ...pickDate(goDate) }))));
   let grand = 0, otTot = 0, daysWorked = 0;
   const weeks = weekStarts.map(ws => {
     const days = [...Array(7)].map((_, i) => addDays(ws, i)).filter(inRange);
@@ -2325,10 +2474,13 @@ function downloadCsv(name, rows) { downloadBlob(name, new Blob(["﻿" + rows.map
 function vReports() {
   const R = computeReport(), r = S.rep, showPay = can.admin(), pct = nf.format(vacRate() * 100);
   const ctrl = h("section", { class: "panel" }, h("form", { class: "grid", onsubmit: ev => ev.preventDefault() },
-    h("label", { class: "f" }, "Période", h("select", { id: "r_period", value: r.period, onchange: ev => { r.period = ev.target.value; render(); } },
+    h("label", { class: "f" }, "Période", h("select", { id: "r_period", value: r.period, onchange: ev => {
+      r.period = ev.target.value;
+      if (r.period === "perso" && !r.from) { const n = new Date(); r.from = iso(new Date(n.getFullYear(), n.getMonth(), 1)); r.to = TODAY; }
+      render(); } },
       [["semaine", "Cette semaine"], ["precedente", "Semaine dernière"], ["deuxsem", "Deux dernières semaines (paie)"], ["mois", "Ce mois-ci"], ["moisprec", "Mois dernier"], ["perso", "Dates personnalisées"]].map(([v, l]) => h("option", { value: v }, l)))),
-    r.period === "perso" ? h("label", { class: "f" }, "Du", h("input", { id: "r_from", type: "date", value: r.from || TODAY, onchange: ev => { r.from = ev.target.value; render(); } })) : null,
-    r.period === "perso" ? h("label", { class: "f" }, "Au", h("input", { id: "r_to", type: "date", value: r.to || TODAY, onchange: ev => { r.to = ev.target.value; render(); } })) : null,
+    r.period === "perso" ? h("label", { class: "f" }, "Du", h("input", { id: "r_from", type: "date", value: r.from || TODAY, max: TODAY, ...pickDate(v => { if (!v) return render(false); r.from = v; if (r.to && r.to < v) r.to = v; render(false); }) })) : null,
+    r.period === "perso" ? h("label", { class: "f" }, "Au", h("input", { id: "r_to", type: "date", value: r.to || TODAY, ...pickDate(v => { if (!v) return render(false); r.to = v; if (r.from && r.from > v) r.from = v; render(false); }) })) : null,
     h("label", { class: "chk" }, h("input", { id: "r_appr", type: "checkbox", checked: r.approvedOnly, onchange: ev => { r.approvedOnly = ev.target.checked; render(); } }), "Heures approuvées seulement")));
   const head = h("div", { class: "row" }, h("h2", null, "Rapports"), h("span", { class: "muted" }, dMonth.format(parse(R.from)) + " au " + dMonth.format(parse(R.to))), h("span", { class: "spacer" }),
     h("button", { class: "btn", disabled: !R.list.length, onclick: () => downloadCsv("paie_" + R.from + "_" + R.to + ".csv",
@@ -2688,8 +2840,9 @@ function setNav(open, remember = true) {
   document.getElementById("side").inert = !open;
   if (remember && !mq.matches) lsSet("ops-nav", open ? "1" : "0");
 }
-setNav(mq.matches ? false : lsGet("ops-nav") !== "0", false);
-mq.addEventListener("change", () => setNav(mq.matches ? false : lsGet("ops-nav") !== "0", false));
+/* Ordinateur et iPad : la barre d'icônes reste toujours visible ; téléphone : menu ☰ fermé au départ */
+setNav(!mq.matches, false);
+mq.addEventListener("change", () => setNav(!mq.matches, false));
 document.getElementById("menuBtn").addEventListener("click", () => setNav(document.body.classList.contains("nav-closed")));
 document.getElementById("scrim").addEventListener("click", () => setNav(false));
 document.getElementById("side").addEventListener("click", ev => { if (ev.target.closest("a") && mq.matches) setNav(false); });
@@ -2697,7 +2850,7 @@ document.getElementById("logoutBtn").addEventListener("click", () => { logout();
 addEventListener("keydown", ev => {
   if (!ME) return;
   if (ev.key === "Escape" && mq.matches && !document.body.classList.contains("nav-closed")) setNav(false);
-  if ((ev.key === "m" || ev.key === "M") && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) setNav(document.body.classList.contains("nav-closed"));
+  if (mq.matches && (ev.key === "m" || ev.key === "M") && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) setNav(document.body.classList.contains("nav-closed"));
 });
 
 /* ---------- Mise à jour automatique : quand une nouvelle version est en ligne, l'app se recharge toute seule ---------- */
@@ -2742,8 +2895,13 @@ let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), c
 
 /* ---------- Données ---------- */
 function flat() {
-  const m = new Map();
-  for (const c of ARRS) for (const x of D[c] || []) if (x && x.id != null) m.set(c + "|" + x.id, { coll: c, id: String(x.id), employee_id: c === "employees" ? String(x.id) : (x.employeeId ?? null), data: x });
+  const m = new Map(), admin = ME?.role === "admin";
+  for (const c of ARRS) for (const x of D[c] || []) if (x && x.id != null) {
+    let data = x;
+    // Le NAS est rangé à part (zone « sin »), lisible par l'administrateur seulement
+    if (c === "employees" && "sin" in x) { const { sin, ...rest } = x; data = rest; if (admin && sin) m.set("sin|" + x.id, { coll: "sin", id: String(x.id), employee_id: String(x.id), data: { sin } }); }
+    m.set(c + "|" + x.id, { coll: c, id: String(x.id), employee_id: c === "employees" ? String(x.id) : (x.employeeId ?? null), data });
+  }
   for (const [k, c] of Object.entries(MAPS)) for (const [eid, v] of Object.entries(D[k] || {})) if (v != null) m.set(c + "|" + eid, { coll: c, id: eid, employee_id: eid, data: v });
   return m;
 }
@@ -2754,11 +2912,13 @@ async function loadAll() {
     const { data, error } = await sb.from("records").select("coll,id,data").eq("org_id", ORG.id).range(from, from + 999);
     if (error) throw error; rows.push(...data); if (data.length < 1000) break; from += 1000;
   }
-  const nd = Object.assign(blankData(), { active: {}, bank: {}, vacPaid: {} }), snap = new Map();
+  const nd = Object.assign(blankData(), { active: {}, bank: {}, vacPaid: {} }), snap = new Map(), sins = {};
   for (const r of rows) {
-    if (ARRS.includes(r.coll)) nd[r.coll].push(r.data); else if (REV[r.coll]) nd[REV[r.coll]][r.id] = r.data;
+    if (r.coll === "sin") sins[r.id] = r.data?.sin || "";
+    else if (ARRS.includes(r.coll)) nd[r.coll].push(r.data); else if (REV[r.coll]) nd[REV[r.coll]][r.id] = r.data;
     snap.set(r.coll + "|" + r.id, JSON.stringify(r.data));
   }
+  for (const e of nd.employees) if (sins[e.id]) e.sin = sins[e.id];
   D = nd; SNAP = snap;
 }
 const isDenied = e => e && (e.code === "42501" || /row-level security|permission|interdit|réservé/i.test(e.message || ""));
@@ -3039,6 +3199,9 @@ function scheduleReload(ms = 600) {
   clearTimeout(reloadT);
   reloadT = setTimeout(async () => {
     if (!ORG) return;
+    /* Ne pas redessiner pendant qu'on remplit un champ (ex. calendrier ouvert sur cellulaire) : on réessaie plus tard */
+    const fe = document.activeElement;
+    if (fe && fe.closest?.("#view, dialog") && /^(INPUT|SELECT|TEXTAREA)$/.test(fe.tagName) && fe.type !== "checkbox" && fe.type !== "radio") return scheduleReload(3000);
     try { await busy; await loadAll(); if (ME?.role === "admin" || can.manage()) await loadPeople(MY_ID).then(() => { ME = A.users.find(u => u.id === MY_ID) || ME; }); render(); }
     catch (e) { console.warn(e); }
   }, ms);
