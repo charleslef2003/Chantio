@@ -9,6 +9,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chantio">
 <title>Chantio</title>
+<!-- Icône de l'app (logo Chantio) : fichiers à côté de index.html sur GitHub -->
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -1042,7 +1047,7 @@ const STATUSES = { soumission: ["Soumission", "off"], actif: ["Actif", "act"], p
 const TRADES = ["Charpentier-menuisier", "Manœuvre", "Électricien", "Plombier", "Opérateur", "Contremaître", "Peintre", "Couvreur", "Applicateur", "Apprenti"];
 const ROLES = { admin: "Administrateur", contremaitre: "Directeur opérations", employe: "Employé" };
 /* Sections masquées pour l'instant (les données restent). Retirer du tableau pour réactiver. */
-const OFF_VIEWS = ["chantiers"];
+const OFF_VIEWS = ["chantiers", "rapports"];
 const projOn = () => !OFF_VIEWS.includes("chantiers"); /* chantiers masqués : pas de champ « Chantier » dans Semaine */
 /* Forfaits (abonnements) : désactivés pendant la période de test. Mettre à true pour les réafficher. */
 const PLANS_ON = false;
