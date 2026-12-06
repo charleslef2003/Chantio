@@ -1507,7 +1507,9 @@ function payHours(grossMin, takenMin = 0) {
 const onBreak = a => (a.breaks || []).some(b => !b.e);
 const LONG_SHIFT_H = 14;
 /* Positions GPS d'un pointage : liens Google Maps « Entrée » et « Sortie » */
-const mapUrl = l => "https://www.google.com/maps?q=" + l.lat + "," + l.lng;
+const mapUrl = l => "https://www.google.com/maps?q=" + (Number(l.lat) || 0) + "," + (Number(l.lng) || 0);
+/* Miniature de facture : seulement une image intégrée (data:image/…), jamais du texte arbitraire dans le style */
+const safeThumb = s => typeof s === "string" && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "";
 function locLinks(e) {
   if (e.source !== "pointage" || !(e.locIn || e.locOut || e.gps)) return null;
   const one = (l, lbl) => l ? h("a", { class: "loc-link", href: mapUrl(l), target: "_blank", rel: "noopener", title: "Précision : ± " + l.acc + " m" }, "📍 " + lbl)
@@ -1857,7 +1859,7 @@ function askDeleteReceipt(r) {
     h("div", { class: "mail-head" }, h("div", { class: "mail-subj" }, "Supprimer cette facture ?")),
     h("div", { class: "mail-body", style: "white-space:normal;display:grid;gap:10px" },
       h("div", { class: "rc st-" + r.status, style: "border:0;padding-top:4px;padding-bottom:4px" },
-        r.thumb ? h("span", { class: "th", style: "background-image:url(" + r.thumb + ")" }) : h("span", { class: "th ftype pdf" }, "PDF"),
+        safeThumb(r.thumb) ? h("span", { class: "th", style: "background-image:url(\"" + safeThumb(r.thumb) + "\")" }) : h("span", { class: "th ftype pdf" }, "PDF"),
         h("div", { style: "min-width:0" }, h("div", { class: "t" }, rDay.format(fromIso(r.date)) + " " + r.date.slice(0, 4) + " · " + (r.vendor || "Facture")),
           h("div", { class: "meta" }, h("span", null, empName(r.employeeId)), r.note ? h("span", null, r.note) : null)),
         h("div", { class: "amt" }, h("b", null, r.amount != null ? money.format(r.amount) : "—"), h("span", { class: "pill " + (ok ? "grn" : "yel") }, R_ST[r.status]))),
@@ -1950,7 +1952,7 @@ function vReceipts() {
   const row = r => {
     const own = r.employeeId === ME.employeeId, canDel = can.admin() || ((can.manage() || own) && r.status === "soumise");
     return h("div", { class: "rc st-" + r.status },
-      r.thumb ? h("button", { class: "th", type: "button", "aria-label": "Voir la facture", style: "background-image:url(" + r.thumb + ")", onclick: () => openReceipt(r) })
+      safeThumb(r.thumb) ? h("button", { class: "th", type: "button", "aria-label": "Voir la facture", style: "background-image:url(\"" + safeThumb(r.thumb) + "\")", onclick: () => openReceipt(r) })
         : h("button", { class: "th ftype pdf", type: "button", "aria-label": "Ouvrir le PDF", onclick: () => openReceipt(r) }, "PDF"),
       h("div", { style: "min-width:0" },
         h("div", { class: "t" }, rDay.format(fromIso(r.date)) + " · " + (r.vendor || "Facture")),
@@ -3582,6 +3584,7 @@ addEventListener("keydown", ev => {
 /* Déconnexion automatique après inactivité : administrateur et directeur seulement (les employés restent connectés pour pointer).
    Ordinateur : 8 heures. Téléphone / tablette (écran tactile) : 7 jours. */
 const IDLE_KEY = "chantio-last-act";
+const INV_TOK_KEY = "chantio-invite-code";
 const idleTouchDev = () => matchMedia("(pointer:coarse)").matches;
 const idleLimit = () => idleTouchDev() ? 7 * 864e5 : 8 * 36e5;
 const idleWatched = () => !!ME && (ME.role === "admin" || ME.role === "contremaitre");
@@ -3717,7 +3720,7 @@ idb.get = async k => { const { data, error } = await sb.storage.from("files").do
 idb.del = async k => { await sb.storage.from("files").remove([fpath(k)]); };
 
 /* ---------- Invitations : l'employé crée lui-même son mot de passe ---------- */
-const inviteLink = u => appLink() + "#bienvenue/" + encodeURIComponent(u.email);
+const inviteLink = u => appLink() + "#bienvenue/" + encodeURIComponent(u.email) + (u._tok ? "/" + u._tok : "");
 function inviteText(u) {
   return "Bonjour " + (u.name || "").replace(/^Exemple – /, "").split(" ")[0] + ",\n\n" + ORG.name + " vous donne accès à son portail " + PRODUCT + ".\n\n" +
     "Avec votre portail, vous pouvez :\n- pointer vos heures (punch in / punch out) depuis votre cellulaire\n- voir vos heures et votre banque d'heures\n- demander vos congés et vacances\n- envoyer vos factures et consulter les documents de l'entreprise\n\n" +
@@ -3765,6 +3768,8 @@ giveAccess = async function (u, kind) {
   toast("Envoi de l'invitation à " + u.email + "…");
   const why = await sendInvite(u);
   if (!why) { toast("Invitation envoyée par courriel à " + u.email + "."); render(false); return true; }
+  /* Envoi manuel : le lien doit contenir le code secret de l'invitation */
+  try { const { data } = await sb.from("invites").select("token").eq("id", u.id.slice(4)).single(); u._tok = data?.token || ""; } catch (e) {}
   showInvite(u, false, why); return true;
 };
 { const fine = document.getElementById("authFine"); if (fine) fine.textContent = "Vos données sont enregistrées en ligne, de façon sécurisée, au Canada."; }
@@ -3887,14 +3892,18 @@ async function cloudBoot() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) {
       loading(false);
-      if (!S.auth?.err && !S.auth?.info) { const w = location.hash.match(/^#bienvenue(?:\/(.+))?$/); S.auth = w ? { mode: "join", email: w[1] ? decodeURIComponent(w[1]) : "" } : { mode: "login" }; }
+      if (!S.auth?.err && !S.auth?.info) { const w = location.hash.match(/^#bienvenue(?:\/([^/]+))?(?:\/([A-Za-z0-9]{16,128}))?$/); if (w?.[2]) { try { localStorage.setItem(INV_TOK_KEY, w[2]); } catch (e) {} } S.auth = w ? { mode: "join", email: w[1] ? decodeURIComponent(w[1]) : "" } : { mode: "login" }; }
       return showAuth();
     }
     const me = session.user; MY_ID = me.id; AUTH_EMAIL = me.email;
     let { data: m, error: me0 } = await sb.from("members").select("*").eq("user_id", me.id).maybeSingle();
     if (me0) throw new Error(me0.code === "42501" ? "la base de données refuse l'accès (script d'accès Supabase non exécuté)." : me0.message);
     if (!m) {
-      const { data: ok } = await sb.rpc("accept_invite");
+      /* Le code secret du lien d'invitation prouve que la personne a bien reçu le courriel */
+      let tok = ""; try { tok = localStorage.getItem(INV_TOK_KEY) || ""; } catch (e) {}
+      let { data: ok, error: ie } = await sb.rpc("accept_invite", { tok });
+      if (ie && /accept_invite|PGRST202|function/i.test(ie.message + " " + ie.code)) ({ data: ok } = await sb.rpc("accept_invite")); /* base pas encore mise à jour */
+      if (ok) { try { localStorage.removeItem(INV_TOK_KEY); } catch (e) {} }
       if (!ok) {
         const md = me.user_metadata || {};
         if (!md.org_name) { await sb.auth.signOut(); loading(false); S.auth = { mode: "login", err: "Aucune entreprise n'est liée à " + me.email + ". Demandez à votre employeur de vous inviter avec ce courriel." }; return showAuth(); }
