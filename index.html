@@ -229,8 +229,58 @@ dialog.mail::backdrop{background:rgba(0,0,0,.45)}
 .punch-hello{display:grid;gap:2px}
 .punch-hello b{font-family:var(--display);font-size:1.6rem;text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
 .clock{font-family:var(--display);font-weight:700;font-size:3.6rem;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums}
-.punch-logo{justify-self:start;width:max-content;display:grid;place-items:center;background:var(--bar);border-radius:16px;padding:12px 18px;margin-bottom:6px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
-.punch-logo img{display:block;max-width:180px;max-height:56px;width:auto;height:auto;object-fit:contain}
+/* Page Pointage (portail employé) */
+.pz{gap:18px;padding-top:4px}
+.pz-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.pz-logo{flex:none;display:grid;place-items:center;background:var(--bar);border-radius:14px;padding:10px 16px;min-height:52px;box-shadow:0 4px 14px rgba(0,0,0,.10)}
+.pz-logo img{display:block;max-width:150px;max-height:40px;width:auto;height:auto;object-fit:contain}
+.pz-org{font-family:var(--display);font-size:1.05rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz-date{font-size:.85rem;color:var(--muted);text-align:right}
+.pz-hello{margin:2px 0 0;font-family:var(--display);font-size:1.7rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;text-transform:none}
+.pz-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:18px;box-shadow:0 10px 30px rgba(16,24,40,.06);overflow:hidden}
+.pz-card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--line)}
+.pz-card.is-on::before{background:var(--accent)}
+.pz-card.is-pause::before{background:var(--warn)}
+.pz-status{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pz-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600;background:var(--bg);color:var(--muted)}
+.pz-chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pz-chip.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink)}
+.pz-chip.on i{background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pzPulse 1.8s infinite}
+.pz-chip.pause{background:var(--warn-soft);color:var(--warn)}
+@keyframes pzPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.pz-since{font-size:.85rem;color:var(--muted)}
+.pz-big{display:grid;justify-items:center;text-align:center;gap:4px;padding:6px 0}
+.pz-lbl{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pz-num{font-family:var(--display);font-weight:700;font-size:clamp(2.8rem,14vw,4rem);line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pz-proj{font-weight:600;margin-top:4px}
+.pz-foot{font-size:.82rem;color:var(--muted);text-align:center;margin:0}
+.pz-go{border:0;border-radius:18px;min-height:64px;padding:16px 20px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:.01em;cursor:pointer;transition:transform .12s,box-shadow .2s}
+.pz-go svg,.pz-sec svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pz-go.in{background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 35%,transparent)}
+.pz-go.out{background:var(--ink);color:var(--panel)}
+.pz-go:active,.pz-sec:active{transform:scale(.98)}
+.pz-go:disabled{opacity:.6}
+.pz-actions{display:grid;gap:10px}
+.pz-go,.pz-sec{white-space:nowrap}
+.pz-sec{order:2;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;min-height:52px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:.95rem;cursor:pointer}
+.pz-sec svg{width:20px;height:20px}
+.pz-confirm{display:grid;gap:12px;background:var(--bg);border-radius:16px;padding:14px}
+.pz-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pz-stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.pz-stat b{font-family:var(--display);font-size:1.6rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pz-stat.over b{color:var(--warn)}
+.pz-bar{height:6px;border-radius:99px;background:var(--bg);overflow:hidden;margin-top:4px}
+.pz-bar i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+.pz-stat.over .pz-bar i{background:var(--warn)}
+.pz-list{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.pz-list h3{margin:0 0 6px;font-size:1rem}
+.pz-list ul{list-style:none;margin:0;padding:0}
+.pz-list li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.pz-list li:first-child{border-top:0}
+.pz-time{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pz-sub{color:var(--muted);font-size:.88rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pz-live{font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.pz-empty{margin:4px 0 0;color:var(--muted);font-size:.92rem}
 .punch-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px}
 .punch-card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .punch-card.pause{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
@@ -1384,47 +1434,53 @@ async function punchOut(eid, { activity = "", note = "", silent = false } = {}) 
 function vPunch() {
   const me = emp(ME.employeeId); if (!me) return [emptyBox("Votre compte n'est lié à aucune fiche d'employé.")];
   const a = D.active[me.id], now = new Date();
+  /* En-tête : logo de l'entreprise + date */
   let plogo = null;
-  if (ORG.logo) { const img = h("img", { src: ORG.logo, alt: ORG.name }); plogo = h("div", { class: "punch-logo" }, img); img.onerror = () => plogo.remove(); }
-  const hello = h("div", { class: "punch-hello" }, plogo,
-    h("span", { class: "muted" }, dLong.format(now).replace(/^./, c => c.toUpperCase())),
-    h("b", { class: isBday(me) ? "bday-hello" : null }, hello4(me.name.replace(/^Exemple – /, "").split(" ")[0], me)),
-    h("div", { class: "clock", id: "liveClock" }, fmtT(now)));
+  if (ORG.logo) { const img = h("img", { src: ORG.logo, alt: ORG.name }); plogo = h("div", { class: "pz-logo" }, img); img.onerror = () => plogo.replaceWith(h("b", { class: "pz-org" }, ORG.name)); }
+  const head = h("header", { class: "pz-head" },
+    plogo || h("b", { class: "pz-org" }, ORG.name),
+    h("span", { class: "pz-date" }, dLong.format(now).replace(/^./, c => c.toUpperCase())));
+  const hello = h("h2", { class: "pz-hello" + (isBday(me) ? " bday-hello" : "") }, hello4(me.name.replace(/^Exemple – /, "").split(" ")[0], me));
+  /* Carte principale : statut, grand chiffre, bouton */
   let card;
   if (!a) {
-    card = h("div", { class: "punch-card" },
-      h("div", { class: "row" }, h("span", { class: "pill off" }, "Pas pointé"), h("span", { class: "spacer" }), SET().gps ? h("span", { class: "note" }, "Votre position sera enregistrée") : null),
-      h("button", { class: "bigbtn in", type: "button", onclick: ev => { ev.currentTarget.disabled = true; punchIn(me.id, null); } }, svgIcon(ICON_IN), "Punch in"));
+    card = h("section", { class: "pz-card" },
+      h("div", { class: "pz-status" }, h("span", { class: "pz-chip off" }, h("i"), "Pas pointé")),
+      h("div", { class: "pz-big" }, h("span", { class: "pz-lbl" }, "Heure actuelle"), h("div", { class: "pz-num", id: "liveClock" }, fmtT(now))),
+      h("button", { class: "pz-go in", type: "button", onclick: ev => { ev.currentTarget.disabled = true; punchIn(me.id, null); } }, svgIcon(ICON_IN), h("span", null, "Punch in")),
+      SET().gps ? h("p", { class: "pz-foot" }, "Votre position sera enregistrée au pointage") : null);
   } else {
     const br = onBreak(a);
-    card = h("div", { class: "punch-card " + (br ? "pause" : "on") },
-      h("div", { class: "row" }, h("span", null, h("span", { class: "dot" + (br ? " p" : "") }), h("b", null, br ? "En pause" : "Au travail")), h("span", { class: "spacer" }), h("span", { class: "note" }, "Depuis " + fmtT(a.start))),
-      a.projectId ? h("div", null, h("div", { class: "lbl" }, "Chantier"), h("div", { style: "font-weight:600;font-size:1.05rem" }, projLabel(a.projectId))) : null,
-      h("div", null, h("div", { class: "lbl" }, "Temps travaillé"), h("div", { class: "elapsed", id: "liveElapsed" }, durTxt(workedMs(a))),
-        breakMs(a) ? h("div", { class: "note", id: "liveBreak" }, "Pauses : " + Math.round(breakMs(a) / 60000) + " min" + (breaksOn() ? " (pauses payées et dîner calculés au punch out)" : " (non payées)")) : null),
-      S.punchOut ? h("form", { class: "punch-card", style: "padding:12px", onsubmit: async ev => { ev.preventDefault(); const f = ev.target; S.punchOut = false; await punchOut(me.id, { note: f.po_note.value.trim() }); render(false); } },
-          h("b", null, "Terminer le pointage à " + fmtT(Date.now()) + " ?"),
+    card = h("section", { class: "pz-card " + (br ? "is-pause" : "is-on") },
+      h("div", { class: "pz-status" }, h("span", { class: "pz-chip " + (br ? "pause" : "on") }, h("i"), br ? "En pause" : "Au travail"), h("span", { class: "pz-since" }, "Depuis " + fmtT(a.start))),
+      h("div", { class: "pz-big" }, h("span", { class: "pz-lbl" }, "Temps travaillé"), h("div", { class: "pz-num", id: "liveElapsed" }, durTxt(workedMs(a))),
+        a.projectId ? h("span", { class: "pz-proj" }, projLabel(a.projectId)) : null,
+        breakMs(a) >= 60000 ? h("span", { class: "pz-foot", id: "liveBreak" }, "Pauses : " + Math.round(breakMs(a) / 60000) + " min" + (breaksOn() ? " · calculées au punch out" : " · non payées")) : null),
+      S.punchOut ? h("form", { class: "pz-confirm", onsubmit: async ev => { ev.preventDefault(); const f = ev.target; S.punchOut = false; await punchOut(me.id, { note: f.po_note.value.trim() }); render(false); } },
+          h("b", null, "Terminer la journée à " + fmtT(Date.now()) + " ?"),
           h("label", { class: "f" }, "Note (optionnel)", h("input", { id: "po_note", placeholder: "Matériel manquant, retard…" })),
-          h("div", { class: "duo" }, h("button", { class: "btn", type: "button", onclick: () => { S.punchOut = false; render(false); } }, "Annuler"), h("button", { class: "btn dark", type: "submit" }, "Confirmer le punch out")))
-        : h("div", { style: "display:grid;gap:10px" },
-          h("button", { class: "btn wide", type: "button", onclick: () => toggleBreak(me.id) }, br ? "Fin de la pause" : "Pause / dîner"),
-          h("button", { class: "bigbtn out", type: "button", onclick: () => { S.punchOut = true; render(false); } }, svgIcon(ICON_OUT), "Punch out")));
+          h("div", { class: "duo" }, h("button", { class: "btn", type: "button", onclick: () => { S.punchOut = false; render(false); } }, "Annuler"), h("button", { class: "btn dark", type: "submit" }, "Confirmer")))
+        : h("div", { class: "pz-actions" },
+          h("button", { class: "pz-sec", type: "button", onclick: () => toggleBreak(me.id) }, svgIcon(br ? '<path d="M7 4l12 8-12 8z"/>' : '<path d="M9 5v14M15 5v14"/>'), br ? "Reprendre" : "Pause / dîner"),
+          h("button", { class: "pz-go out", type: "button", onclick: () => { S.punchOut = true; render(false); } }, svgIcon(ICON_OUT), h("span", null, "Punch out"))));
   }
   // Aujourd'hui + semaine
   const mine = D.entries.filter(e => e.employeeId === me.id), today = mine.filter(e => e.date === TODAY).sort((x, y) => (x.start || x.createdAt) - (y.start || y.createdAt));
   const ws = iso(weekStartOf(now)), we = iso(addDays(weekStartOf(now), 6));
   const live = a ? workedMs(a) / 3.6e6 : 0;
   const todayH = today.reduce((s, e) => s + e.hours, 0) + live, weekH = mine.filter(e => e.date >= ws && e.date <= we).reduce((s, e) => s + e.hours, 0) + live, OT = SET().otLimit;
-  const summary = h("div", { class: "tiles" },
-    h("div", { class: "tile" }, h("span", { class: "lbl" }, "Aujourd'hui"), h("b", { class: "num" }, fmtH(Math.round(todayH * 100) / 100))),
-    h("div", { class: "tile" + (weekH > OT ? " warn" : "") }, h("span", { class: "lbl" }, "Cette semaine"), h("b", { class: "num" }, fmtH(Math.round(weekH * 100) / 100)),
-      h("div", { class: "bar", style: "margin-top:6px" }, h("i", { class: weekH > OT ? "over" : "", style: "width:" + Math.min(100, weekH / OT * 100) + "%" }))));
-  const list = h("div", { class: "punch-card" }, h("h3", { style: "margin:0" }, "Mes pointages d'aujourd'hui"),
-    today.length || a ? h("div", { class: "todaylist" },
-      today.map(e => h("div", { class: "it" }, h("b", { class: "num", style: "min-width:110px" }, e.start ? fmtT(e.start) + " – " + fmtT(e.end) : "Saisie manuelle"), h("span", { style: "flex:1;min-width:0" }, e.projectId ? projLabel(e.projectId) : null, e.breakMin ? h("span", { class: "note" }, (e.projectId ? " · " : "") + "pause " + e.breakMin + " min") : null), h("b", { class: "num" }, fmtH(e.hours)))),
-      a ? h("div", { class: "it" }, h("b", { class: "num", style: "min-width:110px" }, fmtT(a.start) + " – …"), h("span", { style: "flex:1;min-width:0" }, a.projectId ? projLabel(a.projectId) : null), h("span", { class: "pill act" }, "En cours")) : null)
-      : h("p", { class: "muted", style: "margin:0" }, "Aucun pointage aujourd'hui."));
-  return [h("div", { class: "punch" }, hello, card, summary, list)];
+  const pct = Math.min(100, weekH / OT * 100);
+  const summary = h("section", { class: "pz-stats" },
+    h("div", { class: "pz-stat" }, h("span", { class: "pz-lbl" }, "Aujourd'hui"), h("b", null, fmtH(Math.round(todayH * 100) / 100))),
+    h("div", { class: "pz-stat" + (weekH > OT ? " over" : "") }, h("span", { class: "pz-lbl" }, "Cette semaine"), h("b", null, fmtH(Math.round(weekH * 100) / 100)),
+      h("div", { class: "pz-bar", title: fmtH(Math.round(weekH * 100) / 100) + " sur " + fmtH(OT) }, h("i", { style: "width:" + pct + "%" }))));
+  const row = (t, sub, right) => h("li", null, h("span", { class: "pz-time" }, t), h("span", { class: "pz-sub" }, sub || "—"), right);
+  const list = h("section", { class: "pz-list" }, h("h3", null, "Mes pointages"),
+    today.length || a ? h("ul", null,
+      today.map(e => row(e.start ? fmtT(e.start) + " – " + fmtT(e.end) : "Saisie manuelle", [e.projectId ? projLabel(e.projectId) : null, e.breakMin ? "pause " + e.breakMin + " min" : null].filter(Boolean).join(" · "), h("b", null, fmtH(e.hours)))),
+      a ? row(fmtT(a.start) + " – …", a.projectId ? projLabel(a.projectId) : "", h("span", { class: "pz-live" }, "En cours")) : null)
+      : h("p", { class: "pz-empty" }, "Aucun pointage pour l'instant."));
+  return [h("div", { class: "punch pz" }, head, hello, card, summary, list)];
 }
 // Horloge et chronomètre en direct (sans tout redessiner)
 setInterval(() => {
