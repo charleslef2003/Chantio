@@ -147,6 +147,7 @@ form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
 label.f{display:grid;gap:4px;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 label.f .hint{text-transform:none;letter-spacing:0;font-weight:400;font-size:.78rem}
 label.f .req-star{color:var(--bad);font-weight:700;margin-left:1px}
+.legal-a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink)}
 input[type=color]{padding:2px;height:40px;width:64px;cursor:pointer}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -261,6 +262,19 @@ dialog.mail::backdrop{background:rgba(0,0,0,.45)}
 #bottomnav a{position:relative}
 .lib-n.red{background:var(--bad)!important;color:#fff!important}
 .pill.new-pill{margin-left:8px;background:var(--bad);color:#fff;font-size:.7rem;vertical-align:middle}
+.notice-stack{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:90;display:grid;gap:8px;width:min(480px,calc(100vw - 24px))}
+.notice{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--warn,#d9a400);border-radius:14px;padding:12px 12px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);animation:noticeIn .25s ease}
+.notice.ok{border-left-color:var(--ok,#2f9e44)}.notice.bad{border-left-color:var(--bad)}
+.notice-txt{flex:1;min-width:0;display:grid;gap:2px;font-size:.9rem}.notice-txt span{color:var(--muted)}
+.notice-acts{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.notice-x{border:0;background:none;font-size:1.4rem;line-height:1;color:var(--muted);cursor:pointer;padding:4px 6px}
+@keyframes noticeIn{from{opacity:0;transform:translateY(-8px)}}
+@media (max-width:560px){.notice{flex-wrap:wrap}.notice-acts{width:100%;justify-content:space-between}}
+.pill.read-pill{border:0;cursor:pointer;font:inherit;font-size:.75rem;font-weight:600}
+.pill.read-pill.part{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.pill.read-pill.all{background:color-mix(in srgb,var(--ok,#2f9e44) 16%,transparent);color:var(--ok,#2f9e44)}
+.read-det{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg2,rgba(127,127,127,.08));font-size:.85rem;display:grid;gap:4px}
+.read-det .bad-t{color:var(--bad)}
 /* Pop-up de rappel (Librairie) */
 .nag-wrap{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,12,15,0);transition:background .2s}
 .nag-wrap.on{background:rgba(10,12,15,.55)}
@@ -1112,7 +1126,7 @@ const PRODUCT = "Chantio";
 /* La démo est générique : aucun logo d'entreprise intégré au code. */
 const DEMO_LOGO = "", DEMO_LOGO_URL = "-";
 const ACC_KEY = "ops-saas-accounts-v1", SES_KEY = "ops-saas-session", OLD_KEY = "ops-chantier-v1";
-const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [] });
+const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {} });
 /* Fichiers des documents : gardés dans IndexedDB (plus d'espace que localStorage) */
 const idb = (() => {
   let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("ops-saas-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -1327,7 +1341,7 @@ function renderAuth() {
         h("label", { class: "f" }, "Votre nom", h("input", { id: "s_name", name: "s_name", required: true, autocomplete: "name" })),
         h("label", { class: "f" }, "Courriel", h("input", { id: "s_email", name: "s_email", type: "email", required: true, autocomplete: "email" })),
         h("label", { class: "f" }, h("span", null, "Mot de passe ", h("span", { class: "hint" }, "(8 caractères minimum)")), h("input", { id: "s_pw", name: "s_pw", type: "password", required: true, minlength: "8", autocomplete: "new-password" })),
-        h("label", { class: "chk" }, h("input", { id: "s_terms", name: "s_terms", type: "checkbox" }), "J'accepte les conditions d'utilisation et la politique de confidentialité."),
+        h("label", { class: "chk" }, h("input", { id: "s_terms", name: "s_terms", type: "checkbox" }), h("span", null, "J'accepte les ", legalLink("conditions.html", "conditions d'utilisation"), " et la ", legalLink("confidentialite.html", "politique de confidentialité"), ".")),
         h("button", { class: "btn dark wide", type: "submit" }, "Créer mon compte")),
       PLANS_ON ? h("p", { class: "note" }, "Aucune carte de crédit demandée pendant l'essai.") : null].filter(Boolean);
   }
@@ -1406,6 +1420,37 @@ function libNag() {
   document.body.append(wrap); document.addEventListener("keydown", esc);
   requestAnimationFrame(() => { wrap.classList.add("on"); wrap.querySelector(".nag-go").focus(); });
 }
+/* Rappels à l'ouverture de l'app : punch de sortie oublié, réponse à une demande de congé.
+   (Les vraies notifications sur le téléphone, app fermée, demanderaient un serveur d'envoi.) */
+const FORGOT_H = 10;
+function appNotices() {
+  if (!ME || !ORG) return;
+  const key = "chantio-notice-" + ORG.id + "-" + ME.id, now = Date.now(), items = [];
+  let last = 0; try { last = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+  try { localStorage.setItem(key, String(now)); } catch (e) {}
+  const eid = ME.employeeId, a = eid && D.active?.[eid], go = v => () => { closeAll(); if (location.hash === "#" + v) render(false); else location.hash = "#" + v; };
+  if (a && can.view("pointage") && now - a.start > FORGOT_H * 36e5)
+    items.push({ cls: "warn", t: "Punch de sortie oublié ?", d: "Vous êtes pointé depuis " + fmtHM((now - a.start) / 36e5).replace(":", " h ") + " (entrée " + dMonth.format(new Date(a.start)) + " à " + fmtT(a.start) + ").", b: "Aller au pointage", on: go("pointage") });
+  if (eid && last && can.view("conges")) for (const l of (D.leaves || []).filter(l => l.employeeId === eid && l.decidedAt > last && l.decidedBy !== ME.id && (l.status === "approuve" || l.status === "refuse")))
+    items.push({ cls: l.status === "approuve" ? "ok" : "bad", t: l.status === "approuve" ? "Congé approuvé" : "Demande de congé refusée",
+      d: (l.from === l.to || !l.to ? "Le " + dMonth.format(fromIso(l.from)) : "Du " + dMonth.format(fromIso(l.from)) + " au " + dMonth.format(fromIso(l.to))) + (l.reply ? " — « " + l.reply + " »" : ""), b: "Voir mes congés", on: go("conges") });
+  if (can.manage() && can.view("accueil")) {
+    const late = Object.entries(D.active || {}).filter(([id, x]) => x && id !== eid && now - x.start > 12 * 36e5).map(([id]) => empName(id));
+    if (late.length) items.push({ cls: "warn", t: late.length > 1 ? late.length + " punchs ouverts depuis plus de 12 h" : "Punch ouvert depuis plus de 12 h", d: late.join(", ") + " : sortie probablement oubliée.", b: "Voir l'accueil", on: go("accueil") });
+  }
+  if (!items.length) return;
+  document.getElementById("noticeStack")?.remove();
+  const stack = h("div", { id: "noticeStack", class: "notice-stack", role: "region", "aria-label": "Rappels" });
+  const closeAll = () => stack.remove();
+  items.forEach(it => {
+    const card = h("div", { class: "notice " + it.cls, role: "status" },
+      h("div", { class: "notice-txt" }, h("b", null, it.t), h("span", null, it.d)),
+      h("div", { class: "notice-acts" }, h("button", { class: "btn sm primary", type: "button", onclick: it.on }, it.b),
+        h("button", { class: "notice-x", type: "button", "aria-label": "Fermer ce rappel", onclick: () => { card.remove(); if (!stack.children.length) stack.remove(); } }, "×")));
+    stack.append(card);
+  });
+  document.body.append(stack);
+}
 /* Téléphone : « Plus » ouvre une feuille en bas de l'écran avec les autres sections (pas de menu latéral) */
 function openMore(inBar) {
   document.getElementById("moreSheet")?.remove();
@@ -1450,8 +1495,9 @@ function renderChrome() {
   chip.hidden = !PLANS_ON || !can.admin();
   chip.textContent = left !== null ? "Essai · " + left + " jour" + (left > 1 ? "s" : "") + " restant" + (left > 1 ? "s" : "") : "Forfait " + PLANS[ORG.plan.id].name;
   chip.onclick = () => { S.acct = "abonnement"; if (S.view === "compte") render(false); };
-  if (!NAG_DONE.has(ME.id)) setTimeout(libNag, 700);
+  if (!NOTICE_DONE.has(ME.id)) { NOTICE_DONE.add(ME.id); const me = ME; setTimeout(() => { if (ME !== me) return; syncSeen(); libNag(); appNotices(); }, 700); }
 }
+const NOTICE_DONE = new Set();
 
 /* ---------- Rendu des vues ---------- */
 const view = document.getElementById("view");
@@ -1695,10 +1741,31 @@ async function uploadFiles(files) {
   }
   if (ok) { save(); const d = document.getElementById("d_desc"); if (d) d.value = ""; toast(ok + " document" + (ok > 1 ? "s déposés" : " déposé") + "."); render(); }
 }
-/* Documents et formations déjà ouverts par la personne connectée (gardé sur l'appareil) */
+/* Documents et formations déjà ouverts : gardé sur l'appareil ET sur le serveur (D.docSeen[employé] = { docId: date }),
+   pour que l'administrateur voie qui a lu quoi */
 const seenKey = () => "chantio-seen-" + ORG.id + "-" + ME.id;
-const seenSet = () => { try { return new Set(JSON.parse(localStorage.getItem(seenKey()) || "[]")); } catch (e) { return new Set(); } };
-function markSeen(id) { const s = seenSet(); if (s.has(id)) return; s.add(id); try { localStorage.setItem(seenKey(), JSON.stringify([...s])); } catch (e) {} if (!can.manage()) { renderChrome(); render(); } }
+const seenOf = eid => (D.docSeen && D.docSeen[eid]) || {};
+const seenSet = () => { let s; try { s = new Set(JSON.parse(localStorage.getItem(seenKey()) || "[]")); } catch (e) { s = new Set(); } if (ME?.employeeId) Object.keys(seenOf(ME.employeeId)).forEach(k => s.add(k)); return s; };
+function markSeen(id) {
+  const eid = ME?.employeeId, s = seenSet(), onServer = !eid || seenOf(eid)[id];
+  if (s.has(id) && onServer) return;
+  s.add(id); try { localStorage.setItem(seenKey(), JSON.stringify([...s])); } catch (e) {}
+  if (eid) { D.docSeen ||= {}; D.docSeen[eid] = { ...seenOf(eid), [id]: Date.now() }; save(); }
+  if (!can.manage()) { renderChrome(); render(); }
+}
+/* Envoie au serveur ce qui a été vu sur cet appareil avant la mise à jour */
+function syncSeen() {
+  const eid = ME?.employeeId; if (!eid || can.manage()) return;
+  let loc; try { loc = JSON.parse(localStorage.getItem(seenKey()) || "[]"); } catch (e) { return; }
+  const cur = seenOf(eid), ids = new Set((D.docs || []).map(d => d.id)), add = loc.filter(id => ids.has(id) && !cur[id]);
+  if (!add.length) return; D.docSeen ||= {}; D.docSeen[eid] = { ...cur }; add.forEach(id => D.docSeen[eid][id] = Date.now()); save();
+}
+/* Pour l'administrateur : qui doit voir ce document, et qui l'a ouvert */
+function docReaders(d) {
+  const aud = D.employees.filter(e => e.active !== false && docVisibleTo(d, e.id) && A.users.some(u => u.orgId === ORG.id && u.employeeId === e.id && u.role === "employe"));
+  const seen = aud.filter(e => seenOf(e.id)[d.id]);
+  return { aud, seen, not: aud.filter(e => !seenOf(e.id)[d.id]) };
+}
 /* À faire pour un employé : documents et formations qui lui sont destinés et pas encore ouverts */
 function libTodo() {
   if (!ME || can.manage() || !ME.employeeId) return { docs: 0, form: 0, total: 0 };
@@ -2034,6 +2101,7 @@ function vDocs() {
 
   const rows = list.flatMap(d => {
     const [cls, lbl] = d.link ? ["lnk", "VIDÉO"] : ftype(d), by = A.users.find(u => u.id === d.by), editing = mgr && S.docEdit === d.id;
+    const rd = mgr && d.audience !== "gestion" ? docReaders(d) : null;
     const setAud = a => { d.audience = a; if (a === "choix") d.to ||= []; else delete d.to; save(); render(true); };
     const editor = editing ? h("div", { class: "doc-aud" },
       h("b", null, "Qui reçoit « " + d.name + " » ?"),
@@ -2048,7 +2116,12 @@ function vDocs() {
         h("button", { class: "linkbtn name", type: "button", style: "color:var(--ink);text-decoration:none;text-align:left", onclick: () => openDoc(d) }, d.name, seen && !seen.has(d.id) ? h("span", { class: "pill new-pill" }, d.lib ? "À faire" : "Nouveau") : null),
         d.desc ? h("div", { class: "note" }, d.desc) : null,
         h("div", { class: "meta" }, h("span", null, CATS[d.category] || "Autre"), d.link ? h("span", null, "Lien externe") : h("span", null, fmtSize(d.size)), h("span", null, "Ajouté le " + dMonth.format(new Date(d.createdAt)) + (mgr && by ? " par " + by.name : "")),
-          mgr ? h("span", { class: "pill " + (d.audience === "gestion" ? "off" : d.audience === "choix" ? "bank" : "act"), title: d.audience === "choix" ? (d.to || []).map(empName).join(", ") : "" }, docAudLabel(d)) : null)),
+          mgr ? h("span", { class: "pill " + (d.audience === "gestion" ? "off" : d.audience === "choix" ? "bank" : "act"), title: d.audience === "choix" ? (d.to || []).map(empName).join(", ") : "" }, docAudLabel(d)) : null,
+          rd && rd.aud.length ? h("button", { type: "button", class: "pill read-pill" + (rd.not.length ? " part" : " all"), "aria-expanded": String(S.docRead === d.id), title: rd.not.length ? "Pas encore ouvert par : " + rd.not.map(e => e.name).join(", ") : "Tout le monde l'a ouvert",
+            onclick: () => { S.docRead = S.docRead === d.id ? null : d.id; render(true); } }, (d.lib ? "Complétée" : "Lu") + " par " + rd.seen.length + "/" + rd.aud.length) : null),
+        rd && S.docRead === d.id ? h("div", { class: "read-det" },
+          rd.seen.length ? h("div", null, h("b", null, "Ouvert : "), rd.seen.map(e => e.name + " (" + dMonth.format(new Date(seenOf(e.id)[d.id])) + ")").join(", ")) : null,
+          rd.not.length ? h("div", { class: "bad-t" }, h("b", null, "Pas encore : "), rd.not.map(e => e.name).join(", ")) : null) : null),
       h("div", { class: "acts" },
         h("button", { class: "btn sm", type: "button", onclick: () => openDoc(d) }, "Ouvrir"),
         d.link ? null : h("button", { class: "btn sm", type: "button", onclick: () => openDoc(d, true) }, "Télécharger"),
@@ -2706,7 +2779,7 @@ const sinValid = s => { let sum = 0; for (let i = 0; i < 9; i++) { let d = Numbe
 
 /* ---------- Vue : Employés ---------- */
 function vEmployees() {
-  const ed = S.editEmp ? emp(S.editEmp) : null, showPay = can.manage(), showSin = can.admin();
+  const ed = S.editEmp ? emp(S.editEmp) : null, showPay = can.manage(), showSin = can.admin(), showNas = showSin && SET().collectSin !== false;
   const linked = id => A.users.find(u => u.orgId === ORG.id && u.employeeId === id);
   const canInvite = can.admin() && !(ed && linked(ed.id));
   /* Directeur opérations : peut supprimer un employé sans accès à l'app (les accès restent à l'administrateur) */
@@ -2728,7 +2801,7 @@ function vEmployees() {
     if (showPay) data.rate = Number(String(f.m_rate.value).replace(",", ".")) || 0;
     if (showSin) data.address = f.m_addr.value.trim();
     if (showSin) { const b = f.m_birth.value; if (b && b > TODAY) return toast("La date de naissance ne peut pas être dans le futur."); data.birth = b; data.bday = b ? b.slice(5) : ""; }
-    if (showSin) {
+    if (showNas) {
       const sin = f.m_sin.value.replace(/\D/g, "");
       if (sin && sin.length !== 9) return toast("Le numéro d'assurance sociale doit avoir 9 chiffres.");
       if (sin && !sinValid(sin)) return toast("Ce numéro d'assurance sociale n'est pas valide. Vérifiez les chiffres.");
@@ -2758,7 +2831,7 @@ function vEmployees() {
     h("label", { class: "f" }, h("span", null, "Courriel ", REQ()), h("input", { id: "m_email", name: "m_email", type: "email", required: true, autocomplete: "off", placeholder: "nom@exemple.com", value: ed?.email ?? "" })),
     showSin ? h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Adresse civique ", OPT(" · visible par l'administrateur")), h("input", { id: "m_addr", name: "m_addr", autocomplete: "off", placeholder: "123, rue Principale, Québec (Québec) G1A 1A1", value: ed?.address ?? "" })) : null,
     showSin ? h("label", { class: "f" }, h("span", null, "Date de naissance ", OPT(" · visible par l'administrateur")), h("input", { id: "m_birth", name: "m_birth", type: "date", max: TODAY, value: ed?.birth || "" })) : null,
-    showSin ? h("label", { class: "f" }, h("span", null, "Numéro d'assurance sociale ", OPT(" · visible par l'administrateur")), h("input", { id: "m_sin", name: "m_sin", inputmode: "numeric", autocomplete: "off", placeholder: "123 456 789", value: ed?.sin ? fmtSin(ed.sin) : "" })) : null,
+    showNas ? h("label", { class: "f" }, h("span", null, "Numéro d'assurance sociale ", OPT(" · visible par l'administrateur")), h("input", { id: "m_sin", name: "m_sin", inputmode: "numeric", autocomplete: "off", placeholder: "123 456 789", value: ed?.sin ? fmtSin(ed.sin) : "" })) : null,
     showPay ? h("label", { class: "f" }, h("span", null, "Taux horaire ($) ", OPT()), h("input", { id: "m_rate", name: "m_rate", type: "number", min: "0", step: "0.01", value: ed?.rate || "" })) : null,
     (() => { const lu = ed ? linked(ed.id) : null, self = lu && lu.id === ME.id;
       return can.admin() ? h("label", { class: "f" }, h("span", null, "Rôle dans l'entreprise ", self ? h("span", { class: "hint" }, "(votre propre compte)") : REQ()),
@@ -2950,7 +3023,7 @@ function vTimesheet(e, access) {
       kv("Téléphone", e.phone || "—"), kv("Courriel", e.email || "—"),
       can.admin() ? kv("Adresse", e.address || "—") : null,
       can.admin() ? kv("Date de naissance", e.birth ? dMonth.format(fromIso(e.birth)) + " (" + ageOf(e.birth) + " ans)" : "—") : null,
-      can.admin() ? h("div", { class: "kv" }, h("span", null, "NAS"), e.sin
+      can.admin() && (SET().collectSin !== false || e.sin) ? h("div", { class: "kv" }, h("span", null, "NAS"), e.sin
         ? h("b", { style: "display:inline-flex;gap:8px;align-items:center" }, S.showSin === e.id ? fmtSin(e.sin) : "••• ••• " + e.sin.slice(-3),
             h("button", { class: "linkbtn", type: "button", style: "font-size:.78rem", onclick: () => { S.showSin = S.showSin === e.id ? null : e.id; render(false); } }, S.showSin === e.id ? "Cacher" : "Afficher"))
         : h("b", null, "—")) : null,
@@ -3209,7 +3282,7 @@ function aProfile() {
   const myEmp = emp(ME.employeeId);
   return [section("Profil", "Ces informations identifient votre compte dans " + ORG.name + ".",
     h("div", { class: "row", style: "margin-bottom:14px" }, h("span", { class: "avatar", style: "width:56px;height:56px;font-size:1.2rem" }, initials(ME.name)),
-      h("div", null, h("b", null, ME.name), h("div", { class: "note" }, roleName(ME) + (myEmp ? " · fiche employé : " + myEmp.name : "")))), form)];
+      h("div", null, h("b", null, ME.name), h("div", { class: "note" }, roleName(ME) + (myEmp ? " · fiche employé : " + myEmp.name : "")))), form), privacyInfo()];
 }
 
 function aSecurity() {
@@ -3320,7 +3393,41 @@ function aCompany() {
       confirmBtn("delorg", "Supprimer l'entreprise et tous ses comptes", async () => {
         await deleteAllDocs(); lsDel(dataKey(ORG.id)); A.users = A.users.filter(u => u.orgId !== ORG.id); A.orgs = A.orgs.filter(o => o.id !== ORG.id); saveAccounts(); logout(); toast("Entreprise supprimée.");
       }, "btn danger")));
-  return [section("Entreprise", "Votre logo et votre couleur remplacent ceux de Chantio pour toute votre équipe.", form), backup, danger];
+  return [section("Entreprise", "Votre logo et votre couleur remplacent ceux de Chantio pour toute votre équipe.", form), privacySection(), backup, danger];
+}
+
+/* Loi 25 : pages légales, responsable de la protection des renseignements personnels, NAS facultatif */
+function legalLink(href, label) { return h("a", { href, target: "_blank", rel: "noopener", class: "legal-a", onclick: ev => ev.stopPropagation() }, label); }
+function privacyOfficer() { const s = SET(); return s.privName ? { name: s.privName, email: s.privEmail || "" } : null; }
+function privacySection() {
+  const s = SET(), nasCount = D.employees.filter(e => e.sin).length;
+  const form = h("form", { class: "grid", onsubmit: ev => {
+    ev.preventDefault(); const f = ev.target, name = f.p_name.value.trim(), email = f.p_email.value.trim().toLowerCase();
+    if (email && !validEmail(email)) return toast("Ce courriel n'est pas valide.");
+    ORG.settings = { ...SET(), privName: name, privEmail: email, collectSin: f.p_sin.checked };
+    saveAccounts(); toast("Paramètres de confidentialité enregistrés."); render(false);
+  } },
+    h("label", { class: "f" }, "Responsable de la protection des renseignements personnels", h("input", { id: "p_name", name: "p_name", placeholder: "Par défaut : le dirigeant de l'entreprise", value: s.privName || "" })),
+    h("label", { class: "f" }, "Courriel du responsable", h("input", { id: "p_email", name: "p_email", type: "email", placeholder: "confidentialite@entreprise.com", value: s.privEmail || "" })),
+    h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, "La Loi 25 exige que ce nom et ce courriel soient accessibles à vos employés. Ils sont affichés dans leur Mon compte."),
+    h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "p_sin", name: "p_sin", type: "checkbox", checked: s.collectSin !== false }), "Recueillir le numéro d'assurance sociale (NAS) dans les fiches d'employés"),
+    h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, "Décochez si votre logiciel de paie ou votre comptable garde déjà les NAS : moins de renseignements sensibles conservés, moins de risque."),
+    h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer")));
+  return section("Confidentialité (Loi 25)", "Renseignements exigés par la loi québécoise sur la protection des renseignements personnels.",
+    form,
+    h("div", { class: "row", style: "margin-top:14px" },
+      legalLink("confidentialite.html", "Politique de confidentialité"), legalLink("conditions.html", "Conditions d'utilisation"),
+      h("span", { class: "spacer" }),
+      nasCount ? confirmBtn("delsin", "Effacer les " + nasCount + " NAS enregistrés", () => {
+        D.employees.forEach(e => { if (e.sin) e.sin = ""; }); save(); toast("Tous les NAS ont été effacés."); render(false);
+      }, "btn danger sm") : h("span", { class: "note" }, "Aucun NAS enregistré.")));
+}
+function privacyInfo() {
+  const o = privacyOfficer();
+  return section("Vos renseignements personnels", "Pour consulter, corriger ou faire supprimer vos renseignements, écrivez au responsable de " + ORG.name + ".",
+    h("div", { class: "kv" }, h("span", null, "Responsable"), h("b", null, o ? o.name : "Le dirigeant de l'entreprise")),
+    o?.email ? h("div", { class: "kv" }, h("span", null, "Courriel"), h("a", { href: "mailto:" + o.email, class: "legal-a" }, o.email)) : null,
+    h("div", { class: "row", style: "margin-top:12px" }, legalLink("confidentialite.html", "Politique de confidentialité"), legalLink("conditions.html", "Conditions d'utilisation")));
 }
 
 function aSettings() {
@@ -3616,8 +3723,32 @@ if (!window.CHANTIO_CLOUD?.on) boot();
 const CFG = window.CHANTIO_CLOUD; if (!CFG?.on) return;
 const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves"];
-const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid" };
+const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid", docSeen: "docseen" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid", docseen: "docSeen" };
 let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), chan = null, reloadT = null, retryT = null, AUTH_EMAIL = "", offline = false, recovering = false;
+/* « Lu par » : désactivé tout seul si supabase-ameliorations.sql n'a pas encore été lancé */
+let NOSEEN = false;
+
+/* ---------- Hors ligne : les changements pas encore envoyés sont gardés sur l'appareil ----------
+   Un punch fait sans réseau survit à la fermeture de l'app et part au retour du réseau. */
+const pendKey = () => "chantio-pending-" + ORG.id + "-" + (MY_ID || "");
+function keepPending(up, del) {
+  try {
+    if (!up.length && !del.length) return localStorage.removeItem(pendKey());
+    localStorage.setItem(pendKey(), JSON.stringify({ at: Date.now(), up: up.map(x => x.row).filter(r => r.coll !== "sin"), del }));
+  } catch (e) {}
+}
+function applyPending() {
+  let p; try { p = JSON.parse(localStorage.getItem(pendKey()) || "null"); } catch (e) { p = null; }
+  if (!p || !(Date.now() - p.at < 7 * 864e5)) { try { localStorage.removeItem(pendKey()); } catch (e) {} return false; }
+  for (const r of p.up || []) {
+    if (ARRS.includes(r.coll)) { const a = D[r.coll], i = a.findIndex(x => String(x.id) === r.id); if (i < 0) a.push(r.data); else a[i] = r.data; }
+    else if (REV[r.coll]) (D[REV[r.coll]] ||= {})[r.id] = r.data;
+  }
+  for (const [c, id] of p.del || []) {
+    if (ARRS.includes(c)) D[c] = D[c].filter(x => String(x.id) !== id); else if (REV[c] && D[REV[c]]) delete D[REV[c]][id];
+  }
+  return true;
+}
 
 /* ---------- Données ---------- */
 function flat() {
@@ -3632,7 +3763,7 @@ function flat() {
     }
     m.set(c + "|" + x.id, { coll: c, id: String(x.id), employee_id: c === "employees" ? String(x.id) : (x.employeeId ?? null), data });
   }
-  for (const [k, c] of Object.entries(MAPS)) for (const [eid, v] of Object.entries(D[k] || {})) if (v != null) m.set(c + "|" + eid, { coll: c, id: eid, employee_id: eid, data: v });
+  for (const [k, c] of Object.entries(MAPS)) if (!(NOSEEN && c === "docseen")) for (const [eid, v] of Object.entries(D[k] || {})) if (v != null) m.set(c + "|" + eid, { coll: c, id: eid, employee_id: eid, data: v });
   return m;
 }
 const chunks = (a, n) => { const r = []; for (let i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r; };
@@ -3642,7 +3773,7 @@ async function loadAll() {
     const { data, error } = await sb.from("records").select("coll,id,data").eq("org_id", ORG.id).range(from, from + 999);
     if (error) throw error; rows.push(...data); if (data.length < 1000) break; from += 1000;
   }
-  const nd = Object.assign(blankData(), { active: {}, bank: {}, vacPaid: {} }), snap = new Map(), sins = {};
+  const nd = Object.assign(blankData(), { active: {}, bank: {}, vacPaid: {}, docSeen: {} }), snap = new Map(), sins = {};
   for (const r of rows) {
     if (r.coll === "sin") sins[r.id] = r.data || {};
     else if (ARRS.includes(r.coll)) nd[r.coll].push(r.data); else if (REV[r.coll]) nd[REV[r.coll]][r.id] = r.data;
@@ -3650,6 +3781,7 @@ async function loadAll() {
   }
   for (const e of nd.employees) { const p = sins[e.id]; if (p?.sin) e.sin = p.sin; if (p?.address) e.address = p.address; if (p?.birth) e.birth = p.birth; }
   D = nd; SNAP = snap;
+  if (applyPending()) save();
 }
 const isDenied = e => e && (e.code === "42501" || /row-level security|permission|interdit|réservé/i.test(e.message || ""));
 function handleErr(e, retry) {
@@ -3662,8 +3794,8 @@ async function pushChanges() {
   if (!ORG) return;
   const org = ORG.id, cur = flat(), up = [], del = {};
   for (const [k, r] of cur) { const j = JSON.stringify(r.data); if (SNAP.get(k) !== j) up.push({ k, j, row: { org_id: org, coll: r.coll, id: r.id, employee_id: r.employee_id, data: r.data } }); }
-  for (const k of SNAP.keys()) if (!cur.has(k)) { const i = k.indexOf("|"); (del[k.slice(0, i)] ||= []).push(k.slice(i + 1)); }
-  if (!up.length && !Object.keys(del).length) return;
+  for (const k of SNAP.keys()) if (!cur.has(k) && !(NOSEEN && k.startsWith("docseen|"))) { const i = k.indexOf("|"); (del[k.slice(0, i)] ||= []).push(k.slice(i + 1)); }
+  if (!up.length && !Object.keys(del).length) { if (offline) keepPending([], []); return; }
   try {
     for (const part of chunks(up, 400)) {
       const { error } = await sb.from("records").upsert(part.map(x => x.row)); if (error) throw error;
@@ -3673,8 +3805,18 @@ async function pushChanges() {
       const { error } = await sb.from("records").delete().eq("org_id", org).eq("coll", c).in("id", part); if (error) throw error;
       part.forEach(id => SNAP.delete(c + "|" + id));
     }
+    keepPending([], []);
     if (offline) { offline = false; toast("Connexion rétablie : tout est enregistré."); }
-  } catch (e) { handleErr(e, () => { busy = busy.then(pushChanges); }); }
+  } catch (e) {
+    /* Ancienne base sans « docseen » : on arrête d'envoyer le suivi de lecture, le reste continue */
+    if (!NOSEEN && up.some(x => x.row.coll === "docseen") && (e.code === "23514" || isDenied(e))) {
+      NOSEEN = true; console.warn("Chantio : suivi de lecture désactivé (lancez supabase-ameliorations.sql).", e);
+      for (const k of [...SNAP.keys()]) if (k.startsWith("docseen|")) SNAP.delete(k);
+      busy = busy.then(pushChanges); return;
+    }
+    if (!isDenied(e)) keepPending(up, Object.entries(del).flatMap(([c, ids]) => ids.map(id => [c, id])));
+    handleErr(e, () => { busy = busy.then(pushChanges); });
+  }
 }
 save = function () { if (ORG) busy = busy.then(pushChanges).catch(e => console.warn(e)); };
 
@@ -3683,13 +3825,20 @@ const orgRow = o => ({ name: o.name, neq: o.neq || "", address: o.address || "",
 const toOrg = r => ({ id: r.id, name: r.name, neq: r.neq, address: r.address, phone: r.phone, logo: r.logo, brand: r.brand, settings: r.settings, plan: r.plan, createdAt: Date.parse(r.created_at) });
 const toUser = m => ({ id: m.user_id, orgId: m.org_id, role: m.role, employeeId: m.employee_id, name: m.name, email: m.email, phone: m.phone || "", lastLogin: m.last_login ? Date.parse(m.last_login) : null, createdAt: Date.parse(m.created_at) });
 const invToUser = i => ({ id: "inv-" + i.id, pending: true, orgId: i.org_id, role: i.role, employeeId: i.employee_id, name: i.name, email: i.email, createdAt: Date.parse(i.created_at) });
-const userRow = u => u.pending ? { email: u.email, name: u.name, role: u.role, employee_id: u.employeeId || null } : { role: u.role, employee_id: u.employeeId || null, name: u.name, phone: u.phone || "" };
+/* Rôle personnalisé de niveau Directeur : ses sections sont aussi appliquées par le serveur (supabase-ameliorations.sql) */
+let NOSECT = false;
+const sectOf = u => { const r = u.role === "contremaitre" ? roleOfUser(u) : null; return r ? [...r.views] : null; };
+const withSect = (u, row) => NOSECT ? row : { ...row, sections: sectOf(u) };
+const userRow = u => withSect(u, u.pending ? { email: u.email, name: u.name, role: u.role, employee_id: u.employeeId || null } : { role: u.role, employee_id: u.employeeId || null, name: u.name, phone: u.phone || "" });
 async function loadPeople(myId) {
   const { data: mem, error } = await sb.from("members").select("*").eq("org_id", ORG.id); if (error) throw error;
   let inv = [];
   if (mem.find(m => m.user_id === myId)?.role === "admin") { const r = await sb.from("invites").select("*").eq("org_id", ORG.id); inv = r.data || []; }
   A = { orgs: [ORG], outbox: [], users: [...mem.map(toUser), ...inv.map(invToUser)] };
-  USNAP = new Map(A.users.map(u => [u.id, JSON.stringify(userRow(u))]));
+  /* Instantané = ce que le serveur a vraiment (sections comprises) : un écart sera envoyé par l'administrateur */
+  const srv = new Map([...mem.map(m => [m.user_id, m.sections]), ...inv.map(i => ["inv-" + i.id, i.sections])]);
+  USNAP = new Map(A.users.map(u => [u.id, JSON.stringify(NOSECT ? userRow(u) : { ...userRow(u), sections: srv.get(u.id) ?? null })]));
+  if (A.users.find(u => u.id === myId)?.role === "admin" && A.users.some(u => USNAP.get(u.id) !== JSON.stringify(userRow(u)))) setTimeout(() => saveAccounts(), 0);
 }
 async function pushAccounts(org, users, orgs) {
   try {
@@ -3708,7 +3857,15 @@ async function pushAccounts(org, users, orgs) {
       const r = id.startsWith("inv-") ? await sb.from("invites").delete().eq("id", id.slice(4)) : await sb.from("members").delete().eq("user_id", id);
       if (r.error) throw r.error; USNAP.delete(id);
     }
-  } catch (e) { handleErr(e, () => saveAccounts()); }
+  } catch (e) {
+    /* Base pas encore à jour (colonne « sections » absente) : on continue sans */
+    if (!NOSECT && /sections/i.test((e && (e.message || "") + " " + (e.details || "")) || "")) {
+      NOSECT = true; console.warn("Chantio : rôles par section non appliqués par le serveur (lancez supabase-ameliorations.sql).", e);
+      USNAP = new Map([...USNAP].map(([id, j]) => { try { const o = JSON.parse(j); delete o.sections; return [id, JSON.stringify(o)]; } catch (x) { return [id, j]; } }));
+      return pushAccounts(org, users, orgs);
+    }
+    handleErr(e, () => saveAccounts());
+  }
 }
 let MY_ID = null;
 saveAccounts = function () { if (!ORG) return; const org = ORG, users = [...A.users], orgs = [...A.orgs]; busy = busy.then(() => pushAccounts(org, users, orgs)).catch(e => console.warn(e)); };
@@ -3855,7 +4012,7 @@ renderAuth = function () {
         cloudBoot();
       } }, field("Nom de l'entreprise", "s_org", "text", "organization"), field("Votre nom", "s_name", "text", "name"), field("Courriel", "s_email", "email", "email"),
         field("Mot de passe (8 caractères minimum)", "s_pw", "password", "new-password", { minlength: "8" }),
-        h("label", { class: "chk" }, h("input", { id: "s_terms", name: "s_terms", type: "checkbox" }), "J'accepte les conditions d'utilisation et la politique de confidentialité."),
+        h("label", { class: "chk" }, h("input", { id: "s_terms", name: "s_terms", type: "checkbox" }), h("span", null, "J'accepte les ", legalLink("conditions.html", "conditions d'utilisation"), " et la ", legalLink("confidentialite.html", "politique de confidentialité"), ".")),
         h("button", { class: "btn dark wide", type: "submit" }, "Créer mon entreprise")),
       PLANS_ON ? h("p", { class: "note" }, "Aucune carte de crédit demandée pendant l'essai.") : null].filter(Boolean);
   } else {
