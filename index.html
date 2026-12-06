@@ -146,6 +146,7 @@ h3{font-family:var(--display);font-weight:600;font-size:1.15rem;text-transform:u
 form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 12px;align-items:end}
 label.f{display:grid;gap:4px;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 label.f .hint{text-transform:none;letter-spacing:0;font-weight:400;font-size:.78rem}
+label.f .req-star{color:var(--bad);font-weight:700;margin-left:1px}
 input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0;width:100%;text-transform:none;letter-spacing:normal;font-weight:400;color:var(--ink)}
 input[type=color]{padding:2px;height:40px;width:64px;cursor:pointer}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -229,15 +230,87 @@ dialog.mail::backdrop{background:rgba(0,0,0,.45)}
 .punch-hello{display:grid;gap:2px}
 .punch-hello b{font-family:var(--display);font-size:1.6rem;text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
 .clock{font-family:var(--display);font-weight:700;font-size:3.6rem;line-height:1;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+/* Librairie : onglets Mes documents / Formations */
+.lib-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);max-width:460px}
+.lib-tab{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:.92rem;white-space:nowrap;padding:10px 8px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent}
+.lib-tab[aria-selected="true"]{background:var(--ink);color:var(--panel)}
+.lib-n{font-size:.75rem;font-weight:700;min-width:22px;padding:1px 7px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.lib-tab[aria-selected="true"] .lib-n{background:var(--accent);color:var(--accent-ink)}
+.lib-link{display:grid;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.lib-link-row{display:grid;grid-template-columns:1fr 1.3fr auto;gap:8px}
+@media (max-width:700px){.lib-link-row{grid-template-columns:1fr}}
+.ftype.lnk{background:#e8590c;color:#fff;font-size:.62rem}
+/* Librairie à l'accueil employé + pastilles rouges */
+.pz-lib{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px 18px 8px}
+.pz-lib.has-todo{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));box-shadow:0 8px 24px color-mix(in srgb,var(--bad) 12%,transparent)}
+.pz-lib-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.pz-lib-head h3{margin:0;font-size:1rem}
+.pz-lib-alert{font-size:.78rem;font-weight:700;color:var(--bad);background:var(--bad-soft);padding:4px 10px;border-radius:99px}
+.pz-lib-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pz-lib-head + .pz-lib-row{border-top:0}
+.pz-lib-txt{display:grid;gap:2px;min-width:0}
+.pz-lib-txt small{color:var(--muted);font-size:.85rem}
+.pz-lib-row.todo .pz-lib-txt small{color:var(--bad);font-weight:600}
+.pz-badge{min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:var(--bad);color:#fff;font-weight:800;font-size:.9rem;display:grid;place-items:center;animation:pzBadge 2.4s ease-in-out infinite}
+@keyframes pzBadge{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.pz-ok{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.85rem;font-weight:800;color:var(--ok);background:var(--ok-soft)}
+.pz-chev{color:var(--muted);font-size:1.4rem;line-height:1}
+.nav-badge{position:absolute;top:2px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font-size:.68rem;font-weight:800;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 2px var(--panel)}
+#tabs a{position:relative}
+#tabs a .nav-badge{position:static;margin-left:auto;box-shadow:none}
+#bottomnav a{position:relative}
+.lib-n.red{background:var(--bad)!important;color:#fff!important}
+.pill.new-pill{margin-left:8px;background:var(--bad);color:#fff;font-size:.7rem;vertical-align:middle}
+/* Pop-up de rappel (Librairie) */
+.nag-wrap{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(10,12,15,0);transition:background .2s}
+.nag-wrap.on{background:rgba(10,12,15,.55)}
+.nag{width:100%;max-width:380px;background:var(--panel);color:var(--ink);border-radius:24px;padding:26px 22px 16px;display:grid;justify-items:center;text-align:center;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:translateY(16px) scale(.97);opacity:0;transition:transform .22s ease,opacity .22s ease}
+.nag-wrap.on .nag{transform:none;opacity:1}
+.nag-ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--bad);color:#fff;font-size:1.8rem;font-weight:800;box-shadow:0 0 0 8px var(--bad-soft)}
+.nag h3{margin:8px 0 0;font-size:1.3rem}
+.nag p{margin:0;color:var(--muted);line-height:1.45}
+.nag p b{color:var(--bad)}
+.nag-list{list-style:none;margin:4px 0 6px;padding:0;width:100%;display:grid;gap:6px;text-align:left}
+.nag-list li{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:var(--bg);min-width:0}
+.nag-tag{flex:none;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
+.nag-tag.f{background:var(--bad);color:#fff}
+.nag-name{font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nag-more{justify-content:center;color:var(--muted);font-size:.85rem}
+.nag-go{width:100%;min-height:52px;font-size:1.05rem;border-radius:14px}
+.nag-later{padding:8px;color:var(--muted)}
+/* Paramètres › Librairie */
+.cat-list{display:grid;gap:8px}
+.cat-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px}
+.cat-row input{min-width:0}
+.cat-n{white-space:nowrap}
+.cat-fixed{white-space:nowrap;font-style:italic}
+.cat-add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:560px){.cat-row{grid-template-columns:1fr auto}.cat-row .cat-n{grid-column:1;grid-row:2;margin-top:-4px}}
+/* Rôles personnalisés */
+.role-list{display:grid;gap:10px}
+.role-item{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.role-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.role-tags{display:flex;flex-wrap:wrap;gap:6px}
+.role-tag{font-size:.8rem;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.role-form{display:grid;gap:16px;margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.role-form .lbl-t{font-weight:600;font-size:.85rem}
+.role-lvl{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}
+.role-lvl input{margin-top:3px}
+.role-lvl span{display:grid;gap:2px}
+.role-lvl small{color:var(--muted)}
+.role-lvl:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.role-secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px 14px}
 /* Page Pointage (portail employé) */
-.pz{gap:18px;padding-top:4px}
-.pz-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.pz{gap:28px;padding:12px 4px 28px}
+.pz-head{display:flex;align-items:center;justify-content:center;min-width:0;padding-top:4px}
+.pz-greet{display:grid;gap:6px;text-align:center;margin-top:-6px}
+.pz-greet .pz-date{text-align:center;font-size:.95rem}
 .pz-logo{flex:none;display:grid;place-items:center;background:var(--bar);border-radius:14px;padding:10px 16px;min-height:52px;box-shadow:0 4px 14px rgba(0,0,0,.10)}
 .pz-logo img{display:block;max-width:150px;max-height:40px;width:auto;height:auto;object-fit:contain}
 .pz-org{font-family:var(--display);font-size:1.05rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pz-date{font-size:.85rem;color:var(--muted);text-align:right}
 .pz-hello{margin:2px 0 0;font-family:var(--display);font-size:1.7rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;text-transform:none}
-.pz-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:18px;box-shadow:0 10px 30px rgba(16,24,40,.06);overflow:hidden}
+.pz-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:26px 22px 24px;display:grid;gap:26px;box-shadow:0 10px 30px rgba(16,24,40,.06);overflow:hidden}
 .pz-card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--line)}
 .pz-card.is-on::before{background:var(--accent)}
 .pz-card.is-pause::before{background:var(--warn)}
@@ -249,7 +322,7 @@ dialog.mail::backdrop{background:rgba(0,0,0,.45)}
 .pz-chip.pause{background:var(--warn-soft);color:var(--warn)}
 @keyframes pzPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .pz-since{font-size:.85rem;color:var(--muted)}
-.pz-big{display:grid;justify-items:center;text-align:center;gap:4px;padding:6px 0}
+.pz-big{display:grid;justify-items:center;text-align:center;gap:8px;padding:10px 0 4px}
 .pz-lbl{font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .pz-num{font-family:var(--display);font-weight:700;font-size:clamp(2.8rem,14vw,4rem);line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .pz-proj{font-weight:600;margin-top:4px}
@@ -265,15 +338,16 @@ dialog.mail::backdrop{background:rgba(0,0,0,.45)}
 .pz-sec{order:2;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;min-height:52px;padding:0 16px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:.95rem;cursor:pointer}
 .pz-sec svg{width:20px;height:20px}
 .pz-confirm{display:grid;gap:12px;background:var(--bg);border-radius:16px;padding:14px}
-.pz-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pz-stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.pz-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pz-stat{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px 18px 20px;display:grid;gap:8px;align-content:start}
 .pz-stat b{font-family:var(--display);font-size:1.6rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .pz-stat.over b{color:var(--warn)}
 .pz-bar{height:6px;border-radius:99px;background:var(--bg);overflow:hidden;margin-top:4px}
 .pz-bar i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
 .pz-stat.over .pz-bar i{background:var(--warn)}
-.pz-list{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
-.pz-list h3{margin:0 0 6px;font-size:1rem}
+.pz-list{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px}
+.pz-list h3{margin:0 0 10px;font-size:1rem}
+.pz-list li{padding:14px 0!important}
 .pz-list ul{list-style:none;margin:0;padding:0}
 .pz-list li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
 .pz-list li:first-child{border-top:0}
@@ -989,7 +1063,7 @@ a.tile.link:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
     <a href="#rapports" data-view="rapports"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg>Rapports</a>
     <a href="#factures" data-view="factures"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Factures</a>
     <a href="#conges" data-view="conges"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Congés</a>
-    <a href="#documents" data-view="documents"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/></svg>Mes documents</a>
+    <a href="#documents" data-view="documents"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/></svg>Librairie</a>
     <a href="#compte" data-view="compte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Mon compte</a>
   </nav>
   <div class="side-foot">
@@ -1014,7 +1088,7 @@ a.tile.link:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
   <a href="#pointage" data-view="pointage"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M12 2v3"/></svg>Pointage</a>
   <a href="#semaine" data-view="semaine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/></svg>Mes heures</a>
   <a href="#factures" data-view="factures"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Factures</a>
-  <a href="#documents" data-view="documents"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Documents</a>
+  <a href="#documents" data-view="documents"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Librairie</a>
   <a href="#compte" data-view="compte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Mon compte</a>
 </nav>
 </div>
@@ -1098,6 +1172,8 @@ const pad = n => String(n).padStart(2, "0");
 const isBday = (e, d = new Date()) => { const b = e?.bday || (e?.birth || "").slice(5); if (!b) return false; const md = pad(d.getMonth() + 1) + "-" + pad(d.getDate()); const leap = new Date(d.getFullYear(), 1, 29).getMonth() === 1; return b === md || (b === "02-29" && !leap && md === "02-28"); };
 const ageOf = s => { const b = fromIso(s), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a; };
 const hello4 = (first, e) => isBday(e) ? "Bonne fête " + first + " !! 🎉" : greet() + " " + first + " !";
+const REQ = () => h("span", { class: "req-star", "aria-label": "obligatoire" }, "*");
+const OPT = (extra = "") => extra ? h("span", { class: "hint" }, "(" + extra.replace(/^ · /, "") + ")") : null;
 const greet = (d = new Date()) => { const x = d.getHours(); return x >= 5 && x < 12 ? "Bon matin" : x >= 12 && x < 17 ? "Bonne après-midi" : x >= 17 ? "Bonsoir" : "Bonjour"; };
 const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -1140,10 +1216,30 @@ const PLANS = {
   entreprise: { name: "Entreprise", price: null, per: "sur mesure", max: Infinity, feats: ["Employés illimités", "Plusieurs succursales", "Intégration paie (Employeur D, Nethris…)", "Accompagnement dédié"] },
 };
 const BRAND_PRESETS = ["#77bd23", "#0073ce", "#e8590c", "#c0261b", "#7a3fd1", "#0f8a7e", "#d9a400", "#231f20"];
+/* Rôles personnalisés : créés par l'administrateur (Paramètres › Utilisateurs et rôles).
+   Chaque rôle a un niveau de sécurité de base (employe ou contremaitre, appliqué aussi par le serveur)
+   et la liste des sections visibles. Le lien personne → rôle est gardé par courriel dans SET().roleOf. */
+const ROLE_SECTIONS = {
+  employe: [["pointage", "Pointage"], ["semaine", "Mes heures"], ["conges", "Congés"], ["factures", "Factures"], ["documents", "Librairie"]],
+  contremaitre: [["accueil", "Accueil"], ["semaine", "Présences"], ["employes", "Employés"], ["conges", "Congés"], ["factures", "Factures"], ["documents", "Librairie"], ["pointage", "Pointage (ses propres heures)"], ["chantiers", "Chantiers"], ["rapports", "Rapports"]],
+};
+const roleSections = base => ROLE_SECTIONS[base].filter(([v]) => !OFF_VIEWS.includes(v));
+const customRoles = () => SET().roles || [];
+const roleOfUser = u => u && u.role !== "admin" ? customRoles().find(r => r.id === (SET().roleOf || {})[(u.email || "").toLowerCase()]) || null : null;
+const myRole = () => roleOfUser(ME);
+const roleName = u => roleOfUser(u)?.name || ROLES[u?.role] || "—";
+const roleVal = u => { const r = roleOfUser(u); return r ? "c:" + r.id : u?.role || "employe"; };
+const roleChoices = () => [...Object.entries(ROLES), ...customRoles().map(r => ["c:" + r.id, r.name])];
+/* Applique un choix de rôle (« admin », « employe », « c:<id> ») à un utilisateur ; ne sauvegarde pas */
+function setUserRole(u, val) {
+  const m = ORG.settings.roleOf = { ...(SET().roleOf || {}) }, key = (u.email || "").toLowerCase();
+  const r = val.startsWith("c:") ? customRoles().find(x => "c:" + x.id === val) : null;
+  if (r) { u.role = r.base; m[key] = r.id; } else { u.role = ROLES[val] ? val : "employe"; delete m[key]; }
+}
 const can = {
   manage: () => ME && ME.role !== "employe",
   admin: () => ME && ME.role === "admin",
-  view: v => !ME || OFF_VIEWS.includes(v) ? false : v === "pointage" ? !!emp(ME.employeeId) : ME.role === "employe" ? ["semaine", "documents", "compte"].includes(v) || (["factures", "conges"].includes(v) && !!emp(ME.employeeId)) : true,
+  view: v => !ME || OFF_VIEWS.includes(v) ? false : v === "compte" ? true : myRole() ? myRole().views.includes(v) && (v === "pointage" || (ME.role === "employe" && ["factures", "conges"].includes(v)) ? !!emp(ME.employeeId) : true) : v === "pointage" ? !!emp(ME.employeeId) : ME.role === "employe" ? ["semaine", "documents", "compte"].includes(v) || (["factures", "conges"].includes(v) && !!emp(ME.employeeId)) : true,
 };
 function trialDaysLeft() { const p = ORG?.plan; if (!PLANS_ON || !p || p.id !== "essai") return null; return Math.max(0, Math.ceil((p.trialEnds - Date.now()) / 864e5)); }
 function applyBrand(color) {
@@ -1286,6 +1382,30 @@ function boot() {
   document.title = ORG.name + " · " + PRODUCT;
   renderChrome(); route();
 }
+/* Rappel à l'ouverture : formations et documents pas encore consultés (une fois par ouverture de l'app) */
+const NAG_DONE = new Set();
+function libNag() {
+  if (!ME || NAG_DONE.has(ME.id) || can.manage() || !can.view("documents")) return;
+  const t = libTodo(); NAG_DONE.add(ME.id); if (!t.total) return;
+  document.getElementById("libNag")?.remove();
+  const s = seenSet(), items = (D.docs || []).filter(d => docVisibleTo(d, ME.employeeId) && !s.has(d.id))
+    .sort((a, b) => (b.lib === "formation") - (a.lib === "formation") || b.createdAt - a.createdAt);
+  const close = () => { wrap.classList.remove("on"); setTimeout(() => wrap.remove(), 200); document.removeEventListener("keydown", esc); };
+  const esc = ev => { if (ev.key === "Escape") close(); };
+  const go = () => { close(); S.libTab = t.form ? "form" : "docs"; S.docCat = "tous"; S.docQ = ""; if (location.hash === "#documents") render(false); else location.hash = "#documents"; };
+  const parts = [t.form ? t.form + " formation" + (t.form > 1 ? "s" : "") + " à faire" : null, t.docs ? t.docs + " document" + (t.docs > 1 ? "s" : "") + " à lire" : null].filter(Boolean);
+  const wrap = h("div", { id: "libNag", class: "nag-wrap", onclick: ev => { if (ev.target === wrap) close(); } },
+    h("div", { class: "nag", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "nagT", "aria-describedby": "nagD" },
+      h("div", { class: "nag-ic", "aria-hidden": "true" }, "!"),
+      h("h3", { id: "nagT" }, "Rappel important"),
+      h("p", { id: "nagD" }, "Vous avez ", h("b", null, parts.join(" et ")), " dans la Librairie."),
+      h("ul", { class: "nag-list" }, items.slice(0, 3).map(d => h("li", null, h("span", { class: "nag-tag" + (d.lib ? " f" : "") }, d.lib ? "Formation" : "Document"), h("span", { class: "nag-name" }, d.name))),
+        items.length > 3 ? h("li", { class: "nag-more" }, "+ " + (items.length - 3) + " autre" + (items.length - 3 > 1 ? "s" : "")) : null),
+      h("button", { class: "btn primary nag-go", type: "button", onclick: go }, "Voir"),
+      h("button", { class: "linkbtn nag-later", type: "button", onclick: close }, "Plus tard")));
+  document.body.append(wrap); document.addEventListener("keydown", esc);
+  requestAnimationFrame(() => { wrap.classList.add("on"); wrap.querySelector(".nag-go").focus(); });
+}
 /* Téléphone : « Plus » ouvre une feuille en bas de l'écran avec les autres sections (pas de menu latéral) */
 function openMore(inBar) {
   document.getElementById("moreSheet")?.remove();
@@ -1317,10 +1437,12 @@ function renderChrome() {
   /* Barre du bas (téléphone) : selon le rôle */
   const bn = document.getElementById("bottomnav");
   const bItems = (ME.role === "employe"
-    ? [["pointage", "Pointage"], ["semaine", "Mes heures"], ["conges", "Congés"], ["factures", "Factures"], ["documents", "Documents"]]
-    : [["accueil", "Accueil"], ["semaine", "Présences"], ["employes", "Employés"], ["conges", "Congés"]]).filter(([v]) => can.view(v));
+    ? [["pointage", "Pointage"], ["semaine", "Mes heures"], ["conges", "Congés"], ["factures", "Factures"], ["documents", "Librairie"]]
+    : [["accueil", "Accueil"], ["semaine", "Présences"], ["employes", "Employés"], ["conges", "Congés"], ["factures", "Factures"], ["pointage", "Pointage"], ["documents", "Librairie"]]).filter(([v]) => can.view(v)).slice(0, ME.role === "employe" ? 5 : 4);
   const menuIc = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'; return s; };
-  bn.replaceChildren(...bItems.map(([v, l]) => { const a = h("a", { href: "#" + v, "data-view": v }), src = document.querySelector('#tabs a[data-view="' + v + '"] svg'); if (src) a.append(src.cloneNode(true)); a.append(l); return a; }),
+  const libN = libTodo().total;
+  const sideLib = document.querySelector('#tabs a[data-view="documents"]'); if (sideLib) { sideLib.querySelector(".nav-badge")?.remove(); if (libN) sideLib.append(h("span", { class: "nav-badge" }, libN)); }
+  bn.replaceChildren(...bItems.map(([v, l]) => { const a = h("a", { href: "#" + v, "data-view": v }), src = document.querySelector('#tabs a[data-view="' + v + '"] svg'); if (src) a.append(src.cloneNode(true)); a.append(l); if (v === "documents" && libN) a.append(h("span", { class: "nav-badge", "aria-label": libN + " à consulter" }, libN)); return a; }),
     ...(ME.role === "employe" ? [] : [h("button", { type: "button", id: "bnMore", "aria-label": "Plus de sections", onclick: () => openMore(bItems.map(([v]) => v)) }, menuIc(), "Plus")]));
   bn.style.setProperty("--n", bn.children.length);
   document.body.classList.add("tabs-ui");
@@ -1328,11 +1450,12 @@ function renderChrome() {
   chip.hidden = !PLANS_ON || !can.admin();
   chip.textContent = left !== null ? "Essai · " + left + " jour" + (left > 1 ? "s" : "") + " restant" + (left > 1 ? "s" : "") : "Forfait " + PLANS[ORG.plan.id].name;
   chip.onclick = () => { S.acct = "abonnement"; if (S.view === "compte") render(false); };
+  if (!NAG_DONE.has(ME.id)) setTimeout(libNag, 700);
 }
 
 /* ---------- Rendu des vues ---------- */
 const view = document.getElementById("view");
-const VIEW_NAMES = { accueil: "Accueil", conges: "Congés", pointage: "Pointage", semaine: "Présences", chantiers: "Chantiers", employes: "Employés", rapports: "Rapports", factures: "Factures", documents: "Mes documents", compte: "Mon compte" };
+const VIEW_NAMES = { accueil: "Accueil", conges: "Congés", pointage: "Pointage", semaine: "Présences", chantiers: "Chantiers", employes: "Employés", rapports: "Rapports", factures: "Factures", documents: "Librairie", compte: "Mon compte" };
 function render(keepForm = true) {
   if (!ME) return;
   const keep = {}; const fid = document.activeElement?.id;
@@ -1347,7 +1470,7 @@ function render(keepForm = true) {
 }
 function route() {
   if (!ME) return;
-  const [v, sub] = location.hash.slice(1).split("/"), home = can.manage() ? "accueil" : can.view("pointage") ? "pointage" : "semaine";
+  const [v, sub] = location.hash.slice(1).split("/"), home = (can.manage() ? ["accueil", "semaine", "employes", "conges", "factures", "documents", "pointage"] : ["pointage", "semaine", "conges", "factures", "documents"]).find(x => can.view(x)) || "compte";
   S.view = VIEW_NAMES[v] && can.view(v) ? v : home; S.tsEmp = S.view === "employes" && sub ? sub : null;
   applyBrand(ORG?.brand); /* une couleur essayée mais non enregistrée ne reste pas affichée */
   if (S.tsEmp) scrollTo(0, 0); S.punchOut = false; S.switchProj = false; S.editEntry = null; S.confirmDel = null; S.newSecret = null; render(false);
@@ -1437,10 +1560,10 @@ function vPunch() {
   /* En-tête : logo de l'entreprise + date */
   let plogo = null;
   if (ORG.logo) { const img = h("img", { src: ORG.logo, alt: ORG.name }); plogo = h("div", { class: "pz-logo" }, img); img.onerror = () => plogo.replaceWith(h("b", { class: "pz-org" }, ORG.name)); }
-  const head = h("header", { class: "pz-head" },
-    plogo || h("b", { class: "pz-org" }, ORG.name),
+  const head = h("header", { class: "pz-head" }, plogo || h("b", { class: "pz-org" }, ORG.name));
+  const hello = h("div", { class: "pz-greet" },
+    h("h2", { class: "pz-hello" + (isBday(me) ? " bday-hello" : "") }, hello4(me.name.replace(/^Exemple – /, "").split(" ")[0], me)),
     h("span", { class: "pz-date" }, dLong.format(now).replace(/^./, c => c.toUpperCase())));
-  const hello = h("h2", { class: "pz-hello" + (isBday(me) ? " bday-hello" : "") }, hello4(me.name.replace(/^Exemple – /, "").split(" ")[0], me));
   /* Carte principale : statut, grand chiffre, bouton */
   let card;
   if (!a) {
@@ -1480,7 +1603,17 @@ function vPunch() {
       today.map(e => row(e.start ? fmtT(e.start) + " – " + fmtT(e.end) : "Saisie manuelle", [e.projectId ? projLabel(e.projectId) : null, e.breakMin ? "pause " + e.breakMin + " min" : null].filter(Boolean).join(" · "), h("b", null, fmtH(e.hours)))),
       a ? row(fmtT(a.start) + " – …", a.projectId ? projLabel(a.projectId) : "", h("span", { class: "pz-live" }, "En cours")) : null)
       : h("p", { class: "pz-empty" }, "Aucun pointage pour l'instant."));
-  return [h("div", { class: "punch pz" }, head, hello, card, summary, list)];
+  /* Librairie : ce qui reste à consulter, en rouge pour attirer l'attention */
+  const todo = libTodo();
+  const libRow = (tabK, label, n, sub) => h("a", { class: "pz-lib-row" + (n ? " todo" : ""), href: "#documents", onclick: () => { S.libTab = tabK; S.docCat = "tous"; S.docQ = ""; } },
+    h("span", { class: "pz-lib-txt" }, h("b", null, label), h("small", null, n ? sub : "Tout est vu")),
+    n ? h("span", { class: "pz-badge" }, n) : h("span", { class: "pz-ok", "aria-label": "À jour" }, "✓"),
+    h("span", { class: "pz-chev", "aria-hidden": "true" }, "›"));
+  const lib = can.view("documents") ? h("section", { class: "pz-lib" + (todo.total ? " has-todo" : "") },
+    h("div", { class: "pz-lib-head" }, h("h3", null, "Librairie"), todo.total ? h("span", { class: "pz-lib-alert" }, todo.total + " à consulter") : null),
+    libRow("form", "Formations", todo.form, todo.form + " formation" + (todo.form > 1 ? "s" : "") + " à faire"),
+    libRow("docs", "Documents", todo.docs, todo.docs + " nouveau" + (todo.docs > 1 ? "x" : "") + " document" + (todo.docs > 1 ? "s" : "") + " à lire")) : null;
+  return [h("div", { class: "punch pz" }, head, hello, card, todo.total ? lib : null, summary, todo.total ? null : lib, today.length || a ? list : null)];
 }
 // Horloge et chronomètre en direct (sans tout redessiner)
 setInterval(() => {
@@ -1510,7 +1643,11 @@ function livePanel() {
    MES DOCUMENTS — le patron dépose, les employés consultent
    D.docs = [{ id, name, size, type, category, audience: "tous"|"gestion", desc, by, createdAt }]
    ===================================================================== */
-const DOC_CATS = { securite: "Sécurité / SIMDUT", procedures: "Procédures et fiches techniques", formulaires: "Formulaires", rh: "Ressources humaines", chantiers: "Chantiers et plans", autre: "Autre" };
+const FORM_CATS = { sst: "Santé et sécurité", accueil: "Accueil des nouveaux employés", equipements: "Équipements et outils", techniques: "Techniques de travail", qualite: "Qualité et finition", autre: "Autre" };
+const DOC_CATS = { securite: "Sécurité / SIMDUT", procedures: "Procédures et fiches techniques", formulaires: "Formulaires", rh: "Talents et culture", chantiers: "Chantiers et plans", autre: "Autre" };
+/* Catégories de la Librairie : modifiables par l'administrateur (Mon compte › Librairie), sinon celles par défaut.
+   « autre » existe toujours et reçoit les éléments d'une catégorie supprimée. */
+const libCats = kind => { const c = SET()[kind === "form" ? "formCats" : "docCats"]; const base = c && Object.keys(c).length ? { ...c } : { ...(kind === "form" ? FORM_CATS : DOC_CATS) }; delete base.autre; base.autre = (c && c.autre) || "Autre"; return base; };
 const MAX_FILE = 25 * 1024 * 1024;
 const fileKey = id => ORG.id + ":" + id;
 const fmtSize = b => b < 1024 ? b + " o" : b < 1048576 ? Math.round(b / 1024) + " Ko" : nf.format(Math.round(b / 104857.6) / 10) + " Mo";
@@ -1550,21 +1687,35 @@ async function uploadFiles(files) {
   for (const f of files) {
     if (f.size > MAX_FILE) { toast("« " + f.name + " » dépasse 25 Mo."); continue; }
     const doc = { id: uid(), name: f.name, size: f.size, type: f.type, category: cat, audience: aud, to: aud === "choix" ? [...S.docTo] : undefined, desc, by: ME.id, createdAt: Date.now() };
+    if (S.libTab === "form") doc.lib = "formation";
     try { await idb.put(fileKey(doc.id), f); D.docs.push(doc); ok++; }
     catch (e) { toast("Impossible d'enregistrer « " + f.name + " » : espace insuffisant dans ce navigateur."); }
   }
   if (ok) { save(); const d = document.getElementById("d_desc"); if (d) d.value = ""; toast(ok + " document" + (ok > 1 ? "s déposés" : " déposé") + "."); render(); }
 }
+/* Documents et formations déjà ouverts par la personne connectée (gardé sur l'appareil) */
+const seenKey = () => "chantio-seen-" + ORG.id + "-" + ME.id;
+const seenSet = () => { try { return new Set(JSON.parse(localStorage.getItem(seenKey()) || "[]")); } catch (e) { return new Set(); } };
+function markSeen(id) { const s = seenSet(); if (s.has(id)) return; s.add(id); try { localStorage.setItem(seenKey(), JSON.stringify([...s])); } catch (e) {} if (!can.manage()) { renderChrome(); render(); } }
+/* À faire pour un employé : documents et formations qui lui sont destinés et pas encore ouverts */
+function libTodo() {
+  if (!ME || can.manage() || !ME.employeeId) return { docs: 0, form: 0, total: 0 };
+  const s = seenSet(), mine = (D.docs || []).filter(d => docVisibleTo(d, ME.employeeId) && !s.has(d.id));
+  const form = mine.filter(d => d.lib === "formation").length, docs = mine.length - form;
+  return { docs, form, total: docs + form };
+}
 async function openDoc(d, download) {
+  markSeen(d.id);
+  if (d.link) { const a = h("a", { href: d.link, target: "_blank", rel: "noopener noreferrer" }); document.body.append(a); a.click(); a.remove(); return; }
   try {
     const blob = await idb.get(fileKey(d.id)); if (!blob) return toast("Fichier introuvable dans ce navigateur.");
     const url = URL.createObjectURL(blob), a = h("a", download ? { href: url, download: d.name } : { href: url, target: "_blank", rel: "noopener" });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) { toast("Impossible d'ouvrir ce document."); }
 }
-async function deleteDoc(d) { D.docs = D.docs.filter(x => x.id !== d.id); save(); try { await idb.del(fileKey(d.id)); } catch (e) {} toast("Document supprimé."); render(); }
+async function deleteDoc(d) { D.docs = D.docs.filter(x => x.id !== d.id); save(); if (!d.link) try { await idb.del(fileKey(d.id)); } catch (e) {} toast(d.lib ? "Formation supprimée." : "Document supprimé."); render(); }
 async function deleteAllDocs() {
-  for (const d of D.docs || []) { try { await idb.del(fileKey(d.id)); } catch (e) {} }
+  for (const d of D.docs || []) { if (!d.link) try { await idb.del(fileKey(d.id)); } catch (e) {} }
   for (const r of D.receipts || []) { try { await idb.del(rKey(r.id)); } catch (e) {} }
 }
 
@@ -1825,12 +1976,18 @@ function vReceipts() {
 }
 
 function vDocs() {
-  const mgr = can.manage(); S.docCat ||= "tous"; S.docQ ??= "";
-  const visible = (D.docs || []).filter(d => mgr || docVisibleTo(d, ME.employeeId));
+  const mgr = can.manage(); S.docCat ||= "tous"; S.docQ ??= ""; S.libTab ||= "docs";
+  const isForm = S.libTab === "form", CATS = libCats(isForm ? "form" : "docs"), word = isForm ? "formation" : "document";
+  const mineAll = (D.docs || []).filter(d => mgr || docVisibleTo(d, ME.employeeId));
+  const visible = mineAll.filter(d => isForm ? d.lib === "formation" : !d.lib);
+  const nDocs = mineAll.filter(d => !d.lib).length, nForm = mineAll.length - nDocs;
+  const seen = mgr ? null : seenSet(), todo = mgr ? { docs: 0, form: 0 } : libTodo();
   S.docAud ||= "tous"; S.docTo ||= [];
   const q = S.docQ.trim().toLowerCase();
   const list = visible.filter(d => (S.docCat === "tous" || d.category === S.docCat) && (!q || (d.name + " " + (d.desc || "")).toLowerCase().includes(q))).sort((a, b) => b.createdAt - a.createdAt);
-  const head = h("div", { class: "row" }, h("h2", null, "Mes documents"), h("span", { class: "spacer" }), h("span", { class: "muted" }, visible.length + " document" + (visible.length > 1 ? "s" : "")));
+  const tab = (k, l, n, red) => h("button", { type: "button", role: "tab", "aria-selected": String(S.libTab === k), class: "lib-tab", onclick: () => { if (S.libTab === k) return; S.libTab = k; S.docCat = "tous"; S.docQ = ""; S.docEdit = null; render(false); } }, l, h("span", { class: "lib-n" + (red ? " red" : ""), title: red ? red + " à consulter" : null }, red || n));
+  const head = [h("div", { class: "row" }, h("h2", null, "Librairie")),
+    h("div", { class: "lib-tabs", role: "tablist", "aria-label": "Librairie" }, tab("docs", "Mes documents", nDocs, todo.docs), tab("form", "Formations", nForm, todo.form))];
 
   let upload = null;
   if (mgr) {
@@ -1841,26 +1998,40 @@ function vDocs() {
     ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, ev => { ev.preventDefault(); drop.classList.add("over"); }));
     ["dragleave", "drop"].forEach(t => drop.addEventListener(t, ev => { ev.preventDefault(); drop.classList.remove("over"); }));
     drop.addEventListener("drop", ev => { const f = [...(ev.dataTransfer?.files || [])]; if (f.length) uploadFiles(f); });
-    upload = h("section", { class: "panel" }, h("h3", null, "Déposer des documents"),
+    const linkForm = isForm ? h("form", { class: "lib-link", onsubmit: ev => {
+      ev.preventDefault(); const f = ev.target, name = f.l_name.value.trim(); let url = f.l_url.value.trim();
+      if (!name) return toast("Donnez un titre à la formation.");
+      if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+      try { if (!/^https?:$/.test(new URL(url).protocol)) throw 0; } catch (e) { return toast("Ce lien n'est pas valide. Collez l'adresse complète de la vidéo."); }
+      const aud = S.docAud || "tous"; if (aud === "choix" && !(S.docTo || []).length) return toast("Choisissez au moins un employé qui recevra la formation.");
+      D.docs.push({ id: uid(), lib: "formation", link: url, name, size: 0, type: "link", category: document.getElementById("d_cat")?.value || "autre", audience: aud, to: aud === "choix" ? [...S.docTo] : undefined, desc: (document.getElementById("d_desc")?.value || "").trim(), by: ME.id, createdAt: Date.now() });
+      save(); f.querySelectorAll("input").forEach(i => { i.value = ""; i.dataset.reset = "1"; }); toast("Formation ajoutée."); render(false);
+    } },
+      h("b", null, "Ou ajouter un lien vers une vidéo"),
+      h("div", { class: "lib-link-row" },
+        h("input", { id: "l_name", name: "l_name", placeholder: "Titre (ex. : Utilisation de la meuleuse)", autocomplete: "off" }),
+        h("input", { id: "l_url", name: "l_url", type: "text", inputmode: "url", autocapitalize: "off", spellcheck: "false", placeholder: "Lien YouTube, Vimeo, Google Drive…", autocomplete: "off" }),
+        h("button", { class: "btn", type: "submit" }, "Ajouter le lien"))) : null;
+    upload = h("section", { class: "panel" }, h("h3", null, isForm ? "Ajouter une formation" : "Déposer des documents"),
       h("form", { class: "grid", style: "margin-bottom:12px", onsubmit: ev => ev.preventDefault() },
-        h("label", { class: "f" }, "Catégorie", h("select", { id: "d_cat", value: S.docCat !== "tous" ? S.docCat : "securite" }, Object.entries(DOC_CATS).map(([k, l]) => h("option", { value: k }, l)))),
+        h("label", { class: "f" }, "Catégorie", h("select", { id: "d_cat", value: S.docCat !== "tous" ? S.docCat : Object.keys(CATS)[0] }, Object.entries(CATS).map(([k, l]) => h("option", { value: k }, l)))),
         h("label", { class: "f" }, "Qui le reçoit", h("select", { id: "d_aud", value: S.docAud, onchange: ev => { S.docAud = ev.target.value; render(true); } },
           h("option", { value: "tous" }, "Tous les employés"), h("option", { value: "choix" }, "Certains employés…"), h("option", { value: "gestion" }, "Gestionnaires seulement"))),
         S.docAud === "choix" ? h("div", { style: "grid-column:1/-1" }, empPicker(S.docTo, () => render(true))) : null,
-        h("label", { class: "f", style: "grid-column:1/-1" }, "Description (optionnel)", h("input", { id: "d_desc", placeholder: "Ex. : fiche de données de sécurité du durcisseur" }))),
-      drop,
+        h("label", { class: "f", style: "grid-column:1/-1" }, "Description (optionnel)", h("input", { id: "d_desc", placeholder: isForm ? "Ex. : à suivre avant le premier chantier" : "Ex. : fiche de données de sécurité du durcisseur" }))),
+      drop, linkForm,
       h("p", { class: "note", style: "margin-bottom:0" }, "Version de test : les fichiers restent dans ce navigateur. En production, ils seront stockés sur le serveur et accessibles depuis le téléphone de chaque employé."));
   }
 
-  const used = Object.keys(DOC_CATS).filter(k => visible.some(d => d.category === k));
+  const used = Object.keys(CATS).filter(k => visible.some(d => d.category === k));
   const filters = visible.length ? h("div", { class: "row" },
-    h("input", { id: "d_q", type: "search", placeholder: "Rechercher un document…", value: S.docQ, style: "max-width:320px", oninput: ev => { S.docQ = ev.target.value; render(); } }),
+    h("input", { id: "d_q", type: "search", placeholder: isForm ? "Rechercher une formation…" : "Rechercher un document…", value: S.docQ, style: "max-width:320px", oninput: ev => { S.docQ = ev.target.value; render(); } }),
     h("div", { class: "chips", role: "group", "aria-label": "Catégories" },
       h("button", { class: "chip", type: "button", "aria-pressed": String(S.docCat === "tous"), onclick: () => { S.docCat = "tous"; render(); } }, "Tous"),
-      used.map(k => h("button", { class: "chip", type: "button", "aria-pressed": String(S.docCat === k), onclick: () => { S.docCat = k; render(); } }, DOC_CATS[k])))) : null;
+      used.map(k => h("button", { class: "chip", type: "button", "aria-pressed": String(S.docCat === k), onclick: () => { S.docCat = k; render(); } }, CATS[k])))) : null;
 
   const rows = list.flatMap(d => {
-    const [cls, lbl] = ftype(d), by = A.users.find(u => u.id === d.by), editing = mgr && S.docEdit === d.id;
+    const [cls, lbl] = d.link ? ["lnk", "VIDÉO"] : ftype(d), by = A.users.find(u => u.id === d.by), editing = mgr && S.docEdit === d.id;
     const setAud = a => { d.audience = a; if (a === "choix") d.to ||= []; else delete d.to; save(); render(true); };
     const editor = editing ? h("div", { class: "doc-aud" },
       h("b", null, "Qui reçoit « " + d.name + " » ?"),
@@ -1872,20 +2043,22 @@ function vDocs() {
     return [h("div", { class: "doc" + (editing ? " sel" : "") },
       h("span", { class: "ftype " + cls, "aria-hidden": "true" }, lbl),
       h("div", { style: "min-width:0" },
-        h("button", { class: "linkbtn name", type: "button", style: "color:var(--ink);text-decoration:none;text-align:left", onclick: () => openDoc(d) }, d.name),
+        h("button", { class: "linkbtn name", type: "button", style: "color:var(--ink);text-decoration:none;text-align:left", onclick: () => openDoc(d) }, d.name, seen && !seen.has(d.id) ? h("span", { class: "pill new-pill" }, d.lib ? "À faire" : "Nouveau") : null),
         d.desc ? h("div", { class: "note" }, d.desc) : null,
-        h("div", { class: "meta" }, h("span", null, DOC_CATS[d.category] || "Autre"), h("span", null, fmtSize(d.size)), h("span", null, "Ajouté le " + dMonth.format(new Date(d.createdAt)) + (mgr && by ? " par " + by.name : "")),
+        h("div", { class: "meta" }, h("span", null, CATS[d.category] || "Autre"), d.link ? h("span", null, "Lien externe") : h("span", null, fmtSize(d.size)), h("span", null, "Ajouté le " + dMonth.format(new Date(d.createdAt)) + (mgr && by ? " par " + by.name : "")),
           mgr ? h("span", { class: "pill " + (d.audience === "gestion" ? "off" : d.audience === "choix" ? "bank" : "act"), title: d.audience === "choix" ? (d.to || []).map(empName).join(", ") : "" }, docAudLabel(d)) : null)),
       h("div", { class: "acts" },
         h("button", { class: "btn sm", type: "button", onclick: () => openDoc(d) }, "Ouvrir"),
-        h("button", { class: "btn sm", type: "button", onclick: () => openDoc(d, true) }, "Télécharger"),
+        d.link ? null : h("button", { class: "btn sm", type: "button", onclick: () => openDoc(d, true) }, "Télécharger"),
         mgr ? h("button", { class: "btn sm ghost", type: "button", title: "Choisir qui reçoit ce document", "aria-expanded": String(editing), onclick: () => { S.docEdit = editing ? null : d.id; render(true); } }, editing ? "Fermer" : "Destinataires") : null,
         mgr ? confirmBtn("doc" + d.id, "Supprimer", () => deleteDoc(d)) : null)), editor].filter(Boolean);
   });
   const box = h("section", { class: "panel" },
-    !visible.length ? emptyBox(mgr ? "Aucun document pour l'instant. Déposez vos fiches de sécurité, procédures et formulaires ci-dessus : vos employés les verront ici." : "Aucun document pour l'instant. Les documents déposés par votre employeur apparaîtront ici.")
-      : list.length ? h("div", { class: "docs" }, rows) : h("p", { class: "muted", style: "margin:0" }, "Aucun document ne correspond à cette recherche."));
-  return [head, upload, filters, box];
+    !visible.length ? emptyBox(isForm
+        ? (mgr ? "Aucune formation pour l'instant. Déposez vos guides, présentations ou liens vidéo ci-dessus : vos employés les verront ici." : "Aucune formation pour l'instant. Les formations ajoutées par votre employeur apparaîtront ici.")
+        : (mgr ? "Aucun document pour l'instant. Déposez vos fiches de sécurité, procédures et formulaires ci-dessus : vos employés les verront ici." : "Aucun document pour l'instant. Les documents déposés par votre employeur apparaîtront ici."))
+      : list.length ? h("div", { class: "docs" }, rows) : h("p", { class: "muted", style: "margin:0" }, "Aucun" + (isForm ? "e formation" : " document") + " ne correspond à cette recherche."));
+  return [...head, upload, filters, box];
 }
 
 /* =====================================================================
@@ -2539,12 +2712,17 @@ function vEmployees() {
   const invite = async (e, role = "employe") => {
     if (!validEmail(e.email || "")) return toast("Ajoutez un courriel valide à la fiche de " + e.name + ".");
     if (A.users.some(u => u.email === e.email)) return toast("Ce courriel a déjà un compte.");
-    const done = await giveAccess({ id: uid(), orgId: ORG.id, email: e.email, name: e.name, phone: e.phone || "", role: ROLES[role] ? role : "employe", employeeId: e.id, mustChange: true, createdAt: Date.now() }, "invite");
+    const nu = { id: uid(), orgId: ORG.id, email: e.email, name: e.name, phone: e.phone || "", role: "employe", employeeId: e.id, mustChange: true, createdAt: Date.now() };
+    setUserRole(nu, role); saveAccounts();
+    const done = await giveAccess(nu, "invite");
     if (!done) toast("Accès créé pour " + e.email + "."); render(false);
   };
+  /* Prénom / nom : fiches récentes séparées ; anciennes fiches « Nom complet » découpées au premier espace */
+  const nm = ed ? (ed.first || ed.last ? [ed.first || "", ed.last || ""] : (n => { const i = n.indexOf(" "); return i < 0 ? [n, ""] : [n.slice(0, i), n.slice(i + 1)]; })(ed.name.replace(/^Exemple – /, ""))) : ["", ""];
   const form = h("form", { class: "grid", onsubmit: async ev => {
     ev.preventDefault(); const f = ev.target;
-    const data = { name: f.m_name.value.trim(), trade: f.m_trade.value.trim(), phone: f.m_phone.value.trim(), email: f.m_email.value.trim().toLowerCase(), active: f.m_active.checked };
+    const first =f.m_first.value.trim(), last = f.m_last.value.trim();
+    const data = { first, last, name: (first + " " + last).trim(), trade: f.m_trade.value.trim(), phone: f.m_phone.value.trim(), email: f.m_email.value.trim().toLowerCase(), active: f.m_active.checked };
     if (showPay) data.rate = Number(String(f.m_rate.value).replace(",", ".")) || 0;
     if (showSin) data.address = f.m_addr.value.trim();
     if (showSin) { const b = f.m_birth.value; if (b && b > TODAY) return toast("La date de naissance ne peut pas être dans le futur."); data.birth = b; data.bday = b ? b.slice(5) : ""; }
@@ -2554,8 +2732,10 @@ function vEmployees() {
       if (sin && !sinValid(sin)) return toast("Ce numéro d'assurance sociale n'est pas valide. Vérifiez les chiffres.");
       data.sin = sin;
     }
-    if (!data.name) return toast("Le nom est requis.");
-    if (data.email && !validEmail(data.email)) return toast("Ce courriel n'est pas valide.");
+    if (!first || !last) return toast("Le prénom et le nom sont obligatoires.");
+    if (!data.email) return toast("Le courriel est obligatoire : il sert à envoyer l'invitation à l'app.");
+    if (!validEmail(data.email)) return toast("Ce courriel n'est pas valide.");
+    if (f.m_role && !f.m_role.disabled && !f.m_role.value) return toast("Choisissez le rôle de l'employé dans l'entreprise.");
     const sendInv = canInvite && f.m_invite?.checked && data.email && data.active;
     if (sendInv && A.users.some(u => u.email === data.email)) return toast("Ce courriel a déjà un compte. Décochez l'envoi ou utilisez un autre courriel.");
     const max = PLANS_ON ? (PLANS[ORG.plan?.id]?.max ?? Infinity) : Infinity, activeCount = D.employees.filter(e => e.active !== false && e.id !== ed?.id).length;
@@ -2564,22 +2744,24 @@ function vEmployees() {
     save(); S.editEmp = null; S.empForm = false; f.querySelectorAll("input").forEach(i => i.dataset.reset = "1");
     /* Rôle dans l'app : à l'invitation, ou changement pour un compte déjà lié (pas le sien) */
     const role = f.m_role?.value || "employe", lu = ed ? linked(ed.id) : null;
-    if (lu && lu.id !== ME.id && lu.role !== role && can.admin()) { lu.role = role; saveAccounts(); }
+    if (can.admin() && f.m_role && !f.m_role.disabled) { if (lu && lu.id !== ME.id && roleVal(lu) !== role) setUserRole(lu, role); else if (!lu) setUserRole({ email: rec.email }, role); saveAccounts(); }
     if (sendInv) await invite(rec, role); else { toast(ed ? "Employé mis à jour." : "Employé ajouté."); render(false); }
   } },
-    h("label", { class: "f" }, "Nom complet", h("input", { id: "m_name", name: "m_name", required: true, value: ed?.name ?? "" })),
-    h("label", { class: "f" }, "Métier", h("input", { id: "m_trade", name: "m_trade", list: "trades", value: ed?.trade ?? "" })),
+    h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, "Les champs marqués d'un * sont obligatoires."),
+    h("label", { class: "f" }, h("span", null, "Prénom ", REQ()), h("input", { id: "m_first", name: "m_first", required: true, autocomplete: "off", value: nm[0] })),
+    h("label", { class: "f" }, h("span", null, "Nom ", REQ()), h("input", { id: "m_last", name: "m_last", required: true, autocomplete: "off", value: nm[1] })),
+    h("label", { class: "f" }, h("span", null, "Métier ", OPT()), h("input", { id: "m_trade", name: "m_trade", list: "trades", value: ed?.trade ?? "" })),
     h("datalist", { id: "trades" }, TRADES.map(t => h("option", { value: t }))),
-    h("label", { class: "f" }, "Téléphone", h("input", { id: "m_phone", name: "m_phone", type: "tel", value: ed?.phone ?? "" })),
-    h("label", { class: "f" }, "Courriel", h("input", { id: "m_email", name: "m_email", type: "email", autocomplete: "off", placeholder: "nom@exemple.com", value: ed?.email ?? "" })),
-    showSin ? h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse civique", h("input", { id: "m_addr", name: "m_addr", autocomplete: "off", placeholder: "123, rue Principale, Québec (Québec) G1A 1A1", value: ed?.address ?? "" })) : null,
-    showSin ? h("label", { class: "f" }, h("span", null, "Date de naissance ", h("span", { class: "hint" }, "(visible par l'administrateur)")), h("input", { id: "m_birth", name: "m_birth", type: "date", max: TODAY, value: ed?.birth || "" })) : null,
-    showSin ? h("label", { class: "f" }, h("span", null, "Numéro d'assurance sociale ", h("span", { class: "hint" }, "(visible par l'administrateur)")), h("input", { id: "m_sin", name: "m_sin", inputmode: "numeric", autocomplete: "off", placeholder: "123 456 789", value: ed?.sin ? fmtSin(ed.sin) : "" })) : null,
-    showPay ? h("label", { class: "f" }, "Taux horaire ($)", h("input", { id: "m_rate", name: "m_rate", type: "number", min: "0", step: "0.01", value: ed?.rate || "" })) : null,
+    h("label", { class: "f" }, h("span", null, "Téléphone ", OPT()), h("input", { id: "m_phone", name: "m_phone", type: "tel", value: ed?.phone ?? "" })),
+    h("label", { class: "f" }, h("span", null, "Courriel ", REQ()), h("input", { id: "m_email", name: "m_email", type: "email", required: true, autocomplete: "off", placeholder: "nom@exemple.com", value: ed?.email ?? "" })),
+    showSin ? h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Adresse civique ", OPT(" · visible par l'administrateur")), h("input", { id: "m_addr", name: "m_addr", autocomplete: "off", placeholder: "123, rue Principale, Québec (Québec) G1A 1A1", value: ed?.address ?? "" })) : null,
+    showSin ? h("label", { class: "f" }, h("span", null, "Date de naissance ", OPT(" · visible par l'administrateur")), h("input", { id: "m_birth", name: "m_birth", type: "date", max: TODAY, value: ed?.birth || "" })) : null,
+    showSin ? h("label", { class: "f" }, h("span", null, "Numéro d'assurance sociale ", OPT(" · visible par l'administrateur")), h("input", { id: "m_sin", name: "m_sin", inputmode: "numeric", autocomplete: "off", placeholder: "123 456 789", value: ed?.sin ? fmtSin(ed.sin) : "" })) : null,
+    showPay ? h("label", { class: "f" }, h("span", null, "Taux horaire ($) ", OPT()), h("input", { id: "m_rate", name: "m_rate", type: "number", min: "0", step: "0.01", value: ed?.rate || "" })) : null,
     (() => { const lu = ed ? linked(ed.id) : null, self = lu && lu.id === ME.id;
-      return can.admin() ? h("label", { class: "f" }, h("span", null, "Rôle dans l'app ", h("span", { class: "hint" }, self ? "(votre propre compte)" : "")),
-        h("select", { id: "m_role", name: "m_role", value: lu?.role || "employe", disabled: self },
-          [["employe", "Employé : pointe ses heures, voit son portail"], ["contremaitre", "Directeur opérations : tout, sauf paramètres, factures à approuver et accès"], ["admin", "Administrateur : accès complet (paie, réglages)"]].map(([k, l]) => h("option", { value: k }, l)))) : null; })(),
+      return can.admin() ? h("label", { class: "f" }, h("span", null, "Rôle dans l'entreprise ", self ? h("span", { class: "hint" }, "(votre propre compte)") : REQ()),
+        h("select", { id: "m_role", name: "m_role", required: !self, value: lu ? roleVal(lu) : ed ? roleVal({ email: ed.email, role: "employe" }) : "", disabled: self },
+          [["", "— Choisir le rôle —"], ["employe", "Employé : pointe ses heures, voit son portail"], ["contremaitre", "Directeur opérations : tout, sauf paramètres, factures à approuver et accès"], ["admin", "Administrateur : accès complet (paie, réglages)"], ...customRoles().map(r => ["c:" + r.id, r.name + " (rôle personnalisé)"])].map(([k, l]) => h("option", { value: k }, l)))) : null; })(),
     h("label", { class: "chk" }, h("input", { id: "m_active", name: "m_active", type: "checkbox", checked: ed ? ed.active !== false : true }), "Actif"),
     canInvite ? h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_invite", name: "m_invite", type: "checkbox", checked: true }), "Créer son accès à l'app et lui envoyer l'invitation par courriel") : null,
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter l'employé"),
@@ -2992,15 +3174,16 @@ const ICONS = {
   parametres: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   utilisateurs: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M17 8v6M14 11h6"/>',
   abonnement: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  librairie: '<path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M11 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/><path d="M14.5 8h3M14.5 12h3"/>',
 };
-const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["entreprise", "Entreprise", can.admin], ["parametres", "Paramètres de travail", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["courriels", "Courriels envoyés", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()]];
+const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["entreprise", "Entreprise", can.admin], ["parametres", "Paramètres de travail", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["librairie", "Librairie", can.admin], ["courriels", "Courriels envoyés", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()]];
 function icon(name) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true"); s.innerHTML = ICONS[name]; return s; }
 function vAccount() {
   const tabs = ACCT_TABS.filter(t => t[2]());
   if (!tabs.some(t => t[0] === S.acct)) S.acct = "profil";
   const nav = h("nav", { class: "subnav", "aria-label": "Sections du compte" }, tabs.map(([k, l]) => h("button", { type: "button", "aria-current": String(S.acct === k), onclick: () => { S.acct = k; S.confirmDel = null; S.newSecret = null; render(false); } }, icon(k), l)));
-  const body = { profil: aProfile, securite: aSecurity, entreprise: aCompany, parametres: aSettings, utilisateurs: aUsers, courriels: aOutbox, abonnement: aBilling }[S.acct]();
-  return [h("div", { class: "row" }, h("h2", null, "Mon compte"), h("span", { class: "spacer" }), h("span", { class: "muted" }, ORG.name + " · " + ROLES[ME.role])),
+  const body = { profil: aProfile, securite: aSecurity, entreprise: aCompany, parametres: aSettings, utilisateurs: aUsers, librairie: aLibrary, courriels: aOutbox, abonnement: aBilling }[S.acct]();
+  return [h("div", { class: "row" }, h("h2", null, "Mon compte"), h("span", { class: "spacer" }), h("span", { class: "muted" }, ORG.name + " · " + roleName(ME))),
     h("div", { class: "acct" }, nav, h("div", { class: "acct-body" }, body)),
     /* Portail employé (pas de menu latéral) : déconnexion toujours visible ici */
     ME.role === "employe" ? h("button", { class: "btn emp-logout", type: "button", onclick: () => { logout(); toast("Vous êtes déconnecté."); } }, "Se déconnecter") : null];
@@ -3024,7 +3207,7 @@ function aProfile() {
   const myEmp = emp(ME.employeeId);
   return [section("Profil", "Ces informations identifient votre compte dans " + ORG.name + ".",
     h("div", { class: "row", style: "margin-bottom:14px" }, h("span", { class: "avatar", style: "width:56px;height:56px;font-size:1.2rem" }, initials(ME.name)),
-      h("div", null, h("b", null, ME.name), h("div", { class: "note" }, ROLES[ME.role] + (myEmp ? " · fiche employé : " + myEmp.name : "")))), form)];
+      h("div", null, h("b", null, ME.name), h("div", { class: "note" }, roleName(ME) + (myEmp ? " · fiche employé : " + myEmp.name : "")))), form)];
 }
 
 function aSecurity() {
@@ -3179,6 +3362,84 @@ function aSettings() {
     h("p", { class: "note" }, "Pas de temps supplémentaire payé : les heures faites au-delà du seuil hebdomadaire vont dans la banque d'heures de l'employé. On s'en sert ensuite pour compléter une semaine à " + nf.format(s.otLimit) + " h, payée au taux régulier."))];
 }
 
+/* Paramètres › Librairie : catégories de documents et de formations */
+function aLibrary() {
+  const block = (kind, title, desc) => {
+    const key = kind === "form" ? "formCats" : "docCats", cats = libCats(kind);
+    const inUse = k => (D.docs || []).filter(d => (kind === "form" ? d.lib === "formation" : !d.lib) && (d.category || "autre") === k).length;
+    const store = c => { ORG.settings = { ...SET(), [key]: c }; saveAccounts(); };
+    const rows = Object.entries(cats).map(([k, l]) => {
+      const n = inUse(k), fixed = k === "autre";
+      return h("div", { class: "cat-row" },
+        h("input", { "aria-label": "Nom de la catégorie", value: l, maxlength: "50", onchange: ev => {
+          const v = ev.target.value.trim(); if (!v) { ev.target.value = l; return toast("Le nom ne peut pas être vide."); }
+          if (Object.entries(libCats(kind)).some(([k2, l2]) => k2 !== k && l2.toLowerCase() === v.toLowerCase())) { ev.target.value = l; return toast("Cette catégorie existe déjà."); }
+          store({ ...libCats(kind), [k]: v }); toast("Catégorie renommée."); } }),
+        h("span", { class: "note cat-n" }, n + " " + (kind === "form" ? "formation" : "document") + (n > 1 ? "s" : "")),
+        fixed ? h("span", { class: "note cat-fixed", title: "Reçoit les éléments des catégories supprimées" }, "Par défaut")
+          : confirmBtn("cat" + kind + k, "Supprimer", () => {
+              const c = libCats(kind); delete c[k]; store(c);
+              (D.docs || []).forEach(d => { if ((kind === "form" ? d.lib === "formation" : !d.lib) && d.category === k) d.category = "autre"; }); save();
+              toast(n ? "Catégorie supprimée. " + n + " élément" + (n > 1 ? "s déplacés" : " déplacé") + " dans « " + libCats(kind).autre + " »." : "Catégorie supprimée."); render(false);
+            }));
+    });
+    const add = h("form", { class: "cat-add", onsubmit: ev => {
+      ev.preventDefault(); const inp = ev.target.querySelector("input"), v = inp.value.trim();
+      if (!v) return toast("Écrivez le nom de la nouvelle catégorie.");
+      if (Object.values(libCats(kind)).some(l => l.toLowerCase() === v.toLowerCase())) return toast("Cette catégorie existe déjà.");
+      const c = libCats(kind), other = c.autre; delete c.autre; c["c" + uid()] = v; c.autre = other; store(c);
+      inp.value = ""; inp.dataset.reset = "1"; toast("Catégorie « " + v + " » ajoutée."); render(false);
+    } }, h("input", { placeholder: kind === "form" ? "Nouvelle catégorie (ex. : Travail en hauteur)" : "Nouvelle catégorie (ex. : Garanties)", maxlength: "50", "aria-label": "Nouvelle catégorie" }), h("button", { class: "btn primary", type: "submit" }, "Ajouter"));
+    return section(title, desc, h("div", { class: "cat-list" }, rows), add);
+  };
+  return [block("docs", "Catégories de documents", "Pour classer les documents de l'onglet Mes documents. Modifiez un nom directement dans sa case."),
+    block("form", "Catégories de formations", "Pour classer les formations de l'onglet Formations. Une catégorie supprimée envoie ses éléments dans « Autre »."),
+    h("button", { class: "linkbtn", type: "button", style: "justify-self:start", onclick: () => { ORG.settings = { ...SET(), docCats: null, formCats: null }; D.docs?.forEach(d => { if (!libCats(d.lib ? "form" : "docs")[d.category]) d.category = "autre"; }); save(); saveAccounts(); toast("Catégories par défaut rétablies."); render(false); } }, "Rétablir les catégories par défaut")];
+}
+/* Rôles personnalisés : création, modification, suppression */
+const BASE_LBL = { employe: "Niveau employé", contremaitre: "Niveau gestion" };
+function rolesSection() {
+  const roles = customRoles(), roleOf = SET().roleOf || {};
+  const users = r => Object.values(roleOf).filter(id => id === r.id).length;
+  const saveRoles = (list, msg) => { ORG.settings = { ...SET(), roles: list }; saveAccounts(); S.roleEdit = null; toast(msg); render(false); };
+  let form = null;
+  if (S.roleEdit) {
+    const ed = roles.find(r => r.id === S.roleEdit) || null;
+    let base = ed?.base || "employe";
+    const box = h("div", { class: "role-secs" });
+    const fill = keep => box.replaceChildren(...roleSections(base).map(([v, l]) => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "rs", value: v, checked: keep ? keep.includes(v) : true }), l)));
+    fill(ed?.views);
+    const lvl = (k, title, desc) => h("label", { class: "role-lvl" }, h("input", { type: "radio", name: "r_base", value: k, checked: base === k, onchange: () => { base = k; fill(null); } }), h("span", null, h("b", null, title), h("small", null, desc)));
+    form = h("form", { class: "role-form", onsubmit: ev => {
+      ev.preventDefault(); const f = ev.target, name = f.r_name.value.trim(), views = [...f.querySelectorAll('input[name="rs"]:checked')].map(i => i.value);
+      if (!name) return toast("Donnez un nom au rôle.");
+      if ([...Object.values(ROLES), ...roles.filter(r => r !== ed).map(r => r.name)].some(n => n.toLowerCase() === name.toLowerCase())) return toast("Un rôle porte déjà ce nom.");
+      if (!views.length) return toast("Cochez au moins une section.");
+      const rec = { id: ed?.id || uid(), name, base, views };
+      if (ed && ed.base !== base) A.users.filter(u => u.orgId === ORG.id && roleOf[(u.email || "").toLowerCase()] === ed.id).forEach(u => { u.role = base; });
+      saveRoles(ed ? roles.map(r => r.id === ed.id ? rec : r) : [...roles, rec], ed ? "Rôle mis à jour." : "Rôle « " + name + " » créé. Attribuez-le dans la fiche de l'employé ou ci-dessous.");
+    } },
+      h("label", { class: "f" }, h("span", null, "Nom du rôle ", REQ()), h("input", { id: "r_name", name: "r_name", required: true, maxlength: "40", placeholder: "Ex. : Chef d'équipe, Secrétaire, Estimateur", value: ed?.name || "" })),
+      h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Niveau d'accès"),
+        lvl("employe", "Employé", "Voit seulement ses propres heures, congés et factures."),
+        lvl("contremaitre", "Gestion", "Voit les données de l'équipe dans les sections cochées.")),
+      h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Sections visibles"), box),
+      h("p", { class: "note", style: "margin:0" }, "Les paramètres de l'entreprise, la paie et les utilisateurs restent réservés aux administrateurs."),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer le rôle" : "Créer le rôle"), h("button", { class: "btn", type: "button", onclick: () => { S.roleEdit = null; render(false); } }, "Annuler")));
+  }
+  const secName = (r, v) => (ROLE_SECTIONS[r.base].find(([k]) => k === v) || [, v])[1];
+  const list = roles.length ? h("div", { class: "role-list" }, roles.map(r => h("div", { class: "role-item" },
+    h("div", { class: "role-head" }, h("b", null, r.name), h("span", { class: "pill " + (r.base === "employe" ? "off" : "act") }, BASE_LBL[r.base]), h("span", { class: "spacer" }), h("span", { class: "note" }, users(r) + " personne" + (users(r) > 1 ? "s" : ""))),
+    h("div", { class: "role-tags" }, r.views.filter(v => !OFF_VIEWS.includes(v)).map(v => h("span", { class: "role-tag" }, secName(r, v)))),
+    h("div", { class: "row", style: "gap:6px" },
+      h("button", { class: "btn sm", type: "button", onclick: () => { S.roleEdit = r.id; render(false); } }, "Modifier"),
+      confirmBtn("role" + r.id, "Supprimer", () => {
+        const m = { ...roleOf }; Object.keys(m).forEach(k => { if (m[k] === r.id) delete m[k]; });
+        ORG.settings = { ...SET(), roleOf: m }; saveRoles(roles.filter(x => x.id !== r.id), "Rôle supprimé. Les personnes concernées gardent le " + BASE_LBL[r.base].toLowerCase() + " de base.");
+      }))))) : h("p", { class: "muted", style: "margin:0" }, "Aucun rôle personnalisé pour l'instant.");
+  return section("Rôles personnalisés", "Créez vos propres rôles et choisissez les sections que chaque rôle peut voir. Attribuez ensuite le rôle dans la fiche de l'employé.",
+    list, form || h("button", { class: "btn primary", type: "button", style: "margin-top:12px", onclick: () => { S.roleEdit = "new"; render(false); } }, "+ Nouveau rôle"));
+}
 function aUsers() {
   const users = A.users.filter(u => u.orgId === ORG.id).sort((a, b) => a.name.localeCompare(b.name));
   const empOpts = sel => [h("option", { value: "" }, "— Aucune —"), ...D.employees.filter(e => e.active !== false).map(e => h("option", { value: e.id, selected: e.id === sel }, e.name))];
@@ -3187,14 +3448,15 @@ function aUsers() {
     if (!f.u_name.value.trim()) return toast("Le nom est requis.");
     if (!validEmail(email)) return toast("Ce courriel n'est pas valide.");
     if (A.users.some(u => u.email === email)) return toast("Ce courriel a déjà un compte.");
-    if (f.u_role.value === "employe" && !f.u_emp.value) return toast("Liez l'accès employé à une fiche d'employé.");
-    const u = { id: uid(), orgId: ORG.id, email, name: f.u_name.value.trim(), phone: "", role: f.u_role.value, employeeId: f.u_emp.value || null, mustChange: true, createdAt: Date.now() };
+    const u = { id: uid(), orgId: ORG.id, email, name: f.u_name.value.trim(), phone: "", role: "employe", employeeId: f.u_emp.value || null, mustChange: true, createdAt: Date.now() };
+    setUserRole(u, f.u_role.value);
+    if (u.role === "employe" && !u.employeeId) return toast("Liez l'accès employé à une fiche d'employé.");
     if (!(await giveAccess(u, "invite"))) toast("Accès créé pour " + email + ".");
     f.querySelectorAll("input").forEach(i => i.dataset.reset = "1"); render(false);
   } },
     h("label", { class: "f" }, "Nom", h("input", { id: "u_name", name: "u_name", required: true })),
     h("label", { class: "f" }, "Courriel", h("input", { id: "u_email", name: "u_email", type: "email", required: true })),
-    h("label", { class: "f" }, "Rôle", h("select", { id: "u_role", name: "u_role", value: "employe" }, Object.entries(ROLES).map(([k, l]) => h("option", { value: k }, l)))),
+    h("label", { class: "f" }, "Rôle", h("select", { id: "u_role", name: "u_role", value: "employe" }, roleChoices().map(([k, l]) => h("option", { value: k }, l)))),
     h("label", { class: "f" }, "Fiche employé liée", h("select", { id: "u_emp", name: "u_emp" }, empOpts(null))),
     h("div", null, h("button", { class: "btn primary", type: "submit" }, "Créer l'accès")));
   const secret = h("p", { class: "note" }, "Les infos de connexion (lien, courriel, mot de passe temporaire) sont envoyées automatiquement par courriel. Retrouvez-les dans Courriels envoyés.");
@@ -3205,14 +3467,14 @@ function aUsers() {
       return h("tr", null,
         h("td", null, h("b", null, u.name), self ? h("span", { class: "pill act", style: "margin-left:6px" }, "Vous") : null),
         h("td", null, u.email),
-        h("td", null, h("select", { id: "role_" + u.id, "aria-label": "Rôle de " + u.name, disabled: self || lastAdmin, value: u.role, onchange: ev => { u.role = ev.target.value; saveAccounts(); toast("Rôle mis à jour : " + ROLES[u.role] + "."); render(false); } }, Object.entries(ROLES).map(([k, l]) => h("option", { value: k }, l)))),
+        h("td", null, h("select", { id: "role_" + u.id, "aria-label": "Rôle de " + u.name, disabled: self || lastAdmin, value: roleVal(u), onchange: ev => { setUserRole(u, ev.target.value); saveAccounts(); toast("Rôle mis à jour : " + roleName(u) + "."); render(false); } }, roleChoices().map(([k, l]) => h("option", { value: k }, l)))),
         h("td", null, h("select", { id: "emp_" + u.id, "aria-label": "Fiche employé de " + u.name, onchange: ev => { u.employeeId = ev.target.value || null; saveAccounts(); toast("Fiche employé liée."); render(false); } }, empOpts(u.employeeId))),
         h("td", { class: "note" }, u.lastLogin ? new Date(u.lastLogin).toLocaleDateString("fr-CA") : "Jamais"),
         h("td", { style: "white-space:nowrap" }, self || u.demo ? null : [
           h("button", { class: "btn sm ghost", type: "button", onclick: async () => { await giveAccess(u, "reset"); render(false); } }, "Envoyer un nouveau mot de passe"),
           lastAdmin ? null : confirmBtn("u" + u.id, "Retirer", () => { A.users = A.users.filter(x => x.id !== u.id); saveAccounts(); toast("Accès retiré."); render(false); })]));
     }))));
-  return [section("Inviter une personne", "Chaque personne a son propre accès. Un employé lié à sa fiche peut saisir ses heures depuis son cellulaire.", form,
+  return [rolesSection(), section("Inviter une personne", "Chaque personne a son propre accès. Un employé lié à sa fiche peut saisir ses heures depuis son cellulaire.", form,
       h("div", { class: "note", style: "margin-top:10px;display:grid;gap:2px" }, Object.entries(ROLE_DESC).map(([k, d]) => h("span", null, h("b", null, ROLES[k] + " : "), d)))), secret,
     section("Utilisateurs (" + users.length + ")", null, table)];
 }
