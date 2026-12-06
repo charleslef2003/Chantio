@@ -632,21 +632,39 @@ main{max-width:1240px;padding:24px clamp(16px,3vw,36px) 64px;gap:20px}
   dialog.mail{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
   th,td{padding:10px 8px}
   /* Portail employé : pas de menu latéral. Barre d'onglets fixe en bas, comme une vraie app. */
-  body.role-employe .menubtn,body.role-employe .side,body.role-employe .scrim{display:none!important}
-  body.role-employe .bottomnav{display:grid!important;left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--line);
+  body.tabs-ui .menubtn,body.tabs-ui .side,body.tabs-ui .scrim{display:none!important}
+  body.tabs-ui .bottomnav{display:grid!important;left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--line);
     background:color-mix(in srgb,var(--panel) 94%,transparent);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(0,0,0,.06);gap:0}
-  body.role-employe .bottomnav a{color:var(--muted);opacity:1;font-size:.68rem;min-height:52px;border-radius:12px;-webkit-tap-highlight-color:transparent}
-  body.role-employe .bottomnav a[aria-current="page"]{color:var(--accent-text);background:none}
-  body.role-employe .bottomnav a[aria-current="page"] svg{background:color-mix(in srgb,var(--brand) 18%,transparent);border-radius:99px;padding:3px 14px;width:52px;height:30px;box-sizing:border-box}
-  body.role-employe .bottomnav svg{width:52px;height:30px;padding:3px 14px;box-sizing:border-box}
-  body.role-employe main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  body.role-employe .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-  body.role-employe .topbar{padding-left:16px}
+  body.tabs-ui .bottomnav a,body.tabs-ui .bottomnav button{color:var(--muted);opacity:1;font-size:.68rem;min-height:52px;border-radius:12px;-webkit-tap-highlight-color:transparent}
+  body.tabs-ui .bottomnav a[aria-current="page"]{color:var(--accent-text);background:none}
+  body.tabs-ui .bottomnav a[aria-current="page"] svg{background:color-mix(in srgb,var(--brand) 18%,transparent);border-radius:99px;padding:3px 14px;width:52px;height:30px;box-sizing:border-box}
+  body.tabs-ui .bottomnav svg,body.tabs-ui .bottomnav button svg{width:52px;height:30px;padding:3px 14px;box-sizing:border-box}
+  body.tabs-ui main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body.tabs-ui .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  body.tabs-ui .topbar{padding-left:16px}
   /* En haut : le nom de l'entreprise (le titre de la page est déjà dans la page) */
-  body.role-employe .crumb{display:none}
-  body.role-employe .topbar .brand-mini{display:inline!important;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--ink);text-transform:none;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  body.tabs-ui .crumb{display:none}
+  body.tabs-ui .topbar .brand-mini{display:inline!important;font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--ink);text-transform:none;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 }
 .emp-logout{width:100%;justify-content:center;color:var(--danger,#c0392b)}
+/* Bouton « Plus » actif quand la page ouverte vient de la feuille */
+body.tabs-ui .bottomnav button.cur{color:var(--accent-text)}
+body.tabs-ui .bottomnav button.cur svg{background:color-mix(in srgb,var(--brand) 18%,transparent);border-radius:99px}
+/* Feuille « Plus » (téléphone) */
+.more-wrap{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,0);transition:background .2s;display:flex;align-items:flex-end}
+.more-wrap.on{background:rgba(0,0,0,.4)}
+.more-sheet{width:100%;background:var(--panel);border-radius:24px 24px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .22s ease;box-shadow:0 -10px 40px rgba(0,0,0,.2);max-height:85dvh;overflow-y:auto}
+.more-wrap.on .more-sheet{transform:none}
+.more-grip{width:40px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+.more-head{display:flex;align-items:center;gap:12px;padding:4px 4px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.more-head b{display:block}
+.more-head small{color:var(--muted)}
+.more-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 0 12px}
+.more-item{display:grid;justify-items:center;gap:6px;padding:14px 6px;border-radius:16px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600;font-size:.8rem;text-align:center;-webkit-tap-highlight-color:transparent}
+.more-item svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.more-item.on{background:color-mix(in srgb,var(--brand) 16%,var(--panel));color:var(--accent-text)}
+.more-item:active{transform:scale(.97)}
+.more-out{width:100%;min-height:48px;border:1px solid var(--line);background:var(--panel);border-radius:14px;color:var(--danger,#c0392b);font:600 .95rem var(--body);cursor:pointer}
 /* Jamais de défilement de côté (gauche / droite) dans la page */
 html,body{overflow-x:clip;max-width:100%}
 
@@ -1207,6 +1225,21 @@ function boot() {
   document.title = ORG.name + " · " + PRODUCT;
   renderChrome(); route();
 }
+/* Téléphone : « Plus » ouvre une feuille en bas de l'écran avec les autres sections (pas de menu latéral) */
+function openMore(inBar) {
+  document.getElementById("moreSheet")?.remove();
+  const close = () => { wrap.classList.remove("on"); setTimeout(() => wrap.remove(), 200); };
+  const links = [...document.querySelectorAll("#tabs a")].filter(a => !a.hidden && !inBar.includes(a.dataset.view)).map(a => {
+    const l = h("a", { href: "#" + a.dataset.view, class: "more-item" + (a.dataset.view === S.view ? " on" : ""), onclick: close }), ic = a.querySelector("svg");
+    if (ic) l.append(ic.cloneNode(true)); l.append(h("span", null, a.textContent.trim())); return l; });
+  const wrap = h("div", { id: "moreSheet", class: "more-wrap", onclick: ev => { if (ev.target === wrap) close(); } },
+    h("div", { class: "more-sheet", role: "dialog", "aria-label": "Plus de sections" },
+      h("div", { class: "more-grip" }),
+      h("div", { class: "more-head" }, h("span", { class: "avatar" }, initials(ME.name)), h("div", null, h("b", null, ME.name), h("small", null, ORG.name))),
+      h("nav", { class: "more-list" }, links),
+      h("button", { class: "more-out", type: "button", onclick: () => { close(); logout(); toast("Vous êtes déconnecté."); } }, "Se déconnecter")));
+  document.body.append(wrap); requestAnimationFrame(() => wrap.classList.add("on"));
+}
 function renderChrome() {
   const b = document.getElementById("orgBrand");
   const word = h("div", { class: "word" }, ORG.name), ini = h("span", { class: "org-ini", "aria-hidden": "true" }, initials(ORG.name));
@@ -1226,8 +1259,9 @@ function renderChrome() {
     : [["accueil", "Accueil"], ["semaine", "Présences"], ["employes", "Employés"], ["conges", "Congés"]]).filter(([v]) => can.view(v));
   const menuIc = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'; return s; };
   bn.replaceChildren(...bItems.map(([v, l]) => { const a = h("a", { href: "#" + v, "data-view": v }), src = document.querySelector('#tabs a[data-view="' + v + '"] svg'); if (src) a.append(src.cloneNode(true)); a.append(l); return a; }),
-    ...(ME.role === "employe" ? [] : [h("button", { type: "button", "aria-label": "Plus de menus", onclick: () => setNav(true) }, menuIc(), "Plus")]));
+    ...(ME.role === "employe" ? [] : [h("button", { type: "button", id: "bnMore", "aria-label": "Plus de sections", onclick: () => openMore(bItems.map(([v]) => v)) }, menuIc(), "Plus")]));
   bn.style.setProperty("--n", bn.children.length);
+  document.body.classList.add("tabs-ui");
   const chip = document.getElementById("planChip"), left = trialDaysLeft();
   chip.hidden = !PLANS_ON || !can.admin();
   chip.textContent = left !== null ? "Essai · " + left + " jour" + (left > 1 ? "s" : "") + " restant" + (left > 1 ? "s" : "") : "Forfait " + PLANS[ORG.plan.id].name;
@@ -1242,6 +1276,7 @@ function render(keepForm = true) {
   const keep = {}; const fid = document.activeElement?.id;
   if (keepForm) view.querySelectorAll("input[id],select[id],textarea[id]").forEach(e => { if (e.type !== "file" && e.type !== "password") keep[e.id] = e.type === "checkbox" ? e.checked : e.value; });
   document.querySelectorAll("#tabs a, #bottomnav a").forEach(a => a.dataset.view === S.view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.getElementById("bnMore")?.classList.toggle("cur", ![...document.querySelectorAll("#bottomnav a")].some(a => a.dataset.view === S.view));
   document.getElementById("crumb").textContent = VIEW_NAMES[S.view];
   view.replaceChildren(...({ accueil: vHome, conges: vLeaves, pointage: vPunch, documents: vDocs, factures: vReceipts, semaine: vWeek, chantiers: vProjects, employes: vEmployees, rapports: vReports, compte: vAccount }[S.view])().filter(Boolean));
   for (const [id, v] of Object.entries(keep)) { const e = document.getElementById(id); if (!e || e.dataset.reset) continue; if (e.type === "checkbox") e.checked = v; else if (e.tagName !== "SELECT" || [...e.options].some(o => o.value === v)) e.value = v; }
