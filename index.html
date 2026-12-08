@@ -270,6 +270,9 @@ dialog.mail::backdrop{background:rgba(0,0,0,.45)}
 .notice-x{border:0;background:none;font-size:1.4rem;line-height:1;color:var(--muted);cursor:pointer;padding:4px 6px}
 @keyframes noticeIn{from{opacity:0;transform:translateY(-8px)}}
 @media (max-width:560px){.notice{flex-wrap:wrap}.notice-acts{width:100%;justify-content:space-between}}
+section.panel{scroll-margin-top:76px}
+section.panel.flash{animation:panelFlash 1.2s ease}
+@keyframes panelFlash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 .tk-list{display:grid;gap:10px}
 .tk{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px;background:var(--panel)}
 .tk.done{opacity:.7}
@@ -1548,10 +1551,23 @@ function route() {
   if (!ME) return;
   const [v, sub] = location.hash.slice(1).split("/"), home = (can.manage() ? ["accueil", "semaine", "employes", "conges", "factures", "documents", "pointage"] : ["pointage", "semaine", "conges", "factures", "documents"]).find(x => can.view(x)) || "compte";
   S.view = VIEW_NAMES[v] && can.view(v) ? v : home; S.tsEmp = S.view === "employes" && sub ? sub : null;
+  if (S.view !== "employes" || S.tsEmp) S.empBack = null;
   applyBrand(ORG?.brand); /* une couleur essayée mais non enregistrée ne reste pas affichée */
   if (S.tsEmp) scrollTo(0, 0); S.punchOut = false; S.switchProj = false; S.editEntry = null; S.confirmDel = null; S.newSecret = null; render(false);
+  /* « Modifier la fiche » : on amène l'écran directement sur le formulaire */
+  if (S.view === "employes" && !S.tsEmp && S.editEmp && S.empForm) {
+    scrollTo(0, 0);
+    const f = document.getElementById("m_first"), p = f?.closest("section");
+    if (p) { p.scrollIntoView({ block: "start" }); p.classList.add("flash"); setTimeout(() => p.classList.remove("flash"), 1200); f.focus({ preventScroll: true }); }
+  }
 }
 addEventListener("hashchange", route);
+/* Après « Modifier la fiche » depuis la fiche d'un employé : Enregistrer, Annuler ou Fermer y ramène */
+function backToFiche(id) {
+  const back = S.empBack; S.empBack = null;
+  if (!id || back !== id || !emp(id)) return false;
+  location.hash = "#employes/" + id; return true;
+}
 
 function emptyBox(msg, ...actions) { return h("div", { class: "empty" }, h("div", null, msg), actions.filter(Boolean).length ? h("div", { class: "row" }, actions) : null); }
 function confirmBtn(key, label, onYes, cls = "btn sm ghost danger") {
@@ -2852,6 +2868,7 @@ function vEmployees() {
     const role = f.m_role?.value || "employe", lu = ed ? linked(ed.id) : null;
     if (can.admin() && f.m_role && !f.m_role.disabled) { if (lu && lu.id !== ME.id && roleVal(lu) !== role) setUserRole(lu, role); else if (!lu) setUserRole({ email: rec.email }, role); saveAccounts(); }
     if (sendInv) await invite(rec, role); else { toast(ed ? "Employé mis à jour." : "Employé ajouté."); render(false); }
+    if (ed && backToFiche(ed.id)) return;
   } },
     h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, "Les champs marqués d'un * sont obligatoires."),
     h("label", { class: "f" }, h("span", null, "Prénom ", REQ()), h("input", { id: "m_first", name: "m_first", required: true, autocomplete: "off", value: nm[0] })),
@@ -2872,7 +2889,7 @@ function vEmployees() {
     h("label", { class: "chk" }, h("input", { id: "m_active", name: "m_active", type: "checkbox", checked: ed ? ed.active !== false : true }), "Actif"),
     canInvite ? h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_invite", name: "m_invite", type: "checkbox", checked: true }), "Créer son accès à l'app et lui envoyer l'invitation par courriel") : null,
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter l'employé"),
-      ed ? h("button", { class: "btn", type: "button", onclick: () => { S.editEmp = null; render(false); } }, "Annuler") : null,
+      ed ? h("button", { class: "btn", type: "button", onclick: () => { const id = ed.id; S.editEmp = null; S.empForm = false; if (!backToFiche(id)) render(false); } }, "Annuler") : null,
       ed && canDelEmp(ed) ? h("span", { class: "spacer" }) : null,
       ed && canDelEmp(ed) ? h("button", { class: "btn sm ghost danger", type: "button", onclick: () => askDeleteEmp(ed) }, "Supprimer l'employé") : null));
   S.empQ ??= "";
@@ -2915,7 +2932,7 @@ function vEmployees() {
   const head = h("div", { class: "row" }, h("h2", null, "Employés"), h("span", { class: "spacer" }),
     !showForm ? h("button", { class: "btn primary", type: "button", onclick: () => { S.empForm = true; S.editEmp = null; render(false); } }, "+ Ajouter un employé") : null);
   const formPanel = showForm ? h("section", { class: "panel" }, h("div", { class: "row", style: "margin-bottom:8px" }, h("h3", { style: "margin:0" }, ed ? "Modifier · " + ed.name : "Nouvel employé"), h("span", { class: "spacer" }),
-    D.employees.length ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { S.empForm = false; S.editEmp = null; render(false); } }, "Fermer") : null), form) : null;
+    D.employees.length ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { const id = ed?.id; S.empForm = false; S.editEmp = null; if (!backToFiche(id)) render(false); } }, "Fermer") : null), form) : null;
   const tools = D.employees.length ? h("div", { class: "row" }, payNav(),
     h("input", { id: "emp_q", type: "search", placeholder: "Rechercher par nom…", value: S.empQ, style: "max-width:240px", oninput: ev => { S.empQ = ev.target.value; render(); } })) : null;
   return [head, formPanel, tools, ...(Array.isArray(table) ? table : [table])];
@@ -3076,7 +3093,7 @@ function vTimesheet(e, access) {
           fk("Banque d'heures", fmtHM(bankBalance(e.id)), "bank"),
           showPay ? fk("Vacances à payer", e.rate ? fmtHM(vacBalance(e.id) / e.rate) : "—", "vac") : null));
     })(),
-    h("button", { class: "btn sm", type: "button", onclick: () => { S.tsEmp = null; S.editEmp = e.id; S.empForm = true; location.hash = "#employes"; } }, "Modifier la fiche"));
+    h("button", { class: "btn sm", type: "button", onclick: () => { S.tsEmp = null; S.editEmp = e.id; S.empForm = true; S.empBack = e.id; location.hash = "#employes"; } }, "Modifier la fiche"));
 
   const head = h("div", { class: "row" }, h("h2", { style: "margin:0" }, "Feuille de temps"), h("span", { class: "spacer" }),
     h("button", { class: "btn primary", type: "button", disabled: !p.pending, onclick: () => { p.entries.forEach(x => { if (x.status !== "approuve") { x.status = "approuve"; x.approvedBy = ME.id; } }); save(); toast("Période approuvée pour " + e.name + "."); render(false); } }, p.pending ? "Approuver tout (" + p.pending + ")" : "Tout est approuvé"));
