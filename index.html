@@ -411,8 +411,18 @@ table.tsl tr.off td{opacity:.6}
 .avatar.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px #3aa33f}
 .avatar.big{width:64px;height:64px;font-size:1.3rem}
 .zero{color:var(--muted);opacity:.7}
-.ts{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
-.ts-side{display:grid;gap:12px;position:sticky;top:64px}
+.ts{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+.ts-side{display:grid;gap:16px;padding:22px}
+.ts-side .ts-info{gap:18px;padding-top:16px}
+.fk-grp h4{margin:0 0 10px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.fk{display:grid;gap:3px;min-width:0}
+.fk.full{grid-column:1/-1}
+.fk>span{font-size:.78rem;color:var(--muted)}
+.fk>b,.fk>.fk-acc{font-size:.95rem;font-weight:600;overflow-wrap:anywhere}
+.fk-acc{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fk.bank>b{color:var(--bank,inherit)}
+.fk-grp+.fk-grp{border-top:1px solid var(--line);padding-top:16px}
 .ts-who{display:flex;align-items:center;justify-content:center;gap:14px}
 .ts-who .arrow{font-size:1.3rem;width:34px;height:34px;padding:0;justify-content:center}
 .ts-id{display:grid;gap:8px;min-width:180px}
@@ -431,8 +441,8 @@ table.ts-tbl td.n,table.ts-tbl th.n,table.tsl td.n,table.tsl th.n{white-space:no
 .ts-cards h3{margin:0 0 6px}
 table.ts-tbl td.ts-day{white-space:nowrap;font-weight:600}
 table.ts-tbl tr.wk-sep td{background:var(--bg);font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
-@media (max-width:1100px){.ts{grid-template-columns:1fr}.ts-side{position:static;grid-template-columns:auto 1fr;align-items:start}.ts-side>.linkbtn,.ts-side>.btn{grid-column:1/-1;justify-self:start}.ts-info{border-top:0;padding-top:0}}
-@media (max-width:560px){.ts-side{grid-template-columns:1fr}}
+@media (max-width:1100px){.ts{grid-template-columns:1fr}.ts-side{position:static;grid-template-columns:auto 1fr;align-items:start;gap:16px 28px}.ts-side>.linkbtn,.ts-side>.btn{grid-column:1/-1;justify-self:start}.ts-side .ts-info{border-top:0;padding-top:0;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px}.fk-grp+.fk-grp{border-top:0;padding-top:0}}
+@media (max-width:560px){.ts-side{grid-template-columns:1fr;padding:18px}.ts-side .ts-info{grid-template-columns:1fr}.fk-grp+.fk-grp{border-top:1px solid var(--line);padding-top:16px}}
 @media (max-width:560px){.ts-cards{grid-template-columns:1fr}}
 .hnav{display:grid;gap:10px;justify-items:center;padding:12px}
 .hnav-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
@@ -3041,20 +3051,31 @@ function vTimesheet(e, access) {
       h("button", { class: "btn sm ghost arrow", type: "button", "aria-label": "Employé suivant", title: "Employé suivant", disabled: others.length < 2, onclick: () => goEmp(1) }, "›")),
     h("div", { style: "text-align:center" }, h("div", { class: "ts-name" }, e.name), h("div", { class: "note" }, e.trade || "—"),
       live ? h("span", { class: "pill grn", style: "margin-top:6px" }, "Au travail depuis " + hm(live.start)) : e.active === false ? h("span", { class: "pill off", style: "margin-top:6px" }, "Inactif") : null)),
-    h("div", { class: "ts-info" },
-      kv("Téléphone", e.phone || "—"), kv("Courriel", e.email || "—"),
-      kv("Date d'embauche", e.hired ? dMonth.format(fromIso(e.hired)) + (e.hired <= TODAY ? " (" + seniority(e.hired) + ")" : " (à venir)") : "—"),
-      can.admin() ? kv("Adresse", e.address || "—") : null,
-      can.admin() ? kv("Date de naissance", e.birth ? dMonth.format(fromIso(e.birth)) + " (" + ageOf(e.birth) + " ans)" : "—") : null,
-      can.admin() && (SET().collectSin !== false || e.sin) ? h("div", { class: "kv" }, h("span", null, "NAS"), e.sin
-        ? h("b", { style: "display:inline-flex;gap:8px;align-items:center" }, S.showSin === e.id ? fmtSin(e.sin) : "••• ••• " + e.sin.slice(-3),
-            h("button", { class: "linkbtn", type: "button", style: "font-size:.78rem", onclick: () => { S.showSin = S.showSin === e.id ? null : e.id; render(false); } }, S.showSin === e.id ? "Cacher" : "Afficher"))
-        : h("b", null, "—")) : null,
-      showPay ? kv("Taux horaire", e.rate ? money.format(e.rate) : "—") : null,
-      h("div", { class: "kv" }, h("span", null, "Accès à l'app"), h("span", { style: "display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-end" }, access ? access(e) : (u ? "Compte lié" : "Aucun"))),
-      kv("Heures depuis le 1er janv.", fmtHM(ytd)),
-      h("div", { class: "kv bank" }, h("span", null, "Banque d'heures"), h("b", null, fmtHM(bankBalance(e.id)))),
-      showPay ? h("div", { class: "kv vac" }, h("span", null, "Vacances à payer"), h("b", null, e.rate ? fmtHM(vacBalance(e.id) / e.rate) : "—")) : null),
+    /* Fiche aérée : groupes avec titres, libellé au-dessus de la valeur, deux colonnes pour les valeurs courtes */
+    (() => {
+      const fk = (label, value, cls = "") => h("div", { class: "fk " + cls }, h("span", null, label), value instanceof Node ? value : h("b", null, value));
+      const grp = (title, ...items) => { const k = items.flat().filter(Boolean); return k.length ? h("div", { class: "fk-grp" }, h("h4", null, title), h("div", { class: "fk-grid" }, k)) : null; };
+      return h("div", { class: "ts-info" },
+        grp("Coordonnées",
+          fk("Téléphone", e.phone || "—"),
+          fk("Courriel", e.email || "—", "full"),
+          can.admin() ? fk("Adresse civique", e.address || "—", "full") : null),
+        grp("Emploi",
+          fk("Date d'embauche", e.hired ? dMonth.format(fromIso(e.hired)) : "—"),
+          e.hired ? fk("Ancienneté", e.hired <= TODAY ? seniority(e.hired) : "à venir") : null,
+          showPay ? fk("Taux horaire", e.rate ? money.format(e.rate) : "—") : null,
+          fk("Accès à l'app", h("span", { class: "fk-acc" }, access ? access(e) : (u ? "Compte lié" : "Aucun")), "full")),
+        can.admin() ? grp("Personnel · visible par l'administrateur",
+          fk("Date de naissance", e.birth ? dMonth.format(fromIso(e.birth)) + " (" + ageOf(e.birth) + " ans)" : "—", "full"),
+          (SET().collectSin !== false || e.sin) ? fk("NAS", e.sin
+            ? h("b", { style: "display:inline-flex;gap:10px;align-items:center" }, S.showSin === e.id ? fmtSin(e.sin) : "••• ••• " + e.sin.slice(-3),
+                h("button", { class: "linkbtn", type: "button", style: "font-size:.8rem", onclick: () => { S.showSin = S.showSin === e.id ? null : e.id; render(false); } }, S.showSin === e.id ? "Cacher" : "Afficher"))
+            : "—", "full") : null) : null,
+        grp("Heures",
+          fk("Depuis le 1er janv.", fmtHM(ytd)),
+          fk("Banque d'heures", fmtHM(bankBalance(e.id)), "bank"),
+          showPay ? fk("Vacances à payer", e.rate ? fmtHM(vacBalance(e.id) / e.rate) : "—", "vac") : null));
+    })(),
     h("button", { class: "btn sm", type: "button", onclick: () => { S.tsEmp = null; S.editEmp = e.id; S.empForm = true; location.hash = "#employes"; } }, "Modifier la fiche"));
 
   const head = h("div", { class: "row" }, h("h2", { style: "margin:0" }, "Feuille de temps"), h("span", { class: "spacer" }),
