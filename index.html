@@ -270,6 +270,15 @@ dialog.mail::backdrop{background:rgba(0,0,0,.45)}
 .notice-x{border:0;background:none;font-size:1.4rem;line-height:1;color:var(--muted);cursor:pointer;padding:4px 6px}
 @keyframes noticeIn{from{opacity:0;transform:translateY(-8px)}}
 @media (max-width:560px){.notice{flex-wrap:wrap}.notice-acts{width:100%;justify-content:space-between}}
+.tk-list{display:grid;gap:10px}
+.tk{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px;background:var(--panel)}
+.tk.done{opacity:.7}
+.tk-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tk-title{flex:1;min-width:140px}
+.tk-desc{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tk-reply{padding:8px 10px;border-radius:10px;background:var(--ok-soft);font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.tk-admin{display:grid;gap:10px;margin-top:4px;padding-top:10px;border-top:1px dashed var(--line)}
+.subnav .nav-badge{position:static;margin-left:auto;box-shadow:none;flex-shrink:0}
 .pill.read-pill{border:0;cursor:pointer;font:inherit;font-size:.75rem;font-weight:600}
 .pill.read-pill.part{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .pill.read-pill.all{background:color-mix(in srgb,var(--ok,#2f9e44) 16%,transparent);color:var(--ok,#2f9e44)}
@@ -1126,7 +1135,7 @@ const PRODUCT = "Chantio";
 /* La démo est générique : aucun logo d'entreprise intégré au code. */
 const DEMO_LOGO = "", DEMO_LOGO_URL = "-";
 const ACC_KEY = "ops-saas-accounts-v1", SES_KEY = "ops-saas-session", OLD_KEY = "ops-chantier-v1";
-const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {} });
+const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [] });
 /* Fichiers des documents : gardés dans IndexedDB (plus d'espace que localStorage) */
 const idb = (() => {
   let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("ops-saas-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -1434,6 +1443,10 @@ function appNotices() {
   if (eid && last && can.view("conges")) for (const l of (D.leaves || []).filter(l => l.employeeId === eid && l.decidedAt > last && l.decidedBy !== ME.id && (l.status === "approuve" || l.status === "refuse")))
     items.push({ cls: l.status === "approuve" ? "ok" : "bad", t: l.status === "approuve" ? "Congé approuvé" : "Demande de congé refusée",
       d: (l.from === l.to || !l.to ? "Le " + dMonth.format(fromIso(l.from)) : "Du " + dMonth.format(fromIso(l.from)) + " au " + dMonth.format(fromIso(l.to))) + (l.reply ? " — « " + l.reply + " »" : ""), b: "Voir mes congés", on: go("conges") });
+  if (last) for (const t of (D.tickets || []).filter(t => t.by === ME.id && t.answeredAt > last))
+    items.push({ cls: t.status === "regle" ? "ok" : "warn", t: "Réponse à votre ticket", d: "« " + t.title + " » : " + (TK_ST[t.status]?.[0] || "") + (t.reply ? " — " + t.reply : ""), b: "Voir", on: () => { S.acct = "tickets"; go("compte")(); } });
+  if (can.admin()) { const nt = (D.tickets || []).filter(t => t.status === "nouveau" && t.createdAt > last && t.by !== ME.id).length;
+    if (last && nt) items.push({ cls: "warn", t: nt > 1 ? nt + " nouveaux tickets" : "Nouveau ticket", d: "Bugs et idées envoyés par votre équipe.", b: "Voir", on: () => { S.acct = "tickets"; S.tkFilt = "ouverts"; go("compte")(); } }); }
   if (can.manage() && can.view("accueil")) {
     const late = Object.entries(D.active || {}).filter(([id, x]) => x && id !== eid && now - x.start > 12 * 36e5).map(([id]) => empName(id));
     if (late.length) items.push({ cls: "warn", t: late.length > 1 ? late.length + " punchs ouverts depuis plus de 12 h" : "Punch ouvert depuis plus de 12 h", d: late.join(", ") + " : sortie probablement oubliée.", b: "Voir l'accueil", on: go("accueil") });
@@ -3250,19 +3263,93 @@ const ICONS = {
   utilisateurs: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M17 8v6M14 11h6"/>',
   abonnement: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
   librairie: '<path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M11 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/><path d="M14.5 8h3M14.5 12h3"/>',
+  tickets: '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/>',
 };
-const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["entreprise", "Entreprise", can.admin], ["parametres", "Paramètres de travail", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["librairie", "Librairie", can.admin], ["courriels", "Courriels envoyés", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()]];
+const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["tickets", "Bugs et idées", () => true], ["entreprise", "Entreprise", can.admin], ["parametres", "Paramètres de travail", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["librairie", "Librairie", can.admin], ["courriels", "Courriels envoyés", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()]];
 function icon(name) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true"); s.innerHTML = ICONS[name]; return s; }
 function vAccount() {
   const tabs = ACCT_TABS.filter(t => t[2]());
   if (!tabs.some(t => t[0] === S.acct)) S.acct = "profil";
-  const nav = h("nav", { class: "subnav", "aria-label": "Sections du compte" }, tabs.map(([k, l]) => h("button", { type: "button", "aria-current": String(S.acct === k), onclick: () => { S.acct = k; S.confirmDel = null; S.newSecret = null; render(false); } }, icon(k), l)));
-  const body = { profil: aProfile, securite: aSecurity, entreprise: aCompany, parametres: aSettings, utilisateurs: aUsers, librairie: aLibrary, courriels: aOutbox, abonnement: aBilling }[S.acct]();
+  const tkN = ticketBadge();
+  const nav = h("nav", { class: "subnav", "aria-label": "Sections du compte" }, tabs.map(([k, l]) => h("button", { type: "button", "aria-current": String(S.acct === k), onclick: () => { S.acct = k; S.confirmDel = null; S.newSecret = null; render(false); } }, icon(k), l,
+    k === "tickets" && tkN ? h("span", { class: "nav-badge", "aria-label": tkN + (can.admin() ? " nouveau(x)" : " réponse(s)") }, tkN) : null)));
+  const body = { profil: aProfile, securite: aSecurity, tickets: aTickets, entreprise: aCompany, parametres: aSettings, utilisateurs: aUsers, librairie: aLibrary, courriels: aOutbox, abonnement: aBilling }[S.acct]();
   return [h("div", { class: "row" }, h("h2", null, "Mon compte"), h("span", { class: "spacer" }), h("span", { class: "muted" }, ORG.name + " · " + roleName(ME))),
     h("div", { class: "acct" }, nav, h("div", { class: "acct-body" }, body)),
     /* Portail employé (pas de menu latéral) : déconnexion toujours visible ici */
     ME.role === "employe" ? h("button", { class: "btn emp-logout", type: "button", onclick: () => { logout(); toast("Vous êtes déconnecté."); } }, "Se déconnecter") : null];
 }
+/* ---------- Bugs et idées (période de test) ----------
+   D.tickets = [{ id, type: "bug"|"idee", title, desc, by, byName, employeeId, page, device, status: "nouveau"|"encours"|"regle", reply, answeredAt, createdAt }]
+   Chacun envoie et suit ses tickets ; l'administrateur les voit tous, change le statut et répond. */
+const TK_TYPES = { bug: ["Bug", "bad"], idee: ["Amélioration", "bank"] };
+const TK_ST = { nouveau: ["Nouveau", "warn"], encours: ["En cours", "bank"], regle: ["Réglé", "ok"] };
+const tkSeenKey = () => "chantio-tk-vu-" + ORG.id + "-" + ME.id;
+const myTickets = () => (D.tickets || []).filter(t => t.by === ME.id);
+function ticketBadge() {
+  if (!ME || !ORG) return 0;
+  if (can.admin()) return (D.tickets || []).filter(t => t.status === "nouveau").length;
+  let seen = 0; try { seen = Number(localStorage.getItem(tkSeenKey())) || 0; } catch (e) {}
+  return myTickets().filter(t => t.answeredAt > seen).length;
+}
+function tkDevice() {
+  const u = navigator.userAgent, os = /iPhone|iPad/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Autre";
+  const br = /Edg\//.test(u) ? "Edge" : /CriOS|Chrome\//.test(u) ? "Chrome" : /Firefox|FxiOS/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "";
+  return os + (br ? " · " + br : "") + " · écran " + innerWidth + " px" + (matchMedia("(display-mode: standalone)").matches ? " · app installée" : "");
+}
+function aTickets() {
+  const admin = can.admin();
+  if (!admin) { try { localStorage.setItem(tkSeenKey(), String(Date.now())); } catch (e) {} setTimeout(() => { if (S.acct === "tickets") renderChrome(); }, 0); }
+  S.tkType ||= "bug";
+  const pages = [["", "— Je ne sais pas / partout —"], ...["pointage", "accueil", "semaine", "employes", "conges", "factures", "documents", "compte"].filter(v => can.view(v)).map(v => [v, VIEW_NAMES[v] || v])];
+  const form = h("form", { class: "grid", onsubmit: ev => {
+    ev.preventDefault(); const f = ev.target, title = f.t_title.value.trim(), desc = f.t_desc.value.trim();
+    if (!title) return toast("Donnez un titre court à votre ticket.");
+    if (!desc) return toast(S.tkType === "bug" ? "Décrivez ce qui s'est passé." : "Décrivez votre idée.");
+    (D.tickets ||= []).push({ id: uid(), type: S.tkType, title: title.slice(0, 120), desc: desc.slice(0, 3000), page: f.t_page.value, device: tkDevice(),
+      by: ME.id, byName: ME.name, employeeId: ME.employeeId || null, status: "nouveau", createdAt: Date.now() });
+    save(); S.tkType = "bug"; f.reset(); toast("Merci ! Votre ticket est envoyé."); render(false);
+  } },
+    h("div", { class: "chips", role: "group", "aria-label": "Type de ticket", style: "grid-column:1/-1" },
+      Object.entries(TK_TYPES).map(([k, [l]]) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.tkType === k), onclick: () => { S.tkType = k; const b = document.getElementById("t_desc"); if (b) b.placeholder = tkHint(k); document.querySelectorAll('[aria-label="Type de ticket"] .chip').forEach(c => c.setAttribute("aria-pressed", String(c.textContent === l))); } }, k === "bug" ? "🐞 " + l : "💡 " + l))),
+    h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Titre ", REQ()), h("input", { id: "t_title", name: "t_title", maxlength: "120", placeholder: "Ex. : le bouton Punch out ne répond pas" })),
+    h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Description ", REQ()), h("textarea", { id: "t_desc", name: "t_desc", rows: "5", maxlength: "3000", placeholder: tkHint(S.tkType) })),
+    h("label", { class: "f" }, "Où dans l'app ?", h("select", { id: "t_page", name: "t_page" }, pages.map(([v, l]) => h("option", { value: v }, l)))),
+    h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, "Votre appareil (" + tkDevice() + ") est ajouté automatiquement pour aider à reproduire le problème."),
+    h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Envoyer le ticket")));
+
+  const filt = admin ? (S.tkFilt ||= "ouverts") : "tous";
+  const all = (admin ? D.tickets || [] : myTickets()).slice().sort((a, b) => b.createdAt - a.createdAt);
+  const list = all.filter(t => filt === "tous" || (filt === "regles" ? t.status === "regle" : t.status !== "regle"));
+  const card = t => {
+    const [tl, tc] = TK_TYPES[t.type] || TK_TYPES.bug, [sl, sc] = TK_ST[t.status] || TK_ST.nouveau, open = admin && S.tkOpen === t.id;
+    return h("div", { class: "tk" + (t.status === "regle" ? " done" : "") },
+      h("div", { class: "tk-head" }, h("span", { class: "pill " + tc }, tl), h("b", { class: "tk-title" }, t.title), h("span", { class: "pill " + sc }, sl)),
+      h("div", { class: "note" }, (admin ? (t.byName || "—") + " · " : "") + dMonth.format(new Date(t.createdAt)) + " à " + fmtT(t.createdAt) + (t.page ? " · " + (VIEW_NAMES[t.page] || t.page) : "")),
+      h("p", { class: "tk-desc" }, t.desc),
+      admin && t.device ? h("div", { class: "note" }, "Appareil : " + t.device) : null,
+      t.reply ? h("div", { class: "tk-reply" }, h("b", null, "Réponse : "), t.reply) : null,
+      admin ? (open
+        ? h("form", { class: "tk-admin", onsubmit: ev => {
+            ev.preventDefault(); const f = ev.target, rep = f.tk_rep.value.trim();
+            if (rep !== (t.reply || "") || f.tk_st.value !== t.status) t.answeredAt = Date.now();
+            t.status = f.tk_st.value; if (rep) t.reply = rep; else delete t.reply;
+            S.tkOpen = null; save(); toast("Ticket mis à jour."); render(false);
+          } },
+            h("label", { class: "f" }, "Statut", h("select", { name: "tk_st", value: t.status }, Object.entries(TK_ST).map(([k, [l]]) => h("option", { value: k }, l)))),
+            h("label", { class: "f" }, "Réponse à " + (t.byName || "l'auteur") + " (optionnelle)", h("textarea", { name: "tk_rep", rows: "3", value: t.reply || "", placeholder: "Ex. : Corrigé, merci ! Rechargez l'app." })),
+            h("div", { class: "row" }, h("button", { class: "btn primary sm", type: "submit" }, "Enregistrer"), h("button", { class: "btn sm", type: "button", onclick: () => { S.tkOpen = null; render(false); } }, "Annuler"),
+              h("span", { class: "spacer" }), confirmBtn("tk" + t.id, "Supprimer", () => { D.tickets = D.tickets.filter(x => x.id !== t.id); S.tkOpen = null; save(); render(false); }, "btn sm danger")))
+        : h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", onclick: () => { S.tkOpen = t.id; render(false); } }, "Répondre / changer le statut"))) : null);
+  };
+  const counts = admin ? { ouverts: all.filter(t => t.status !== "regle").length, regles: all.filter(t => t.status === "regle").length, tous: all.length } : null;
+  const listBox = section(admin ? "Tickets reçus" : "Mes tickets", admin ? "Bugs et idées envoyés par votre équipe pendant la période de test." : "Suivez ici la réponse à vos tickets.",
+    admin ? h("div", { class: "chips", role: "group", "aria-label": "Filtrer les tickets", style: "margin-bottom:12px" },
+      [["ouverts", "Ouverts"], ["regles", "Réglés"], ["tous", "Tous"]].map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": String(filt === k), onclick: () => { S.tkFilt = k; render(false); } }, l + " (" + counts[k] + ")"))) : null,
+    list.length ? h("div", { class: "tk-list" }, list.map(card)) : h("p", { class: "note", style: "margin:0" }, admin ? (filt === "regles" ? "Aucun ticket réglé." : "Aucun ticket ouvert. 🎉") : "Vous n'avez envoyé aucun ticket."));
+  return [section("Signaler un bug ou proposer une amélioration", "Chantio est en période de test : chaque problème ou idée nous aide à l'améliorer.", form), listBox];
+}
+const tkHint = k => k === "bug" ? "Qu'est-ce que vous faisiez ? Qu'est-ce qui s'est passé ? Qu'est-ce qui aurait dû se passer ?" : "Qu'est-ce qui vous aiderait dans votre travail ?";
 function section(title, desc, ...kids) { return h("section", { class: "panel" }, h("h3", null, title), desc ? h("p", { class: "sect-desc" }, desc) : null, kids); }
 
 function aProfile() {
@@ -3722,11 +3809,14 @@ if (!window.CHANTIO_CLOUD?.on) boot();
 (() => {
 const CFG = window.CHANTIO_CLOUD; if (!CFG?.on) return;
 const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves"];
+const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets"];
 const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid", docSeen: "docseen" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid", docseen: "docSeen" };
 let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), chan = null, reloadT = null, retryT = null, AUTH_EMAIL = "", offline = false, recovering = false;
 /* « Lu par » : désactivé tout seul si supabase-ameliorations.sql n'a pas encore été lancé */
 let NOSEEN = false;
+/* Tickets : si supabase-tickets.sql n'a pas été lancé, ils restent sur l'appareil et on prévient une seule fois */
+let NOTICK = false;
+const skipColl = c => (NOSEEN && c === "docseen") || (NOTICK && c === "tickets");
 
 /* ---------- Hors ligne : les changements pas encore envoyés sont gardés sur l'appareil ----------
    Un punch fait sans réseau survit à la fermeture de l'app et part au retour du réseau. */
@@ -3753,7 +3843,7 @@ function applyPending() {
 /* ---------- Données ---------- */
 function flat() {
   const m = new Map(), admin = ME?.role === "admin";
-  for (const c of ARRS) for (const x of D[c] || []) if (x && x.id != null) {
+  for (const c of ARRS) if (!skipColl(c)) for (const x of D[c] || []) if (x && x.id != null) {
     let data = x;
     // NAS et adresse civique : rangés à part (zone « sin »), lisibles par l'administrateur seulement.
     // (Lancer supabase-adresse.sql avant de mettre cette version en ligne.)
@@ -3763,7 +3853,7 @@ function flat() {
     }
     m.set(c + "|" + x.id, { coll: c, id: String(x.id), employee_id: c === "employees" ? String(x.id) : (x.employeeId ?? null), data });
   }
-  for (const [k, c] of Object.entries(MAPS)) if (!(NOSEEN && c === "docseen")) for (const [eid, v] of Object.entries(D[k] || {})) if (v != null) m.set(c + "|" + eid, { coll: c, id: eid, employee_id: eid, data: v });
+  for (const [k, c] of Object.entries(MAPS)) if (!skipColl(c)) for (const [eid, v] of Object.entries(D[k] || {})) if (v != null) m.set(c + "|" + eid, { coll: c, id: eid, employee_id: eid, data: v });
   return m;
 }
 const chunks = (a, n) => { const r = []; for (let i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r; };
@@ -3794,7 +3884,7 @@ async function pushChanges() {
   if (!ORG) return;
   const org = ORG.id, cur = flat(), up = [], del = {};
   for (const [k, r] of cur) { const j = JSON.stringify(r.data); if (SNAP.get(k) !== j) up.push({ k, j, row: { org_id: org, coll: r.coll, id: r.id, employee_id: r.employee_id, data: r.data } }); }
-  for (const k of SNAP.keys()) if (!cur.has(k) && !(NOSEEN && k.startsWith("docseen|"))) { const i = k.indexOf("|"); (del[k.slice(0, i)] ||= []).push(k.slice(i + 1)); }
+  for (const k of SNAP.keys()) if (!cur.has(k) && !skipColl(k.slice(0, k.indexOf("|")))) { const i = k.indexOf("|"); (del[k.slice(0, i)] ||= []).push(k.slice(i + 1)); }
   if (!up.length && !Object.keys(del).length) { if (offline) keepPending([], []); return; }
   try {
     for (const part of chunks(up, 400)) {
@@ -3812,6 +3902,11 @@ async function pushChanges() {
     if (!NOSEEN && up.some(x => x.row.coll === "docseen") && (e.code === "23514" || isDenied(e))) {
       NOSEEN = true; console.warn("Chantio : suivi de lecture désactivé (lancez supabase-ameliorations.sql).", e);
       for (const k of [...SNAP.keys()]) if (k.startsWith("docseen|")) SNAP.delete(k);
+      busy = busy.then(pushChanges); return;
+    }
+    if (!NOTICK && up.some(x => x.row.coll === "tickets") && (e.code === "23514" || isDenied(e))) {
+      NOTICK = true; console.warn("Chantio : tickets non envoyés (lancez supabase-tickets.sql).", e);
+      toast("Les tickets ne sont pas encore activés sur le serveur : ce ticket n'a pas pu être envoyé. Avisez votre employeur.");
       busy = busy.then(pushChanges); return;
     }
     if (!isDenied(e)) keepPending(up, Object.entries(del).flatMap(([c, ids]) => ids.map(id => [c, id])));
