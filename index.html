@@ -1193,6 +1193,13 @@ const pad = n => String(n).padStart(2, "0");
 /* Salutation selon l'heure (pour tous) : 5 h-11 h 59 Bon matin, 12 h-16 h 59 Bonne après-midi, 17 h-23 h 59 Bonsoir, 0 h-4 h 59 Bonjour */
 /* Fête : jour et mois (« bday » = MM-JJ). Né un 29 février : fêté le 28 février les autres années. */
 const isBday = (e, d = new Date()) => { const b = e?.bday || (e?.birth || "").slice(5); if (!b) return false; const md = pad(d.getMonth() + 1) + "-" + pad(d.getDate()); const leap = new Date(d.getFullYear(), 1, 29).getMonth() === 1; return b === md || (b === "02-29" && !leap && md === "02-28"); };
+/* Ancienneté lisible : « 2 ans et 3 mois », « 5 mois », « moins d'un mois » */
+const seniority = s => {
+  const b = fromIso(s), n = new Date(); let m = (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth(); if (n.getDate() < b.getDate()) m--;
+  if (m < 1) return "moins d'un mois";
+  const y = Math.floor(m / 12), r = m % 12, ys = y ? y + " an" + (y > 1 ? "s" : "") : "", ms = r ? r + " mois" : "";
+  return [ys, ms].filter(Boolean).join(" et ");
+};
 const ageOf = s => { const b = fromIso(s), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a; };
 const hello4 = (first, e) => isBday(e) ? "Bonne fête " + first + " !! 🎉" : greet() + " " + first + " !";
 const REQ = () => h("span", { class: "req-star", "aria-label": "obligatoire" }, "*");
@@ -2810,7 +2817,8 @@ function vEmployees() {
   const form = h("form", { class: "grid", onsubmit: async ev => {
     ev.preventDefault(); const f = ev.target;
     const first =f.m_first.value.trim(), last = f.m_last.value.trim();
-    const data = { first, last, name: (first + " " + last).trim(), trade: f.m_trade.value.trim(), phone: f.m_phone.value.trim(), email: f.m_email.value.trim().toLowerCase(), active: f.m_active.checked };
+    const data = { first, last, name: (first + " " + last).trim(), trade: f.m_trade.value.trim(), phone: f.m_phone.value.trim(), email: f.m_email.value.trim().toLowerCase(), active: f.m_active.checked, hired: f.m_hired.value };
+    if (data.hired && data.hired > iso(addDays(fromIso(TODAY), 365))) return toast("La date d'embauche semble trop loin dans le futur. Vérifiez l'année.");
     if (showPay) data.rate = Number(String(f.m_rate.value).replace(",", ".")) || 0;
     if (showSin) data.address = f.m_addr.value.trim();
     if (showSin) { const b = f.m_birth.value; if (b && b > TODAY) return toast("La date de naissance ne peut pas être dans le futur."); data.birth = b; data.bday = b ? b.slice(5) : ""; }
@@ -2839,6 +2847,7 @@ function vEmployees() {
     h("label", { class: "f" }, h("span", null, "Prénom ", REQ()), h("input", { id: "m_first", name: "m_first", required: true, autocomplete: "off", value: nm[0] })),
     h("label", { class: "f" }, h("span", null, "Nom ", REQ()), h("input", { id: "m_last", name: "m_last", required: true, autocomplete: "off", value: nm[1] })),
     h("label", { class: "f" }, h("span", null, "Métier ", OPT()), h("input", { id: "m_trade", name: "m_trade", list: "trades", value: ed?.trade ?? "" })),
+    h("label", { class: "f" }, h("span", null, "Date d'embauche ", OPT()), h("input", { id: "m_hired", name: "m_hired", type: "date", value: ed ? ed.hired || "" : TODAY })),
     h("datalist", { id: "trades" }, TRADES.map(t => h("option", { value: t }))),
     h("label", { class: "f" }, h("span", null, "Téléphone ", OPT()), h("input", { id: "m_phone", name: "m_phone", type: "tel", value: ed?.phone ?? "" })),
     h("label", { class: "f" }, h("span", null, "Courriel ", REQ()), h("input", { id: "m_email", name: "m_email", type: "email", required: true, autocomplete: "off", placeholder: "nom@exemple.com", value: ed?.email ?? "" })),
@@ -3034,6 +3043,7 @@ function vTimesheet(e, access) {
       live ? h("span", { class: "pill grn", style: "margin-top:6px" }, "Au travail depuis " + hm(live.start)) : e.active === false ? h("span", { class: "pill off", style: "margin-top:6px" }, "Inactif") : null)),
     h("div", { class: "ts-info" },
       kv("Téléphone", e.phone || "—"), kv("Courriel", e.email || "—"),
+      kv("Date d'embauche", e.hired ? dMonth.format(fromIso(e.hired)) + (e.hired <= TODAY ? " (" + seniority(e.hired) + ")" : " (à venir)") : "—"),
       can.admin() ? kv("Adresse", e.address || "—") : null,
       can.admin() ? kv("Date de naissance", e.birth ? dMonth.format(fromIso(e.birth)) + " (" + ageOf(e.birth) + " ans)" : "—") : null,
       can.admin() && (SET().collectSin !== false || e.sin) ? h("div", { class: "kv" }, h("span", null, "NAS"), e.sin
