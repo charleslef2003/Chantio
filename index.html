@@ -3951,6 +3951,10 @@ aSecurity = function () {
 };
 
 /* ---------- Connexion ---------- */
+/* Appareil d'employé : marqué à l'ouverture d'un lien d'invitation ou à la connexion d'un compte non administrateur */
+const EMP_DEV_KEY = "chantio-appareil-employe";
+const isEmpDevice = () => { try { return localStorage.getItem(EMP_DEV_KEY) === "1"; } catch (e) { return false; } };
+const setEmpDevice = on => { try { on ? localStorage.setItem(EMP_DEV_KEY, "1") : localStorage.removeItem(EMP_DEV_KEY); } catch (e) {} };
 const FR = m => /Invalid login/i.test(m) ? "Courriel ou mot de passe incorrect." : /not confirmed/i.test(m) ? "Confirmez d'abord votre courriel avec le lien reçu, puis connectez-vous."
   : /already registered|already been registered/i.test(m) ? "Ce courriel a déjà un compte : utilisez « Se connecter »." : /Password should|at least/i.test(m) ? "Le mot de passe doit contenir au moins 8 caractères."
   : /rate limit|too many/i.test(m) ? "Trop de tentatives. Réessayez dans quelques minutes." : /fetch|network/i.test(m) ? "Pas de connexion Internet." : m;
@@ -3960,10 +3964,15 @@ renderAuth = function () {
   const setMode = mode => { S.auth = { mode, email: S.auth.email }; renderAuth(); };
   const fail = err => { S.auth = { ...S.auth, err, info: null }; renderAuth(); };
   const wait = (f, on) => f.querySelectorAll("button,input").forEach(x => x.disabled = on);
-  const seg = h("div", { class: "seg", role: "group", "aria-label": "Choix", style: "grid-template-columns:repeat(3,1fr)" },
+  /* Un employé ne voit jamais « Créer une entreprise » :
+     - lien d'invitation : seulement « Première connexion » ;
+     - ensuite, sur un appareil d'employé : seulement « Se connecter ».
+     « Première connexion » n'existe que par le lien d'invitation (il contient le code secret). */
+  const empDevice = isEmpDevice();
+  const seg = empDevice || m === "join" ? null : h("div", { class: "seg", role: "group", "aria-label": "Choix", style: "grid-template-columns:repeat(2,1fr)" },
     h("button", { type: "button", "aria-pressed": String(m === "login"), onclick: () => setMode("login") }, "Se connecter"),
-    h("button", { type: "button", "aria-pressed": String(m === "join"), onclick: () => setMode("join") }, "Première connexion"),
     h("button", { type: "button", "aria-pressed": String(m === "signup"), onclick: () => setMode("signup") }, "Créer une entreprise"));
+  if (m === "signup" && empDevice) { S.auth = { mode: "login", email: S.auth.email }; return renderAuth(); }
   const field = (lbl, id, type, ac, extra = {}) => h("label", { class: "f" }, lbl, h("input", { id, name: id, type, required: true, autocomplete: ac, ...extra }));
   let body;
   if (m === "recover") {
@@ -3998,7 +4007,8 @@ renderAuth = function () {
         if (!data.session) { S.auth = { mode: "login", email, info: "Presque fini ! Ouvrez le courriel de confirmation envoyé à " + email + ", puis connectez-vous." }; return renderAuth(); }
         cloudBoot();
       } }, field("Courriel", "j_email", "email", "username", { value: S.auth.email || "" }), field("Mot de passe (8 caractères minimum)", "j_pw", "password", "new-password", { minlength: "8" }),
-        field("Confirmer le mot de passe", "j_conf", "password", "new-password", { minlength: "8" }), h("button", { class: "btn dark wide", type: "submit" }, "Créer mon accès"))];
+        field("Confirmer le mot de passe", "j_conf", "password", "new-password", { minlength: "8" }), h("button", { class: "btn dark wide", type: "submit" }, "Créer mon accès")),
+      h("button", { class: "linkbtn", type: "button", onclick: () => setMode("login") }, "J'ai déjà créé mon mot de passe")];
   } else if (m === "signup") {
     body = [h("h2", null, PLANS_ON ? "Essai gratuit de 14 jours" : "Créer votre entreprise"), seg, msg,
       h("form", { class: "stack", onsubmit: async ev => {
@@ -4049,7 +4059,7 @@ async function cloudBoot() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) {
       loading(false);
-      if (!S.auth?.err && !S.auth?.info) { const w = location.hash.match(/^#bienvenue(?:\/([^/]+))?(?:\/([A-Za-z0-9]{16,128}))?$/); if (w?.[2]) { try { localStorage.setItem(INV_TOK_KEY, w[2]); } catch (e) {} } S.auth = w ? { mode: "join", email: w[1] ? decodeURIComponent(w[1]) : "" } : { mode: "login" }; }
+      if (!S.auth?.err && !S.auth?.info) { const w = location.hash.match(/^#bienvenue(?:\/([^/]+))?(?:\/([A-Za-z0-9]{16,128}))?$/); if (w?.[2]) { try { localStorage.setItem(INV_TOK_KEY, w[2]); } catch (e) {} } if (w) setEmpDevice(true); S.auth = w ? { mode: "join", email: w[1] ? decodeURIComponent(w[1]) : "" } : { mode: "login" }; }
       return showAuth();
     }
     const me = session.user; MY_ID = me.id; AUTH_EMAIL = me.email;
@@ -4070,6 +4080,7 @@ async function cloudBoot() {
       ({ data: m } = await sb.from("members").select("*").eq("user_id", me.id).maybeSingle());
       if (!m) throw new Error("Compte introuvable");
     }
+    setEmpDevice(m.role !== "admin");
     const { data: o, error: oe } = await sb.from("orgs").select("*").eq("id", m.org_id).single(); if (oe) throw oe;
     ORG = toOrg(o); ORG.settings = Object.assign(defaultSettings(), ORG.settings || {}); OSNAP = JSON.stringify(orgRow(ORG));
     await loadPeople(me.id); ME = A.users.find(u => u.id === me.id);
