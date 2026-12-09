@@ -2754,7 +2754,7 @@ function pushSection() {
   const label = { on: "Activées sur cet appareil", off: "Désactivées sur cet appareil", denied: "Bloquées dans les réglages du téléphone", "ios-install": "iPhone : ajoutez Chantio à l'écran d'accueil d'abord", unsupported: "Non disponibles dans ce navigateur" }[st];
   return section("Notifications sur le téléphone", "Recevez un avis quand votre horaire change, même quand l'app est fermée.",
     h("div", { class: "push-row" }, h("span", { class: "pill " + (st === "on" ? "act" : "off") }, label), h("span", { class: "spacer" }),
-      st === "on" ? [h("button", { class: "btn sm", type: "button", onclick: async () => { const r = await pushTest(); toast(r?.demo ? "Avis de test affiché sur cet appareil." : r?.error ? "Test impossible : " + r.error + "." : r?.sent ? "Avis de test envoyé : il devrait apparaître dans quelques secondes." : "Le serveur n'a pas pu livrer l'avis" + (r?.why ? " (" + r.why + ")" : "") + ". Regardez Supabase › Edge Functions › notify-push › Logs."); } }, "Envoyer un test"),
+      st === "on" ? [h("button", { class: "btn sm", type: "button", onclick: async () => { const r = await pushTest(); toast(r?.demo ? "Avis de test affiché sur cet appareil." : r?.error ? "Test impossible : " + r.error + "." : r?.sent ? "Avis de test envoyé : il devrait apparaître dans quelques secondes." + (r.server === 0 || r.server === -1 ? " Attention : le serveur ne voit pas les appareils, la publication de l'horaire ne pourra pas aviser les employés." : "") : "Le serveur n'a pas pu livrer l'avis" + (r?.why ? " (" + r.why + ")" : "") + ". Regardez Supabase › Edge Functions › notify-push › Logs."); } }, "Envoyer un test"),
         h("button", { class: "btn sm ghost", type: "button", onclick: disablePush }, "Désactiver")]
       : st === "off" ? h("button", { class: "btn primary sm", type: "button", onclick: enablePush }, "Activer") : null),
     st === "ios-install" ? h("p", { class: "note", style: "margin:10px 0 0" }, "Dans Safari : touchez Partager (carré avec une flèche), puis « Sur l'écran d'accueil ». Ouvrez ensuite Chantio depuis cette icône et revenez ici.") : null);
@@ -4892,7 +4892,7 @@ const pushCall = async body => {
   }
   return data || {};
 };
-let PUSH_KEY = null;
+let PUSH_KEY = null, PUSH_LAST_EP = "";
 pushKey = async function () { if (PUSH_KEY) return PUSH_KEY; PUSH_ERR = ""; try { PUSH_KEY = (await pushCall({ action: "key" })).key || null; } catch (e) { console.warn(e); PUSH_ERR = e.message || String(e); } return PUSH_KEY; };
 pushSave = async function (sub) {
   const j = sub.toJSON();
@@ -4911,7 +4911,13 @@ pushEnsure = async function () {
     /* Abonnement fait avec une autre clé : on le refait */
     if (sub && sub.options?.applicationServerKey) { const a = new Uint8Array(sub.options.applicationServerKey), b = b64uToBytes(key); if (a.length !== b.length || a.some((x, i) => x !== b[i])) { await sub.unsubscribe(); sub = null; } }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
-    return (await pushSave(sub)) ? "" : "l'appareil n'a pas pu être enregistré : " + PUSH_ERR;
+    if (!(await pushSave(sub))) return "l'appareil n'a pas pu être enregistré : " + PUSH_ERR;
+    /* Relecture : l'appareil est-il vraiment sur le serveur ? */
+    const { data: back, error: be } = await sb.from("push_subs").select("endpoint").eq("endpoint", sub.endpoint).maybeSingle();
+    if (be) return "lecture de l'appareil impossible : " + be.message;
+    if (!back) return "le serveur a refusé d'enregistrer cet appareil (vérifiez que supabase-push.sql a été lancé)";
+    PUSH_LAST_EP = sub.endpoint;
+    return "";
   } catch (e) { return e.message || String(e); }
 };
 pushRemove = async function (endpoint) { const { error } = await sb.from("push_subs").delete().eq("endpoint", endpoint); return !error; };
@@ -4919,7 +4925,7 @@ pushNotify = async function (msgs) { await new Promise(r => setTimeout(r, 60)); 
 pushTest = async function () {
   toast("Envoi du test…");
   const why = await pushEnsure(); if (why) return { error: why };
-  try { return await pushCall({ action: "test" }); } catch (e) { return { error: e.message }; }
+  try { return await pushCall({ action: "test", endpoint: PUSH_LAST_EP }); } catch (e) { return { error: e.message }; }
 };
 /* À chaque ouverture : réenregistre l'abonnement de cet appareil (il peut changer ou expirer) */
 pushRefresh = async function () {
