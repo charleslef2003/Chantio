@@ -1317,6 +1317,148 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .seg{background:rgba(255,255,255,.04);border-color:var(--line)}
 .seg button[aria-pressed="true"],.seg button[aria-pressed="true"]:hover{background:var(--chantio);color:var(--chantio-ink)}
 .lib-tabs{background:rgba(255,255,255,.04);border-color:var(--line)}
+/* ===== Opérations ===== */
+.tabs a .ic .ic-leaf{fill:var(--chantio);stroke:none}
+.tabs a.active .ic .ic-leaf,.tabs a[aria-current] .ic .ic-leaf{fill:currentColor}
+.op-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line-2,rgba(255,255,255,.08));overflow-x:auto;scrollbar-width:none;margin-bottom:4px}
+.op-tab{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;font-weight:700;font-size:.9rem;color:var(--muted);text-decoration:none;white-space:nowrap}
+.op-tab small{font-size:.72rem;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.08);color:inherit}
+.op-tab:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.op-tab.on{background:var(--chantio);color:var(--chantio-ink);box-shadow:0 8px 20px -10px var(--glow)}
+.op-tab.on small{background:rgba(0,0,0,.15)}
+.op-bar{gap:8px;flex-wrap:wrap}
+.op-wk{font-size:1rem;min-width:150px;text-align:center}
+.op-bar .btn svg,.op-itin svg,.op-card-l svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.op-bar .btn.on{border-color:var(--chantio);color:var(--chantio)}
+.op-pool{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--r);border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.02)}
+.op-pool-t{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.op-pool-j{display:grid;text-align:left;gap:1px;padding:7px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-weight:700;font-size:.85rem;cursor:grab}
+.op-pool-j small{font-weight:500;color:var(--muted);font-size:.75rem}
+.op-pool-j:hover{border-color:var(--chantio)}
+.op-wrap{border-radius:var(--r)}
+.op-grid{width:100%;border-collapse:separate;border-spacing:0;min-width:860px;table-layout:fixed}
+.op-grid th,.op-grid td{border-bottom:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.04);vertical-align:top;padding:6px}
+.op-grid thead th{text-align:center;font-size:.78rem;padding:8px 4px;text-transform:none}
+.op-grid thead th span{display:block;font-weight:800}
+.op-grid thead th small{color:var(--muted);font-weight:500}
+.op-grid thead th.today{color:var(--chantio)}
+.op-team{width:150px;text-align:left!important}
+.op-grid tbody th.op-team{display:table-cell;font-weight:700;font-size:.9rem;text-transform:none;letter-spacing:0}
+.op-grid tbody th.op-team>span:last-child{display:inline-grid;vertical-align:top}
+.op-grid tbody th.op-team small{font-weight:500;color:var(--muted);font-size:.74rem;white-space:normal}
+.op-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c,#999);margin:5px 7px 0 0;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#999) 25%,transparent)}
+.op-dot.big{width:14px;height:14px;margin-top:2px;background:var(--c)}
+.op-cell{min-height:70px;height:74px;transition:background .15s}
+.op-cell.today{background:color-mix(in srgb,var(--chantio) 5%,transparent)}
+.op-cell.drop{background:color-mix(in srgb,var(--chantio) 16%,transparent);outline:2px dashed var(--chantio);outline-offset:-3px}
+.op-unassigned th,.op-unassigned td{background:rgba(255,255,255,.015)}
+.op-chip{display:grid;gap:1px;width:100%;margin:0 0 5px;padding:6px 8px 6px 10px;border-radius:9px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;
+  background:color-mix(in srgb,var(--c) 14%,rgba(18,21,24,.9));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-left:4px solid var(--c)}
+.op-chip:hover{border-color:var(--c);transform:translateY(-1px)}
+.op-chip[draggable=true]{cursor:grab}
+.op-chip b{font-size:.78rem;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.op-cell{height:auto!important}
+.op-chip span{font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op-chip .op-chip-crew{font-weight:700;color:color-mix(in srgb,var(--c) 70%,#fff);letter-spacing:.02em}
+.op-chip.warn{box-shadow:0 0 0 2px rgba(255,170,60,.55)}
+.op-warn{color:#ffb35c!important;font-weight:700}
+.op-mapsec{display:grid;gap:10px}
+.op-days{display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(255,255,255,.05)}
+.op-days button{border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:.8rem;padding:5px 9px;border-radius:7px;cursor:pointer;text-transform:capitalize}
+.op-days button.on{background:var(--chantio);color:var(--chantio-ink)}
+.op-map{height:260px;border-radius:var(--r);overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#1a1d20;z-index:0}
+.op-map.tall{height:380px}
+.op-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
+.op-map .leaflet-control-attribution{background:rgba(0,0,0,.55)!important;color:#aaa!important}
+.op-map .leaflet-control-attribution a{color:#ccc!important}
+.op-map .leaflet-bar a{background:#15181b!important;color:#eee!important;border-color:#333!important}
+.op-map .leaflet-popup-content-wrapper,.op-map .leaflet-popup-tip{background:#15181b;color:#eef2ea}
+.op-pop{display:grid;gap:3px;font-size:.85rem}
+.op-pop a{color:var(--chantio);font-weight:700}
+.op-pin{background:none;border:0}
+.op-pin span{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #0b0d0f;box-shadow:0 6px 14px rgba(0,0,0,.5);font:800 11px/1 system-ui;color:#0b0d0f}
+.op-pin span::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top:6px solid var(--c);border-bottom:0}
+.op-map-err{padding:20px;text-align:center}
+.op-dlg{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border-radius:18px;color:var(--ink,#eef2ea);background:#101316;border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 90px -20px rgba(0,0,0,.85)}
+.op-dlg::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.op-dlg-f{display:grid;gap:12px;padding:18px 18px 16px}
+.op-dlg-h{display:flex;align-items:center;gap:8px}
+.op-dlg-h h3{margin:0;flex:1}
+.op-dlg-g{gap:10px}
+.op-dlg-addr{margin:-4px 0 0}
+.op-dlg-a{gap:8px;flex-wrap:wrap}
+.btn.danger{color:#ff7a6e;border-color:rgba(255,122,110,.35)}
+.op-crew{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-bottom:6px}
+.op-mem{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-weight:600;font-size:.88rem;cursor:pointer}
+.op-mem:has(input:checked){border-color:color-mix(in srgb,var(--chantio) 55%,transparent);background:color-mix(in srgb,var(--chantio) 9%,transparent)}
+.op-mem .avatar{width:26px;height:26px;font-size:.7rem}
+.op-mem small{width:100%;padding-left:60px;margin-top:-4px;font-weight:500;color:var(--muted);font-size:.74rem}
+.op-mem.extra{border-style:dashed}
+.op-mem.busy{border-color:rgba(255,170,60,.5)}
+.op-filt{gap:8px;flex-wrap:wrap;margin:4px 0 2px}
+.op-q{flex:1;min-width:200px}
+.op-seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);overflow-x:auto;scrollbar-width:none}
+.op-seg button{display:flex;align-items:center;gap:5px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:.84rem;padding:7px 11px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.op-seg button small{font-size:.7rem;opacity:.75}
+.op-seg button.on{background:rgba(255,255,255,.1);color:var(--ink)}
+.op-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.op-card{display:grid;gap:6px;align-content:start;padding:14px 15px;border-radius:var(--r);border:1px solid rgba(255,255,255,.08);background:rgba(18,21,24,.65);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+a.op-card:hover{border-color:color-mix(in srgb,var(--chantio) 50%,transparent);transform:translateY(-1px)}
+.op-card .row{gap:8px}
+.op-card-t{font-size:1rem;line-height:1.25}
+.op-card-l{display:flex;align-items:flex-start;gap:6px;font-size:.84rem;color:var(--muted)}
+.op-card-l svg{margin-top:2px}
+.op-card-next{display:flex;align-items:center;font-size:.8rem;font-weight:700;color:var(--chantio);margin-top:2px}
+.op-card-next .op-dot{margin:0 7px 0 0}
+.op-card-next.none{color:var(--muted);font-weight:600}
+.op-teamcard{border-left:4px solid var(--c)}
+.op-teammem{display:flex;flex-wrap:wrap;gap:6px}
+.op-tm{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:rgba(255,255,255,.05);font-size:.84rem;font-weight:600}
+.op-tm .avatar{width:24px;height:24px;font-size:.65rem}
+.op-tm small{color:var(--c);font-weight:800;font-size:.7rem;text-transform:uppercase}
+.op-colors{display:flex;gap:8px;flex-wrap:wrap}
+.op-color{position:relative;width:32px;height:32px;border-radius:50%;background:var(--c);cursor:pointer;border:2px solid transparent}
+.op-color input{position:absolute;opacity:0;inset:0;cursor:pointer;width:100%!important;height:100%!important}
+.op-color:has(input:checked){border-color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 40%,transparent)}
+.op-color:has(input:focus-visible){outline:2px solid #fff;outline-offset:2px}
+.op-back{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--muted);text-decoration:none;font-size:.9rem;padding:4px 0}
+.op-back:hover{color:var(--chantio)}
+.op-fiche{display:grid;gap:12px}
+.op-fiche-t{margin:0;font-size:1.45rem;line-height:1.2}
+.op-fiche .row{gap:8px}
+.avatar.big{width:44px;height:44px;font-size:1rem}
+.op-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.op-kv>div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035)}
+.op-kv span{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.op-kv a{color:var(--chantio);font-weight:700;text-decoration:none}
+.op-addr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.op-addr>b{flex:1;min-width:200px}
+.op-itin{display:flex;gap:6px;flex-wrap:wrap}
+.op-itin .btn{display:inline-flex;align-items:center;gap:6px}
+.op-nomap{display:flex;align-items:center;gap:10px;padding:14px;border-radius:var(--r);border:1px dashed rgba(255,255,255,.15);color:var(--muted)}
+.op-txt h4{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.op-txt p{margin:0;white-space:pre-wrap;line-height:1.5}
+.op-pllist{display:grid;gap:6px;margin-top:10px}
+.op-plrow{display:grid;grid-template-columns:auto 130px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.op-plrow .op-dot{margin:0}
+.op-plrow small{color:var(--muted)}
+.op-plrow.today{border-color:color-mix(in srgb,var(--chantio) 50%,transparent)}
+button.op-plrow:disabled{cursor:default;opacity:1}
+.op-plrow:not(:disabled):hover{border-color:rgba(255,255,255,.2)}
+.op-past{margin-top:10px}
+.op-past summary{cursor:pointer;color:var(--muted);font-weight:700;font-size:.86rem}
+.op-empty{display:grid;gap:8px;justify-items:start}
+.op-newcl{gap:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.03)}
+.op-newcl[hidden]{display:none}
+@media (max-width:640px){
+  .op-plrow{grid-template-columns:auto 1fr;}
+  .op-plrow>span:not(.op-dot):not(.pill),.op-plrow small{grid-column:2}
+  .op-tab{padding:8px 10px;font-size:.85rem}
+  .op-map.tall{height:300px}
+  .op-wk{min-width:0;flex:1;white-space:nowrap;font-size:.92rem}
+  .op-bar .spacer{flex-basis:100%;height:0}
+  .op-bar .btn.primary{flex:1}
+}
 /* Notifications push : carte d'activation + barre « Publier l'horaire » */
 .push-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--chantio) 35%,transparent);
   background:radial-gradient(260px 120px at 0% 0%,color-mix(in srgb,var(--chantio) 18%,transparent),transparent 70%),rgba(18,21,24,.7)}
@@ -1464,6 +1606,7 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
     <a href="#pointage" data-view="pointage"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M12 2v3"/></svg>Pointage</a>
     <a href="#semaine" data-view="semaine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h3"/><circle cx="16.5" cy="17.5" r="3.5"/><path d="M16.5 16v1.6l1 .8"/></svg>Présences</a>
     <a href="#horaire" data-view="horaire"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h3M14 14h3"/></svg>Horaire</a>
+    <a href="#operations" data-view="operations"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.7A6.3 6.3 0 1 0 10 19.4"/><path class="ic-leaf" d="M11.6 19.8c0-4.5 2.9-7.2 7.8-7.6-.4 4.5-3.1 7-7.8 7.6z"/></svg>Chantio</a>
     <a href="#chantiers" data-view="chantiers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l7-5 7 5v10M10 21v-5h4v5"/></svg>Chantiers</a>
     <a href="#employes" data-view="employes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.4 3.4 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.4 3 5.2"/></svg>Employés</a>
     <a href="#rapports" data-view="rapports"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg>Rapports</a>
@@ -1519,7 +1662,7 @@ const PRODUCT = "Chantio";
 /* La démo est générique : aucun logo d'entreprise intégré au code. */
 const DEMO_LOGO = "", DEMO_LOGO_URL = "-";
 const ACC_KEY = "ops-saas-accounts-v1", SES_KEY = "ops-saas-session", OLD_KEY = "ops-chantier-v1";
-const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [] });
+const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [] });
 /* Fichiers des documents : gardés dans IndexedDB (plus d'espace que localStorage) */
 const idb = (() => {
   let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("ops-saas-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -1635,7 +1778,7 @@ const BRAND_PRESETS = ["#77bd23", "#0073ce", "#e8590c", "#c0261b", "#7a3fd1", "#
    et la liste des sections visibles. Le lien personne → rôle est gardé par courriel dans SET().roleOf. */
 const ROLE_SECTIONS = {
   employe: [["pointage", "Pointage"], ["horaire", "Mon horaire"], ["semaine", "Mes heures"], ["conges", "Congés"], ["factures", "Factures"], ["documents", "Librairie"]],
-  contremaitre: [["accueil", "Accueil"], ["horaire", "Horaire (lecture seule)"], ["semaine", "Présences"], ["employes", "Employés"], ["conges", "Congés"], ["factures", "Factures"], ["documents", "Librairie"], ["pointage", "Pointage (ses propres heures)"], ["chantiers", "Chantiers"], ["rapports", "Rapports"]],
+  contremaitre: [["accueil", "Accueil"], ["operations", "Chantio (clients, jobs, planification)"], ["horaire", "Horaire (lecture seule)"], ["semaine", "Présences"], ["employes", "Employés"], ["conges", "Congés"], ["factures", "Factures"], ["documents", "Librairie"], ["pointage", "Pointage (ses propres heures)"], ["chantiers", "Chantiers"], ["rapports", "Rapports"]],
 };
 const roleSections = base => ROLE_SECTIONS[base].filter(([v]) => !OFF_VIEWS.includes(v));
 const customRoles = () => SET().roles || [];
@@ -1770,6 +1913,35 @@ async function startDemo(role = "admin") {
       data.shiftsSeeded = true; lsSet(dataKey(org.id), JSON.stringify(data));
     }
   }
+  { /* Démo : clients, jobs, équipes et planification d'exemple (Opérations), une seule fois */
+    const data = loadData(org.id);
+    if (!data.opsSeeded) {
+      const t = new Date(), mon = addDays(new Date(t.getFullYear(), t.getMonth(), t.getDate()), -((t.getDay() + 6) % 7)), now = Date.now();
+      const cl = [
+        { name: "Exemple – Garage Tremblay inc.", contact: "Luc Tremblay", phone: "418 555-0142", email: "luc@exemple.ca", address: "1250 boul. Charest O, Québec, QC" },
+        { name: "Exemple – Famille Gagnon", contact: "Julie Gagnon", phone: "418 555-0199", email: "", address: "845 rue de la Couronne, Québec, QC" },
+        { name: "Exemple – Entrepôt Rive-Sud", contact: "Marc Bélanger", phone: "418 555-0177", email: "marc@exemple.ca", address: "5 rue Saint-Laurent, Lévis, QC" },
+      ].map(c => ({ id: uid(), ...c, notes: "", sample: true, createdAt: now }));
+      const jb = [
+        { code: "J-201", name: "Époxy garage commercial", c: 0, address: "1250 boul. Charest O, Québec, QC", lat: 46.8092, lng: -71.2509, desc: "Meulage, époxy 2 couches, flocons gris. 2 200 pi².", start: 0, end: 2 },
+        { code: "J-202", name: "Polyaspartique sous-sol", c: 1, address: "845 rue de la Couronne, Québec, QC", lat: 46.8165, lng: -71.2236, desc: "Réparation de fissures puis polyaspartique 1 jour.", start: 1, end: 1 },
+        { code: "J-203", name: "Entrepôt – béton poli", c: 2, address: "5 rue Saint-Laurent, Lévis, QC", lat: 46.8123, lng: -71.1825, desc: "Polissage 3 passes + densifiant. Accès quai 2.", start: 2, end: 4 },
+        { code: "J-204", name: "Garage résidentiel – flocons", c: 1, address: "3100 ch. Sainte-Foy, Québec, QC", lat: 46.7781, lng: -71.2903, desc: "", start: 7, end: 7, status: "soumission" },
+      ].map(j => ({ id: uid(), code: j.code, name: "Exemple – " + j.name, clientId: cl[j.c].id, client: cl[j.c].name, address: j.address, lat: j.lat, lng: j.lng, desc: j.desc, notes: "", status: j.status || "actif",
+        startDate: iso(addDays(mon, j.start)), endDate: iso(addDays(mon, j.end)), budget: 0, sample: true, createdAt: now }));
+      const ems = data.employees.filter(e => e.active !== false);
+      const tm = [
+        { name: "Équipe 1", color: "#84d51f", members: ems.slice(0, 2).map(e => e.id) },
+        { name: "Équipe 2", color: "#3fa7ff", members: ems.slice(2, 4).map(e => e.id) },
+      ].map(x => ({ id: uid(), ...x, leadId: x.members[0] || null, sample: true, createdAt: now }));
+      const pl = (j, tIdx, d, start) => ({ id: uid(), projectId: jb[j].id, teamId: tIdx == null ? null : tm[tIdx].id, date: iso(addDays(mon, d)), start: start || "07:00", extra: [], off: [], note: "", sample: true, createdAt: now, updatedAt: now });
+      data.clients = [...(data.clients || []), ...cl];
+      data.projects = [...(data.projects || []), ...jb];
+      data.teams = [...(data.teams || []), ...tm];
+      data.plans = [...(data.plans || []), pl(0, 0, 0), pl(0, 0, 1), pl(0, 0, 2), pl(1, 1, 1, "08:00"), pl(2, 1, 2), pl(2, 1, 3), pl(2, 1, 4)];
+      data.opsSeeded = true; lsSet(dataKey(org.id), JSON.stringify(data));
+    }
+  }
   let u;
   if (role === "employe") {
     u = A.users.find(x => x.orgId === org.id && x.demoEmp);
@@ -1878,7 +2050,7 @@ function openMore() {
   const onKey = ev => { if (ev.key === "Escape") close(); };
   const mgr = can.manage(), libN = libTodo().total;
   const groups = mgr
-    ? [["Gestion", ["accueil", "semaine", "horaire", "employes", "chantiers", "rapports"]], ["Équipe", ["conges", "factures", "documents"]], ["Moi", ["pointage", "compte"]]]
+    ? [["Gestion", ["accueil", "operations", "semaine", "horaire", "employes", "chantiers", "rapports"]], ["Équipe", ["conges", "factures", "documents"]], ["Moi", ["pointage", "compte"]]]
     : [["Mon travail", ["pointage", "horaire", "semaine", "conges"]], ["Ressources", ["factures", "documents", "compte"]]];
   const tile = v => { const a = document.querySelector('#tabs a[data-view="' + v + '"]'); if (!a || a.hidden) return null;
     const l = h("a", { href: "#" + v, class: "more-item" + (v === S.view ? " on" : ""), "aria-current": v === S.view ? "page" : null, onclick: () => { close(); if (location.hash === "#" + v) render(false); } }),
@@ -1935,7 +2107,7 @@ const NOTICE_DONE = new Set();
 
 /* ---------- Rendu des vues ---------- */
 const view = document.getElementById("view");
-const VIEW_NAMES = { accueil: "Accueil", horaire: "Horaire", conges: "Congés", pointage: "Pointage", semaine: "Présences", chantiers: "Chantiers", employes: "Employés", rapports: "Rapports", factures: "Factures", documents: "Librairie", compte: "Mon compte" };
+const VIEW_NAMES = { accueil: "Accueil", operations: "Chantio", horaire: "Horaire", conges: "Congés", pointage: "Pointage", semaine: "Présences", chantiers: "Chantiers", employes: "Employés", rapports: "Rapports", factures: "Factures", documents: "Librairie", compte: "Mon compte" };
 function render(keepForm = true) {
   if (!ME) return;
   const keep = {}; const fid = document.activeElement?.id;
@@ -1943,7 +2115,7 @@ function render(keepForm = true) {
   document.querySelectorAll("#tabs a, #bottomnav a").forEach(a => a.dataset.view === S.view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.getElementById("bnMore")?.classList.toggle("cur", ![...document.querySelectorAll("#bottomnav a")].some(a => a.dataset.view === S.view));
   document.getElementById("crumb").textContent = VIEW_NAMES[S.view];
-  view.replaceChildren(...({ accueil: vHome, horaire: vSchedule, conges: vLeaves, pointage: vPunch, documents: vDocs, factures: vReceipts, semaine: vWeek, chantiers: vProjects, employes: vEmployees, rapports: vReports, compte: vAccount }[S.view])().filter(Boolean));
+  view.replaceChildren(...({ accueil: vHome, operations: vOps, horaire: vSchedule, conges: vLeaves, pointage: vPunch, documents: vDocs, factures: vReceipts, semaine: vWeek, chantiers: vProjects, employes: vEmployees, rapports: vReports, compte: vAccount }[S.view])().filter(Boolean));
   for (const [id, v] of Object.entries(keep)) { const e = document.getElementById(id); if (!e || e.dataset.reset) continue; if (e.type === "checkbox") e.checked = v; else if (e.tagName !== "SELECT" || [...e.options].some(o => o.value === v)) e.value = v; }
   if (fid) document.getElementById(fid)?.focus({ preventScroll: true });
   if (CELL.dlg?.open) paintCell(); /* garde la fenêtre d'une case à jour */
@@ -1952,6 +2124,7 @@ function route() {
   if (!ME) return;
   const [v, sub] = location.hash.slice(1).split("/"), home = (can.manage() ? ["accueil", "semaine", "employes", "conges", "factures", "documents", "pointage"] : ["pointage", "semaine", "conges", "factures", "documents"]).find(x => can.view(x)) || "compte";
   S.view = VIEW_NAMES[v] && can.view(v) ? v : home; S.tsEmp = S.view === "employes" && sub ? sub : null;
+  if (S.view === "operations") { const [, t, id] = location.hash.slice(1).split("/"); S.opTab = OP_TABS.some(([k]) => k === t) ? t : (S.opTab || "plan"); S.opJob = t === "jobs" && id ? id : null; S.opClient = t === "clients" && id ? id : null; if (id) scrollTo(0, 0); }
   if (S.view !== "employes" || S.tsEmp) S.empBack = null;
   applyBrand(ORG?.brand); /* une couleur essayée mais non enregistrée ne reste pas affichée */
   if (S.tsEmp) scrollTo(0, 0); S.punchOut = false; S.switchProj = false; S.editEntry = null; S.confirmDel = null; S.newSecret = null; render(false);
@@ -2932,6 +3105,427 @@ function vSchedule() {
     h("button", { class: "btn primary", id: "shPublish", type: "button", onclick: publishSchedule }, svgIcon('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'), "Publier l'horaire")) : null;
   return [head, nav, pubBar, shiftEditor(ws), h("section", { class: "panel sh-panel" }, table,
     h("p", { class: "note", style: "margin:10px 0 0" }, edit ? "Cliquez sur « + » dans une case pour ajouter un quart, ou sur un quart pour le modifier. Les employés voient leur horaire dans leur portail." : "Horaire en lecture seule. Seuls l'administrateur et le directeur opérations peuvent le modifier."))];
+}
+
+/* =====================================================================
+   OPÉRATIONS : clients, jobs (chantiers), équipes et planification des jobs par équipe.
+   La planification ne touche pas l'horaire des employés (fait à la main, synchro plus tard).
+   Données : D.clients, D.projects (les jobs), D.teams, D.plans = [{ id, projectId, teamId, date, start, extra[], off[], note }]
+   ===================================================================== */
+const OP_TABS = [["plan", "Planification"], ["jobs", "Jobs"], ["clients", "Clients"], ["equipes", "Équipes"]];
+const OP_COLORS = ["#84d51f", "#3fa7ff", "#ff9f43", "#b57bff", "#ff5d73", "#2ed3b7", "#ffd23f", "#9aa5b1"];
+const JOB_ST = { actif: ["Active", "act"], soumission: ["Soumission", "off"], pause: ["En pause", "warn"], termine: ["Terminée", "ok"] };
+const opData = () => { D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= []; };
+const client = id => (D.clients || []).find(c => c.id === id);
+const team = id => (D.teams || []).find(t => t.id === id);
+const noEx = s => String(s || "").replace(/^Exemple – /, "");
+const jobTitle = p => p ? (p.code ? p.code + " · " : "") + noEx(p.name) : "Job supprimée";
+const jobClient = p => noEx(client(p?.clientId)?.name || p?.client || "");
+const jobAddr = p => p?.address || client(p?.clientId)?.address || "";
+const city = a => { const parts = String(a || "").split(",").map(s => s.trim()).filter(Boolean); return parts.length > 1 ? parts[parts.length - 2].replace(/\s+QC$/i, "") : ""; };
+const gmapsUrl = (addr, lat, lng) => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(lat != null ? lat + "," + lng : addr);
+const wazeUrl = (addr, lat, lng) => lat != null ? "https://waze.com/ul?ll=" + lat + "," + lng + "&navigate=yes" : "https://waze.com/ul?q=" + encodeURIComponent(addr) + "&navigate=yes";
+const teamColor = id => team(id)?.color || "#9aa5b1";
+const crewOf = pl => { const t = team(pl.teamId), off = pl.off || []; return [...new Set([...(t ? t.members.filter(id => !off.includes(id)) : []), ...(pl.extra || [])])].filter(id => emp(id)); };
+const plansOn = date => (D.plans || []).filter(p => p.date === date);
+/* Employés placés sur plus d'une job la même journée */
+const doubleBooked = date => { const n = {}; plansOn(date).forEach(p => crewOf(p).forEach(id => n[id] = (n[id] || 0) + 1)); return Object.keys(n).filter(id => n[id] > 1); };
+const itinBtns = p => { const a = jobAddr(p); if (!a && p?.lat == null) return null;
+  return h("div", { class: "op-itin" },
+    h("a", { class: "btn sm", href: gmapsUrl(a, p.lat, p.lng), target: "_blank", rel: "noopener" }, svgIcon('<path d="M3 11l18-8-8 18-2-8z"/>'), "Google Maps"),
+    h("a", { class: "btn sm", href: wazeUrl(a, p.lat, p.lng), target: "_blank", rel: "noopener" }, "Waze")); };
+
+/* ---------- Carte (Leaflet + OpenStreetMap, chargés seulement au besoin) ---------- */
+let LEAF = null;
+function loadLeaflet() {
+  return LEAF ||= new Promise((res, rej) => {
+    if (window.L) return res(window.L);
+    document.head.append(h("link", { rel: "stylesheet", href: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" }));
+    const s = h("script", { src: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" });
+    s.onload = () => res(window.L); s.onerror = () => { LEAF = null; rej(new Error("carte indisponible")); };
+    document.head.append(s);
+  });
+}
+/* pts = [{ lat, lng, color, label, html, drag, onDrag }] */
+function opMap(pts, opts = {}) {
+  const el = h("div", { class: "op-map" + (opts.tall ? " tall" : ""), role: "img", "aria-label": opts.label || "Carte" });
+  const go = async (tries = 0) => {
+    if (!el.isConnected) { if (tries < 40) requestAnimationFrame(() => go(tries + 1)); return; }
+    let L; try { L = await loadLeaflet(); } catch (e) { el.replaceChildren(h("p", { class: "note op-map-err" }, "La carte n'a pas pu être chargée (connexion ?).")); return; }
+    if (!el.isConnected) return;
+    const map = L.map(el, { scrollWheelZoom: false, attributionControl: true, zoomControl: true });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+    const ok = pts.filter(p => p.lat != null && p.lng != null);
+    const ms = ok.map(p => {
+      const icon = L.divIcon({ className: "op-pin", html: '<span style="--c:' + p.color + '">' + (p.label ? String(p.label).replace(/[<>&"]/g, "") : "") + "</span>", iconSize: [30, 30], iconAnchor: [15, 30] });
+      const m = L.marker([p.lat, p.lng], { icon, draggable: !!p.drag, keyboard: true, title: p.title || "" }).addTo(map);
+      if (p.popup) m.bindPopup(p.popup);
+      if (p.drag && p.onDrag) m.on("dragend", () => { const ll = m.getLatLng(); p.onDrag(Math.round(ll.lat * 1e6) / 1e6, Math.round(ll.lng * 1e6) / 1e6); });
+      return m;
+    });
+    if (ms.length > 1) map.fitBounds(L.featureGroup(ms).getBounds().pad(0.25)); else if (ms.length) map.setView(ms[0].getLatLng(), 15); else map.setView([46.81, -71.21], 10);
+    setTimeout(() => map.invalidateSize(), 200);
+  };
+  go(); return el;
+}
+/* Trouve les coordonnées d'une adresse (OpenStreetMap / Nominatim) */
+async function geocode(addr) {
+  if (!addr) return null;
+  try {
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ca&q=" + encodeURIComponent(addr), { headers: { "Accept-Language": "fr" } });
+    const j = await r.json(); if (!j[0]) return null;
+    return { lat: Math.round(Number(j[0].lat) * 1e6) / 1e6, lng: Math.round(Number(j[0].lon) * 1e6) / 1e6 };
+  } catch (e) { console.warn("geocode", e); return null; }
+}
+async function locateJob(p, quiet) {
+  const g = await geocode(jobAddr(p));
+  if (!g) { if (!quiet) toast("Adresse introuvable sur la carte. Vérifiez-la ou ajoutez la ville."); return false; }
+  Object.assign(p, g); save(); if (!quiet) toast("Job placée sur la carte."); if (S.view === "operations") render(false); return true;
+}
+
+/* ---------- Fenêtre « Planifier une job » ---------- */
+function openPlan(preset = {}) {
+  opData();
+  const ex = preset.id ? D.plans.find(p => p.id === preset.id) : null;
+  const st = { projectId: ex?.projectId || preset.projectId || "", teamId: ex ? ex.teamId || "" : preset.teamId ?? (D.teams[0]?.id || ""), date: ex?.date || preset.date || TODAY, to: "", weekend: false,
+    start: ex?.start || "07:00", note: ex?.note || "", off: [...(ex?.off || [])], extra: [...(ex?.extra || [])] };
+  const jobs = D.projects.filter(p => p.status !== "termine" || p.id === st.projectId).sort((a, b) => jobTitle(a).localeCompare(jobTitle(b)));
+  const emps = D.employees.filter(e => e.active !== false).sort((a, b) => a.name.localeCompare(b.name));
+  const dlg = h("dialog", { class: "op-dlg", "aria-label": ex ? "Modifier la planification" : "Planifier une job" });
+  const close = () => { dlg.close(); dlg.remove(); };
+  const paint = () => {
+    const t = team(st.teamId), base = t ? t.members.filter(id => emp(id)) : [];
+    const busy = new Set((D.plans || []).filter(p => p.date === st.date && p.id !== ex?.id).flatMap(crewOf));
+    const crew = [...new Set([...base.filter(id => !st.off.includes(id)), ...st.extra])];
+    const p = proj(st.projectId);
+    dlg.replaceChildren(h("form", { method: "dialog", class: "op-dlg-f", onsubmit: ev => { ev.preventDefault(); saveIt(); } },
+      h("div", { class: "op-dlg-h" }, h("h3", null, ex ? "Modifier la planification" : "Planifier une job"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+      jobs.length ? null : h("p", { class: "lv-notice" }, "Aucune job active. Créez d'abord une job dans l'onglet Jobs."),
+      h("label", { class: "f" }, h("span", null, "Job ", REQ()), h("select", { id: "pl_job", required: true, onchange: ev => { st.projectId = ev.target.value; paint(); } },
+        h("option", { value: "", disabled: true, selected: !st.projectId }, "Choisir une job…"), jobs.map(j => h("option", { value: j.id, selected: j.id === st.projectId }, jobTitle(j) + (jobClient(j) ? " — " + jobClient(j) : ""))))),
+      p && jobAddr(p) ? h("p", { class: "note op-dlg-addr" }, "📍 " + jobAddr(p)) : null,
+      h("div", { class: "grid op-dlg-g" },
+        h("label", { class: "f" }, h("span", null, "Équipe"), h("select", { id: "pl_team", onchange: ev => { st.teamId = ev.target.value; st.off = []; paint(); } },
+          h("option", { value: "", selected: !st.teamId }, "Aucune équipe (à assigner)"), D.teams.map(x => h("option", { value: x.id, selected: x.id === st.teamId }, x.name)))),
+        h("label", { class: "f" }, h("span", null, "Arrivée sur place"), h("input", { id: "pl_start", type: "time", value: st.start, onchange: ev => st.start = ev.target.value })),
+        h("label", { class: "f" }, h("span", null, ex ? "Date " : "Du ", REQ()), h("input", { id: "pl_date", type: "date", required: true, value: st.date, onchange: ev => { st.date = ev.target.value; paint(); } })),
+        ex ? null : h("label", { class: "f" }, h("span", null, "Jusqu'au ", h("span", { class: "hint" }, "(job de plusieurs jours)")), h("input", { id: "pl_to", type: "date", min: st.date, value: st.to, onchange: ev => { st.to = ev.target.value; paint(); } }))),
+      !ex && st.to && st.to > st.date ? h("label", { class: "chk" }, h("input", { type: "checkbox", checked: st.weekend, onchange: ev => { st.weekend = ev.target.checked; } }), "Inclure les samedis et dimanches") : null,
+      h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Gars sur la job" + (st.to && st.to > st.date ? " (chaque jour)" : "") + " · " + crew.length),
+        base.length || st.extra.length ? h("div", { class: "op-crew" },
+          base.map(id => h("label", { class: "op-mem" + (busy.has(id) ? " busy" : "") }, h("input", { type: "checkbox", checked: !st.off.includes(id), onchange: ev => { st.off = ev.target.checked ? st.off.filter(x => x !== id) : [...st.off, id]; paint(); } }),
+            h("span", { class: "avatar" }, initials(empName(id))), noEx(empName(id)), id === t?.leadId ? h("small", null, "chef") : null, busy.has(id) ? h("small", { class: "op-warn" }, "déjà sur une autre job ce jour") : null)),
+          st.extra.map(id => h("label", { class: "op-mem extra" + (busy.has(id) ? " busy" : "") }, h("input", { type: "checkbox", checked: true, onchange: () => { st.extra = st.extra.filter(x => x !== id); paint(); } }),
+            h("span", { class: "avatar" }, initials(empName(id))), noEx(empName(id)), h("small", null, "ajouté"), busy.has(id) ? h("small", { class: "op-warn" }, "déjà sur une autre job ce jour") : null)))
+          : h("p", { class: "note", style: "margin:0" }, t ? "Cette équipe n'a pas encore de membres." : "Aucune équipe : ajoutez des gars un par un ci-dessous."),
+        h("select", { "aria-label": "Ajouter un employé pour cette journée", onchange: ev => { const v = ev.target.value; if (v && !crew.includes(v)) { st.extra.push(v); st.off = st.off.filter(x => x !== v); } paint(); } },
+          h("option", { value: "" }, "+ Ajouter un gars pour cette job…"), emps.filter(e => !crew.includes(e.id)).map(e => h("option", { value: e.id }, noEx(e.name) + (busy.has(e.id) ? " (occupé)" : ""))))),
+      h("label", { class: "f" }, "Notes pour l'équipe", h("textarea", { id: "pl_note", rows: 2, maxlength: "300", placeholder: "Ex. : apporter la meuleuse, clé chez le voisin", onchange: ev => st.note = ev.target.value }, st.note)),
+      h("div", { class: "row op-dlg-a" },
+        h("button", { class: "btn primary", type: "submit" }, ex ? "Enregistrer" : "Planifier"),
+        p ? h("a", { class: "btn", href: "#operations/jobs/" + p.id, onclick: close }, "Voir la job") : null,
+        h("span", { class: "spacer" }),
+        ex ? h("button", { class: "btn danger", type: "button", onclick: () => { D.plans = D.plans.filter(x => x.id !== ex.id); save(); close(); toast("Retiré de la planification."); render(false); } }, "Retirer") : null)));
+  };
+  const saveIt = () => {
+    if (!st.projectId) return toast("Choisissez la job.");
+    if (!st.date) return toast("Choisissez la date.");
+    const base = { projectId: st.projectId, teamId: st.teamId || null, start: st.start || "", note: (document.getElementById("pl_note")?.value || st.note).trim(), off: st.off, extra: st.extra, updatedAt: Date.now(), by: ME.id };
+    if (ex) { Object.assign(ex, base, { date: st.date }); save(); close(); toast("Planification mise à jour."); return render(false); }
+    const days = []; const end = st.to && st.to > st.date ? st.to : st.date;
+    for (let d = parse(st.date); iso(d) <= end && days.length < 62; d = addDays(d, 1)) { const wd = d.getDay(); if (st.weekend || end === st.date || (wd !== 0 && wd !== 6)) days.push(iso(d)); }
+    if (!days.length) return toast("Aucune journée de semaine dans cette période. Cochez « Inclure les samedis et dimanches ».");
+    days.forEach(d => D.plans.push({ id: uid(), ...base, date: d, createdAt: Date.now() }));
+    const j = proj(st.projectId); if (j && j.status === "soumission") j.status = "actif";
+    save(); close(); toast(days.length > 1 ? "Job planifiée sur " + days.length + " jours." : "Job planifiée."); render(false);
+  };
+  paint(); document.body.append(dlg); dlg.showModal();
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+}
+
+/* ---------- Vue principale ---------- */
+function vOps() {
+  opData();
+  const tab = S.opTab || "plan", edit = can.manage();
+  const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_TABS.map(([k, l]) => {
+    const n = k === "jobs" ? D.projects.filter(p => p.status === "actif").length : k === "clients" ? D.clients.length : k === "equipes" ? D.teams.length : 0;
+    return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null }, l, n ? h("small", null, n) : null);
+  }));
+  const body = tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
+  return [h("div", { class: "row op-head" }, h("h2", null, "Chantio")), tabs, ...[].concat(body)];
+}
+
+/* ---------- Planification : semaine × équipes ---------- */
+function opPlan() {
+  const edit = can.manage();
+  S.opWeek ||= iso(addDays(parse(TODAY), -((parse(TODAY).getDay() + 6) % 7)));
+  const ws = parse(S.opWeek), days = [...Array(7)].map((_, i) => addDays(ws, i)), keys = days.map(iso);
+  const go = n => { S.opWeek = iso(addDays(ws, n * 7)); render(false); };
+  const rows = [...D.teams.map(t => ({ id: t.id, name: t.name, color: t.color, t })), { id: null, name: "À assigner", color: "#6b7280" }];
+  const weekPlans = D.plans.filter(p => p.date >= keys[0] && p.date <= keys[6]);
+  const dbl = Object.fromEntries(keys.map(k => [k, doubleBooked(k)]));
+  let dragId = null, dragJob = null;
+  const drop = (teamId, date) => ev => {
+    ev.preventDefault(); ev.currentTarget.classList.remove("drop");
+    if (!edit) return;
+    if (dragId) { const p = D.plans.find(x => x.id === dragId); if (p && (p.date !== date || (p.teamId || null) !== teamId)) { if ((p.teamId || null) !== teamId) p.off = []; p.date = date; p.teamId = teamId; p.updatedAt = Date.now(); save(); toast("Déplacé : " + jobTitle(proj(p.projectId)) + " → " + (team(teamId)?.name || "à assigner") + ", " + dDay.format(parse(date))); render(false); } }
+    else if (dragJob) openPlan({ projectId: dragJob, teamId: teamId || "", date });
+    dragId = dragJob = null;
+  };
+  const chip = p => {
+    const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => dbl[p.date].includes(id));
+    return h("button", { class: "op-chip" + (warn ? " warn" : ""), type: "button", draggable: edit ? "true" : null, style: "--c:" + teamColor(p.teamId),
+      title: jobTitle(j) + (jobAddr(j) ? "\n" + jobAddr(j) : "") + (crew.length ? "\n" + crew.map(id => noEx(empName(id))).join(", ") : "") + (warn ? "\n⚠ un gars est sur deux jobs ce jour" : ""),
+      ondragstart: ev => { dragId = p.id; ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", p.id); },
+      onclick: () => edit ? openPlan({ id: p.id }) : (location.hash = "#operations/jobs/" + p.projectId) },
+      h("b", null, j ? noEx(j.name) : "Job supprimée"), h("span", null, [p.start ? fmtClock(p.start) : "", city(jobAddr(j)) || jobClient(j)].filter(Boolean).join(" · ")),
+      h("span", { class: "op-chip-crew" }, crew.length ? crew.map(id => initials(empName(id))).join(" ") : "personne", warn ? " ⚠" : ""));
+  };
+  const toPlan = D.projects.filter(p => p.status === "actif" && !weekPlans.some(x => x.projectId === p.id));
+  const head = h("div", { class: "row op-bar" },
+    h("button", { class: "btn sm", type: "button", "aria-label": "Semaine précédente", onclick: () => go(-1) }, "‹"),
+    h("b", { class: "op-wk" }, dMonth.format(days[0]).replace(/ \d{4}$/, "") + " – " + dMonth.format(days[6])),
+    h("button", { class: "btn sm", type: "button", "aria-label": "Semaine suivante", onclick: () => go(1) }, "›"),
+    keys.includes(TODAY) ? null : h("button", { class: "btn sm ghost", type: "button", onclick: () => { S.opWeek = null; render(false); } }, "Cette semaine"),
+    h("span", { class: "spacer" }),
+    h("button", { class: "btn sm" + (S.opMap ? " on" : ""), type: "button", "aria-pressed": String(!!S.opMap), onclick: () => { S.opMap = !S.opMap; S.opMapDay ||= keys.includes(TODAY) ? TODAY : keys[0]; render(false); } }, svgIcon('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'), "Carte"),
+    edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => openPlan({ date: keys.includes(TODAY) ? TODAY : keys[0] }) }, "+ Planifier") : null);
+  const pool = edit && toPlan.length ? h("section", { class: "op-pool", "aria-label": "Jobs actives pas encore planifiées cette semaine" },
+    h("span", { class: "op-pool-t" }, "À planifier"),
+    toPlan.map(p => h("button", { class: "op-pool-j", type: "button", draggable: "true", "aria-label": "Planifier " + jobTitle(p), title: "Glissez dans une case, ou cliquez pour planifier",
+      ondragstart: ev => { dragJob = p.id; ev.dataTransfer.effectAllowed = "copy"; ev.dataTransfer.setData("text/plain", p.id); },
+      onclick: () => openPlan({ projectId: p.id, date: keys.includes(TODAY) ? TODAY : keys[0] }) }, jobTitle(p), jobClient(p) ? h("small", null, jobClient(p)) : null))) : null;
+  const grid = h("div", { class: "tblwrap op-wrap" }, h("table", { class: "op-grid" },
+    h("thead", null, h("tr", null, h("th", { class: "op-team" }, "Équipe"),
+      days.map(d => h("th", { class: iso(d) === TODAY ? "today" : null }, h("span", null, dWeekday.format(d).slice(0, 3).replace(/^./, c => c.toUpperCase()) + "."), h("small", null, d.getDate() + " " + dMonth.format(d).split(" ")[1]))))),
+    h("tbody", null, rows.map(r => {
+      const has = weekPlans.some(p => (p.teamId || null) === r.id);
+      if (r.id === null && !has && !edit) return null;
+      return h("tr", { class: r.id ? null : "op-unassigned" },
+        h("th", { class: "op-team", scope: "row" }, h("span", { class: "op-dot", style: "--c:" + r.color }),
+          h("span", null, r.name, r.t ? h("small", null, r.t.members.filter(id => emp(id)).map(id => noEx(empName(id)).split(" ")[0]).join(", ") || "aucun membre") : h("small", null, "jobs sans équipe"))),
+        keys.map(k => h("td", { class: "op-cell" + (k === TODAY ? " today" : ""),
+          ondragover: edit ? ev => { ev.preventDefault(); ev.currentTarget.classList.add("drop"); } : null, ondragleave: ev => ev.currentTarget.classList.remove("drop"), ondrop: drop(r.id, k) },
+          weekPlans.filter(p => p.date === k && (p.teamId || null) === r.id).sort((a, b) => (a.start || "").localeCompare(b.start || "")).map(chip),
+          edit ? h("button", { class: "sh-add", type: "button", "aria-label": "Planifier une job pour " + r.name + " le " + dMonth.format(parse(k)), onclick: () => openPlan({ teamId: r.id || "", date: k }) }, "+") : null)));
+    })),
+    h("tfoot", null, h("tr", null, h("th", { class: "op-team" }, "Jobs"), keys.map(k => { const n = new Set(plansOn(k).map(p => p.projectId)).size, w = dbl[k].length;
+      return h("td", { class: "sh-count" }, n ? n + " job" + (n > 1 ? "s" : "") : "—", w ? h("small", { class: "op-warn", title: dbl[k].map(id => noEx(empName(id))).join(", ") }, "⚠ " + w + " en double") : null); })))));
+  let mapSec = null;
+  if (S.opMap) {
+    const day = keys.includes(S.opMapDay) ? S.opMapDay : (keys.includes(TODAY) ? TODAY : keys[0]);
+    const dp = plansOn(day), missing = dp.filter(p => proj(p.projectId)?.lat == null);
+    mapSec = h("section", { class: "panel op-mapsec" },
+      h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Carte du " + dLong.format(parse(day))), h("span", { class: "spacer" }),
+        h("div", { class: "op-days", role: "group", "aria-label": "Jour" }, keys.map(k => h("button", { type: "button", class: k === day ? "on" : null, "aria-pressed": String(k === day), onclick: () => { S.opMapDay = k; render(false); } }, dWeekday.format(parse(k)).slice(0, 3))))),
+      dp.length ? opMap(dp.map(p => { const j = proj(p.projectId); return { lat: j?.lat, lng: j?.lng, color: teamColor(p.teamId), label: (team(p.teamId)?.name || "?").replace(/\D/g, "").slice(0, 2) || "•", title: jobTitle(j),
+        popup: (() => { const d = h("div", { class: "op-pop" }, h("b", null, jobTitle(j)), h("div", null, team(p.teamId)?.name || "À assigner", p.start ? " · " + fmtClock(p.start) : ""), h("div", null, jobAddr(j)),
+          h("a", { href: gmapsUrl(jobAddr(j), j?.lat, j?.lng), target: "_blank", rel: "noopener" }, "Itinéraire")); return d; })() }; }), { tall: true, label: "Jobs du jour sur la carte" })
+        : h("p", { class: "note" }, "Aucune job planifiée ce jour-là."),
+      missing.length ? h("p", { class: "note", style: "margin:8px 0 0" }, "Pas sur la carte (adresse à vérifier) : " + missing.map(p => jobTitle(proj(p.projectId))).join(", ")) : null);
+  }
+  const legend = h("p", { class: "note", style: "margin:10px 0 0" }, edit ? "Glissez une job d'une case à l'autre pour la déplacer, ou cliquez dessus pour changer l'équipe et les gars. ⚠ = un gars est placé sur deux jobs la même journée. L'horaire des employés reste à faire dans Horaire." : "Planification en lecture seule.");
+  if (!D.teams.length && edit) return [head, h("section", { class: "panel op-empty" }, h("b", null, "Commencez par créer vos équipes"), h("p", { class: "note" }, "Ex. : Équipe 1 (un chef et deux gars). Vous assignerez ensuite les jobs aux équipes."), h("a", { class: "btn primary", href: "#operations/equipes" }, "Créer une équipe")), pool, mapSec, h("section", { class: "panel sh-panel" }, grid)];
+  return [head, pool, mapSec, h("section", { class: "panel sh-panel" }, grid, legend)];
+}
+
+/* ---------- Jobs ---------- */
+function jobForm(ed, preset = {}) {
+  const cls = [...D.clients].sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
+  const cid = ed?.clientId || preset.clientId || "";
+  return h("section", { class: "panel", id: "jobForm" }, h("h3", null, ed ? "Modifier · " + jobTitle(ed) : "Nouvelle job"),
+    h("form", { class: "grid", onsubmit: async ev => {
+      ev.preventDefault(); const f = ev.target;
+      let clientId = f.j_client.value;
+      if (clientId === "__new") {
+        const n = f.j_cname.value.trim(); if (!n) return toast("Entrez le nom du nouveau client.");
+        const c = { id: uid(), name: n, contact: "", phone: f.j_cphone.value.trim(), email: "", address: f.j_addr.value.trim(), notes: "", createdAt: Date.now() }; D.clients.push(c); clientId = c.id;
+      }
+      const data = { code: f.j_code.value.trim(), name: f.j_name.value.trim(), clientId: clientId || null, client: client(clientId)?.name || "", address: f.j_addr.value.trim(), status: f.j_status.value,
+        startDate: f.j_start.value, endDate: f.j_end.value, desc: f.j_desc.value.trim(), notes: f.j_notes.value.trim(), budget: Number(f.j_budget.value) || 0 };
+      if (!data.name) return toast("Le nom de la job est obligatoire.");
+      if (data.startDate && data.endDate && data.endDate < data.startDate) return toast("La fin prévue doit être après le début.");
+      const moved = !ed || ed.address !== data.address;
+      let rec = ed; if (ed) Object.assign(ed, data); else D.projects.push(rec = { id: uid(), ...data, createdAt: Date.now() });
+      if (moved) { delete rec.lat; delete rec.lng; }
+      save(); S.opJobEdit = null; S.opJobPreset = null; toast(ed ? "Job mise à jour." : "Job créée.");
+      location.hash = "#operations/jobs/" + rec.id; if (S.opJob === rec.id) render(false);
+      if (moved && jobAddr(rec)) locateJob(rec, true);
+    } },
+      h("label", { class: "f" }, "Numéro", h("input", { id: "j_code", placeholder: "J-205", value: ed?.code || "" })),
+      h("label", { class: "f" }, h("span", null, "Nom de la job ", REQ()), h("input", { id: "j_name", required: true, placeholder: "Époxy garage – flocons", value: noEx(ed?.name) ? ed.name : "" })),
+      h("label", { class: "f" }, "Client", h("select", { id: "j_client", onchange: ev => { document.getElementById("jNewCl").hidden = ev.target.value !== "__new"; const c = client(ev.target.value), a = document.getElementById("j_addr"); if (c?.address && a && !a.value) a.value = c.address; } },
+        h("option", { value: "" }, "— Aucun —"), cls.map(c => h("option", { value: c.id, selected: c.id === cid }, noEx(c.name))), h("option", { value: "__new" }, "+ Nouveau client…"))),
+      h("div", { id: "jNewCl", class: "grid op-newcl", hidden: true, style: "grid-column:1/-1" },
+        h("label", { class: "f" }, "Nom du nouveau client", h("input", { id: "j_cname", placeholder: "Famille Roy / Garage XYZ" })),
+        h("label", { class: "f" }, "Téléphone", h("input", { id: "j_cphone", type: "tel" }))),
+      h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse des travaux", h("input", { id: "j_addr", placeholder: "123 rue Principale, Québec, QC", autocomplete: "street-address", value: ed?.address ?? (client(cid)?.address || "") })),
+      h("label", { class: "f" }, "Statut", h("select", { id: "j_status" }, Object.entries(JOB_ST).map(([k, [l]]) => h("option", { value: k, selected: k === (ed?.status || "actif") }, l)))),
+      h("label", { class: "f" }, h("span", null, "Budget ", h("span", { class: "hint" }, "(heures, 0 = aucun)")), h("input", { id: "j_budget", type: "number", min: "0", step: "1", value: ed?.budget || "" })),
+      h("label", { class: "f" }, "Début prévu", h("input", { id: "j_start", type: "date", value: ed?.startDate || "" })),
+      h("label", { class: "f" }, "Fin prévue", h("input", { id: "j_end", type: "date", value: ed?.endDate || "" })),
+      h("label", { class: "f", style: "grid-column:1/-1" }, "Description des travaux", h("textarea", { id: "j_desc", rows: 3, placeholder: "Superficie, produits, couleur, étapes…" }, ed?.desc || "")),
+      h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Notes internes ", h("span", { class: "hint" }, "(accès, code de porte, stationnement…)")), h("textarea", { id: "j_notes", rows: 2 }, ed?.notes || "")),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Créer la job"),
+        h("button", { class: "btn", type: "button", onclick: () => { S.opJobEdit = null; S.opJobPreset = null; render(false); } }, "Annuler"))));
+}
+function opJobs() {
+  const edit = can.manage(), f = S.opJobF || "actif", q = (S.opJobQ || "").toLowerCase();
+  const nextPlan = id => D.plans.filter(p => p.projectId === id && p.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const list = D.projects.filter(p => (f === "tous" || p.status === f) && (!q || [p.code, p.name, jobClient(p), jobAddr(p)].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => (nextPlan(a.id)?.date || "9").localeCompare(nextPlan(b.id)?.date || "9") || jobTitle(a).localeCompare(jobTitle(b)));
+  const filt = h("div", { class: "row op-filt" },
+    h("div", { class: "op-seg", role: "group", "aria-label": "Statut" }, [["actif", "Actives"], ["soumission", "Soumissions"], ["pause", "En pause"], ["termine", "Terminées"], ["tous", "Toutes"]].map(([k, l]) =>
+      h("button", { type: "button", class: k === f ? "on" : null, "aria-pressed": String(k === f), onclick: () => { S.opJobF = k; render(false); } }, l, h("small", null, k === "tous" ? D.projects.length : D.projects.filter(p => p.status === k).length)))),
+    h("input", { id: "opJobQ", type: "search", class: "op-q", placeholder: "Rechercher une job, un client, une ville…", value: S.opJobQ || "", oninput: ev => { S.opJobQ = ev.target.value; render(); } }),
+    edit ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opJobEdit = "new"; render(false); setTimeout(() => document.getElementById("j_name")?.focus(), 0); } }, "+ Nouvelle job") : null);
+  const cards = list.length ? h("div", { class: "op-cards" }, list.map(p => {
+    const [sl, sc] = JOB_ST[p.status] || JOB_ST.actif, np = nextPlan(p.id);
+    return h("a", { class: "op-card", href: "#operations/jobs/" + p.id },
+      h("div", { class: "row" }, h("span", { class: "code" }, p.code || "—"), h("span", { class: "spacer" }), h("span", { class: "pill " + sc }, sl)),
+      h("b", { class: "op-card-t" }, noEx(p.name)),
+      jobClient(p) ? h("span", { class: "op-card-l" }, svgIcon('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.8 3.7-5.6 7-5.6s6 1.8 7 5.6"/>'), jobClient(p)) : null,
+      jobAddr(p) ? h("span", { class: "op-card-l" }, svgIcon('<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'), jobAddr(p)) : null,
+      h("span", { class: "op-card-next" + (np ? "" : " none") }, np ? h("span", { class: "op-dot", style: "--c:" + teamColor(np.teamId) }) : null,
+        np ? (np.date === TODAY ? "Aujourd'hui" : dDay.format(parse(np.date))) + " · " + (team(np.teamId)?.name || "à assigner") : "Pas planifiée"));
+  })) : emptyBox(q ? "Aucune job ne correspond à la recherche." : f === "actif" ? "Aucune job active." : "Aucune job dans cette catégorie.", edit && !q ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opJobEdit = "new"; render(false); } }, "+ Nouvelle job") : null);
+  return [S.opJobEdit === "new" ? jobForm(null, S.opJobPreset || {}) : null, filt, cards];
+}
+function opJobFiche(id) {
+  const p = proj(id), edit = can.manage();
+  if (!p) return [h("a", { class: "op-back", href: "#operations/jobs" }, "‹ Jobs"), emptyBox("Cette job n'existe plus.")];
+  if (S.opJobEdit === p.id) return [h("a", { class: "op-back", href: "#operations/jobs/" + p.id, onclick: () => { S.opJobEdit = null; } }, "‹ Retour à la job"), jobForm(p)];
+  const c = client(p.clientId), [sl, sc] = JOB_ST[p.status] || JOB_ST.actif;
+  const pls = D.plans.filter(x => x.projectId === p.id).sort((a, b) => a.date.localeCompare(b.date));
+  const up = pls.filter(x => x.date >= TODAY), past = pls.filter(x => x.date < TODAY);
+  const hrs = D.entries.filter(e => e.projectId === p.id).reduce((s, e) => s + (e.hours || 0), 0);
+  const plRow = x => h("button", { type: "button", class: "op-plrow" + (x.date === TODAY ? " today" : ""), onclick: () => edit ? openPlan({ id: x.id }) : null, disabled: !edit },
+    h("span", { class: "op-dot", style: "--c:" + teamColor(x.teamId) }), h("b", null, x.date === TODAY ? "Aujourd'hui" : dDay.format(parse(x.date))),
+    h("span", null, (team(x.teamId)?.name || "À assigner") + (x.start ? " · " + fmtClock(x.start) : "")), h("small", null, crewOf(x).map(e => noEx(empName(e)).split(" ")[0]).join(", ") || "personne"));
+  const addr = jobAddr(p);
+  return [h("a", { class: "op-back", href: "#operations/jobs" }, "‹ Jobs"),
+    h("section", { class: "panel op-fiche" },
+      h("div", { class: "row" }, h("span", { class: "code" }, p.code || "—"), h("span", { class: "pill " + sc }, sl), h("span", { class: "spacer" }),
+        edit ? h("button", { class: "btn sm", type: "button", onclick: () => { S.opJobEdit = p.id; render(false); scrollTo(0, 0); } }, "Modifier") : null),
+      h("h2", { class: "op-fiche-t" }, noEx(p.name)),
+      h("div", { class: "op-kv" },
+        h("div", null, h("span", null, "Client"), c ? h("a", { href: "#operations/clients/" + c.id }, noEx(c.name)) : h("b", null, jobClient(p) || "—")),
+        c?.phone ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + c.phone.replace(/[^\d+]/g, "") }, c.phone)) : null,
+        h("div", null, h("span", null, "Période prévue"), h("b", null, p.startDate ? dMonth.format(parse(p.startDate)) + (p.endDate && p.endDate !== p.startDate ? " → " + dMonth.format(parse(p.endDate)) : "") : "—")),
+        hrs ? h("div", null, h("span", null, "Heures pointées"), h("b", null, fmtH(Math.round(hrs * 100) / 100) + (p.budget ? " / " + nf.format(p.budget) + " h" : ""))) : null),
+      h("div", { class: "op-addr" }, h("b", null, addr || "Aucune adresse"), itinBtns(p)),
+      p.lat != null ? opMap([{ lat: p.lat, lng: p.lng, color: "#84d51f", title: jobTitle(p), drag: edit, onDrag: (lat, lng) => { p.lat = lat; p.lng = lng; save(); toast("Position de la job ajustée."); } }], { label: "Emplacement de la job" })
+        : addr ? h("div", { class: "op-nomap" }, h("span", null, "Pas encore sur la carte."), edit ? h("button", { class: "btn sm", type: "button", onclick: () => locateJob(p) }, "Placer sur la carte") : null) : null,
+      p.lat != null && edit ? h("p", { class: "note", style: "margin:6px 0 0" }, "Le point n'est pas au bon endroit ? Glissez-le sur la carte.") : null,
+      p.desc ? h("div", { class: "op-txt" }, h("h4", null, "Travaux"), h("p", null, p.desc)) : null,
+      p.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes internes"), h("p", null, p.notes)) : null),
+    h("section", { class: "panel" },
+      h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Planification"), h("span", { class: "spacer" }),
+        edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => openPlan({ projectId: p.id, date: p.startDate && p.startDate > TODAY ? p.startDate : TODAY }) }, "+ Planifier") : null),
+      up.length ? h("div", { class: "op-pllist" }, up.map(plRow)) : h("p", { class: "note" }, "Aucune journée à venir."),
+      past.length ? h("details", { class: "op-past" }, h("summary", null, past.length + " journée" + (past.length > 1 ? "s" : "") + " passée" + (past.length > 1 ? "s" : "")), h("div", { class: "op-pllist" }, past.reverse().map(plRow))) : null),
+    edit ? h("div", { class: "row" }, h("span", { class: "spacer" }), confirmBtn("job" + p.id, "Supprimer la job", () => {
+      D.plans = D.plans.filter(x => x.projectId !== p.id); D.projects = D.projects.filter(x => x.id !== p.id); save(); toast("Job supprimée."); location.hash = "#operations/jobs"; })) : null];
+}
+
+/* ---------- Clients ---------- */
+function clientForm(ed) {
+  return h("section", { class: "panel", id: "clForm" }, h("h3", null, ed ? "Modifier · " + noEx(ed.name) : "Nouveau client"),
+    h("form", { class: "grid", onsubmit: ev => {
+      ev.preventDefault(); const f = ev.target;
+      const data = { name: f.c_name.value.trim(), contact: f.c_contact.value.trim(), phone: f.c_phone.value.trim(), email: f.c_email.value.trim().toLowerCase(), address: f.c_addr.value.trim(), notes: f.c_notes.value.trim() };
+      if (!data.name) return toast("Le nom du client est obligatoire.");
+      if (data.email && !validEmail(data.email)) return toast("Ce courriel n'est pas valide.");
+      let rec = ed; if (ed) Object.assign(ed, data); else D.clients.push(rec = { id: uid(), ...data, createdAt: Date.now() });
+      D.projects.filter(p => p.clientId === rec.id).forEach(p => p.client = rec.name);
+      save(); S.opClEdit = null; toast(ed ? "Client mis à jour." : "Client ajouté.");
+      location.hash = "#operations/clients/" + rec.id; if (S.opClient === rec.id) render(false);
+    } },
+      h("label", { class: "f" }, h("span", null, "Nom du client ou de l'entreprise ", REQ()), h("input", { id: "c_name", required: true, value: ed?.name || "" })),
+      h("label", { class: "f" }, "Personne contact", h("input", { id: "c_contact", value: ed?.contact || "" })),
+      h("label", { class: "f" }, "Téléphone", h("input", { id: "c_phone", type: "tel", autocomplete: "tel", value: ed?.phone || "" })),
+      h("label", { class: "f" }, "Courriel", h("input", { id: "c_email", type: "email", value: ed?.email || "" })),
+      h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse", h("input", { id: "c_addr", placeholder: "123 rue Principale, Québec, QC", value: ed?.address || "" })),
+      h("label", { class: "f", style: "grid-column:1/-1" }, "Notes", h("textarea", { id: "c_notes", rows: 2 }, ed?.notes || "")),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter le client"),
+        h("button", { class: "btn", type: "button", onclick: () => { S.opClEdit = null; render(false); } }, "Annuler"))));
+}
+function opClients() {
+  const edit = can.manage(), q = (S.opClQ || "").toLowerCase();
+  const nJobs = id => D.projects.filter(p => p.clientId === id && p.status !== "termine").length;
+  const list = D.clients.filter(c => !q || [c.name, c.contact, c.phone, c.email, c.address].join(" ").toLowerCase().includes(q)).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
+  return [S.opClEdit === "new" ? clientForm(null) : null,
+    h("div", { class: "row op-filt" }, h("input", { id: "opClQ", type: "search", class: "op-q", placeholder: "Rechercher un client, un téléphone, une ville…", value: S.opClQ || "", oninput: ev => { S.opClQ = ev.target.value; render(); } }),
+      edit ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opClEdit = "new"; render(false); setTimeout(() => document.getElementById("c_name")?.focus(), 0); } }, "+ Nouveau client") : null),
+    list.length ? h("div", { class: "op-cards" }, list.map(c => h("a", { class: "op-card", href: "#operations/clients/" + c.id },
+      h("div", { class: "row" }, h("span", { class: "avatar" }, initials(noEx(c.name))), h("b", { class: "op-card-t" }, noEx(c.name))),
+      c.contact ? h("span", { class: "op-card-l" }, c.contact) : null,
+      c.phone ? h("span", { class: "op-card-l" }, svgIcon('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'), c.phone) : null,
+      c.address ? h("span", { class: "op-card-l" }, svgIcon('<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'), c.address) : null,
+      h("span", { class: "op-card-next" + (nJobs(c.id) ? "" : " none") }, nJobs(c.id) ? nJobs(c.id) + " job" + (nJobs(c.id) > 1 ? "s" : "") + " en cours" : "Aucune job en cours"))))
+      : emptyBox(q ? "Aucun client ne correspond à la recherche." : "Aucun client pour l'instant.", edit && !q ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opClEdit = "new"; render(false); } }, "+ Nouveau client") : null)];
+}
+function opClientFiche(id) {
+  const c = client(id), edit = can.manage();
+  if (!c) return [h("a", { class: "op-back", href: "#operations/clients" }, "‹ Clients"), emptyBox("Ce client n'existe plus.")];
+  if (S.opClEdit === c.id) return [h("a", { class: "op-back", href: "#operations/clients/" + c.id, onclick: () => { S.opClEdit = null; } }, "‹ Retour au client"), clientForm(c)];
+  const jobs = D.projects.filter(p => p.clientId === c.id).sort((a, b) => (a.status === "termine") - (b.status === "termine") || (b.startDate || "").localeCompare(a.startDate || ""));
+  return [h("a", { class: "op-back", href: "#operations/clients" }, "‹ Clients"),
+    h("section", { class: "panel op-fiche" },
+      h("div", { class: "row" }, h("span", { class: "avatar big" }, initials(noEx(c.name))), h("h2", { class: "op-fiche-t", style: "margin:0" }, noEx(c.name)), h("span", { class: "spacer" }),
+        edit ? h("button", { class: "btn sm", type: "button", onclick: () => { S.opClEdit = c.id; render(false); scrollTo(0, 0); } }, "Modifier") : null),
+      h("div", { class: "op-kv" },
+        c.contact ? h("div", null, h("span", null, "Contact"), h("b", null, c.contact)) : null,
+        c.phone ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + c.phone.replace(/[^\d+]/g, "") }, c.phone)) : null,
+        c.email ? h("div", null, h("span", null, "Courriel"), h("a", { href: "mailto:" + c.email }, c.email)) : null),
+      c.address ? h("div", { class: "op-addr" }, h("b", null, c.address), itinBtns({ address: c.address })) : null,
+      c.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes"), h("p", null, c.notes)) : null),
+    h("section", { class: "panel" },
+      h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Jobs de ce client"), h("span", { class: "spacer" }),
+        edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => { S.opJobEdit = "new"; S.opJobPreset = { clientId: c.id }; location.hash = "#operations/jobs"; } }, "+ Nouvelle job") : null),
+      jobs.length ? h("div", { class: "op-pllist" }, jobs.map(p => { const [sl, sc] = JOB_ST[p.status] || JOB_ST.actif;
+        return h("a", { class: "op-plrow", href: "#operations/jobs/" + p.id }, h("span", { class: "pill " + sc }, sl), h("b", null, jobTitle(p)), h("span", null, p.address || ""), h("small", null, p.startDate ? dMonth.format(parse(p.startDate)) : "")); }))
+        : h("p", { class: "note" }, "Aucune job pour ce client.")),
+    edit ? h("div", { class: "row" }, h("span", { class: "spacer" }), confirmBtn("cl" + c.id, "Supprimer le client", () => {
+      D.projects.forEach(p => { if (p.clientId === c.id) { p.clientId = null; } }); D.clients = D.clients.filter(x => x.id !== c.id); save(); toast("Client supprimé (ses jobs sont conservées)."); location.hash = "#operations/clients"; })) : null];
+}
+
+/* ---------- Équipes ---------- */
+function opTeams() {
+  const edit = can.manage(), ed = S.opTeamEdit && S.opTeamEdit !== "new" ? team(S.opTeamEdit) : null;
+  const emps = D.employees.filter(e => e.active !== false).sort((a, b) => a.name.localeCompare(b.name));
+  const inTeams = id => D.teams.filter(t => t.members.includes(id) && t.id !== ed?.id).map(t => t.name);
+  const form = S.opTeamEdit ? h("section", { class: "panel" }, h("h3", null, ed ? "Modifier · " + ed.name : "Nouvelle équipe"),
+    h("form", { class: "grid", onsubmit: ev => {
+      ev.preventDefault(); const f = ev.target;
+      const name = f.t_name.value.trim(), members = [...f.querySelectorAll("input[name=t_mem]:checked")].map(i => i.value), color = f.querySelector("input[name=t_color]:checked")?.value || OP_COLORS[0];
+      if (!name) return toast("Donnez un nom à l'équipe.");
+      if (D.teams.some(t => t.id !== ed?.id && t.name.toLowerCase() === name.toLowerCase())) return toast("Une équipe porte déjà ce nom.");
+      let leadId = f.t_lead.value || null; if (leadId && !members.includes(leadId)) members.unshift(leadId);
+      const data = { name, color, members, leadId };
+      if (ed) Object.assign(ed, data); else D.teams.push({ id: uid(), ...data, createdAt: Date.now() });
+      save(); S.opTeamEdit = null; toast(ed ? "Équipe mise à jour." : "Équipe créée."); render(false);
+    } },
+      h("label", { class: "f" }, h("span", null, "Nom ", REQ()), h("input", { id: "t_name", required: true, placeholder: "Équipe 1", value: ed?.name || "Équipe " + (D.teams.length + 1) })),
+      h("label", { class: "f" }, "Chef d'équipe", h("select", { id: "t_lead" }, h("option", { value: "" }, "— Aucun —"), emps.map(e => h("option", { value: e.id, selected: e.id === ed?.leadId }, noEx(e.name))))),
+      h("div", { class: "f", style: "grid-column:1/-1" }, h("span", { class: "lbl-t" }, "Couleur"), h("div", { class: "op-colors" }, OP_COLORS.map((c, i) =>
+        h("label", { class: "op-color", style: "--c:" + c, title: c }, h("input", { type: "radio", name: "t_color", value: c, checked: (ed?.color || OP_COLORS[D.teams.length % OP_COLORS.length]) === c, "aria-label": "Couleur " + (i + 1) }))))),
+      h("div", { class: "f", style: "grid-column:1/-1" }, h("span", { class: "lbl-t" }, "Membres"),
+        emps.length ? h("div", { class: "op-crew" }, emps.map(e => h("label", { class: "op-mem" }, h("input", { type: "checkbox", name: "t_mem", value: e.id, checked: !!ed?.members.includes(e.id) }),
+          h("span", { class: "avatar" }, initials(e.name)), noEx(e.name), inTeams(e.id).length ? h("small", null, "aussi : " + inTeams(e.id).join(", ")) : e.trade ? h("small", null, e.trade) : null)))
+          : h("p", { class: "note" }, "Ajoutez d'abord des employés.")),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Créer l'équipe"),
+        h("button", { class: "btn", type: "button", onclick: () => { S.opTeamEdit = null; render(false); } }, "Annuler")))) : null;
+  const cards = D.teams.length ? h("div", { class: "op-cards" }, D.teams.map(t => {
+    const nUp = D.plans.filter(p => p.teamId === t.id && p.date >= TODAY).length;
+    return h("article", { class: "op-card op-teamcard", style: "--c:" + t.color },
+      h("div", { class: "row" }, h("span", { class: "op-dot big" }), h("b", { class: "op-card-t" }, t.name), h("span", { class: "spacer" }), h("small", { class: "note" }, nUp ? nUp + " journée" + (nUp > 1 ? "s" : "") + " planifiée" + (nUp > 1 ? "s" : "") : "")),
+      h("div", { class: "op-teammem" }, t.members.filter(id => emp(id)).map(id => h("span", { class: "op-tm" + (id === t.leadId ? " lead" : "") }, h("span", { class: "avatar" }, initials(empName(id))), noEx(empName(id)), id === t.leadId ? h("small", null, "chef") : null)),
+        t.members.filter(id => emp(id)).length ? null : h("span", { class: "note" }, "Aucun membre")),
+      edit ? h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", onclick: () => { S.opTeamEdit = t.id; render(false); scrollTo(0, 0); } }, "Modifier"), h("span", { class: "spacer" }),
+        confirmBtn("tm" + t.id, "Supprimer", () => { D.plans.forEach(p => { if (p.teamId === t.id) p.teamId = null; }); D.teams = D.teams.filter(x => x.id !== t.id); save(); toast("Équipe supprimée. Ses jobs planifiées passent dans « À assigner »."); render(false); })) : null);
+  })) : emptyBox("Aucune équipe pour l'instant. Créez vos équipes (ex. un chef et deux gars), puis assignez-leur des jobs dans Planification.", null);
+  return [form, edit && !S.opTeamEdit ? h("div", { class: "row op-filt" }, h("span", { class: "spacer" }), h("button", { class: "btn primary", type: "button", onclick: () => { S.opTeamEdit = "new"; render(false); } }, "+ Nouvelle équipe")) : null, cards];
 }
 
 function vLeaves() {
@@ -4659,7 +5253,8 @@ if (!window.CHANTIO_CLOUD?.on) boot();
 (() => {
 const CFG = window.CHANTIO_CLOUD; if (!CFG?.on) return;
 const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts"];
+const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans"];
+const OPS_COLLS = ["clients", "teams", "plans"];
 const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid", docSeen: "docseen" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid", docseen: "docSeen" };
 let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), chan = null, reloadT = null, retryT = null, AUTH_EMAIL = "", offline = false, recovering = false;
 /* « Lu par » : désactivé tout seul si supabase-ameliorations.sql n'a pas encore été lancé */
@@ -4668,7 +5263,9 @@ let NOSEEN = false;
 let NOTICK = false;
 /* Horaire : si supabase-horaire.sql n'a pas été lancé, l'horaire reste sur l'appareil et on prévient une seule fois */
 let NOSHIFT = false;
-const skipColl = c => (NOSEEN && c === "docseen") || (NOTICK && c === "tickets") || (NOSHIFT && c === "shifts");
+/* Opérations : si supabase-operations.sql n'a pas été lancé, clients / équipes / planification restent sur l'appareil */
+let NOOPS = false;
+const skipColl = c => (NOSEEN && c === "docseen") || (NOTICK && c === "tickets") || (NOSHIFT && c === "shifts") || (NOOPS && OPS_COLLS.includes(c));
 
 /* ---------- Hors ligne : les changements pas encore envoyés sont gardés sur l'appareil ----------
    Un punch fait sans réseau survit à la fermeture de l'app et part au retour du réseau. */
@@ -4764,6 +5361,11 @@ async function pushChanges() {
     if (!NOSHIFT && up.some(x => x.row.coll === "shifts") && (e.code === "23514" || isDenied(e))) {
       NOSHIFT = true; console.warn("Chantio : horaire non envoyé (lancez supabase-horaire.sql).", e);
       toast("L'horaire n'est pas encore activé sur le serveur : il reste sur cet appareil. Lancez supabase-horaire.sql dans Supabase.");
+      busy = busy.then(pushChanges); return;
+    }
+    if (!NOOPS && up.some(x => OPS_COLLS.includes(x.row.coll)) && (e.code === "23514" || isDenied(e))) {
+      NOOPS = true; console.warn("Chantio : opérations non envoyées (lancez supabase-operations.sql).", e);
+      toast("La section Chantio n'est pas encore activée sur le serveur : clients, équipes et planification restent sur cet appareil. Lancez supabase-operations.sql dans Supabase.");
       busy = busy.then(pushChanges); return;
     }
     if (!isDenied(e)) keepPending(up, Object.entries(del).flatMap(([c, ids]) => ids.map(id => [c, id])));
