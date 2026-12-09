@@ -270,6 +270,14 @@ dialog.mail::backdrop{background:rgba(0,0,0,.45)}
 .notice-x{border:0;background:none;font-size:1.4rem;line-height:1;color:var(--muted);cursor:pointer;padding:4px 6px}
 @keyframes noticeIn{from{opacity:0;transform:translateY(-8px)}}
 @media (max-width:560px){.notice{flex-wrap:wrap}.notice-acts{width:100%;justify-content:space-between}}
+.adj-box{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.adj-box>.btn{justify-self:start}
+.adj-form{display:grid;gap:12px;padding:14px;border-radius:14px;background:var(--bg)}
+.adj-seg{display:grid;grid-template-columns:1fr 1fr}
+.adj-prev{margin:-4px 0 0}
+.adj-hist summary{cursor:pointer;font-size:.85rem;color:var(--muted);font-weight:600}
+.adj-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.adj-row:last-child{border-bottom:0}
 section.panel{scroll-margin-top:76px}
 section.panel.flash{animation:panelFlash 1.2s ease}
 @keyframes panelFlash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
@@ -2983,8 +2991,15 @@ function bankBalance(eid, skipWk) {
   let bal = 0;
   for (const t of Object.values(weeks)) bal += Math.max(0, t - OT) * bankRate();
   for (const k of Object.keys(D.bank?.[eid] || {})) if (k !== skipWk) bal -= effTake(eid, k, weeks[k] || 0);
+  bal += adjSum(eid, "bank");
   return Math.round(bal * 100) / 100;
 }
+/* Ajustements manuels (solde de l'ancien système, correction…) gardés dans la fiche :
+   e.adj = [{ id, kind: "bank"|"vac", hours (+/-), date, note, by, createdAt }] — en heures */
+const adjList = (eid, kind) => (emp(eid)?.adj || []).filter(a => a.kind === kind);
+const adjSum = (eid, kind) => adjList(eid, kind).reduce((s, a) => s + (Number(a.hours) || 0), 0);
+/* « 8 », « -4 », « 7:30 », « −2h15 » → heures signées */
+const parseSignedHM = s => { s = String(s || "").trim().replace(/^[−–]/, "-"); const neg = s.startsWith("-"); const v = parseHM(s.replace(/^[+-]\s*/, "")); return neg ? -v : v; };
 /* ---------- Paie de vacances (4 %) ----------
    Calculée chaque semaine sur le salaire brut gagné : (heures régulières + heures prises dans la banque) × taux horaire.
    Les heures mises en banque ne sont pas payées, donc le 4 % s'ajoute seulement quand elles sont prises.
@@ -2998,7 +3013,8 @@ function vacWeeks(eid) {
 }
 const vacEarned = eid => Math.round(vacWeeks(eid).reduce((s, k) => s + weekGross(eid, k) * vacRate(), 0) * 100) / 100;
 const vacPaidTotal = eid => (D.vacPaid?.[eid] || []).reduce((s, p) => s + p.amount, 0);
-const vacBalance = eid => Math.round((vacEarned(eid) - vacPaidTotal(eid)) * 100) / 100;
+const vacAdjAmt = eid => adjSum(eid, "vac") * (emp(eid)?.rate || 0);
+const vacBalance = eid => Math.round((vacEarned(eid) + vacAdjAmt(eid) - vacPaidTotal(eid)) * 100) / 100;
 function setBank(eid, wk, patch) {
   D.bank ??= {}; const m = D.bank[eid] ??= {}; m[wk] = { ...m[wk], ...patch };
   delete m[wk].pay; if (!m[wk].take) delete m[wk]; if (!Object.keys(m).length) delete D.bank[eid];
@@ -3045,6 +3061,7 @@ function vacPanel(e) {
     h("div", { class: "row", style: "gap:8px" }, h("button", { class: "btn sm primary", type: "submit" }, "Enregistrer"), h("button", { class: "btn sm ghost", type: "button", onclick: () => { S.vacForm = null; render(false); } }, "Annuler"))) : null;
   return h("div", { class: "panel vac-panel" }, h("h3", null, "Vacances (" + pct + " % en heures)"),
     kv("Accumulées depuis le début", vH(earned)),
+    adjList(e.id, "vac").length ? kv("Ajustements manuels", (adjSum(e.id, "vac") < 0 ? "− " : "+ ") + fmtHM(Math.abs(adjSum(e.id, "vac")))) : null,
     kv("Déjà payées", paid ? "− " + vH(paid) : "0:00"),
     h("div", { class: "kv tot vac" }, h("span", null, "Vacances à payer"), h("b", null, vH(bal))),
     form || h("button", { class: "btn sm", type: "button", style: "margin-top:8px", disabled: bal <= 0, onclick: () => { S.vacForm = e.id; render(false); setTimeout(() => document.getElementById("v_amt")?.select(), 0); } }, "Payer des vacances"),
@@ -3053,6 +3070,56 @@ function vacPanel(e) {
       confirmBtn("vp" + p.id, "Retirer", () => { D.vacPaid[e.id] = D.vacPaid[e.id].filter(x => x.id !== p.id); save(); toast("Versement retiré."); render(false); })))) : null,
     !e.rate ? h("p", { class: "note", style: "margin:6px 0 0" }, "Ajoutez un taux horaire dans la fiche pour calculer les vacances.") : null);
 }
+/* Ajustement manuel de la banque d'heures et des vacances : Administrateur et Directeur opérations seulement
+   (pas les rôles personnalisés, même de niveau directeur) */
+const canAdjust = () => !!ME && (ME.role === "admin" || (ME.role === "contremaitre" && !myRole()));
+function adjBox(e) {
+  if (!canAdjust()) return null;
+  const open = S.adjForm === e.id, kind = S.adjKind || "bank", mode = S.adjMode || "set";
+  const cur = k => k === "bank" ? bankBalance(e.id) : (e.rate ? vacBalance(e.id) / e.rate : 0);
+  const sign = v => (v < 0 ? "− " : "+ ") + fmtHM(Math.abs(v));
+  const hist = (e.adj || []).slice().sort((a, b) => b.createdAt - a.createdAt);
+  const set = patch => { Object.assign(S, patch); render(false); setTimeout(() => document.getElementById("adj_v")?.focus(), 0); };
+  const preview = h("div", { class: "note adj-prev", "aria-live": "polite" });
+  const upd = () => {
+    const raw = document.getElementById("adj_v")?.value || "", c = cur(kind);
+    if (!raw.trim()) return preview.replaceChildren("Solde actuel : " + fmtHM(c));
+    const v = mode === "set" ? parseHM(raw) : parseSignedHM(raw), nb = mode === "set" ? v : c + v;
+    preview.replaceChildren("Solde actuel : " + fmtHM(c) + " → nouveau solde : ", h("b", null, fmtHM(nb)), mode === "set" ? " (" + sign(nb - c) + ")" : "");
+  };
+  const form = open ? h("form", { class: "adj-form", onsubmit: ev => {
+    ev.preventDefault(); const f = ev.target, raw = f.adj_v.value.trim(), c = cur(kind);
+    if (kind === "vac" && !e.rate) return toast("Ajoutez d'abord un taux horaire dans la fiche : les vacances sont calculées en dollars.");
+    if (!raw) return toast(mode === "set" ? "Entrez le nouveau solde (ex. 12 ou 7:30)." : "Entrez les heures à ajouter (ex. 8) ou à retirer (ex. -4).");
+    if (mode === "set" && /^[-−–]/.test(raw)) return toast("Le solde ne peut pas être négatif.");
+    const v = mode === "set" ? parseHM(raw) : parseSignedHM(raw), delta = Math.round((mode === "set" ? v - c : v) * 100) / 100;
+    if (!delta) return toast("Aucun changement : c'est déjà le solde actuel.");
+    if (c + delta < -0.005) return toast("Le solde ne peut pas devenir négatif : il reste " + fmtHM(c) + ".");
+    (e.adj ||= []).push({ id: uid(), kind, hours: delta, date: TODAY, note: f.adj_note.value.trim().slice(0, 200), by: ME.id, createdAt: Date.now() });
+    save(); S.adjForm = null; toast((kind === "bank" ? "Banque d'heures" : "Vacances") + " ajustée : " + sign(delta) + "."); render(false);
+  } },
+    h("div", { class: "chips", role: "group", "aria-label": "Solde à ajuster" },
+      [["bank", "Banque d'heures"], ["vac", "Vacances"]].map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": String(kind === k), onclick: () => set({ adjKind: k }) }, l))),
+    h("div", { class: "seg adj-seg", role: "group", "aria-label": "Type d'ajustement" },
+      h("button", { type: "button", "aria-pressed": String(mode === "set"), onclick: () => set({ adjMode: "set" }) }, "Fixer le solde"),
+      h("button", { type: "button", "aria-pressed": String(mode === "add"), onclick: () => set({ adjMode: "add" }) }, "Ajouter / retirer")),
+    h("label", { class: "f" }, mode === "set" ? "Nouveau solde (heures)" : "Heures à ajouter (+) ou retirer (−)",
+      h("input", { id: "adj_v", name: "adj_v", inputmode: "decimal", autocomplete: "off", placeholder: mode === "set" ? "ex. 12 ou 7:30" : "ex. 8 ou -4:30", oninput: upd })),
+    preview,
+    h("label", { class: "f" }, h("span", null, "Raison ", OPT()), h("input", { id: "adj_note", name: "adj_note", maxlength: "200", placeholder: "ex. Solde de l'ancien système" })),
+    h("div", { class: "row", style: "gap:8px" }, h("button", { class: "btn sm primary", type: "submit" }, "Enregistrer"),
+      h("button", { class: "btn sm ghost", type: "button", onclick: () => { S.adjForm = null; render(false); } }, "Annuler"))) : null;
+  if (open) setTimeout(upd, 0);
+  return h("div", { class: "adj-box" },
+    form || h("button", { class: "btn sm", type: "button", onclick: () => set({ adjForm: e.id }) }, "Ajuster la banque ou les vacances"),
+    hist.length ? h("details", { class: "adj-hist", open: S.adjHist === e.id, ontoggle: ev => { S.adjHist = ev.currentTarget.open ? e.id : null; } },
+      h("summary", null, "Ajustements manuels (" + hist.length + ")"),
+      hist.map(a => h("div", { class: "adj-row" },
+        h("div", null, h("b", null, (a.kind === "bank" ? "Banque " : "Vacances ") + sign(a.hours)),
+          h("div", { class: "note" }, dMonth.format(new Date(a.createdAt)) + (userName(a.by) ? " · " + userName(a.by) : "") + (a.note ? " · " + a.note : ""))),
+        confirmBtn("adj" + a.id, "Retirer", () => { e.adj = e.adj.filter(x => x.id !== a.id); if (!e.adj.length) delete e.adj; save(); toast("Ajustement retiré."); render(false); })))) : null);
+}
+const userName = id => A.users.find(u => u.id === id)?.name || "";
 function vTimesheet(e, access) {
   const admin = can.manage(), showPay = admin, [from, to] = payRange(), p = payCalc(e, from);
   const others = [...D.employees].filter(x => x.active !== false || x.id === e.id).sort((a, b) => a.name.localeCompare(b.name)), idx = others.findIndex(x => x.id === e.id);
@@ -3093,6 +3160,7 @@ function vTimesheet(e, access) {
           fk("Banque d'heures", fmtHM(bankBalance(e.id)), "bank"),
           showPay ? fk("Vacances à payer", e.rate ? fmtHM(vacBalance(e.id) / e.rate) : "—", "vac") : null));
     })(),
+    canAdjust() ? adjBox(e) : null,
     h("button", { class: "btn sm", type: "button", onclick: () => { S.tsEmp = null; S.editEmp = e.id; S.empForm = true; S.empBack = e.id; location.hash = "#employes"; } }, "Modifier la fiche"));
 
   const head = h("div", { class: "row" }, h("h2", { style: "margin:0" }, "Feuille de temps"), h("span", { class: "spacer" }),
