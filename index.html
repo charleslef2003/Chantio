@@ -1317,6 +1317,19 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio)}
 .seg{background:rgba(255,255,255,.04);border-color:var(--line)}
 .seg button[aria-pressed="true"],.seg button[aria-pressed="true"]:hover{background:var(--chantio);color:var(--chantio-ink)}
 .lib-tabs{background:rgba(255,255,255,.04);border-color:var(--line)}
+/* Congés dans l'horaire */
+.sh-leave{display:block;font-size:.72rem;font-weight:700;padding:5px 7px;border-radius:8px;margin-bottom:4px;text-decoration:none;
+  background:linear-gradient(135deg,rgba(240,176,74,.22),rgba(240,176,74,.08));color:#ffc56b;border:1px solid rgba(240,176,74,.35)}
+.sh-leave.pend{background:transparent;border-style:dashed;color:var(--muted);border-color:rgba(255,255,255,.2)}
+.sh-cell.is-off{background:repeating-linear-gradient(-45deg,rgba(240,176,74,.05) 0 8px,transparent 8px 16px)}
+.sh-pill.cancel{background:rgba(255,255,255,.04);opacity:.6}
+.sh-pill.cancel b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5)}
+.sh-leave.mine{display:grid;gap:1px;padding:8px 12px;font-size:.9rem;margin:0}
+.sh-leave.mine span{font-weight:500;font-size:.78rem;color:rgba(255,197,107,.8)}
+.sh-day.is-leave .sh-dname b{color:#ffc56b}
+.sh-day.today .sh-dname b{color:var(--chantio)}
+.sh-day.today{background:linear-gradient(90deg,color-mix(in srgb,var(--chantio) 12%,transparent),transparent)}
+.sh-count small{display:block;color:#ffc56b;font-size:.7rem}
 .lib-tab[aria-selected="true"]{background:var(--chantio);color:var(--chantio-ink)}
 .lib-tab[aria-selected="true"] .lib-n{background:var(--chantio-ink);color:var(--chantio)}
 .linkbtn{color:var(--chantio-2)}
@@ -1780,7 +1793,8 @@ function appNotices() {
     items.push({ cls: "warn", t: "Punch de sortie oublié ?", d: "Vous êtes pointé depuis " + fmtHM((now - a.start) / 36e5).replace(":", " h ") + " (entrée " + dMonth.format(new Date(a.start)) + " à " + fmtT(a.start) + ").", b: "Aller au pointage", on: go("pointage") });
   if (eid && last && can.view("conges")) for (const l of (D.leaves || []).filter(l => l.employeeId === eid && l.decidedAt > last && l.decidedBy !== ME.id && (l.status === "approuve" || l.status === "refuse")))
     items.push({ cls: l.status === "approuve" ? "ok" : "bad", t: l.status === "approuve" ? "Congé approuvé" : "Demande de congé refusée",
-      d: (l.from === l.to || !l.to ? "Le " + dMonth.format(fromIso(l.from)) : "Du " + dMonth.format(fromIso(l.from)) + " au " + dMonth.format(fromIso(l.to))) + (l.reply ? " — « " + l.reply + " »" : ""), b: "Voir mes congés", on: go("conges") });
+      d: (l.from === l.to || !l.to ? "Le " + dMonth.format(fromIso(l.from)) : "Du " + dMonth.format(fromIso(l.from)) + " au " + dMonth.format(fromIso(l.to))) + (l.status === "approuve" && can.view("horaire") ? " · ajouté à votre horaire" : "") + (l.reply ? " — « " + l.reply + " »" : ""),
+      b: l.status === "approuve" && can.view("horaire") ? "Voir mon horaire" : "Voir mes congés", on: l.status === "approuve" && can.view("horaire") ? () => { S.shWeek = iso(weekStartOf(fromIso(l.from))); go("horaire")(); } : go("conges") });
   if (eid && last && can.view("horaire") && !can.manage()) {
     const ch = (D.shifts || []).filter(s => s.employeeId === eid && s.date >= TODAY && (s.updatedAt || s.createdAt) > last && s.by !== ME.id);
     if (ch.length) items.push({ cls: "ok", t: "Votre horaire a été mis à jour", d: ch.length + " quart" + (ch.length > 1 ? "s" : "") + " ajouté" + (ch.length > 1 ? "s" : "") + " ou modifié" + (ch.length > 1 ? "s" : "") + " à venir.", b: "Voir mon horaire", on: () => { S.shWeek = iso(weekStartOf(parse(ch.map(s => s.date).sort()[0]))); go("horaire")(); } });
@@ -2571,11 +2585,17 @@ const shiftH = s => { let a = toMin(s.start), b = toMin(s.end); if (b <= a) b +=
 const fmtClock = t => { const [a, b] = String(t).split(":"); return Number(a) + " h" + (b && b !== "00" ? " " + b : ""); };
 const shiftTxt = s => fmtClock(s.start) + " – " + fmtClock(s.end);
 const shiftsOf = (eid, date) => (D.shifts || []).filter(s => s.employeeId === eid && s.date === date).sort((a, b) => toMin(a.start) - toMin(b.start));
-const leaveOn = (eid, date) => (D.leaves || []).find(l => l.employeeId === eid && l.status === "approuve" && l.from <= date && (l.to || l.from) >= date);
-/* Prochain quart de l'employé (aujourd'hui pas encore fini, ou plus tard) */
+/* Congés dans l'horaire : un congé APPROUVÉ s'ajoute tout seul à l'horaire de l'employé.
+   Journée complète : les quarts de ce jour-là sont remplacés par le congé (gardés, barrés, hors des totaux ;
+   ils reviennent si le congé est annulé). Journée partielle (heures) : le quart reste, avec le congé à côté. */
+const leaveOn = (eid, date, st = "approuve") => (D.leaves || []).find(l => l.employeeId === eid && l.status === st && l.from <= date && (l.to || l.from) >= date);
+const offDay = (eid, date) => { const l = leaveOn(eid, date); return !!l && !l.hours; };
+const workShifts = (eid, date) => offDay(eid, date) ? [] : shiftsOf(eid, date);
+const lvLabel = l => (LV_TYPES[l.type] || "Congé") + (l.hours ? " · " + fmtH(l.hours) : "");
+/* Prochain quart de l'employé (aujourd'hui pas encore fini, ou plus tard), en sautant les jours de congé */
 function nextShift(eid) {
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-  return (D.shifts || []).filter(s => s.employeeId === eid && (s.date > TODAY || (s.date === TODAY && (toMin(s.end) > nowMin || toMin(s.end) <= toMin(s.start)))))
+  return (D.shifts || []).filter(s => s.employeeId === eid && !offDay(eid, s.date) && (s.date > TODAY || (s.date === TODAY && (toMin(s.end) > nowMin || toMin(s.end) <= toMin(s.start)))))
     .sort((a, b) => a.date.localeCompare(b.date) || toMin(a.start) - toMin(b.start))[0] || null;
 }
 const dayLbl = d => { const k = iso(d), t = TODAY, tm = iso(addDays(parse(TODAY), 1)); return k === t ? "Aujourd'hui" : k === tm ? "Demain" : dDay.format(d).replace(/\.$/, ""); };
@@ -2640,18 +2660,19 @@ function vSchedule() {
   /* ---------- Employé : mon horaire ---------- */
   if (!mgr) {
     const me = emp(ME.employeeId); if (!me) return [h("h2", null, "Mon horaire"), emptyBox("Votre compte n'est lié à aucune fiche d'employé.")];
-    const tot = keys.reduce((s, k) => s + shiftsOf(me.id, k).reduce((a, x) => a + shiftH(x), 0), 0), nx = nextShift(me.id);
+    const tot = keys.reduce((s, k) => s + workShifts(me.id, k).reduce((a, x) => a + shiftH(x), 0), 0), nx = nextShift(me.id);
     return [h("div", { class: "row" }, h("h2", null, "Mon horaire")),
       nx ? h("section", { class: "panel sh-next" }, h("span", { class: "pz-lbl" }, "Prochain quart"), h("b", null, dayLbl(parse(nx.date)) + " · " + shiftTxt(nx)), nx.note ? h("span", { class: "note" }, nx.note) : null) : null,
       nav,
       h("section", { class: "panel sh-mine" }, days.map(d => {
-        const k = iso(d), sh = shiftsOf(me.id, k), lv = leaveOn(me.id, k);
-        return h("div", { class: "sh-day" + (k === TODAY ? " today" : "") + (sh.length ? "" : " off") },
+        const k = iso(d), sh = shiftsOf(me.id, k), lv = leaveOn(me.id, k), off = offDay(me.id, k), pend = !lv && leaveOn(me.id, k, "attente");
+        return h("div", { class: "sh-day" + (k === TODAY ? " today" : "") + (sh.length && !off ? "" : " off") + (lv ? " is-leave" : "") },
           h("div", { class: "sh-dname" }, h("b", null, dWeekday.format(d).replace(/^./, c => c.toUpperCase())), h("span", null, dMonth.format(d).replace(/ \d{4}$/, ""))),
           h("div", { class: "sh-dbody" },
-            sh.map(s => h("div", { class: "sh-pill mine" }, h("b", null, shiftTxt(s)), h("span", null, fmtH(Math.round(shiftH(s) * 100) / 100) + (s.note ? " · " + s.note : "")))),
-            lv ? h("span", { class: "pill off" }, LV_TYPES[lv.type] || "Congé") : null,
-            !sh.length && !lv ? h("span", { class: "note" }, "Pas à l'horaire") : null));
+            lv ? h("div", { class: "sh-leave mine" }, h("b", null, lvLabel(lv)), h("span", null, off ? "Journée complète · congé approuvé" : "Congé approuvé")) : null,
+            off ? null : sh.map(s => h("div", { class: "sh-pill mine" }, h("b", null, shiftTxt(s)), h("span", null, fmtH(Math.round(shiftH(s) * 100) / 100) + (s.note ? " · " + s.note : "")))),
+            pend ? h("span", { class: "sh-leave pend" }, (LV_TYPES[pend.type] || "Congé") + " · demande en attente") : null,
+            !sh.length && !lv && !pend ? h("span", { class: "note" }, "Pas à l'horaire") : null));
       }), h("div", { class: "kv tot" }, h("span", null, "Total prévu cette semaine"), h("b", null, fmtH(Math.round(tot * 100) / 100)))),
       h("p", { class: "note" }, "L'horaire est fait par votre employeur. Pour un changement, parlez à votre gestionnaire ou faites une demande de congé.")];
   }
@@ -2676,20 +2697,21 @@ function vSchedule() {
       days.map(d => h("th", { class: iso(d) === TODAY ? "today" : null }, h("span", null, dWeekday.format(d).slice(0, 3).replace(/^./, c => c.toUpperCase()) + "."), h("small", null, d.getDate() + " " + dMonth.format(d).split(" ")[1]))),
       h("th", { class: "n" }, "Total"))),
     h("tbody", null, emps.map(e => {
-      const tot = keys.reduce((s, k) => s + shiftsOf(e.id, k).reduce((a, x) => a + shiftH(x), 0), 0);
+      const tot = keys.reduce((s, k) => s + workShifts(e.id, k).reduce((a, x) => a + shiftH(x), 0), 0);
       return h("tr", null, h("th", { class: "sh-emp", scope: "row" }, h("span", { class: "avatar" }, initials(e.name)), h("span", null, e.name.replace(/^Exemple – /, ""), h("small", null, e.trade || ""))),
         keys.map(k => {
-          const sh = shiftsOf(e.id, k), lv = leaveOn(e.id, k);
-          return h("td", { class: "sh-cell" + (k === TODAY ? " today" : "") },
-            lv ? h("span", { class: "sh-leave" }, LV_TYPES[lv.type] || "Congé") : null,
-            sh.map(s => h(edit ? "button" : "div", { class: "sh-pill", type: edit ? "button" : null, title: (s.note || "") + (edit ? " — cliquer pour modifier" : ""), onclick: edit ? () => open(e.id, k, s.id) : null },
-              h("b", null, shiftTxt(s)), s.note ? h("span", null, s.note) : null)),
+          const sh = shiftsOf(e.id, k), lv = leaveOn(e.id, k), off = offDay(e.id, k), pend = !lv && leaveOn(e.id, k, "attente");
+          return h("td", { class: "sh-cell" + (k === TODAY ? " today" : "") + (off ? " is-off" : "") },
+            lv ? h("span", { class: "sh-leave", title: "Congé approuvé" + (lv.note ? " — " + lv.note : "") }, lvLabel(lv)) : null,
+            pend ? h("a", { class: "sh-leave pend", href: "#conges", title: "Demande de congé à traiter", onclick: () => { S.lvF = "attente"; } }, (LV_TYPES[pend.type] || "Congé") + " ?") : null,
+            sh.map(s => h(edit ? "button" : "div", { class: "sh-pill" + (off ? " cancel" : ""), type: edit ? "button" : null, title: off ? "Remplacé par le congé (revient si le congé est annulé)" : (s.note || "") + (edit ? " — cliquer pour modifier" : ""), onclick: edit ? () => open(e.id, k, s.id) : null },
+              h("b", null, shiftTxt(s)), off ? h("span", null, "remplacé par le congé") : s.note ? h("span", null, s.note) : null)),
             edit ? h("button", { class: "sh-add", type: "button", "aria-label": "Ajouter un quart pour " + e.name.replace(/^Exemple – /, "") + " le " + dMonth.format(parse(k)), onclick: () => open(e.id, k) }, "+") : null);
         }),
         h("td", { class: "n sh-tot" + (tot > SET().otLimit ? " over" : "") }, tot ? fmtH(Math.round(tot * 100) / 100) : "—"));
     })),
-    h("tfoot", null, h("tr", null, h("th", { class: "sh-emp" }, "Au travail"), keys.map(k => { const n = emps.filter(e => shiftsOf(e.id, k).length).length; return h("td", { class: "sh-count" }, n ? n + " pers." : "—"); }),
-      h("td", { class: "n" }, fmtH(Math.round(weekShifts.filter(s => emp(s.employeeId)?.active !== false).reduce((a, s) => a + shiftH(s), 0) * 100) / 100))))));
+    h("tfoot", null, h("tr", null, h("th", { class: "sh-emp" }, "Au travail"), keys.map(k => { const n = emps.filter(e => workShifts(e.id, k).length).length, o = emps.filter(e => leaveOn(e.id, k)).length; return h("td", { class: "sh-count" }, n ? n + " pers." : "—", o ? h("small", null, o + " en congé") : null); }),
+      h("td", { class: "n" }, fmtH(Math.round(weekShifts.filter(s => emp(s.employeeId)?.active !== false && !offDay(s.employeeId, s.date)).reduce((a, s) => a + shiftH(s), 0) * 100) / 100))))));
   return [head, nav, shiftEditor(ws), h("section", { class: "panel sh-panel" }, table,
     h("p", { class: "note", style: "margin:10px 0 0" }, edit ? "Cliquez sur « + » dans une case pour ajouter un quart, ou sur un quart pour le modifier. Les employés voient leur horaire dans leur portail." : "Horaire en lecture seule. Seuls l'administrateur et le directeur opérations peuvent le modifier."))];
 }
