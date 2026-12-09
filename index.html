@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr-CA">
+<html lang="fr-CA" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#121418">
+<meta name="theme-color" content="#07080a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -58,7 +58,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .auth-side{background:var(--bar);color:var(--bar-ink);padding:48px max(32px,5vw);display:flex;flex-direction:column;gap:28px;position:relative;overflow:hidden}
 .auth-side::after{content:"";position:absolute;top:0;right:0;bottom:0;width:8px;background:repeating-linear-gradient(-45deg,var(--accent) 0 12px,var(--bar) 12px 24px)}
 .prod{font-family:var(--display);font-style:italic;font-weight:800;font-size:1.6rem;text-transform:uppercase;letter-spacing:.01em}
-.prod span{color:var(--accent)}
+.prod>span{color:inherit}
 .auth-side h1{font-family:var(--display);font-weight:700;font-size:clamp(2rem,4vw,3.2rem);line-height:1.02;text-transform:uppercase;margin:0;max-width:14ch;text-wrap:balance}
 .auth-side h1 em{font-style:normal;color:var(--accent)}
 .auth-side ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:44ch}
@@ -1121,6 +1121,256 @@ a.tile.link:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 @container (max-width:620px){.lv{grid-template-columns:auto minmax(0,1fr)}.lv:not(:has(>.avatar)){grid-template-columns:minmax(0,1fr)}.lv .acts{grid-column:1/-1;justify-content:flex-start}}
 @container (max-width:360px){.lv,.lv:not(:has(>.avatar)){grid-template-columns:minmax(0,1fr)}.lv>.avatar{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.dot{animation:none}}
+
+/* =====================================================================
+   IDENTITÉ CHANTIO — charbon, blanc et vert feuille (comme le logo).
+   Le menu, la barre du haut et la navigation portent l'identité Chantio ;
+   la couleur de l'entreprise (--brand) reste pour les boutons et les accents du contenu.
+   ===================================================================== */
+:root{
+  --chantio:#84d51f; --chantio-2:#a3e84a; --chantio-ink:#0e1703;
+  --char:#16191d; --char-2:#1f2328; --char-3:#2a2f35; --char-ink:#eef1f4; --char-muted:#8e98a3;
+  --bg:#f3f4f3; --panel:#ffffff; --ink:#14171a; --muted:#5b6570; --line:#e3e6e8;
+  --r:16px; --r-sm:11px;
+  --shadow:0 1px 0 rgba(20,23,26,.03),0 1px 3px rgba(20,23,26,.06);
+  --shadow-md:0 4px 14px -4px rgba(20,23,26,.10),0 1px 3px rgba(20,23,26,.05);
+  --shadow-lg:0 24px 48px -16px rgba(20,23,26,.30);
+  --ring:0 0 0 4px color-mix(in srgb,var(--brand) 24%,transparent);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d0f11; --panel:#16191c; --ink:#eef1f4; --muted:#96a0ab; --line:#262a2f;
+  --shadow:0 1px 2px rgba(0,0,0,.4); --shadow-md:0 6px 18px -6px rgba(0,0,0,.6);
+}}
+:root[data-theme="dark"]{
+  --bg:#0d0f11; --panel:#16191c; --ink:#eef1f4; --muted:#96a0ab; --line:#262a2f;
+  --shadow:0 1px 2px rgba(0,0,0,.4); --shadow-md:0 6px 18px -6px rgba(0,0,0,.6);
+}
+
+/* Logo Chantio (C + feuille) */
+.cmark{display:inline-grid;place-items:center;flex:none;text-decoration:none}
+.cmark svg{width:100%;height:100%;display:block}
+.cmark .c{fill:none;stroke:#fff;stroke-width:10.5;stroke-linecap:butt}
+.cmark .leaf{fill:var(--chantio)}
+.side-head>.cmark{display:none}
+.cmark-top{display:none}
+
+/* Typo : titres serrés, nets */
+h2{font-weight:800;letter-spacing:-.03em}
+h3{font-weight:700;letter-spacing:-.015em}
+
+/* Surfaces */
+.panel{border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow)}
+.tile{border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.tile .lbl,.tile>span:first-child{font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile b{font-weight:800;letter-spacing:-.035em}
+a.tile.link:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+th{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+thead th{background:color-mix(in srgb,var(--bg) 60%,var(--panel))}
+thead th:first-child{border-top-left-radius:10px}thead th:last-child{border-top-right-radius:10px}
+@media (hover:hover){tbody tr:hover{background:color-mix(in srgb,var(--brand) 5%,transparent)}}
+
+/* Boutons */
+.btn{border-radius:var(--r-sm);font-weight:600;letter-spacing:-.005em}
+.btn.primary{background:var(--brand);border-color:color-mix(in srgb,var(--brand) 85%,#000);color:var(--accent-ink);
+  box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 1px 2px rgba(20,23,26,.12),0 4px 12px -4px color-mix(in srgb,var(--brand) 60%,transparent)}
+.btn.primary:hover{filter:brightness(1.05) saturate(1.05)}
+.btn.dark{background:var(--char);border-color:var(--char);color:#fff}
+.pill{border-radius:7px}
+.avatar{background:var(--char);color:var(--chantio);font-weight:700;letter-spacing:.02em}
+.side .avatar,.topbar .avatar{background:var(--chantio);color:var(--chantio-ink)}
+input,select,textarea{border-radius:var(--r-sm)}
+
+/* Accueil : bandeau charbon avec lueur verte (identité Chantio) */
+.home-hero{position:relative;overflow:hidden;color:#fff;border:1px solid rgba(255,255,255,.04);box-shadow:var(--shadow-md);
+  background:radial-gradient(520px 260px at 100% 0%,color-mix(in srgb,var(--chantio) 34%,transparent),transparent 65%),
+             radial-gradient(380px 200px at 0% 120%,color-mix(in srgb,var(--chantio) 14%,transparent),transparent 70%),
+             linear-gradient(135deg,var(--char-2),var(--char))}
+.home-hero::after{content:"";position:absolute;right:-30px;bottom:-46px;width:190px;height:190px;opacity:.07;pointer-events:none;
+  background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M31 51c0-11.5 7.5-18.5 20-19.5-1 11.5-8 18-20 19.5z' fill='%2384d51f'/%3E%3C/svg%3E")}
+.home-hero>*{position:relative;z-index:1}
+.home-date{color:var(--chantio);opacity:1;letter-spacing:.02em}
+.home-hero p{color:rgba(255,255,255,.78)}
+.home-clock small{color:rgba(255,255,255,.7)}
+
+/* Connexion */
+.auth-side{background:radial-gradient(800px 480px at 110% -10%,color-mix(in srgb,var(--chantio) 30%,transparent),transparent 60%),
+  radial-gradient(600px 400px at -10% 110%,color-mix(in srgb,var(--chantio) 12%,transparent),transparent 60%),linear-gradient(160deg,var(--char-2),var(--char))}
+.prod{display:flex;align-items:center;gap:10px}
+.prod .cmark{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.06);padding:4px}
+.prod .pw em{font-style:normal;color:var(--chantio)}
+.auth-side h1 em{color:var(--chantio)}
+.auth-side li::before{background:var(--chantio)}
+
+/* ---- Ordinateur et iPad : menu charbon Chantio ---- */
+@media (min-width:768px){
+  :root{--side-w:88px;--canvas:var(--bg)}
+  .side{background:linear-gradient(180deg,var(--char-2) 0%,var(--char) 100%);color:var(--char-muted);border-right:0}
+  .side-head>.cmark{display:grid;width:44px;height:44px;margin:14px auto 6px;border-radius:13px;background:rgba(255,255,255,.05);padding:5px;transition:background .15s}
+  .side-head>.cmark:hover{background:rgba(255,255,255,.1)}
+  .side .brand,.org-ini{display:none!important}
+  nav.tabs{padding:6px 0}
+  nav.tabs a{color:var(--char-muted);font-weight:500;gap:6px;transition:color .15s}
+  nav.tabs a svg.ic{width:40px;height:30px;padding:4px 9px;border-radius:10px;transition:background .15s,color .15s}
+  nav.tabs a:hover{color:#fff}
+  nav.tabs a:hover svg.ic{background:rgba(255,255,255,.06)}
+  nav.tabs a[aria-current="page"]{color:#fff;font-weight:600}
+  nav.tabs a[aria-current="page"] svg.ic{background:var(--chantio);color:var(--chantio-ink);fill:none;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--chantio) 80%,transparent)}
+  nav.tabs a[aria-current="page"]::before{display:none}
+  #tabs a .nav-badge{position:absolute;top:6px;right:16px;margin:0;box-shadow:0 0 0 2px var(--char-2)}
+  .side .linkbtn{color:var(--char-muted)}
+  .side .linkbtn:hover{color:#fff}
+  .topbar{border-bottom:1px solid var(--line)}
+  .content::before{border-top-left-radius:0;top:var(--top-h)}
+  .topbar .brand-mini,body.nav-closed .topbar .brand-mini{font-weight:800;letter-spacing:-.02em}
+}
+@media (min-width:768px) and (max-height:700px){nav.tabs a svg.ic{width:36px;height:26px;padding:3px 8px}.side-head>.cmark{width:38px;height:38px;margin:10px auto 4px}}
+
+/* ---- Téléphone : barre du haut et barre du bas charbon ---- */
+@media (max-width:767px){
+  :root{--top-h:56px}
+  .topbar{background:var(--char);border-bottom:0;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar .crumb,.topbar .brand-mini{color:#fff!important}
+  .menubtn{background:rgba(255,255,255,.08);border-color:transparent;color:#fff;box-shadow:none}
+  .cmark-top{display:grid;width:30px;height:30px;margin-right:-2px}
+  body.tabs-ui .topbar{padding-left:14px}
+  body.tabs-ui .topbar .brand-mini{font-weight:700;letter-spacing:-.015em}
+  html{background:var(--bg)}
+  body.tabs-ui .bottomnav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border-radius:22px;border:1px solid rgba(255,255,255,.06);
+    background:color-mix(in srgb,var(--char) 94%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+    padding:6px;box-shadow:0 14px 34px -10px rgba(0,0,0,.45)}
+  body.tabs-ui .bottomnav a,body.tabs-ui .bottomnav button{color:var(--char-muted);font-weight:600;font-size:.66rem;min-height:54px;letter-spacing:.01em}
+  body.tabs-ui .bottomnav svg,body.tabs-ui .bottomnav button svg{width:48px;height:30px;padding:4px 13px;border-radius:99px;transition:background .15s,color .15s}
+  body.tabs-ui .bottomnav a[aria-current="page"],body.tabs-ui .bottomnav button.cur{color:#fff}
+  body.tabs-ui .bottomnav a[aria-current="page"] svg,body.tabs-ui .bottomnav button.cur svg{background:var(--chantio);color:var(--chantio-ink);width:48px;height:30px;padding:4px 13px}
+  body.tabs-ui .bottomnav .nav-badge{box-shadow:0 0 0 2px var(--char)}
+  body.tabs-ui main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  body.tabs-ui .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .side-head{background:linear-gradient(160deg,var(--char-2),var(--char))}
+  nav.tabs a[aria-current="page"]{background:color-mix(in srgb,var(--chantio) 16%,var(--panel))}
+  /* Feuille « Plus » : tuile active en vert Chantio */
+  .more-item.on .more-ic{background:var(--chantio);color:var(--chantio-ink);box-shadow:0 6px 16px -4px color-mix(in srgb,var(--chantio) 70%,transparent)}
+  .more-head .avatar{background:var(--chantio);color:var(--chantio-ink)}
+  /* Le nom de l'entreprise est déjà dans la barre du haut : pas de doublon au pointage (le logo, lui, reste) */
+  body.tabs-ui .pz-head:has(.pz-org){display:none}
+  /* Chiffres clés : 2 par rangée au lieu d'une longue colonne */
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+  .tile{padding:12px 13px}
+  .tile .lbl,.tile>span:first-child{font-size:.64rem;letter-spacing:.05em}
+}
+
+/* =====================================================================
+   NOIR CHANTIO — fond noir en dégradé, lueurs vert Chantio, surfaces en verre.
+   Toujours en mode sombre (data-theme="dark" sur <html>).
+   ===================================================================== */
+:root,:root[data-theme="dark"]{
+  --bg:#0b0d0f; --panel:#121518; --panel-2:#171b1f; --field:#0c0e11;
+  --ink:#f1f4f6; --muted:#8c96a0; --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+  --glass:linear-gradient(180deg,rgba(255,255,255,.055) 0%,rgba(255,255,255,.018) 100%);
+  --glow:color-mix(in srgb,var(--chantio) 55%,transparent);
+  --accent-soft:color-mix(in srgb,var(--chantio) 14%,#121518); --accent-text:var(--chantio-2);
+  --ok:#7ddc5a; --ok-soft:rgba(125,220,90,.12); --warn:#f0b04a; --warn-soft:rgba(240,176,74,.12); --bad:#ff6b5e; --bad-soft:rgba(255,107,94,.12);
+  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -14px rgba(0,0,0,.8);
+  --shadow-md:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -18px rgba(0,0,0,.9);
+  --shadow-lg:0 30px 60px -20px rgba(0,0,0,.9);
+  --ring:0 0 0 4px color-mix(in srgb,var(--chantio) 28%,transparent);
+  --bar:#07080a; --bar-ink:#f1f4f6;
+  color-scheme:dark;
+}
+html{background:#060708}
+body{color:var(--ink);background:
+  radial-gradient(1100px 650px at 88% -12%,color-mix(in srgb,var(--chantio) 17%,transparent),transparent 62%),
+  radial-gradient(900px 620px at -12% 112%,color-mix(in srgb,var(--chantio) 11%,transparent),transparent 62%),
+  radial-gradient(700px 500px at 50% 50%,rgba(255,255,255,.018),transparent 70%),
+  linear-gradient(180deg,#0c0e10 0%,#060708 100%);background-attachment:fixed}
+::selection{background:color-mix(in srgb,var(--chantio) 40%,transparent);color:#fff}
+
+/* Surfaces en verre */
+.panel,.tile,.card,.empty,.sh-mine,.pz-card,.pz-stat,.pz-list,.pz-lib,.lv,.emp-card,.ecard{
+  background:var(--glass),rgba(18,21,24,.6);border:1px solid var(--line);box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.panel h3,.panel h2{color:#fff}
+.tile b{color:#fff}
+a.tile.link:hover,.panel.clickable:hover{border-color:color-mix(in srgb,var(--chantio) 45%,transparent);box-shadow:var(--shadow-md),0 0 0 1px color-mix(in srgb,var(--chantio) 25%,transparent),0 12px 40px -18px var(--glow)}
+h2{color:#fff}
+.note,small{color:var(--muted)}
+hr{border-color:var(--line)}
+
+/* Champs */
+input,select,textarea{background:var(--field);border:1px solid var(--line-2);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#5f6871}
+input:hover,select:hover,textarea:hover{border-color:rgba(255,255,255,.22)}
+input:focus,select:focus,textarea:focus{border-color:var(--chantio);box-shadow:var(--ring)}
+input[type=checkbox],input[type=radio]{accent-color:var(--chantio)}
+
+/* Boutons */
+.btn{background:rgba(255,255,255,.05);border:1px solid var(--line-2);color:var(--ink);box-shadow:none}
+.btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:rgba(255,255,255,.07)}
+.btn.primary{background:linear-gradient(180deg,var(--chantio-2) 0%,var(--chantio) 100%);border:1px solid color-mix(in srgb,var(--chantio) 70%,#fff);color:var(--chantio-ink);font-weight:700;
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 8px 24px -8px var(--glow)}
+.btn.primary:hover{filter:brightness(1.06);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 10px 30px -8px var(--glow)}
+.btn.dark{background:#000;border-color:var(--line-2);color:#fff}
+.btn.danger{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad)}
+.chip{background:rgba(255,255,255,.04);border-color:var(--line-2);color:var(--muted)}
+.chip[aria-pressed="true"],.chip[aria-pressed="true"]:hover,.chip[aria-pressed="true"]:active,.chip[aria-pressed="true"]:focus{background:var(--chantio);border-color:var(--chantio);color:var(--chantio-ink)}
+.seg{background:rgba(255,255,255,.04);border-color:var(--line)}
+.seg button[aria-pressed="true"],.seg button[aria-pressed="true"]:hover{background:var(--chantio);color:var(--chantio-ink)}
+.lib-tabs{background:rgba(255,255,255,.04);border-color:var(--line)}
+.lib-tab[aria-selected="true"]{background:var(--chantio);color:var(--chantio-ink)}
+.lib-tab[aria-selected="true"] .lib-n{background:var(--chantio-ink);color:var(--chantio)}
+.linkbtn{color:var(--chantio-2)}
+.avatar{background:linear-gradient(145deg,var(--chantio-2),var(--chantio));color:var(--chantio-ink)}
+
+/* Tableaux */
+th{color:var(--muted)}
+thead th{background:rgba(255,255,255,.035)}
+tbody th,tfoot th{text-transform:none;letter-spacing:0;color:var(--ink);font-size:.88rem}
+td,th{border-color:var(--line)}
+tbody tr{border-color:var(--line)}
+@media (hover:hover){tbody tr:hover{background:rgba(255,255,255,.03)}}
+
+/* Accueil : bandeau dégradé vert Chantio */
+.home-hero{border:1px solid color-mix(in srgb,var(--chantio) 28%,transparent);
+  background:radial-gradient(600px 300px at 100% 0%,color-mix(in srgb,var(--chantio) 38%,transparent),transparent 62%),
+    linear-gradient(120deg,color-mix(in srgb,var(--chantio) 16%,#0d1009) 0%,#0e1112 55%,#0a0c0d 100%);
+  box-shadow:0 30px 60px -30px var(--glow),0 1px 0 rgba(255,255,255,.06) inset}
+.home-hero::after{opacity:.12}
+.home-clock span{background:linear-gradient(180deg,#fff 30%,var(--chantio-2) 140%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Menu (ordinateur / iPad) : verre noir, page active en vert lumineux */
+@media (min-width:768px){
+  .side{background:linear-gradient(180deg,rgba(14,16,18,.82),rgba(6,7,8,.9));border-right:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+  .content,.content::before{background:transparent}
+  .content::before{display:none}
+  .topbar{background:rgba(8,9,11,.55);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+  .topbar .brand-mini,body.nav-closed .topbar .brand-mini{color:#fff}
+  nav.tabs a[aria-current="page"] svg.ic{box-shadow:0 0 0 1px color-mix(in srgb,var(--chantio) 60%,#fff) inset,0 8px 22px -6px var(--glow)}
+  #tabs a .nav-badge{box-shadow:0 0 0 2px #0b0d0f}
+}
+/* Téléphone : barres en verre noir */
+@media (max-width:767px){
+  .topbar{background:rgba(7,8,10,.7);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
+  body.tabs-ui .bottomnav{background:rgba(10,12,14,.78);border:1px solid var(--line-2);box-shadow:0 18px 40px -12px rgba(0,0,0,.9),0 -1px 0 rgba(255,255,255,.04) inset}
+  body.tabs-ui .bottomnav a[aria-current="page"] svg,body.tabs-ui .bottomnav button.cur svg{box-shadow:0 6px 18px -4px var(--glow)}
+  .side{background:#0d0f11;color:var(--ink)}
+  .more-sheet{background:linear-gradient(180deg,#15181b,#0d0f11);border-top:1px solid var(--line-2)}
+  .more-ic{background:rgba(255,255,255,.05);border-color:var(--line)}
+  .more-x{background:rgba(255,255,255,.07);color:var(--ink)}
+}
+.more-wrap.on{background:rgba(0,0,0,.6)}
+
+/* Pointage : le grand bouton et la carte en verre */
+.pz-go.in{background:linear-gradient(180deg,var(--chantio-2),var(--chantio));color:var(--chantio-ink);box-shadow:0 14px 36px -10px var(--glow)}
+.pz-num{color:#fff}
+
+/* Divers */
+.toast{background:#15181b;color:var(--ink);border:1px solid var(--line-2)}
+dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--line-2)}
+.notice{background:#14171a;border:1px solid var(--line-2);color:var(--ink)}
+.auth-main{background:transparent}
+.auth{background:transparent}
+.auth-side{background:radial-gradient(800px 520px at 100% -10%,color-mix(in srgb,var(--chantio) 34%,transparent),transparent 60%),linear-gradient(160deg,#0e1112,#060708);border-right:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1128,7 +1378,7 @@ a.tile.link:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 <!-- ===== Écran de connexion ===== -->
 <div class="auth" id="auth" hidden>
   <section class="auth-side">
-    <div class="prod">Chant<span>io</span></div>
+    <div class="prod"><span class="cmark" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="c" d="M41 20.5A15.5 15.5 0 1 0 27 50"/><path class="leaf" d="M31 51c0-11.5 7.5-18.5 20-19.5-1 11.5-8 18-20 19.5z"/></svg></span><span class="pw">Chant<em>io</em></span></div>
     <h1>Une gestion saine de vos opérations, <em>à un seul endroit.</em></h1>
     <ul>
       <li>Feuilles de temps par employé, approuvées en un clic.</li>
@@ -1144,7 +1394,7 @@ a.tile.link:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 <!-- ===== Application ===== -->
 <div id="app" hidden>
 <aside class="side" id="side" aria-label="Menu principal">
-  <div class="side-head"><div class="brand" id="orgBrand"></div>
+  <div class="side-head"><a class="cmark" href="#accueil" aria-label="Chantio — Accueil" title="Chantio"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="c" d="M41 20.5A15.5 15.5 0 1 0 27 50"/><path class="leaf" d="M31 51c0-11.5 7.5-18.5 20-19.5-1 11.5-8 18-20 19.5z"/></svg></a><div class="brand" id="orgBrand"></div>
     <button class="side-close" id="sideClose" type="button" aria-label="Fermer le menu" title="Fermer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <nav class="tabs" id="tabs">
     <a href="#accueil" data-view="accueil"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>Accueil</a>
@@ -1169,6 +1419,7 @@ a.tile.link:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
 <div class="content" id="content">
   <header class="topbar">
     <button class="menubtn" id="menuBtn" type="button" aria-controls="side" aria-expanded="true" aria-label="Cacher le menu" title="Cacher / afficher le menu (touche M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <span class="cmark cmark-top" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="c" d="M41 20.5A15.5 15.5 0 1 0 27 50"/><path class="leaf" d="M31 51c0-11.5 7.5-18.5 20-19.5-1 11.5-8 18-20 19.5z"/></svg></span>
     <span class="brand-mini" id="brandMini"></span>
     <span class="crumb" id="crumb">Semaine</span>
     <span class="spacer"></span>
