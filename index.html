@@ -1327,6 +1327,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .push-txt small{font-size:.8rem;line-height:1.35}
 .push-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:480px){.push-card{flex-wrap:wrap}.push-acts{width:100%;justify-content:flex-start;padding-left:54px}}
+dialog.push-ask{max-width:380px;width:calc(100% - 32px);padding:26px 22px 20px;border-radius:20px;text-align:center;color:var(--ink,#eef2ea);
+  background:radial-gradient(300px 160px at 50% 0%,color-mix(in srgb,var(--chantio) 22%,transparent),transparent 70%),#0f1214;border:1px solid color-mix(in srgb,var(--chantio) 35%,transparent);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+dialog.push-ask::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+dialog.push-ask h2{margin:14px 0 8px;font-size:1.2rem}
+dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;line-height:1.45}
+.push-ic.big{width:58px;height:58px;border-radius:16px;margin:0 auto}
+.push-ic.big svg{width:30px;height:30px}
+.push-ask-acts{display:grid;gap:8px}
 .push-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sh-pubbar{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--chantio) 40%,transparent);
   background:linear-gradient(90deg,color-mix(in srgb,var(--chantio) 14%,transparent),rgba(18,21,24,.6) 70%);box-shadow:0 18px 40px -24px var(--glow)}
@@ -1891,6 +1899,7 @@ function openMore() {
 }
 function renderChrome() {
   if (typeof idleCheck === "function" && idleCheck()) return;
+  if (!PUSH_ASKED) setTimeout(() => { try { pushPrompt(); } catch (e) { console.warn(e); } }, 1200);
   const b = document.getElementById("orgBrand");
   const word = h("div", { class: "word" }, ORG.name), ini = h("span", { class: "org-ini", "aria-hidden": "true" }, initials(ORG.name));
   if (ORG.logo) { const img = h("img", { src: ORG.logo, alt: ORG.name }); img.onerror = () => { img.replaceWith(word); }; b.replaceChildren(img, ini, h("small", null, PRODUCT)); }
@@ -2651,7 +2660,9 @@ const pushSupported = () => "serviceWorker" in navigator && "PushManager" in win
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const pushFlagKey = () => "chantio-push-" + (ORG?.id || "") + "-" + (ME?.id || "");
-const pushOnHere = () => { try { return localStorage.getItem(pushFlagKey()) === "1" && Notification.permission === "granted"; } catch (e) { return false; } };
+/* Actives par défaut : dès que le téléphone a autorisé Chantio, sauf si la personne les a coupées elle-même (« 0 ») */
+const pushOffByUser = () => { try { return localStorage.getItem(pushFlagKey()) === "0"; } catch (e) { return false; } };
+const pushOnHere = () => { try { return Notification.permission === "granted" && !pushOffByUser(); } catch (e) { return false; } };
 /* « on », « off », « denied », « ios-install » (iPhone : ajouter à l'écran d'accueil d'abord), « unsupported » */
 function pushState() {
   if (isIOS() && !isStandalone()) return "ios-install";
@@ -2659,7 +2670,7 @@ function pushState() {
   if (Notification.permission === "denied") return "denied";
   return pushOnHere() ? "on" : "off";
 }
-let SW_REG = null;
+let SW_REG = null, PUSH_ERR = "";
 async function swReady() {
   if (!("serviceWorker" in navigator)) return null;
   if (SW_REG) return SW_REG;
@@ -2673,6 +2684,29 @@ async function pushSave(sub) { return true; }
 async function pushRemove(endpoint) { return true; }
 async function pushNotify(msgs) { return { demo: true, sent: 0, noDevice: [] }; }
 async function pushRefresh() {}
+/* À la connexion : si les notifications ne sont pas encore permises sur ce téléphone (et pas coupées par la personne),
+   une fenêtre propose de les activer en un toucher. Le navigateur exige ce toucher : impossible de les activer sans. */
+let PUSH_ASKED = false;
+function pushPrompt() {
+  if (PUSH_ASKED || !ME || !ORG || !can.view("horaire") || !ME.employeeId) return;
+  const st = pushState();
+  if (!(st === "off" || st === "ios-install") || pushOffByUser()) return;
+  const k = pushFlagKey() + "-ask";
+  try { const last = Number(localStorage.getItem(k) || 0); if (Date.now() - last < (st === "ios-install" ? 7 : 1) * 864e5) return; } catch (e) {}
+  PUSH_ASKED = true;
+  const close = () => { try { localStorage.setItem(k, String(Date.now())); } catch (e) {} d.close(); d.remove(); };
+  const d = h("dialog", { class: "push-ask", "aria-label": "Notifications" },
+    h("span", { class: "push-ic big", "aria-hidden": "true" }, svgIcon('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')),
+    h("h2", null, "Recevez votre horaire sur votre téléphone"),
+    st === "ios-install"
+      ? h("p", null, "Sur iPhone, ajoutez d'abord Chantio à l'écran d'accueil : touchez ", h("b", null, "Partager"), " (carré avec une flèche), puis ", h("b", null, "« Sur l'écran d'accueil »"), ". Ouvrez ensuite Chantio depuis cette icône.")
+      : h("p", null, "Un avis apparaît sur votre téléphone quand un quart est ajouté ou changé, même quand l'app est fermée. Vous pourrez les couper en tout temps dans Mon compte."),
+    h("div", { class: "push-ask-acts" },
+      st === "off" ? h("button", { class: "btn primary", type: "button", onclick: async () => { close(); await enablePush(); } }, "Activer les notifications") : h("button", { class: "btn primary", type: "button", onclick: close }, "Compris"),
+      st === "off" ? h("button", { class: "btn ghost", type: "button", onclick: close }, "Pas maintenant") : null));
+  d.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  document.body.appendChild(d); d.showModal();
+}
 async function pushTest() {
   const reg = await swReady();
   if (reg) await reg.showNotification("Chantio", { body: "Les notifications fonctionnent sur cet appareil.", icon: "icon-192.png", tag: "chantio-test" });
@@ -2692,16 +2726,16 @@ async function enablePush() {
       let sub = await reg.pushManager.getSubscription();
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
       if (!(await pushSave(sub))) return toast("Les notifications n'ont pas pu être enregistrées. Réessayez dans un moment.");
-    } else if (!ORG.demo) return toast("Les notifications ne sont pas encore activées sur le serveur. Avisez votre employeur.");
-    localStorage.setItem(pushFlagKey(), "1");
+    } else if (!ORG.demo) return toast("Les notifications ne sont pas encore activées sur le serveur" + (PUSH_ERR ? " : " + PUSH_ERR : "") + ". " + (ME?.role === "admin" ? "Vérifiez la fonction « notify-push » et ses secrets dans Supabase." : "Avisez votre employeur."));
+    localStorage.removeItem(pushFlagKey());
     toast("Notifications activées sur cet appareil. Vous serez avisé quand votre horaire change.");
     render(false);
   } catch (e) { console.warn(e); toast("Les notifications n'ont pas pu être activées : " + (e.message || e)); }
 }
 async function disablePush() {
   try { const reg = await swReady(), sub = reg && await reg.pushManager.getSubscription(); if (sub) { await pushRemove(sub.endpoint); await sub.unsubscribe(); } } catch (e) { console.warn(e); }
-  try { localStorage.removeItem(pushFlagKey()); } catch (e) {}
-  toast("Notifications désactivées sur cet appareil."); render(false);
+  try { localStorage.setItem(pushFlagKey(), "0"); } catch (e) {}
+  toast("Notifications désactivées sur cet appareil. Vous pouvez les réactiver ici en tout temps."); render(false);
 }
 /* Carte « Recevoir mon horaire sur mon téléphone » (portail employé) */
 function pushCard(compact) {
@@ -4185,7 +4219,7 @@ function aProfile() {
   const myEmp = emp(ME.employeeId);
   return [section("Profil", "Ces informations identifient votre compte dans " + ORG.name + ".",
     h("div", { class: "row", style: "margin-bottom:14px" }, h("span", { class: "avatar", style: "width:56px;height:56px;font-size:1.2rem" }, initials(ME.name)),
-      h("div", null, h("b", null, ME.name), h("div", { class: "note" }, roleName(ME) + (myEmp ? " · fiche employé : " + myEmp.name : "")))), form), myEmp && can.view("horaire") ? pushSection() : null, privacyInfo()];
+      h("div", null, h("b", null, ME.name), h("div", { class: "note" }, roleName(ME) + (myEmp ? " · fiche employé : " + myEmp.name : "")))), form), pushSection(), privacyInfo()];
 }
 
 function aSecurity() {
@@ -4863,7 +4897,7 @@ const pushCall = async body => {
   return data || {};
 };
 let PUSH_KEY = null;
-pushKey = async function () { if (PUSH_KEY) return PUSH_KEY; try { PUSH_KEY = (await pushCall({ action: "key" })).key || null; } catch (e) { console.warn(e); } return PUSH_KEY; };
+pushKey = async function () { if (PUSH_KEY) return PUSH_KEY; PUSH_ERR = ""; try { PUSH_KEY = (await pushCall({ action: "key" })).key || null; } catch (e) { console.warn(e); PUSH_ERR = e.message || String(e); } return PUSH_KEY; };
 pushSave = async function (sub) {
   const j = sub.toJSON();
   const { error } = await sb.from("push_subs").upsert({ endpoint: j.endpoint, user_id: MY_ID, org_id: ORG.id, employee_id: ME?.employeeId || null,
