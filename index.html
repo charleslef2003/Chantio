@@ -1317,6 +1317,27 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .seg{background:rgba(255,255,255,.04);border-color:var(--line)}
 .seg button[aria-pressed="true"],.seg button[aria-pressed="true"]:hover{background:var(--chantio);color:var(--chantio-ink)}
 .lib-tabs{background:rgba(255,255,255,.04);border-color:var(--line)}
+/* Notifications push : carte d'activation + barre « Publier l'horaire » */
+.push-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--chantio) 35%,transparent);
+  background:radial-gradient(260px 120px at 0% 0%,color-mix(in srgb,var(--chantio) 18%,transparent),transparent 70%),rgba(18,21,24,.7)}
+.push-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--chantio);color:var(--chantio-ink);box-shadow:0 8px 22px -8px var(--glow)}
+.push-ic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.push-txt{flex:1;min-width:0;display:grid;gap:2px}
+.push-txt b{font-size:.95rem}
+.push-txt small{font-size:.8rem;line-height:1.35}
+.push-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:480px){.push-card{flex-wrap:wrap}.push-acts{width:100%;justify-content:flex-start;padding-left:54px}}
+.push-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sh-pubbar{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--chantio) 40%,transparent);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--chantio) 14%,transparent),rgba(18,21,24,.6) 70%);box-shadow:0 18px 40px -24px var(--glow)}
+.sh-pub-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--chantio);box-shadow:0 0 0 4px color-mix(in srgb,var(--chantio) 25%,transparent);animation:shPulse 1.8s ease-in-out infinite}
+@keyframes shPulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--chantio) 0%,transparent)}}
+.sh-pub-txt{flex:1;min-width:0;display:grid;gap:2px}
+.sh-pub-txt small{font-size:.8rem}
+.sh-pubbar .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:600px){.sh-pubbar{flex-wrap:wrap}.sh-pubbar .btn{width:100%}}
+.sh-pill.draft{position:relative;background:transparent;border:1px dashed color-mix(in srgb,var(--chantio) 60%,transparent)}
+.sh-pill.draft::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--chantio)}
 /* Formulaire de congé : durée (journée complète / quelques heures) */
 .req-star{color:#ff7a6e;font-weight:800;margin-left:1px}
 .lv-dur{border:0;padding:0;margin:0;min-width:0;display:grid;gap:10px}
@@ -1817,7 +1838,7 @@ function appNotices() {
       d: (l.from === l.to || !l.to ? "Le " + dMonth.format(fromIso(l.from)) : "Du " + dMonth.format(fromIso(l.from)) + " au " + dMonth.format(fromIso(l.to))) + (l.status === "approuve" && can.view("horaire") ? " · ajouté à votre horaire" : "") + (l.reply ? " — « " + l.reply + " »" : ""),
       b: l.status === "approuve" && can.view("horaire") ? "Voir mon horaire" : "Voir mes congés", on: l.status === "approuve" && can.view("horaire") ? () => { S.shWeek = iso(weekStartOf(fromIso(l.from))); go("horaire")(); } : go("conges") });
   if (eid && last && can.view("horaire") && !can.manage()) {
-    const ch = (D.shifts || []).filter(s => s.employeeId === eid && s.date >= TODAY && (s.updatedAt || s.createdAt) > last && s.by !== ME.id);
+    const ch = (D.shifts || []).filter(s => s.employeeId === eid && s.pub !== false && s.date >= TODAY && (s.updatedAt || s.createdAt) > last && s.by !== ME.id);
     if (ch.length) items.push({ cls: "ok", t: "Votre horaire a été mis à jour", d: ch.length + " quart" + (ch.length > 1 ? "s" : "") + " ajouté" + (ch.length > 1 ? "s" : "") + " ou modifié" + (ch.length > 1 ? "s" : "") + " à venir.", b: "Voir mon horaire", on: () => { S.shWeek = iso(weekStartOf(parse(ch.map(s => s.date).sort()[0]))); go("horaire")(); } });
   }
   if (last) for (const t of (D.tickets || []).filter(t => t.by === ME.id && t.answeredAt > last))
@@ -2082,7 +2103,7 @@ function vPunch() {
   const next = can.view("horaire") ? h("a", { class: "pz-lib pz-next", href: "#horaire", onclick: () => { S.shWeek = null; } },
     h("span", { class: "pz-next-txt" }, h("small", null, "Prochain quart"), h("b", null, nx ? dayLbl(parse(nx.date)) + " · " + shiftTxt(nx) : "Aucun quart prévu"), nx?.note ? h("small", null, nx.note) : null),
     h("span", { class: "pz-chev", "aria-hidden": "true" }, "›")) : null;
-  return [h("div", { class: "punch pz" }, head, hello, card, todo.total ? lib : null, next, summary, todo.total ? null : lib, today.length || a ? list : null)];
+  return [h("div", { class: "punch pz" }, head, hello, card, can.view("horaire") ? pushCard(true) : null, todo.total ? lib : null, next, summary, todo.total ? null : lib, today.length || a ? list : null)];
 }
 // Horloge et chronomètre en direct (sans tout redessiner)
 setInterval(() => {
@@ -2620,11 +2641,132 @@ function leaveCard(l, mgr) {
    Fin plus tôt que le début = quart de nuit qui finit le lendemain.
    ===================================================================== */
 const canSchedule = () => !!ME && (ME.role === "admin" || (ME.role === "contremaitre" && !myRole()));
+
+/* =====================================================================
+   NOTIFICATIONS PUSH : le téléphone de l'employé reçoit un avis même quand l'app est fermée.
+   sw.js (à côté de index.html) affiche l'avis. En ligne, le script Supabase remplace
+   pushKey / pushSave / pushRemove / pushNotify ; en démo, tout reste local (avis de test sur cet appareil).
+   ===================================================================== */
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && window.isSecureContext;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushFlagKey = () => "chantio-push-" + (ORG?.id || "") + "-" + (ME?.id || "");
+const pushOnHere = () => { try { return localStorage.getItem(pushFlagKey()) === "1" && Notification.permission === "granted"; } catch (e) { return false; } };
+/* « on », « off », « denied », « ios-install » (iPhone : ajouter à l'écran d'accueil d'abord), « unsupported » */
+function pushState() {
+  if (isIOS() && !isStandalone()) return "ios-install";
+  if (!pushSupported()) return "unsupported";
+  if (Notification.permission === "denied") return "denied";
+  return pushOnHere() ? "on" : "off";
+}
+let SW_REG = null;
+async function swReady() {
+  if (!("serviceWorker" in navigator)) return null;
+  if (SW_REG) return SW_REG;
+  try { SW_REG = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready; } catch (e) { console.warn("Chantio : service worker non installé", e); SW_REG = null; }
+  return SW_REG;
+}
+const b64uToBytes = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+/* Remplacées par le script en ligne */
+async function pushKey() { return null; }
+async function pushSave(sub) { return true; }
+async function pushRemove(endpoint) { return true; }
+async function pushNotify(msgs) { return { demo: true, sent: 0, noDevice: [] }; }
+async function pushRefresh() {}
+async function pushTest() {
+  const reg = await swReady();
+  if (reg) await reg.showNotification("Chantio", { body: "Les notifications fonctionnent sur cet appareil.", icon: "icon-192.png", tag: "chantio-test" });
+  return { demo: true };
+}
+async function enablePush() {
+  const st = pushState();
+  if (st === "ios-install") return toast("Sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ». Ouvrez ensuite Chantio depuis l'écran d'accueil pour activer les notifications.");
+  if (st === "unsupported") return toast("Ce navigateur ne permet pas les notifications. Essayez Chrome (Android) ou Safari depuis l'écran d'accueil (iPhone).");
+  if (st === "denied") return toast("Les notifications sont bloquées pour Chantio. Réactivez-les dans les réglages du téléphone (Notifications › Chantio), puis réessayez.");
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") return toast("Notifications non activées. Vous pourrez les activer plus tard dans Mon compte.");
+    const reg = await swReady(); if (!reg) return toast("Impossible de préparer les notifications sur cet appareil.");
+    const key = await pushKey();
+    if (key) {
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
+      if (!(await pushSave(sub))) return toast("Les notifications n'ont pas pu être enregistrées. Réessayez dans un moment.");
+    } else if (!ORG.demo) return toast("Les notifications ne sont pas encore activées sur le serveur. Avisez votre employeur.");
+    localStorage.setItem(pushFlagKey(), "1");
+    toast("Notifications activées sur cet appareil. Vous serez avisé quand votre horaire change.");
+    render(false);
+  } catch (e) { console.warn(e); toast("Les notifications n'ont pas pu être activées : " + (e.message || e)); }
+}
+async function disablePush() {
+  try { const reg = await swReady(), sub = reg && await reg.pushManager.getSubscription(); if (sub) { await pushRemove(sub.endpoint); await sub.unsubscribe(); } } catch (e) { console.warn(e); }
+  try { localStorage.removeItem(pushFlagKey()); } catch (e) {}
+  toast("Notifications désactivées sur cet appareil."); render(false);
+}
+/* Carte « Recevoir mon horaire sur mon téléphone » (portail employé) */
+function pushCard(compact) {
+  const st = pushState();
+  if (st === "on" || st === "unsupported") return null;
+  let dis = false; try { dis = compact && localStorage.getItem(pushFlagKey() + "-plus-tard") === "1"; } catch (e) {}
+  if (dis) return null;
+  const later = compact ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { try { localStorage.setItem(pushFlagKey() + "-plus-tard", "1"); } catch (e) {} render(false); } }, "Plus tard") : null;
+  return h("section", { class: "push-card" },
+    h("span", { class: "push-ic", "aria-hidden": "true" }, svgIcon('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>')),
+    h("div", { class: "push-txt" }, h("b", null, "Recevoir mon horaire sur mon téléphone"),
+      h("small", null, st === "ios-install" ? "Sur iPhone : Partager › « Sur l'écran d'accueil », puis ouvrez Chantio depuis l'écran d'accueil."
+        : st === "denied" ? "Bloquées : réactivez-les dans les réglages du téléphone (Notifications › Chantio)."
+        : "Un avis apparaît sur votre téléphone quand un quart est ajouté ou changé.")),
+    h("div", { class: "push-acts" }, st === "off" ? h("button", { class: "btn primary sm", type: "button", onclick: enablePush }, "Activer") : null, later));
+}
+/* Mon compte › Profil : état des notifications sur cet appareil */
+function pushSection() {
+  const st = pushState();
+  const label = { on: "Activées sur cet appareil", off: "Désactivées sur cet appareil", denied: "Bloquées dans les réglages du téléphone", "ios-install": "iPhone : ajoutez Chantio à l'écran d'accueil d'abord", unsupported: "Non disponibles dans ce navigateur" }[st];
+  return section("Notifications sur le téléphone", "Recevez un avis quand votre horaire change, même quand l'app est fermée.",
+    h("div", { class: "push-row" }, h("span", { class: "pill " + (st === "on" ? "act" : "off") }, label), h("span", { class: "spacer" }),
+      st === "on" ? [h("button", { class: "btn sm", type: "button", onclick: async () => { const r = await pushTest(); toast(r?.demo ? "Avis de test affiché sur cet appareil." : r?.sent ? "Avis de test envoyé." : "Aucun appareil n'a reçu l'avis. Désactivez puis réactivez les notifications."); } }, "Envoyer un test"),
+        h("button", { class: "btn sm ghost", type: "button", onclick: disablePush }, "Désactiver")]
+      : st === "off" ? h("button", { class: "btn primary sm", type: "button", onclick: enablePush }, "Activer") : null),
+    st === "ios-install" ? h("p", { class: "note", style: "margin:10px 0 0" }, "Dans Safari : touchez Partager (carré avec une flèche), puis « Sur l'écran d'accueil ». Ouvrez ensuite Chantio depuis cette icône et revenez ici.") : null);
+}
+
+/* ---------- Publier l'horaire : un seul avis par employé, avec le résumé de ses quarts ---------- */
+const shDelKey = () => "chantio-shdel-" + ORG.id;
+const shDelGet = () => { try { return JSON.parse(localStorage.getItem(shDelKey()) || "[]"); } catch (e) { return []; } };
+const shDelAdd = s => { if (s.pub === false && !s.wasPub) return; const l = shDelGet(); l.push({ eid: s.employeeId, date: s.date }); try { localStorage.setItem(shDelKey(), JSON.stringify(l.slice(-300))); } catch (e) {} };
+function shUnpublished() {
+  const ch = (D.shifts || []).filter(s => s.pub === false && emp(s.employeeId)?.active !== false && s.date >= TODAY), del = shDelGet().filter(x => x.date >= TODAY);
+  const eids = [...new Set([...ch.map(s => s.employeeId), ...del.map(x => x.eid)])].filter(id => emp(id));
+  return { ch, del, eids, n: ch.length + del.length };
+}
+async function publishSchedule() {
+  const { ch, del, eids } = shUnpublished(); if (!eids.length) return toast("Aucun changement à publier.");
+  const day = d => dDay.format(parse(d)).replace(/\.$/, "");
+  const msgs = eids.map(eid => {
+    const mine = ch.filter(s => s.employeeId === eid).sort((a, b) => a.date.localeCompare(b.date) || toMin(a.start) - toMin(b.start));
+    const lines = mine.slice(0, 3).map(s => day(s.date) + " " + shiftTxt(s).replace(/ – /, "–"));
+    const nDel = del.filter(x => x.eid === eid).length;
+    const body = (lines.length ? lines.join(" · ") + (mine.length > 3 ? " · +" + (mine.length - 3) + " autre" + (mine.length > 4 ? "s" : "") : "") : "") + (nDel ? (lines.length ? " · " : "") + nDel + " quart" + (nDel > 1 ? "s retirés" : " retiré") : "");
+    const first = mine[0]?.date || del.find(x => x.eid === eid)?.date || TODAY;
+    return { employeeId: eid, title: "Votre horaire a été mis à jour", body, url: "./#horaire", week: iso(weekStartOf(parse(first))), tag: "horaire" };
+  });
+  const btn = document.getElementById("shPublish"); if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
+  const now = Date.now(); ch.forEach(s => { s.pub = true; s.wasPub = true; s.updatedAt = now; }); try { localStorage.removeItem(shDelKey()); } catch (e) {}
+  save();
+  let r; try { r = await pushNotify(msgs); } catch (e) { r = { error: e.message || String(e) }; }
+  if (r?.error) { render(false); return toast("Horaire publié : les employés le voient dans l'app. Les avis sur téléphone n'ont pas pu partir (" + r.error + ")."); }
+  const no = (r?.noDevice || []).filter(id => eids.includes(id)).map(id => empName(id).replace(/^Exemple – /, ""));
+  toast(r?.demo ? "Horaire publié (démo : aucun avis envoyé). En ligne, " + eids.length + " employé" + (eids.length > 1 ? "s seraient avisés sur leur téléphone." : " serait avisé sur son téléphone.")
+    : "Horaire publié · " + (eids.length - no.length) + " employé" + (eids.length - no.length > 1 ? "s avisés" : " avisé") + " par notification" + (no.length ? ". Sans notifications activées : " + no.join(", ") + " (ils le verront en ouvrant l'app)." : "."));
+  render(false);
+}
 const toMin = t => { const [a, b] = String(t || "0:0").split(":").map(Number); return a * 60 + (b || 0); };
 const shiftH = s => { let a = toMin(s.start), b = toMin(s.end); if (b <= a) b += 1440; return (b - a) / 60; };
 const fmtClock = t => { const [a, b] = String(t).split(":"); return Number(a) + " h" + (b && b !== "00" ? " " + b : ""); };
 const shiftTxt = s => fmtClock(s.start) + " – " + fmtClock(s.end);
-const shiftsOf = (eid, date) => (D.shifts || []).filter(s => s.employeeId === eid && s.date === date).sort((a, b) => toMin(a.start) - toMin(b.start));
+/* Un quart pas encore publié (pub === false) est un brouillon : seuls les gestionnaires le voient */
+const shVisible = s => s.pub !== false || can.manage();
+const shiftsOf = (eid, date) => (D.shifts || []).filter(s => s.employeeId === eid && s.date === date && shVisible(s)).sort((a, b) => toMin(a.start) - toMin(b.start));
 /* Congés dans l'horaire : un congé APPROUVÉ s'ajoute tout seul à l'horaire de l'employé.
    Journée complète : les quarts de ce jour-là sont remplacés par le congé (gardés, barrés, hors des totaux ;
    ils reviennent si le congé est annulé). Journée partielle (heures) : le quart reste, avec le congé à côté. */
@@ -2635,7 +2777,7 @@ const lvLabel = l => (LV_TYPES[l.type] || "Congé") + (l.start ? " · " + fmtClo
 /* Prochain quart de l'employé (aujourd'hui pas encore fini, ou plus tard), en sautant les jours de congé */
 function nextShift(eid) {
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-  return (D.shifts || []).filter(s => s.employeeId === eid && !offDay(eid, s.date) && (s.date > TODAY || (s.date === TODAY && (toMin(s.end) > nowMin || toMin(s.end) <= toMin(s.start)))))
+  return (D.shifts || []).filter(s => s.employeeId === eid && s.pub !== false && !offDay(eid, s.date) && (s.date > TODAY || (s.date === TODAY && (toMin(s.end) > nowMin || toMin(s.end) <= toMin(s.start)))))
     .sort((a, b) => a.date.localeCompare(b.date) || toMin(a.start) - toMin(b.start))[0] || null;
 }
 const dayLbl = d => { const k = iso(d), t = TODAY, tm = iso(addDays(parse(TODAY), 1)); return k === t ? "Aujourd'hui" : k === tm ? "Demain" : dDay.format(d).replace(/\.$/, ""); };
@@ -2659,8 +2801,8 @@ function shiftEditor(ws) {
     for (const d of days) {
       const overlap = shiftsOf(eid, d).filter(s => s.id !== cur?.id).some(s => { const a = toMin(s.start), b = a + shiftH(s) * 60, c = toMin(start), e2 = c + shiftH({ start, end }) * 60; return c < b && a < e2; });
       if (overlap) { skipped++; continue; }
-      if (cur) Object.assign(cur, { employeeId: eid, date: d, start, end, note, updatedAt: Date.now(), by: ME.id });
-      else D.shifts.push({ id: uid(), employeeId: eid, date: d, start, end, note, by: ME.id, createdAt: Date.now(), updatedAt: Date.now() });
+      if (cur) { if (cur.pub !== false) cur.wasPub = true; if (cur.employeeId !== eid || cur.date !== d) shDelAdd(cur); Object.assign(cur, { employeeId: eid, date: d, start, end, note, updatedAt: Date.now(), by: ME.id, pub: false }); }
+      else D.shifts.push({ id: uid(), employeeId: eid, date: d, start, end, note, by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false });
       n++;
     }
     if (!n) return toast("Ce quart chevauche un autre quart de " + empName(eid) + " cette journée-là.");
@@ -2679,7 +2821,7 @@ function shiftEditor(ws) {
     lv ? h("p", { class: "note", style: "grid-column:1/-1;margin:0;color:var(--warn);font-weight:600" }, "Attention : " + empName(ed.eid) + " est en congé ce jour-là (" + (LV_TYPES[lv.type] || "congé") + ").") : null,
     h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, cur ? "Enregistrer" : "Ajouter le quart"),
       h("button", { class: "btn", type: "button", onclick: close }, "Annuler"), h("span", { class: "spacer" }),
-      cur ? confirmBtn("sh" + cur.id, "Supprimer ce quart", () => { D.shifts = D.shifts.filter(s => s.id !== cur.id); save(); S.shEdit = null; toast("Quart supprimé."); render(false); }, "btn danger") : null));
+      cur ? confirmBtn("sh" + cur.id, "Supprimer ce quart", () => { shDelAdd(cur); D.shifts = D.shifts.filter(s => s.id !== cur.id); save(); S.shEdit = null; toast("Quart supprimé."); render(false); }, "btn danger") : null));
   return h("section", { class: "panel sh-edit", id: "shEdit" }, h("div", { class: "row", style: "margin-bottom:10px" }, h("h3", { style: "margin:0" }, cur ? "Modifier le quart" : "Nouveau quart"), h("span", { class: "spacer" }),
     h("button", { class: "btn sm ghost", type: "button", onclick: close }, "Fermer")), form);
 }
@@ -2726,7 +2868,7 @@ function vSchedule() {
     const pk = keys.map(k => iso(addDays(parse(k), -7))), prev = D.shifts.filter(s => s.date >= pk[0] && s.date <= pk[6] && emp(s.employeeId)?.active !== false);
     if (!prev.length) return toast("La semaine précédente n'a aucun quart à copier.");
     let n = 0;
-    for (const s of prev) { const d = iso(addDays(parse(s.date), 7)); if (shiftsOf(s.employeeId, d).length) continue; D.shifts.push({ ...s, id: uid(), date: d, by: ME.id, createdAt: Date.now(), updatedAt: Date.now() }); n++; }
+    for (const s of prev) { const d = iso(addDays(parse(s.date), 7)); if (shiftsOf(s.employeeId, d).length) continue; D.shifts.push({ ...s, id: uid(), date: d, by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false, wasPub: false }); n++; }
     save(); toast(n ? n + " quart" + (n > 1 ? "s copiés" : " copié") + " de la semaine précédente." : "Rien à copier : ces journées ont déjà des quarts."); render(false);
   };
   const head = h("div", { class: "row" }, h("h2", null, "Horaire"), h("span", { class: "spacer" }),
@@ -2744,7 +2886,7 @@ function vSchedule() {
           return h("td", { class: "sh-cell" + (k === TODAY ? " today" : "") + (off ? " is-off" : "") },
             lv ? h("span", { class: "sh-leave", title: "Congé approuvé" + (lv.note ? " — " + lv.note : "") }, lvLabel(lv)) : null,
             pend ? h("a", { class: "sh-leave pend", href: "#conges", title: "Demande de congé à traiter", onclick: () => { S.lvF = "attente"; } }, (LV_TYPES[pend.type] || "Congé") + " ?") : null,
-            sh.map(s => h(edit ? "button" : "div", { class: "sh-pill" + (off ? " cancel" : ""), type: edit ? "button" : null, title: off ? "Remplacé par le congé (revient si le congé est annulé)" : (s.note || "") + (edit ? " — cliquer pour modifier" : ""), onclick: edit ? () => open(e.id, k, s.id) : null },
+            sh.map(s => h(edit ? "button" : "div", { class: "sh-pill" + (off ? " cancel" : "") + (s.pub === false ? " draft" : ""), type: edit ? "button" : null, title: off ? "Remplacé par le congé (revient si le congé est annulé)" : (s.note || "") + (edit ? " — cliquer pour modifier" : ""), onclick: edit ? () => open(e.id, k, s.id) : null },
               h("b", null, shiftTxt(s)), off ? h("span", null, "remplacé par le congé") : s.note ? h("span", null, s.note) : null)),
             edit ? h("button", { class: "sh-add", type: "button", "aria-label": "Ajouter un quart pour " + e.name.replace(/^Exemple – /, "") + " le " + dMonth.format(parse(k)), onclick: () => open(e.id, k) }, "+") : null);
         }),
@@ -2752,7 +2894,13 @@ function vSchedule() {
     })),
     h("tfoot", null, h("tr", null, h("th", { class: "sh-emp" }, "Au travail"), keys.map(k => { const n = emps.filter(e => workShifts(e.id, k).length).length, o = emps.filter(e => leaveOn(e.id, k)).length; return h("td", { class: "sh-count" }, n ? n + " pers." : "—", o ? h("small", null, o + " en congé") : null); }),
       h("td", { class: "n" }, fmtH(Math.round(weekShifts.filter(s => emp(s.employeeId)?.active !== false && !offDay(s.employeeId, s.date)).reduce((a, s) => a + shiftH(s), 0) * 100) / 100))))));
-  return [head, nav, shiftEditor(ws), h("section", { class: "panel sh-panel" }, table,
+  const up = edit ? shUnpublished() : null;
+  const pubBar = up && up.n ? h("section", { class: "sh-pubbar", role: "status" },
+    h("span", { class: "sh-pub-dot", "aria-hidden": "true" }),
+    h("div", { class: "sh-pub-txt" }, h("b", null, up.n + " changement" + (up.n > 1 ? "s" : "") + " pas encore publié" + (up.n > 1 ? "s" : "")),
+      h("small", null, up.eids.length + " employé" + (up.eids.length > 1 ? "s" : "") + " : " + up.eids.map(id => empName(id).replace(/^Exemple – /, "").split(" ")[0]).join(", ") + ". Les employés ne voient pas les brouillons avant la publication.")),
+    h("button", { class: "btn primary", id: "shPublish", type: "button", onclick: publishSchedule }, svgIcon('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'), "Publier l'horaire")) : null;
+  return [head, nav, pubBar, shiftEditor(ws), h("section", { class: "panel sh-panel" }, table,
     h("p", { class: "note", style: "margin:10px 0 0" }, edit ? "Cliquez sur « + » dans une case pour ajouter un quart, ou sur un quart pour le modifier. Les employés voient leur horaire dans leur portail." : "Horaire en lecture seule. Seuls l'administrateur et le directeur opérations peuvent le modifier."))];
 }
 
@@ -4037,7 +4185,7 @@ function aProfile() {
   const myEmp = emp(ME.employeeId);
   return [section("Profil", "Ces informations identifient votre compte dans " + ORG.name + ".",
     h("div", { class: "row", style: "margin-bottom:14px" }, h("span", { class: "avatar", style: "width:56px;height:56px;font-size:1.2rem" }, initials(ME.name)),
-      h("div", null, h("b", null, ME.name), h("div", { class: "note" }, roleName(ME) + (myEmp ? " · fiche employé : " + myEmp.name : "")))), form), privacyInfo()];
+      h("div", null, h("b", null, ME.name), h("div", { class: "note" }, roleName(ME) + (myEmp ? " · fiche employé : " + myEmp.name : "")))), form), myEmp && can.view("horaire") ? pushSection() : null, privacyInfo()];
 }
 
 function aSecurity() {
@@ -4703,6 +4851,39 @@ giveAccess = async function (u, kind) {
   try { const { data } = await sb.from("invites").select("token").eq("id", u.id.slice(4)).single(); u._tok = data?.token || ""; } catch (e) {}
   showInvite(u, false, why); return true;
 };
+/* ---------- Notifications push (fonction Supabase « notify-push ») ---------- */
+const pushCall = async body => {
+  const { data, error } = await sb.functions.invoke("notify-push", { body });
+  if (error) {
+    let msg = error.message || String(error);
+    try { const j = await error.context?.json?.(); if (j?.error) msg = j.error; } catch (e) {}
+    if (/not found|404|Failed to send a request/i.test(msg)) msg = "la fonction « notify-push » n'est pas encore installée sur le serveur";
+    throw new Error(msg);
+  }
+  return data || {};
+};
+let PUSH_KEY = null;
+pushKey = async function () { if (PUSH_KEY) return PUSH_KEY; try { PUSH_KEY = (await pushCall({ action: "key" })).key || null; } catch (e) { console.warn(e); } return PUSH_KEY; };
+pushSave = async function (sub) {
+  const j = sub.toJSON();
+  const { error } = await sb.from("push_subs").upsert({ endpoint: j.endpoint, user_id: MY_ID, org_id: ORG.id, employee_id: ME?.employeeId || null,
+    p256dh: j.keys.p256dh, auth: j.keys.auth, ua: navigator.userAgent.slice(0, 200) }, { onConflict: "endpoint" });
+  if (error) console.warn("push_subs", error);
+  return !error;
+};
+pushRemove = async function (endpoint) { const { error } = await sb.from("push_subs").delete().eq("endpoint", endpoint); return !error; };
+pushNotify = async function (msgs) { await new Promise(r => setTimeout(r, 60)); await busy; return pushCall({ action: "send", messages: msgs }); };
+pushTest = async function () { try { return await pushCall({ action: "test" }); } catch (e) { toast("Test impossible : " + e.message); return { sent: 0 }; } };
+/* À chaque ouverture : réenregistre l'abonnement de cet appareil (il peut changer ou expirer) */
+pushRefresh = async function () {
+  try {
+    if (!pushOnHere()) return;
+    const reg = await swReady(); if (!reg) return;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) { const key = await pushKey(); if (!key) return; sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) }); }
+    await pushSave(sub);
+  } catch (e) { console.warn("pushRefresh", e); }
+};
 { const fine = document.getElementById("authFine"); if (fine) fine.textContent = "Vos données sont enregistrées en ligne, de façon sécurisée, au Canada."; }
 const iC = ACCT_TABS.findIndex(t => t[0] === "courriels"); if (iC >= 0) ACCT_TABS.splice(iC, 1);
 
@@ -4865,6 +5046,7 @@ async function cloudBoot() {
     S.week = weekStartOf(new Date()); S.filterEmp = null; applyBrand(ORG.brand);
     loading(false); document.getElementById("auth").hidden = true; document.getElementById("app").hidden = false;
     document.title = ORG.name + " · " + PRODUCT; renderChrome(); route();
+    pushRefresh();
   } catch (e) {
     console.error(e); loading(false); ME = ORG = null;
     S.auth = { mode: "login", err: "Impossible de charger votre compte : " + FR(e.message || String(e)) }; showAuth();
