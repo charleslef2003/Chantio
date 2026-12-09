@@ -2881,7 +2881,7 @@ function vEmployees() {
     h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, "Les champs marqués d'un * sont obligatoires."),
     h("label", { class: "f" }, h("span", null, "Prénom ", REQ()), h("input", { id: "m_first", name: "m_first", required: true, autocomplete: "off", value: nm[0] })),
     h("label", { class: "f" }, h("span", null, "Nom ", REQ()), h("input", { id: "m_last", name: "m_last", required: true, autocomplete: "off", value: nm[1] })),
-    h("label", { class: "f" }, h("span", null, "Métier ", OPT()), h("input", { id: "m_trade", name: "m_trade", list: "trades", value: ed?.trade ?? "" })),
+    h("label", { class: "f" }, h("span", null, "Poste ", OPT()), h("input", { id: "m_trade", name: "m_trade", list: "trades", placeholder: "ex. Applicateur, Contremaître", value: ed?.trade ?? "" })),
     h("label", { class: "f" }, h("span", null, "Date d'embauche ", OPT()), h("input", { id: "m_hired", name: "m_hired", type: "date", value: ed ? ed.hired || "" : TODAY })),
     h("datalist", { id: "trades" }, TRADES.map(t => h("option", { value: t }))),
     h("label", { class: "f" }, h("span", null, "Téléphone ", OPT()), h("input", { id: "m_phone", name: "m_phone", type: "tel", value: ed?.phone ?? "" })),
@@ -3302,7 +3302,7 @@ function vReports() {
     h("label", { class: "chk" }, h("input", { id: "r_appr", type: "checkbox", checked: r.approvedOnly, onchange: ev => { r.approvedOnly = ev.target.checked; render(); } }), "Heures approuvées seulement")));
   const head = h("div", { class: "row" }, h("h2", null, "Rapports"), h("span", { class: "muted" }, dMonth.format(parse(R.from)) + " au " + dMonth.format(parse(R.to))), h("span", { class: "spacer" }),
     h("button", { class: "btn", disabled: !R.list.length, onclick: () => downloadCsv("paie_" + R.from + "_" + R.to + ".csv",
-      [["Employé", "Métier", "Heures travaillées", "Heures régulières", "Prises dans la banque", "Heures payées", "Mises en banque", "Solde de banque", ...(showPay ? ["Taux horaire", "Brut estimé"] : [])], ...R.emps.map(e => [e.name, e.trade, e.hours, e.reg, e.taken, e.paid, e.banked, e.balance, ...(showPay ? [e.rate, e.gross] : [])])]) }, "Exporter la paie (CSV)"),
+      [["Employé", "Poste", "Heures travaillées", "Heures régulières", "Prises dans la banque", "Heures payées", "Mises en banque", "Solde de banque", ...(showPay ? ["Taux horaire", "Brut estimé"] : [])], ...R.emps.map(e => [e.name, e.trade, e.hours, e.reg, e.taken, e.paid, e.banked, e.balance, ...(showPay ? [e.rate, e.gross] : [])])]) }, "Exporter la paie (CSV)"),
     h("button", { class: "btn", disabled: !R.list.length, onclick: () => downloadCsv("heures_detail_" + R.from + "_" + R.to + ".csv",
       [["Date", "Employé", "Chantier", "Client", "Activité", "Heures", "Statut", "Note"], ...[...R.list].sort((a, b) => a.date.localeCompare(b.date)).map(e => [e.date, empName(e.employeeId), projLabel(e.projectId), proj(e.projectId)?.client || "", e.activity, e.hours, e.status === "approuve" ? "Approuvé" : "Soumis", e.note])]) }, "Exporter le détail (CSV)"));
   if (!R.list.length && !R.emps.length) return [head, ctrl, emptyBox("Aucune heure pour cette période.")];
