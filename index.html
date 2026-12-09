@@ -2710,7 +2710,7 @@ function pushPrompt() {
 }
 async function pushTest() {
   const reg = await swReady();
-  if (reg) await reg.showNotification("Chantio", { body: "Les notifications fonctionnent sur cet appareil.", icon: "icon-192.png", tag: "chantio-test" });
+  if (reg) await reg.showNotification("Les notifications fonctionnent sur cet appareil.", { icon: "icon-192.png", tag: "chantio-test" });
   return { demo: true };
 }
 async function enablePush() {

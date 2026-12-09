@@ -6,9 +6,9 @@ self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
-  const title = d.title || "Chantio";
+  const title = d.title || d.body || "Nouvel avis";
   e.waitUntil(self.registration.showNotification(title, {
-    body: d.body || "",
+    body: d.title ? (d.body || "") : "",
     icon: "icon-192.png",
     badge: "icon-192.png",
     tag: d.tag || "chantio",
