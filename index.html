@@ -2684,6 +2684,7 @@ async function pushSave(sub) { return true; }
 async function pushRemove(endpoint) { return true; }
 async function pushNotify(msgs) { return { demo: true, sent: 0, noDevice: [] }; }
 async function pushRefresh() {}
+async function pushEnsure() { return ""; }
 /* À la connexion : si les notifications ne sont pas encore permises sur ce téléphone (et pas coupées par la personne),
    une fenêtre propose de les activer en un toucher. Le navigateur exige ce toucher : impossible de les activer sans. */
 let PUSH_ASKED = false;
@@ -2721,12 +2722,7 @@ async function enablePush() {
     const perm = await Notification.requestPermission();
     if (perm !== "granted") return toast("Notifications non activées. Vous pourrez les activer plus tard dans Mon compte.");
     const reg = await swReady(); if (!reg) return toast("Impossible de préparer les notifications sur cet appareil.");
-    const key = await pushKey();
-    if (key) {
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
-      if (!(await pushSave(sub))) return toast("Les notifications n'ont pas pu être enregistrées. Réessayez dans un moment.");
-    } else if (!ORG.demo) return toast("Les notifications ne sont pas encore activées sur le serveur" + (PUSH_ERR ? " : " + PUSH_ERR : "") + ". " + (ME?.role === "admin" ? "Vérifiez la fonction « notify-push » et ses secrets dans Supabase." : "Avisez votre employeur."));
+    if (!ORG.demo) { const why = await pushEnsure(); if (why) return toast("Notifications non activées : " + why + "."); }
     localStorage.removeItem(pushFlagKey());
     toast("Notifications activées sur cet appareil. Vous serez avisé quand votre horaire change.");
     render(false);
@@ -2758,7 +2754,7 @@ function pushSection() {
   const label = { on: "Activées sur cet appareil", off: "Désactivées sur cet appareil", denied: "Bloquées dans les réglages du téléphone", "ios-install": "iPhone : ajoutez Chantio à l'écran d'accueil d'abord", unsupported: "Non disponibles dans ce navigateur" }[st];
   return section("Notifications sur le téléphone", "Recevez un avis quand votre horaire change, même quand l'app est fermée.",
     h("div", { class: "push-row" }, h("span", { class: "pill " + (st === "on" ? "act" : "off") }, label), h("span", { class: "spacer" }),
-      st === "on" ? [h("button", { class: "btn sm", type: "button", onclick: async () => { const r = await pushTest(); toast(r?.demo ? "Avis de test affiché sur cet appareil." : r?.sent ? "Avis de test envoyé." : "Aucun appareil n'a reçu l'avis. Désactivez puis réactivez les notifications."); } }, "Envoyer un test"),
+      st === "on" ? [h("button", { class: "btn sm", type: "button", onclick: async () => { const r = await pushTest(); toast(r?.demo ? "Avis de test affiché sur cet appareil." : r?.error ? "Test impossible : " + r.error + "." : r?.sent ? "Avis de test envoyé : il devrait apparaître dans quelques secondes." : "Le serveur n'a pas pu livrer l'avis" + (r?.why ? " (" + r.why + ")" : "") + ". Regardez Supabase › Edge Functions › notify-push › Logs."); } }, "Envoyer un test"),
         h("button", { class: "btn sm ghost", type: "button", onclick: disablePush }, "Désactiver")]
       : st === "off" ? h("button", { class: "btn primary sm", type: "button", onclick: enablePush }, "Activer") : null),
     st === "ios-install" ? h("p", { class: "note", style: "margin:10px 0 0" }, "Dans Safari : touchez Partager (carré avec une flèche), puis « Sur l'écran d'accueil ». Ouvrez ensuite Chantio depuis cette icône et revenez ici.") : null);
@@ -4902,21 +4898,33 @@ pushSave = async function (sub) {
   const j = sub.toJSON();
   const { error } = await sb.from("push_subs").upsert({ endpoint: j.endpoint, user_id: MY_ID, org_id: ORG.id, employee_id: ME?.employeeId || null,
     p256dh: j.keys.p256dh, auth: j.keys.auth, ua: navigator.userAgent.slice(0, 200) }, { onConflict: "endpoint" });
-  if (error) console.warn("push_subs", error);
+  if (error) { console.warn("push_subs", error); PUSH_ERR = /push_subs|relation|42P01|PGRST205/i.test(error.message + error.code) ? "la table push_subs n'existe pas (lancez supabase-push.sql)" : error.message; }
   return !error;
+};
+/* S'assure que CET appareil est abonné et enregistré sur le serveur. Retourne "" si tout va bien, sinon la cause. */
+pushEnsure = async function () {
+  try {
+    if (Notification.permission !== "granted") return "le téléphone n'a pas autorisé les notifications pour Chantio";
+    const reg = await swReady(); if (!reg) return "le fichier sw.js est introuvable sur le site (téléversez-le sur GitHub à côté de index.html)";
+    const key = await pushKey(); if (!key) return PUSH_ERR || "clé de notification introuvable sur le serveur";
+    let sub = await reg.pushManager.getSubscription();
+    /* Abonnement fait avec une autre clé : on le refait */
+    if (sub && sub.options?.applicationServerKey) { const a = new Uint8Array(sub.options.applicationServerKey), b = b64uToBytes(key); if (a.length !== b.length || a.some((x, i) => x !== b[i])) { await sub.unsubscribe(); sub = null; } }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
+    return (await pushSave(sub)) ? "" : "l'appareil n'a pas pu être enregistré : " + PUSH_ERR;
+  } catch (e) { return e.message || String(e); }
 };
 pushRemove = async function (endpoint) { const { error } = await sb.from("push_subs").delete().eq("endpoint", endpoint); return !error; };
 pushNotify = async function (msgs) { await new Promise(r => setTimeout(r, 60)); await busy; return pushCall({ action: "send", messages: msgs }); };
-pushTest = async function () { try { return await pushCall({ action: "test" }); } catch (e) { toast("Test impossible : " + e.message); return { sent: 0 }; } };
+pushTest = async function () {
+  toast("Envoi du test…");
+  const why = await pushEnsure(); if (why) return { error: why };
+  try { return await pushCall({ action: "test" }); } catch (e) { return { error: e.message }; }
+};
 /* À chaque ouverture : réenregistre l'abonnement de cet appareil (il peut changer ou expirer) */
 pushRefresh = async function () {
-  try {
-    if (!pushOnHere()) return;
-    const reg = await swReady(); if (!reg) return;
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) { const key = await pushKey(); if (!key) return; sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) }); }
-    await pushSave(sub);
-  } catch (e) { console.warn("pushRefresh", e); }
+  if (!pushOnHere()) return;
+  const why = await pushEnsure(); if (why) console.warn("pushRefresh", why);
 };
 { const fine = document.getElementById("authFine"); if (fine) fine.textContent = "Vos données sont enregistrées en ligne, de façon sécurisée, au Canada."; }
 const iC = ACCT_TABS.findIndex(t => t[0] === "courriels"); if (iC >= 0) ACCT_TABS.splice(iC, 1);
