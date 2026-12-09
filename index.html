@@ -1300,7 +1300,7 @@ input,select,textarea{background:var(--field);border:1px solid var(--line-2);col
 input::placeholder,textarea::placeholder{color:#5f6871}
 input:hover,select:hover,textarea:hover{border-color:rgba(255,255,255,.22)}
 input:focus,select:focus,textarea:focus{border-color:var(--chantio);box-shadow:var(--ring)}
-input[type=checkbox],input[type=radio]{accent-color:var(--chantio)}
+input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;width:18px;height:18px;min-height:0;flex:none;margin:0;background:none;border:0;box-shadow:none}
 
 /* Boutons */
 .btn{background:rgba(255,255,255,.05);border:1px solid var(--line-2);color:var(--ink);box-shadow:none}
@@ -1317,6 +1317,27 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio)}
 .seg{background:rgba(255,255,255,.04);border-color:var(--line)}
 .seg button[aria-pressed="true"],.seg button[aria-pressed="true"]:hover{background:var(--chantio);color:var(--chantio-ink)}
 .lib-tabs{background:rgba(255,255,255,.04);border-color:var(--line)}
+/* Formulaire de congé : durée (journée complète / quelques heures) */
+.req-star{color:#ff7a6e;font-weight:800;margin-left:1px}
+.lv-dur{border:0;padding:0;margin:0;min-width:0;display:grid;gap:10px}
+.lv-dur legend{font-size:.8rem;font-weight:600;color:var(--muted);padding:0;margin-bottom:6px}
+.lv-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lv-opt{position:relative;display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:rgba(255,255,255,.03);cursor:pointer;transition:border-color .15s,background .15s}
+.lv-opt input{position:absolute;opacity:0;pointer-events:none}
+.lv-opt span{display:grid;gap:1px}
+.lv-opt b{font-size:.92rem}
+.lv-opt small{font-size:.75rem}
+.lv-opt::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line-2);transition:border-color .15s,box-shadow .15s}
+.lv-opt:has(input:checked){border-color:var(--chantio);background:color-mix(in srgb,var(--chantio) 10%,transparent)}
+.lv-opt:has(input:checked)::before{border-color:var(--chantio);box-shadow:inset 0 0 0 4px #0c0e10,inset 0 0 0 9px var(--chantio)}
+.lv-opt:has(input:focus-visible){box-shadow:var(--ring)}
+.lv-notice{margin:0;padding:9px 12px;border-radius:var(--r-sm);font-size:.84rem;font-weight:600;color:#ffc56b;background:rgba(240,176,74,.1);border:1px solid rgba(240,176,74,.3)}
+.lv-notice[hidden]{display:none}
+.lv-times{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.lv-times[hidden]{display:none}
+.lv-calc{font-weight:700;color:var(--chantio);padding-bottom:11px;min-width:56px}
+.lv-calc.bad{color:var(--bad)}
+@media (max-width:520px){.lv-seg{grid-template-columns:1fr}.lv-times{grid-template-columns:1fr 1fr}.lv-calc{grid-column:1/-1;padding:0}}
 /* Congés dans l'horaire */
 .sh-leave{display:block;font-size:.72rem;font-weight:700;padding:5px 7px;border-radius:8px;margin-bottom:4px;text-decoration:none;
   background:linear-gradient(135deg,rgba(240,176,74,.22),rgba(240,176,74,.08));color:#ffc56b;border:1px solid rgba(240,176,74,.35)}
@@ -2544,7 +2565,26 @@ const LV_TYPES = { vacances: "Vacances", maladie: "Maladie", personnel: "Congé 
 const LV_ST = { attente: ["En attente", "yel"], approuve: ["Approuvée", "grn"], refuse: ["Refusée", "off"] };
 const workDays = (a, b) => { let n = 0; for (let d = parse(a); iso(d) <= b; d = addDays(d, 1)) { const w = d.getDay(); if (w !== 0 && w !== 6) n++; } return n; };
 const lvRange = l => l.from === l.to ? dLong.format(parse(l.from)) : dMonth.format(parse(l.from)).replace(/ \d{4}$/, "") + " au " + dMonth.format(parse(l.to));
-const lvLen = l => l.hours ? fmtH(l.hours) + (l.from !== l.to ? " par jour" : "") : (n => n + " jour" + (n > 1 ? "s" : "") + " ouvrable" + (n > 1 ? "s" : ""))(workDays(l.from, l.to));
+const lvLen = l => l.hours ? (l.start ? fmtClock(l.start) + " à " + fmtClock(l.end) + " (" + fmtH(l.hours) + ")" : fmtH(l.hours)) + (l.from !== l.to ? " par jour" : "") : (n => n + " jour" + (n > 1 ? "s" : "") + " ouvrable" + (n > 1 ? "s" : ""))(workDays(l.from, l.to));
+/* Préavis minimum (Mon compte › Paramètres de travail) : en jours. Maladie et obligations familiales : jamais de préavis. */
+const LV_NOTICE_OPTS = [["0", "Aucun"], ["1", "1 jour d'avance"], ["2", "2 jours d'avance"], ["3", "3 jours d'avance"], ["7", "1 semaine d'avance"], ["14", "2 semaines d'avance"], ["21", "3 semaines d'avance"], ["28", "4 semaines d'avance"], ["60", "2 mois d'avance"]];
+const lvNotice = type => ["maladie", "famille"].includes(type) ? 0 : type === "vacances" ? (SET().lvNoticeVac || 0) : (SET().lvNoticeOther || 0);
+const lvNoticeTxt = n => n === 7 ? "1 semaine" : n % 7 === 0 && n < 60 ? n / 7 + " semaines" : n === 60 ? "2 mois" : n + " jour" + (n > 1 ? "s" : "");
+const lvMinDate = type => iso(addDays(parse(TODAY), lvNotice(type)));
+/* Employé : ajuste la date minimale et le message selon le type choisi */
+function lvApplyNotice() {
+  const t = document.getElementById("l_type")?.value, fr = document.getElementById("l_from"), to = document.getElementById("l_to"), hint = document.getElementById("lvNoticeHint");
+  if (!fr || fr.dataset.mgr) return;
+  const n = t ? lvNotice(t) : 0, min = t ? lvMinDate(t) : TODAY;
+  fr.min = min; if (to) to.min = fr.value && fr.value > min ? fr.value : min;
+  if (hint) { hint.hidden = !t || !n; hint.textContent = n ? "Préavis demandé par votre employeur : " + lvNoticeTxt(n) + " d'avance. Première date possible : " + dLong.format(parse(min)) + "." : ""; }
+}
+/* Formulaire de congé : durée calculée en direct à partir des heures « De » et « À » */
+function lvCalc() {
+  const a = document.getElementById("l_start")?.value, b = document.getElementById("l_end")?.value, o = document.getElementById("lvCalc"); if (!o) return;
+  o.textContent = a && b ? (toMin(b) > toMin(a) ? "= " + fmtH(Math.round((toMin(b) - toMin(a)) / 60 * 100) / 100) : "La fin doit être après le début") : "";
+  o.classList.toggle("bad", !!(a && b && toMin(b) <= toMin(a)));
+}
 function decideLeave(l, status, reply) {
   l.status = status; l.decidedBy = ME.id; l.decidedAt = Date.now(); if (reply) l.reply = reply; else delete l.reply;
   save(); S.lvRefuse = null;
@@ -2591,7 +2631,7 @@ const shiftsOf = (eid, date) => (D.shifts || []).filter(s => s.employeeId === ei
 const leaveOn = (eid, date, st = "approuve") => (D.leaves || []).find(l => l.employeeId === eid && l.status === st && l.from <= date && (l.to || l.from) >= date);
 const offDay = (eid, date) => { const l = leaveOn(eid, date); return !!l && !l.hours; };
 const workShifts = (eid, date) => offDay(eid, date) ? [] : shiftsOf(eid, date);
-const lvLabel = l => (LV_TYPES[l.type] || "Congé") + (l.hours ? " · " + fmtH(l.hours) : "");
+const lvLabel = l => (LV_TYPES[l.type] || "Congé") + (l.start ? " · " + fmtClock(l.start) + "–" + fmtClock(l.end) : l.hours ? " · " + fmtH(l.hours) : "");
 /* Prochain quart de l'employé (aujourd'hui pas encore fini, ou plus tard), en sautant les jours de congé */
 function nextShift(eid) {
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
@@ -2723,25 +2763,49 @@ function vLeaves() {
   if (mgr && !emps.length) return [h("h2", null, "Congés"), emptyBox("Ajoutez d'abord vos employés.", h("a", { class: "btn", href: "#employes" }, "Employés"))];
   const form = h("form", { class: "grid", onsubmit: ev => {
     ev.preventDefault(); const f = ev.target, eid = mgr ? f.l_emp.value : me.id;
+    if (!f.l_type.value) return toast("Choisissez le type de congé.");
     if (!f.l_from.value) return toast("Choisissez la date de début.");
-    const to = f.l_to.value || f.l_from.value;
+    if (!f.l_to.value) return toast("Choisissez la date de fin (la même date pour une seule journée).");
+    const to = f.l_to.value;
     if (to < f.l_from.value) return toast("La date de fin doit être le même jour ou après la date de début.");
-    const hrs = f.l_hours.value ? Number(String(f.l_hours.value).replace(",", ".")) : null;
-    if (hrs !== null && !(hrs > 0 && hrs <= 24)) return toast("Pour une journée partielle, entrez entre 0,5 et 24 heures.");
+    if (!mgr && f.l_from.value < lvMinDate(f.l_type.value)) { const n = lvNotice(f.l_type.value);
+      return toast("Votre employeur demande " + lvNoticeTxt(n) + " d'avance pour ce type de congé. Première date possible : " + dLong.format(parse(lvMinDate(f.l_type.value))) + "."); }
+    const part = f.l_dur.value === "heures";
+    if (!f.l_dur.value) return toast("Choisissez la durée : journée complète ou quelques heures.");
+    let hrs = null, start = null, end = null;
+    if (part) {
+      start = f.l_start.value; end = f.l_end.value;
+      if (!start || !end) return toast("Entrez l'heure de début et l'heure de fin (ex. rendez-vous de 9 h à 11 h).");
+      if (toMin(end) <= toMin(start)) return toast("L'heure de fin doit être après l'heure de début.");
+      hrs = Math.round((toMin(end) - toMin(start)) / 60 * 100) / 100;
+    }
     if (f.l_type.value === "banque") { const need = hrs ? hrs * workDays(f.l_from.value, to) : workDays(f.l_from.value, to) * 8, bal = bankBalance(eid);
       if (need > bal + 0.001 && !mgr) toast("Attention : la demande (" + fmtH(need) + ") dépasse votre banque (" + fmtHM(bal) + "). Votre gestionnaire décidera."); }
     const l = { id: uid(), employeeId: eid, type: f.l_type.value, from: f.l_from.value, to, hours: hrs, note: f.l_note.value.trim(), status: mgr ? "approuve" : "attente", createdBy: ME.id, createdAt: Date.now() };
+    if (part) { l.start = start; l.end = end; }
     if (mgr) { l.decidedBy = ME.id; l.decidedAt = Date.now(); }
-    D.leaves.push(l); save(); f.reset();
+    D.leaves.push(l); save(); f.reset(); S.lvDur = null;
     toast(mgr ? "Congé ajouté pour " + empName(eid) + "." : "Demande envoyée à votre gestionnaire.");
     if (!mgr) S.lvF = "mine"; render(false);
   } },
-    mgr ? h("label", { class: "f" }, "Employé", h("select", { id: "l_emp", name: "l_emp" }, emps.map(e => h("option", { value: e.id }, e.name)))) : null,
-    h("label", { class: "f" }, "Type", h("select", { id: "l_type", name: "l_type" }, Object.entries(LV_TYPES).map(([k, v]) => h("option", { value: k }, v)))),
-    h("label", { class: "f" }, "Du", h("input", { id: "l_from", name: "l_from", type: "date", required: true, min: mgr ? null : TODAY, onchange: ev => { const t = document.getElementById("l_to"); if (t) { t.min = ev.target.value || (mgr ? "" : TODAY); if (t.value && ev.target.value && t.value < ev.target.value) t.value = ev.target.value; } } })),
-    h("label", { class: "f" }, h("span", null, "Au ", h("span", { class: "hint" }, "(vide = 1 jour)")), h("input", { id: "l_to", name: "l_to", type: "date", min: mgr ? null : TODAY })),
-    h("label", { class: "f" }, h("span", null, "Heures ", h("span", { class: "hint" }, "(journée partielle)")), h("input", { id: "l_hours", name: "l_hours", type: "number", min: "0.5", max: "24", step: "0.5", inputmode: "decimal", placeholder: "Journée complète" })),
-    h("label", { class: "f", style: "grid-column:1/-1" }, "Note (optionnel)", h("input", { id: "l_note", name: "l_note", placeholder: mgr ? "Ex. : vacances de la construction" : "Ex. : voyage, rendez-vous médical…" })),
+    mgr ? h("label", { class: "f" }, h("span", null, "Employé ", REQ()), h("select", { id: "l_emp", name: "l_emp", required: true }, emps.map(e => h("option", { value: e.id }, e.name)))) : null,
+    h("label", { class: "f", style: mgr ? null : "grid-column:1/-1" }, h("span", null, "Type de congé ", REQ()), h("select", { id: "l_type", name: "l_type", required: true, onchange: () => lvApplyNotice() },
+      h("option", { value: "", disabled: true, selected: true }, "Choisir…"), Object.entries(LV_TYPES).map(([k, v]) => h("option", { value: k }, v)))),
+    h("label", { class: "f" }, h("span", null, "Du ", REQ()), h("input", { id: "l_from", name: "l_from", type: "date", required: true, min: mgr ? null : TODAY, "data-mgr": mgr ? "1" : null, onchange: ev => { const t = document.getElementById("l_to"); if (t) { t.min = ev.target.value || (mgr ? "" : TODAY); if (ev.target.value && (!t.value || t.value < ev.target.value)) t.value = ev.target.value; } } })),
+    h("label", { class: "f" }, h("span", null, "Au ", REQ()), h("input", { id: "l_to", name: "l_to", type: "date", required: true, min: mgr ? null : TODAY })),
+    mgr ? null : h("p", { class: "lv-notice", id: "lvNoticeHint", hidden: true, style: "grid-column:1/-1" }),
+    h("fieldset", { class: "lv-dur", style: "grid-column:1/-1" }, h("legend", null, "Durée ", REQ()),
+      h("div", { class: "lv-seg", role: "radiogroup" },
+        [["jour", "Journée complète", "Toute la journée"], ["heures", "Quelques heures", "Rendez-vous, départ hâtif…"]].map(([v, t, s]) =>
+          h("label", { class: "lv-opt" }, h("input", { type: "radio", name: "l_dur", id: "l_dur_" + v, value: v, required: true, checked: S.lvDur === v,
+            onchange: () => { S.lvDur = v; const p = document.getElementById("lvTimes"); p.hidden = v !== "heures"; p.querySelectorAll("input").forEach(i => i.required = v === "heures"); if (v === "heures") document.getElementById("l_start").focus(); } }),
+            h("span", null, h("b", null, t), h("small", null, s))))),
+      h("div", { class: "lv-times", id: "lvTimes", hidden: S.lvDur !== "heures" },
+        h("label", { class: "f" }, h("span", null, "De ", REQ()), h("input", { id: "l_start", name: "l_start", type: "time", step: "900", required: S.lvDur === "heures", oninput: () => lvCalc() })),
+        h("label", { class: "f" }, h("span", null, "À ", REQ()), h("input", { id: "l_end", name: "l_end", type: "time", step: "900", required: S.lvDur === "heures", oninput: () => lvCalc() })),
+        h("span", { class: "lv-calc", id: "lvCalc", "aria-live": "polite" }))),
+    h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Note ", OPT()), h("input", { id: "l_note", name: "l_note", placeholder: mgr ? "Ex. : vacances de la construction" : "Ex. : rendez-vous chez le dentiste, voyage…" })),
+    h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, h("span", { class: "req-star" }, "*"), " Champ obligatoire"),
     h("div", null, h("button", { class: "btn primary", type: "submit" }, mgr ? "Ajouter le congé (approuvé)" : "Envoyer la demande")));
   const formPanel = h("section", { class: "panel" }, h("h3", null, mgr ? "Ajouter un congé pour un employé" : "Nouvelle demande de congé"), form,
     !mgr && me ? h("p", { class: "note", style: "margin-bottom:0" }, "Votre banque d'heures : ", h("b", null, fmtHM(bankBalance(me.id))), ". Votre gestionnaire reçoit la demande et vous répond ici.") : null);
@@ -4142,7 +4206,7 @@ function aSettings() {
     const pw = Number(f.t_payw.value) === 1 ? 1 : 2, anc = f.t_payanc.value;
     if (pw === 2 && !anc) return toast("Choisissez la date de début d'une période de paie.");
     ORG.settings = { ...s, payWeeks: pw, payAnchor: pw === 2 ? anc : (s.payAnchor || ""), weekStart: Number(f.t_week.value), otLimit: ot, otRate: rate, bankRate: Number(f.t_bank.value), vacRate: Number(f.t_vac.value), step: Number(f.t_step.value), requireApproval: f.t_appr.checked, gps: f.t_gps.checked,
-      breakRulesOn: f.br_on.checked, breakRules: br };
+      breakRulesOn: f.br_on.checked, breakRules: br, lvNoticeVac: Number(f.t_lvvac.value) || 0, lvNoticeOther: Number(f.t_lvoth.value) || 0 };
     saveAccounts(); S.week = weekStartOf(S.week); S.payStart = null; toast("Paramètres enregistrés."); render();
   } },
     h("label", { class: "f" }, "Période de paie", h("select", { id: "t_payw", value: String(payWeeks()), onchange: ev => { const w = document.getElementById("t_payanc_w"); if (w) w.style.display = ev.target.value === "1" ? "none" : ""; } },
@@ -4156,6 +4220,10 @@ function aSettings() {
     h("label", { class: "f" }, "Saisie des heures par tranche de", h("select", { id: "t_step", value: String(s.step) }, [["0.25", "15 minutes"], ["0.5", "30 minutes"], ["1", "1 heure"]].map(([v, l]) => h("option", { value: v }, l)))),
     h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "t_appr", type: "checkbox", checked: s.requireApproval }), "Les heures entrées à la main par les employés doivent être approuvées (les punchs sont toujours à approuver)"),
     h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "t_gps", type: "checkbox", checked: s.gps }), "Enregistrer la position GPS au punch in et au punch out (l'employé est averti à l'écran)"),
+    h("h3", { style: "grid-column:1/-1;margin:10px 0 0" }, "Demandes de congé"),
+    h("label", { class: "f" }, h("span", null, "Préavis minimum pour les vacances"), h("select", { id: "t_lvvac", value: String(s.lvNoticeVac || 0) }, LV_NOTICE_OPTS.map(([v, l]) => h("option", { value: v }, l)))),
+    h("label", { class: "f" }, h("span", null, "Préavis minimum pour les autres congés ", h("span", { class: "hint" }, "(personnel, banque d'heures, autre)")), h("select", { id: "t_lvoth", value: String(s.lvNoticeOther || 0) }, LV_NOTICE_OPTS.map(([v, l]) => h("option", { value: v }, l)))),
+    h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, "Un employé ne pourra pas demander un congé qui commence plus tôt que ce délai. Maladie et obligations familiales : toujours permis sans préavis (imprévus). L'administrateur et le directeur peuvent toujours entrer un congé à n'importe quelle date."),
     h("h3", { style: "grid-column:1/-1;margin:10px 0 0" }, "Pauses et dîner"), brTable,
     h("div", null, h("button", { class: "btn primary", type: "submit" }, "Enregistrer les paramètres")));
   return [section("Paramètres de travail", "Ces règles s'appliquent aux feuilles de temps et aux rapports de paie de toute l'entreprise.", form,
