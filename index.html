@@ -5266,6 +5266,10 @@ let NOSHIFT = false;
 /* Opérations : si supabase-operations.sql n'a pas été lancé, clients / équipes / planification restent sur l'appareil */
 let NOOPS = false;
 const skipColl = c => (NOSEEN && c === "docseen") || (NOTICK && c === "tickets") || (NOSHIFT && c === "shifts") || (NOOPS && OPS_COLLS.includes(c));
+/* Tant que le serveur refuse les Opérations, on les garde sur l'appareil pour qu'un rechargement ne les efface pas.
+   Dès que supabase-operations.sql est lancé, elles sont envoyées au serveur et la copie locale est effacée. */
+const opsKey = () => "chantio-ops-" + ORG.id;
+function keepOpsLocal() { try { localStorage.setItem(opsKey(), JSON.stringify(Object.fromEntries(OPS_COLLS.map(c => [c, D[c] || []])))); } catch (e) {} }
 
 /* ---------- Hors ligne : les changements pas encore envoyés sont gardés sur l'appareil ----------
    Un punch fait sans réseau survit à la fermeture de l'app et part au retour du réseau. */
@@ -5319,8 +5323,13 @@ async function loadAll() {
     snap.set(r.coll + "|" + r.id, JSON.stringify(r.data));
   }
   for (const e of nd.employees) { const p = sins[e.id]; if (p?.sin) e.sin = p.sin; if (p?.address) e.address = p.address; if (p?.birth) e.birth = p.birth; }
+  let opsBack = false;
+  if (NOOPS || !rows.some(r => OPS_COLLS.includes(r.coll))) {
+    let k = null; try { k = JSON.parse(localStorage.getItem(opsKey()) || "null"); } catch (e) {}
+    if (k) { OPS_COLLS.forEach(c => { if (Array.isArray(k[c])) nd[c] = k[c]; }); opsBack = !NOOPS; }
+  }
   D = nd; SNAP = snap;
-  if (applyPending()) save();
+  if (applyPending() || opsBack) save();
 }
 const isDenied = e => e && (e.code === "42501" || /row-level security|permission|interdit|réservé/i.test(e.message || ""));
 function handleErr(e, retry) {
@@ -5334,6 +5343,7 @@ async function pushChanges() {
   const org = ORG.id, cur = flat(), up = [], del = {};
   for (const [k, r] of cur) { const j = JSON.stringify(r.data); if (SNAP.get(k) !== j) up.push({ k, j, row: { org_id: org, coll: r.coll, id: r.id, employee_id: r.employee_id, data: r.data } }); }
   for (const k of SNAP.keys()) if (!cur.has(k) && !skipColl(k.slice(0, k.indexOf("|")))) { const i = k.indexOf("|"); (del[k.slice(0, i)] ||= []).push(k.slice(i + 1)); }
+  if (NOOPS) keepOpsLocal();
   if (!up.length && !Object.keys(del).length) { if (offline) keepPending([], []); return; }
   try {
     for (const part of chunks(up, 400)) {
@@ -5345,6 +5355,7 @@ async function pushChanges() {
       part.forEach(id => SNAP.delete(c + "|" + id));
     }
     keepPending([], []);
+    if (!NOOPS && up.some(x => OPS_COLLS.includes(x.row.coll))) try { localStorage.removeItem(opsKey()); } catch (e) {}
     if (offline) { offline = false; toast("Connexion rétablie : tout est enregistré."); }
   } catch (e) {
     /* Ancienne base sans « docseen » : on arrête d'envoyer le suivi de lecture, le reste continue */
@@ -5364,7 +5375,7 @@ async function pushChanges() {
       busy = busy.then(pushChanges); return;
     }
     if (!NOOPS && up.some(x => OPS_COLLS.includes(x.row.coll)) && (e.code === "23514" || isDenied(e))) {
-      NOOPS = true; console.warn("Chantio : opérations non envoyées (lancez supabase-operations.sql).", e);
+      NOOPS = true; keepOpsLocal(); console.warn("Chantio : opérations non envoyées (lancez supabase-operations.sql).", e);
       toast("La section Chantio n'est pas encore activée sur le serveur : clients, équipes et planification restent sur cet appareil. Lancez supabase-operations.sql dans Supabase.");
       busy = busy.then(pushChanges); return;
     }
