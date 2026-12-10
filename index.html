@@ -1713,6 +1713,14 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"Voir la job et le client": "See the job and the client",
+"Tous les calendriers": "All calendars",
+" calendriers": " calendars",
+"✓ Tout voir": "✓ Show all",
+"Rechercher…": "Search…",
+"Effacer": "Clear",
+"Année précédente": "Previous year",
+"Année suivante": "Next year",
 "Filtrer le calendrier": "Filter the calendar",
 "Jobs à assigner": "Jobs to assign",
 "Calendrier de ": "Calendar of ",
@@ -3669,6 +3677,63 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .sh-leave.pend{background:transparent;border-style:dashed;color:var(--muted);border-color:rgba(255,255,255,.2)}
 .sh-cell.is-off{background:repeating-linear-gradient(-45deg,rgba(240,176,74,.05) 0 8px,transparent 8px 16px)}
 .sh-pill.cancel{background:rgba(255,255,255,.04);opacity:.6}
+a.sh-pill-job{display:grid;text-decoration:none;color:var(--ink);border-left:4px solid var(--c,var(--chantio))}
+a.sh-pill-job .sh-go{font-size:.8rem;font-weight:700;color:var(--chantio);margin-top:2px}
+.pz-job{border-left:4px solid var(--c,var(--chantio))}
+.pz-job .pz-job-go{color:var(--chantio);font-weight:700;margin-top:2px}
+.dragok{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (pointer:fine){.op-chip.dragok{cursor:grab}}
+.op-ghost{position:fixed;left:0;top:0;z-index:10000;pointer-events:none;margin:0!important;opacity:.95;box-shadow:0 16px 36px -8px rgba(0,0,0,.6),0 0 0 2px var(--c,var(--chantio));transition:none!important}
+.op-dragsrc{opacity:.35}
+body.op-dragging,body.op-dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+body.op-dragging .op-chip:hover{transform:none}
+select:not([multiple]):not([size]){-webkit-appearance:none;appearance:none;padding-right:36px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px}
+select.pop-open,input[type=date].pop-open{border-color:var(--chantio);box-shadow:var(--ring)}
+@media (pointer:fine){
+  input[type=date]{cursor:pointer;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:16px}
+  input[type=date]::-webkit-calendar-picker-indicator{display:none}
+}
+.cpop{position:fixed;z-index:9999;overflow:auto;background:var(--panel,#1a1e22);color:var(--ink);border:1px solid var(--line-2,var(--line));border-radius:14px;box-shadow:0 18px 50px -12px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.25);padding:6px;animation:cpopIn .12s ease-out;max-width:calc(100vw - 16px)}
+@keyframes cpopIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+.cpop-list{display:grid;gap:1px}
+.cpop-q{margin:2px 2px 6px;width:calc(100% - 4px);min-height:36px;padding:7px 10px;border-radius:9px}
+.cpop-h{font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:10px 10px 4px}
+.cpop-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;padding:8px 10px;border-radius:8px;cursor:pointer}
+.cpop-opt.in-grp{padding-left:14px}
+.cpop-opt:hover,.cpop-opt.hl{background:color-mix(in srgb,var(--chantio) 14%,transparent)}
+.cpop-opt.sel{font-weight:700}
+.cpop-opt:disabled{opacity:.4;cursor:default;background:none}
+.cpop-ck{width:16px;flex:none;color:var(--chantio);font-weight:800}
+.cpop-all{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;padding:9px 10px;border-radius:8px;cursor:pointer}
+.cpop-all:hover{background:rgba(255,255,255,.05)}.cpop-all.on{color:var(--chantio)}
+.cpop-chk{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.92rem}
+.cpop-chk:hover{background:color-mix(in srgb,var(--chantio) 12%,transparent)}
+.cpop-chk small{display:block;color:var(--muted);font-size:.74rem}
+.cpop-chk .op-dot{flex:none}
+.avatar.xs{width:22px;height:22px;font-size:.6rem;flex:none}
+.op-filt-btn{gap:8px}
+.op-filt-btn svg{width:15px;height:15px}
+.op-filt-btn.on{border-color:var(--chantio);color:var(--ink);box-shadow:0 0 0 1px var(--chantio) inset}
+.csel-chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);margin-left:2px}
+.cpop-date{padding:12px;width:296px}
+.cdate-h{display:flex;align-items:center;gap:4px;margin-bottom:8px}
+.cdate-t{flex:1;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:1rem;padding:6px;border-radius:8px;cursor:pointer}
+.cdate-t:hover{background:rgba(255,255,255,.06)}
+.cdate-nav{width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--ink);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 0 2px}
+.cdate-nav:hover{background:rgba(255,255,255,.07)}
+.cdate-wd,.cdate-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cdate-wd span{font-size:.7rem;font-weight:700;color:var(--muted);padding:4px 0;text-transform:uppercase}
+.cdate-d{aspect-ratio:1;border:0;background:none;color:var(--ink);font:inherit;font-size:.9rem;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0}
+.cdate-d:hover:not(:disabled){background:color-mix(in srgb,var(--chantio) 18%,transparent)}
+.cdate-d.out{color:var(--muted);opacity:.55}
+.cdate-d.today{box-shadow:inset 0 0 0 1.5px var(--chantio);font-weight:700}
+.cdate-d.on{background:var(--chantio);color:#0d1406;font-weight:800}
+.cdate-d:disabled{opacity:.25;cursor:default}
+.cdate-ms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cdate-m{border:0;background:rgba(255,255,255,.04);color:var(--ink);font:inherit;padding:12px 4px;border-radius:10px;cursor:pointer;text-transform:capitalize}
+.cdate-m:hover{background:color-mix(in srgb,var(--chantio) 16%,transparent)}.cdate-m.on{background:var(--chantio);color:#0d1406;font-weight:700}
+.cdate-f{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.cdate-f .chip{font-size:.8rem;padding:5px 10px}
 .op-filt-l{display:inline-flex;align-items:center;gap:6px}
 .op-filt-l svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
 .op-filt-sel{width:auto;min-width:150px;max-width:220px;padding:6px 10px;font-size:.88rem}
@@ -4401,6 +4466,111 @@ function locLinks(e) {
 }
 const ICON_IN = '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>';
 const ICON_OUT = '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>';
+/* ---------- Petites fenêtres flottantes : menus déroulants et calendrier modernes ----------
+   Sur ordinateur (souris), les <select> et <input type=date> ouvrent ces fenêtres au lieu de celles du navigateur.
+   Sur téléphone, on garde le sélecteur du téléphone (plus pratique au doigt). */
+let POP = null;
+function popClose() { if (!POP) return; const p = POP; POP = null; p.el.remove(); removeEventListener("resize", popClose); document.removeEventListener("scroll", p.onScroll, true); p.anchor?.classList.remove("pop-open"); }
+function popOpen(anchor, content, opt = {}) {
+  popClose();
+  const el = h("div", { class: "cpop" + (opt.cls ? " " + opt.cls : ""), role: "dialog" }, content);
+  (anchor.closest("dialog[open]") || document.body).append(el);
+  const place = () => { const r = anchor.getBoundingClientRect(), w = Math.max(opt.minWidth || 0, opt.matchWidth ? r.width : 0);
+    if (w) el.style.minWidth = w + "px";
+    const ew = el.offsetWidth, eh = el.offsetHeight, below = innerHeight - r.bottom - 8, up = r.top - 8;
+    let top = below >= Math.min(eh, 320) || below >= up ? r.bottom + 6 : r.top - 6 - Math.min(eh, up);
+    el.style.maxHeight = Math.max(180, (top > r.top ? below : up) - 6) + "px";
+    el.style.top = Math.max(8, top) + "px"; el.style.left = Math.max(8, Math.min(r.left, innerWidth - ew - 8)) + "px"; };
+  place();
+  const onScroll = ev => { if (!el.contains(ev.target)) popClose(); };
+  POP = { el, anchor, onScroll, onKey: opt.onKey };
+  anchor.classList.add("pop-open");
+  setTimeout(() => { addEventListener("resize", popClose); document.addEventListener("scroll", onScroll, true); }, 0);
+  return el;
+}
+document.addEventListener("mousedown", ev => { if (POP && !POP.el.contains(ev.target) && !POP.anchor.contains(ev.target)) popClose(); }, true);
+document.addEventListener("keydown", ev => { if (!POP) return; if (ev.key === "Escape") { const a = POP.anchor; popClose(); a?.focus?.(); ev.preventDefault(); } else POP.onKey?.(ev); }, true);
+const finePointer = () => matchMedia("(pointer: fine)").matches;
+const fireChange = el => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
+
+/* Menu déroulant */
+function openSelect(s) {
+  const items = [], kids = [];
+  let q = "", act = -1;
+  const add = (o, grp) => { const it = h("button", { type: "button", class: "cpop-opt" + (o.value === s.value && o.selected ? " sel" : "") + (grp ? " in-grp" : ""), disabled: o.disabled, onclick: () => pick(o) },
+      h("span", { class: "cpop-ck", "aria-hidden": "true" }, o.selected ? "✓" : ""), h("span", null, o.textContent));
+    it._o = o; items.push(it); kids.push(it); };
+  for (const c of s.children) {
+    if (c.tagName === "OPTGROUP") { kids.push(h("div", { class: "cpop-h", "data-grp": "1" }, c.label)); for (const o of c.children) add(o, true); }
+    else if (c.tagName === "OPTION") add(c);
+  }
+  const pick = o => { if (o.disabled) return; if (s.value !== o.value) { s.value = o.value; fireChange(s); } popClose(); s.focus(); };
+  const search = items.length > 9 ? h("input", { type: "search", class: "cpop-q", placeholder: "Rechercher…", "aria-label": "Rechercher", oninput: ev => { q = ev.target.value.toLowerCase(); filt(); } }) : null;
+  const vis = () => items.filter(i => !i.hidden && !i.disabled);
+  const filt = () => { items.forEach(i => i.hidden = !!q && !i.textContent.toLowerCase().includes(q)); kids.forEach(k => { if (k.dataset?.grp) { let n = k.nextElementSibling, any = false; while (n && !n.dataset.grp) { if (!n.hidden) any = true; n = n.nextElementSibling; } k.hidden = !any; } }); hl(vis().length ? 0 : -1); };
+  const hl = i => { const v = vis(); v.forEach(x => x.classList.remove("hl")); act = i; if (v[i]) { v[i].classList.add("hl"); v[i].scrollIntoView({ block: "nearest" }); } };
+  const list = h("div", { class: "cpop-list" }, kids);
+  const el = popOpen(s, [search, list].filter(Boolean), { matchWidth: true, minWidth: 180, onKey: ev => {
+    const v = vis();
+    if (ev.key === "ArrowDown") { hl(Math.min(v.length - 1, act + 1)); ev.preventDefault(); }
+    else if (ev.key === "ArrowUp") { hl(Math.max(0, act - 1)); ev.preventDefault(); }
+    else if (ev.key === "Enter") { if (v[act]) pick(v[act]._o); ev.preventDefault(); }
+    else if (ev.key === "Tab") popClose(); } });
+  const cur = vis().findIndex(i => i._o.selected); hl(cur < 0 ? 0 : cur);
+  (search || el).focus?.(); if (search) search.focus();
+}
+document.addEventListener("mousedown", ev => {
+  const s = ev.target.closest?.("select"); if (!s || s.multiple || s.disabled || s.size > 1 || !finePointer()) return;
+  ev.preventDefault(); if (POP?.anchor === s) return popClose(); s.focus(); openSelect(s);
+});
+document.addEventListener("keydown", ev => { const s = ev.target; if (s?.tagName === "SELECT" && !s.multiple && finePointer() && !POP && (ev.key === "Enter" || ev.key === " " || (ev.altKey && ev.key === "ArrowDown"))) { ev.preventDefault(); openSelect(s); } });
+
+/* Calendrier pour choisir une date */
+const CAL_MON = new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" }), CAL_M = new Intl.DateTimeFormat(LOCALE, { month: "short" });
+const CAL_WD = [...Array(7)].map((_, i) => new Intl.DateTimeFormat(LOCALE, { weekday: "narrow" }).format(new Date(2024, 0, 1 + i)));
+function openDate(inp) {
+  const lo = inp.min || "", hi = inp.max || "";
+  let view = parse(inp.value || (lo && TODAY < lo ? lo : hi && TODAY > hi ? hi : TODAY)); view = new Date(view.getFullYear(), view.getMonth(), 1);
+  let months = false;
+  const ok = k => (!lo || k >= lo) && (!hi || k <= hi);
+  const pick = k => { if (!ok(k)) return; if (inp.value !== k) { inp.value = k; fireChange(inp); } popClose(); inp.focus(); };
+  const box = h("div", { class: "cdate" });
+  const draw = () => {
+    const y = view.getFullYear(), m = view.getMonth();
+    const head = h("div", { class: "cdate-h" },
+      h("button", { type: "button", class: "cdate-nav", "aria-label": months ? "Année précédente" : "Mois précédent", onclick: () => { view = months ? new Date(y - 1, m, 1) : new Date(y, m - 1, 1); draw(); } }, "‹"),
+      h("button", { type: "button", class: "cdate-t", onclick: () => { months = !months; draw(); } }, months ? String(y) : CAL_MON.format(view).replace(/^./, c => c.toUpperCase())),
+      h("button", { type: "button", class: "cdate-nav", "aria-label": months ? "Année suivante" : "Mois suivant", onclick: () => { view = months ? new Date(y + 1, m, 1) : new Date(y, m + 1, 1); draw(); } }, "›"));
+    let body;
+    if (months) body = h("div", { class: "cdate-ms" }, [...Array(12)].map((_, i) => h("button", { type: "button", class: "cdate-m" + (i === m ? " on" : ""), onclick: () => { view = new Date(y, i, 1); months = false; draw(); } }, CAL_M.format(new Date(y, i, 1)).replace(".", ""))));
+    else {
+      const first = new Date(y, m, 1), start = addDays(first, -((first.getDay() + 6) % 7)), cells = [];
+      for (let i = 0; i < 42; i++) { const d = addDays(start, i), k = iso(d);
+        if (i >= 35 && d.getMonth() !== m) break;
+        cells.push(h("button", { type: "button", class: "cdate-d" + (d.getMonth() !== m ? " out" : "") + (k === TODAY ? " today" : "") + (k === inp.value ? " on" : ""), disabled: !ok(k), "data-k": k, onclick: () => pick(k) }, String(d.getDate()))); }
+      body = [h("div", { class: "cdate-wd" }, CAL_WD.map(w => h("span", null, w))), h("div", { class: "cdate-g" }, cells)];
+    }
+    const tm = iso(addDays(parse(TODAY), 1));
+    const foot = h("div", { class: "cdate-f" },
+      ok(TODAY) ? h("button", { type: "button", class: "chip", onclick: () => pick(TODAY) }, "Aujourd'hui") : null,
+      ok(tm) ? h("button", { type: "button", class: "chip", onclick: () => pick(tm) }, "Demain") : null,
+      h("span", { class: "spacer" }),
+      !inp.required && inp.value ? h("button", { type: "button", class: "chip ghost", onclick: () => { inp.value = ""; fireChange(inp); popClose(); } }, "Effacer") : null);
+    box.replaceChildren(head, ...[body].flat(), foot);
+  };
+  draw();
+  popOpen(inp, box, { cls: "cpop-date", onKey: ev => {
+    if (months || !/^Arrow/.test(ev.key) && ev.key !== "Enter") return;
+    const cur = inp.value || TODAY, step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key];
+    if (ev.key === "Enter") { popClose(); ev.preventDefault(); return; }
+    const k = iso(addDays(parse(cur), step)); if (!ok(k)) return; inp.value = k; fireChange(inp); view = new Date(parse(k).getFullYear(), parse(k).getMonth(), 1); draw(); ev.preventDefault(); } });
+}
+document.addEventListener("mousedown", ev => {
+  const i = ev.target.closest?.('input[type="date"]'); if (!i || i.disabled || i.readOnly || !finePointer()) return;
+  ev.preventDefault(); if (POP?.anchor === i) return popClose(); i.focus(); openDate(i);
+});
+document.addEventListener("keydown", ev => { const i = ev.target; if (i?.type === "date" && finePointer() && !POP && (ev.key === "Enter" || (ev.altKey && ev.key === "ArrowDown"))) { ev.preventDefault(); openDate(i); } });
+
 function svgIcon(paths) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = paths; return s; }
 function getLoc() {
   return new Promise(res => { if (!SET().gps || !navigator.geolocation) return res(null);
@@ -4502,7 +4672,13 @@ function vPunch() {
   const next = can.view("horaire") ? h("a", { class: "pz-lib pz-next", href: "#horaire", onclick: () => { S.shWeek = null; } },
     h("span", { class: "pz-next-txt" }, h("small", null, "Prochain quart"), h("b", null, nx ? dayLbl(parse(nx.date)) + " · " + shiftTxt(nx) : "Aucun quart prévu"), nx?.note ? h("small", null, nx.note) : null),
     h("span", { class: "pz-chev", "aria-hidden": "true" }, "›")) : null;
-  return [h("div", { class: "punch pz" }, head, hello, card, can.view("horaire") ? pushCard(true) : null, todo.total ? lib : null, next, summary, todo.total ? null : lib, today.length || a ? list : null)];
+  const nj = can.view("horaire") ? myPlans(me.id, TODAY, "9999-12-31")[0] : null, njp = nj && proj(nj.projectId);
+  const jobCard = njp ? h("a", { class: "pz-lib pz-next pz-job", href: "#horaire/job/" + encodeURIComponent(nj.id), style: "--c:" + teamColor(nj.teamId) },
+    h("span", { class: "pz-next-txt" }, h("small", null, nj.date === TODAY ? "Ma job aujourd'hui" : "Ma prochaine job"), h("b", null, jobTitle(njp)),
+      h("small", null, [nj.date === TODAY ? "" : dayLbl(parse(nj.date)), nj.start ? fmtClock(nj.start) : "", jobClient(njp), city(jobAddr(njp))].filter(Boolean).join(" · ")),
+      h("small", { class: "pz-job-go" }, "Voir la job et le client")),
+    h("span", { class: "pz-chev", "aria-hidden": "true" }, "›")) : null;
+  return [h("div", { class: "punch pz" }, head, hello, card, can.view("horaire") ? pushCard(true) : null, todo.total ? lib : null, jobCard, next, summary, todo.total ? null : lib, today.length || a ? list : null)];
 }
 // Horloge et chronomètre en direct (sans tout redessiner)
 setInterval(() => {
@@ -5364,8 +5540,10 @@ function vSchedule() {
           h("div", { class: "sh-dname" }, h("b", null, dWeekday.format(d).replace(/^./, c => c.toUpperCase())), h("span", null, dMD.format(d))),
           h("div", { class: "sh-dbody" },
             lv ? h("div", { class: "sh-leave mine" }, h("b", null, lvLabel(lv)), h("span", null, off ? "Journée complète · congé approuvé" : "Congé approuvé")) : null,
-            off ? null : sh.map(s => h("div", { class: "sh-pill mine" }, h("b", null, shiftTxt(s)), h("span", null, fmtH(Math.round(shiftH(s) * 100) / 100) + (s.note ? " · " + s.note : "")))),
-            myPlans(me.id, k, k).map(pl => { const j = proj(pl.projectId);
+            off ? null : sh.map(s => { const sp = s.planId && plan(s.planId), sj = sp && sp.date === k && proj(sp.projectId);
+              return sj ? h("a", { class: "sh-pill mine sh-pill-job", href: "#horaire/job/" + encodeURIComponent(sp.id), style: "--c:" + teamColor(sp.teamId) }, h("b", null, shiftTxt(s)), h("span", null, fmtH(Math.round(shiftH(s) * 100) / 100) + " · " + jobTitle(sj) + (s.note ? " · " + s.note : "")), h("span", { class: "sh-go" }, "Voir la job et le client ›"))
+                : h("div", { class: "sh-pill mine" }, h("b", null, shiftTxt(s)), h("span", null, fmtH(Math.round(shiftH(s) * 100) / 100) + (s.note ? " · " + s.note : ""))); }),
+            myPlans(me.id, k, k).filter(pl => !sh.some(s => s.planId === pl.id)).map(pl => { const j = proj(pl.projectId);
               return h("a", { class: "sh-job", href: "#horaire/job/" + encodeURIComponent(pl.id), style: "--c:" + teamColor(pl.teamId) },
                 h("b", null, (pl.start ? fmtClock(pl.start) + " · " : "") + jobTitle(j)),
                 h("span", null, [jobClient(j), city(jobAddr(j)), team(pl.teamId)?.name].filter(Boolean).join(" · ")), h("span", { class: "sh-go", "aria-hidden": "true" }, "›")); }),
@@ -5716,6 +5894,75 @@ function openJobPeek(planId) {
   dlg.addEventListener("click", ev => { if (ev.target === dlg) close(); });
 }
 
+/* ---------- Glisser-déposer du calendrier des jobs (souris et doigt) ----------
+   Souris : on glisse dès que la souris bouge de quelques pixels. Doigt : on garde le doigt appuyé un court instant, puis on glisse
+   (un glissement rapide fait défiler le calendrier comme d'habitude). L'état vit hors du rendu : un rafraîchissement pendant
+   le glisser ne le perd plus, et une job lâchée hors du calendrier ne reste plus « en mémoire ». */
+let OPD = null, OPD_END = 0;
+const opDragJustEnded = () => Date.now() - OPD_END < 350;
+function opDoDrop(kind, id, cell) {
+  const date = cell.dataset.date, keep = cell.dataset.keep === "1";
+  if (kind === "job") return openPlan({ projectId: id, teamId: keep ? "" : cell.dataset.team || "", date });
+  const p = (D.plans || []).find(x => x.id === id); if (!p) return;
+  const teamId = keep ? p.teamId || null : cell.dataset.team || null;
+  if (p.date === date && (p.teamId || null) === teamId) return;
+  if ((p.teamId || null) !== teamId) p.off = [];
+  p.date = date; p.teamId = teamId; p.updatedAt = Date.now(); save();
+  toast("Déplacé : " + jobTitle(proj(p.projectId)) + " → " + (team(teamId)?.name || "à assigner") + ", " + dDay.format(parse(date)));
+  render(false);
+}
+function opDragDown(ev, kind, id) {
+  if (ev.button !== 0 || OPD) return;
+  const src = ev.currentTarget, touch = ev.pointerType !== "mouse";
+  const st = OPD = { kind, id, src, sx: ev.clientX, sy: ev.clientY, x: ev.clientX, y: ev.clientY, on: false, cell: null, ghost: null, timer: null, raf: 0 };
+  const r0 = src.getBoundingClientRect(), offX = ev.clientX - r0.left, offY = ev.clientY - r0.top;
+  const setCell = c => { if (st.cell === c) return; st.cell?.classList.remove("drop"); st.cell = c; c?.classList.add("drop"); };
+  const begin = () => {
+    st.on = true; clearTimeout(st.timer);
+    const g = st.ghost = src.cloneNode(true); g.classList.add("op-ghost"); g.removeAttribute("id");
+    g.style.width = r0.width + "px"; document.body.append(g);
+    src.classList.add("op-dragsrc"); document.body.classList.add("op-dragging"); navigator.vibrate?.(12);
+    place(); loop();
+  };
+  const place = () => {
+    if (!st.ghost) return;
+    st.ghost.style.transform = "translate(" + (st.x - offX) + "px," + (st.y - offY) + "px) rotate(-1.5deg)";
+    const el = document.elementFromPoint(st.x, st.y); setCell(el?.closest?.("[data-drop]") || null);
+  };
+  /* Défilement automatique près des bords (fenêtre et grille de la semaine) */
+  const loop = () => {
+    if (!st.on) return;
+    const m = 56, vy = st.y < m ? -12 : st.y > innerHeight - m ? 12 : 0;
+    if (vy) scrollBy(0, vy);
+    const wrap = document.querySelector(".op-wrap");
+    if (wrap) { const r = wrap.getBoundingClientRect(); if (st.y > r.top && st.y < r.bottom) { const vx = st.x < r.left + m ? -14 : st.x > r.right - m ? 14 : 0; if (vx) wrap.scrollLeft += vx; } }
+    if (vy || wrap) place();
+    st.raf = requestAnimationFrame(loop);
+  };
+  const move = e => {
+    st.x = e.clientX; st.y = e.clientY;
+    const dist = Math.hypot(st.x - st.sx, st.y - st.sy);
+    if (!st.on) { if (!touch && dist > 5) begin(); else if (touch && dist > 10) end(false); return; }
+    e.preventDefault(); place();
+  };
+  const tmove = e => { if (st.on) e.preventDefault(); };
+  const noMenu = e => { if (st.on || touch) e.preventDefault(); };
+  const end = drop => {
+    clearTimeout(st.timer); cancelAnimationFrame(st.raf);
+    removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancel);
+    document.removeEventListener("touchmove", tmove); document.removeEventListener("contextmenu", noMenu, true);
+    const cell = st.cell; setCell(null); st.ghost?.remove(); src.classList.remove("op-dragsrc"); document.body.classList.remove("op-dragging");
+    if (st.on) OPD_END = Date.now();
+    OPD = null;
+    if (drop && st.on && cell) opDoDrop(kind, id, cell);
+  };
+  const up = () => end(true), cancel = () => end(false);
+  addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", cancel);
+  document.addEventListener("touchmove", tmove, { passive: false }); document.addEventListener("contextmenu", noMenu, true);
+  if (touch) st.timer = setTimeout(begin, 320);
+}
+addEventListener("keydown", ev => { if (ev.key === "Escape" && OPD?.on) { OPD.cell?.classList.remove("drop"); OPD.cell = null; dispatchEvent(new Event("pointercancel")); } });
+
 /* ---------- Vue principale ---------- */
 function vOps() {
   opData();
@@ -5743,30 +5990,38 @@ function opPlan() {
   const go = n => { if (mode === "mois") S.opMonth = iso(new Date(m0.getFullYear(), m0.getMonth() + n, 1)); else S.opWeek = iso(addDays(ws, n * 7)); render(false); };
   const rows = [...D.teams.map(t => ({ id: t.id, name: t.name, color: t.color, t })), { id: null, name: "À assigner", color: "#6b7280" }];
   /* Filtre : tout, une équipe (t:id, « t: » = à assigner) ou un employé (e:id = les journées où il est placé) */
-  if (S.opCalF === undefined) { try { S.opCalF = localStorage.getItem("chantio-calf-" + (ME?.id || "")) || ""; } catch (e) { S.opCalF = ""; } }
-  let F = S.opCalF || ""; const fk = F.slice(0, 1), fid = F.slice(2);
-  if ((fk === "t" && fid && !team(fid)) || (fk === "e" && !emp(fid)) || (F && fk !== "t" && fk !== "e")) F = S.opCalF = "";
-  const fOk = p => !F ? true : fk === "t" ? (p.teamId || null) === (fid || null) : crewOf(p).includes(fid);
-  const fName = !F ? "" : fk === "t" ? (fid ? team(fid).name : "Jobs à assigner") : noEx(empName(fid));
-  const setF = v => { S.opCalF = v; try { localStorage.setItem("chantio-calf-" + (ME?.id || ""), v); } catch (e) {} render(false); };
+  /* Filtre à cases : plusieurs équipes (t:id, « t: » = à assigner) et/ou employés (e:id) ; vide = tout voir */
+  if (!Array.isArray(S.opCalF)) { let v = []; try { const raw = localStorage.getItem("chantio-calf-" + (ME?.id || "")) || ""; v = raw.startsWith("[") ? JSON.parse(raw) : raw ? [raw] : []; } catch (e) {} S.opCalF = v; }
+  S.opCalF = S.opCalF.filter(k => k === "t:" || (k.startsWith("t:") && team(k.slice(2))) || (k.startsWith("e:") && emp(k.slice(2))));
+  const Fs = S.opCalF, F = Fs.length > 0;
+  const fOk = p => !F || Fs.some(k => k[0] === "t" ? (p.teamId || null) === (k.slice(2) || null) : crewOf(p).includes(k.slice(2)));
+  const keyName = k => k[0] === "t" ? (k.slice(2) ? team(k.slice(2)).name : "Jobs à assigner") : noEx(empName(k.slice(2)));
+  const fName = Fs.length <= 3 ? Fs.map(keyName).join(", ") : Fs.length + " calendriers";
+  const setF = v => { S.opCalF = v; try { localStorage.setItem("chantio-calf-" + (ME?.id || ""), JSON.stringify(v)); } catch (e) {} render(false); };
   const weekAll = D.plans.filter(p => p.date >= r0 && p.date <= r1), weekPlans = weekAll.filter(fOk);
-  const rowsShown = !F ? rows : fk === "t" ? rows.filter(r => (r.id || "") === fid) : rows.filter(r => weekPlans.some(p => (p.teamId || null) === r.id) || (r.t && r.t.members.includes(fid)));
-  const dbl = Object.fromEntries(vis.map(k => [k, doubleBooked(k)]));
-  let dragId = null, dragJob = null;
-  /* keepTeam : en vue Mois, on change seulement la date (l'équipe reste la même) */
-  const drop = (teamId, date, keepTeam) => ev => {
-    ev.preventDefault(); ev.currentTarget.classList.remove("drop");
-    if (!edit) return;
-    if (dragId) { const p = D.plans.find(x => x.id === dragId); if (p && keepTeam) teamId = p.teamId || null; if (p && (p.date !== date || (p.teamId || null) !== teamId)) { if ((p.teamId || null) !== teamId) p.off = []; p.date = date; p.teamId = teamId; p.updatedAt = Date.now(); save(); toast("Déplacé : " + jobTitle(proj(p.projectId)) + " → " + (team(teamId)?.name || "à assigner") + ", " + dDay.format(parse(date))); render(false); } }
-    else if (dragJob) openPlan({ projectId: dragJob, teamId: teamId || "", date });
-    dragId = dragJob = null;
+  const rowsShown = !F ? rows : rows.filter(r => Fs.includes("t:" + (r.id || "")) || weekPlans.some(p => (p.teamId || null) === r.id) || (r.t && Fs.some(k => k[0] === "e" && r.t.members.includes(k.slice(2)))));
+  const openFilter = btn => {
+    const list = () => {
+      const item = (k, label, dot, sub) => h("label", { class: "cpop-chk" }, h("input", { type: "checkbox", checked: S.opCalF.includes(k), onchange: ev => { setF(ev.target.checked ? [...S.opCalF, k] : S.opCalF.filter(x => x !== k)); fill(); } }),
+        dot ? h("span", { class: "op-dot", style: "--c:" + dot }) : h("span", { class: "avatar xs" }, initials(label)), h("span", null, label, sub ? h("small", null, sub) : null));
+      return [h("button", { type: "button", class: "cpop-all" + (S.opCalF.length ? "" : " on"), onclick: () => { setF([]); fill(); } }, S.opCalF.length ? "Tout voir" : "✓ Tout voir"),
+        D.teams.length ? h("div", { class: "cpop-h" }, "Équipes") : null,
+        ...D.teams.map(t => item("t:" + t.id, t.name, t.color || "#9aa5b1", t.members.filter(id => emp(id)).map(id => noEx(empName(id)).split(" ")[0]).join(", "))),
+        item("t:", "À assigner", "#6b7280", "jobs sans équipe"),
+        h("div", { class: "cpop-h" }, "Employés"),
+        ...D.employees.filter(e => e.active !== false).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name))).map(e => item("e:" + e.id, noEx(e.name), null, e.trade || ""))];
+    };
+    const box = h("div", { class: "cpop-list" }); const fill = () => box.replaceChildren(...list().filter(Boolean));
+    fill(); popOpen(btn, box, { minWidth: 260 });
   };
+  const dbl = Object.fromEntries(vis.map(k => [k, doubleBooked(k)]));
+
   const chip = (p, mini) => {
     const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id));
-    return h("button", { class: "op-chip" + (mini ? " mini" : "") + (warn ? " warn" : ""), type: "button", draggable: edit ? "true" : null, style: "--c:" + teamColor(p.teamId),
+    return h("button", { class: "op-chip" + (mini ? " mini" : "") + (warn ? " warn" : "") + (edit ? " dragok" : ""), type: "button", style: "--c:" + teamColor(p.teamId),
       title: jobTitle(j) + "\n" + (team(p.teamId)?.name || "À assigner") + (p.start ? " · " + fmtClock(p.start) : "") + (jobAddr(j) ? "\n" + jobAddr(j) : "") + (crew.length ? "\n" + crew.map(id => noEx(empName(id))).join(", ") : "") + (warn ? "\n⚠ un gars est sur deux jobs ce jour" : ""),
-      ondragstart: ev => { dragId = p.id; ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", p.id); },
-      onclick: () => openJobPeek(p.id) },
+      onpointerdown: edit ? ev => opDragDown(ev, "plan", p.id) : null,
+      onclick: () => { if (!opDragJustEnded()) openJobPeek(p.id); } },
       h("b", null, j ? noEx(j.name) : "Job supprimée"),
       mini ? h("span", null, [team(p.teamId)?.name || "À assigner", p.start ? fmtClock(p.start) : ""].filter(Boolean).join(" · "), warn ? " ⚠" : "")
         : [h("span", null, [p.start ? fmtClock(p.start) : "", city(jobAddr(j)) || jobClient(j)].filter(Boolean).join(" · ")),
@@ -5802,25 +6057,21 @@ function opPlan() {
     h("button", { class: "btn sm", type: "button", "aria-label": mode === "mois" ? "Mois suivant" : "Semaine suivante", onclick: () => go(1) }, "›"),
     hasToday ? null : h("button", { class: "btn sm ghost", type: "button", onclick: () => { S.opWeek = null; S.opMonth = null; render(false); } }, "Aujourd'hui"),
     h("span", { class: "spacer" }),
-    h("label", { class: "op-filt-l" }, svgIcon('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'),
-      h("select", { class: "op-filt-sel" + (F ? " on" : ""), "aria-label": "Filtrer le calendrier", onchange: ev => setF(ev.target.value) },
-        h("option", { value: "", selected: !F }, "Tout voir"),
-        D.teams.length ? h("optgroup", { label: "Équipes" }, D.teams.map(t => h("option", { value: "t:" + t.id, selected: F === "t:" + t.id }, t.name)), h("option", { value: "t:", selected: F === "t:" }, "À assigner")) : null,
-        h("optgroup", { label: "Employés" }, D.employees.filter(e => e.active !== false || F === "e:" + e.id).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name))).map(e => h("option", { value: "e:" + e.id, selected: F === "e:" + e.id }, noEx(e.name)))))),
+    h("button", { class: "btn sm op-filt-btn" + (F ? " on" : ""), type: "button", "aria-haspopup": "true", "aria-label": "Filtrer le calendrier", onclick: ev => openFilter(ev.currentTarget) },
+      svgIcon('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'), h("span", null, !F ? "Tous les calendriers" : Fs.length === 1 ? keyName(Fs[0]) : Fs.length + " calendriers"), h("span", { class: "csel-chev", "aria-hidden": "true" })),
     h("button", { class: "btn sm" + (S.opMap ? " on" : ""), type: "button", "aria-pressed": String(!!S.opMap), onclick: () => { S.opMap = !S.opMap; S.opMapDay ||= defDay; render(false); } }, svgIcon('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'), "Carte"),
     edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => openPlan({ date: defDay }) }, "+ Planifier") : null);
   const pool = edit && toPlan.length ? h("section", { class: "op-pool", "aria-label": "Jobs actives pas encore planifiées " + (mode === "mois" ? "ce mois-ci" : "cette semaine") },
     h("span", { class: "op-pool-t" }, "À planifier"),
-    toPlan.map(p => h("button", { class: "op-pool-j", type: "button", draggable: "true", "aria-label": "Planifier " + jobTitle(p), title: "Glissez dans une case, ou cliquez pour planifier",
-      ondragstart: ev => { dragJob = p.id; ev.dataTransfer.effectAllowed = "copy"; ev.dataTransfer.setData("text/plain", p.id); },
-      onclick: () => openPlan({ projectId: p.id, date: defDay }) }, jobTitle(p), jobClient(p) ? h("small", null, jobClient(p)) : null))) : null;
-  const over = ev => { ev.preventDefault(); ev.currentTarget.classList.add("drop"); };
+    toPlan.map(p => h("button", { class: "op-pool-j dragok", type: "button", "aria-label": "Planifier " + jobTitle(p), title: "Glissez dans une case, ou cliquez pour planifier",
+      onpointerdown: ev => opDragDown(ev, "job", p.id),
+      onclick: () => { if (!opDragJustEnded()) openPlan({ projectId: p.id, date: defDay }); } }, jobTitle(p), jobClient(p) ? h("small", null, jobClient(p)) : null))) : null;
   const mgrid = mode !== "mois" ? null : h("div", { class: "op-month", role: "grid", "aria-label": "Calendrier du mois" },
     ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map(d => h("div", { class: "op-mh", role: "columnheader" }, d)),
     mDays.map(d => {
       const k = iso(d), ps = plansOn(k).filter(fOk).sort((a, b) => (team(a.teamId)?.name || "~").localeCompare(team(b.teamId)?.name || "~") || (a.start || "").localeCompare(b.start || ""));
       return h("div", { class: "op-md" + (d.getMonth() !== m0.getMonth() ? " out" : "") + (k === TODAY ? " today" : "") + (d.getDay() % 6 === 0 ? " we" : ""), role: "gridcell",
-        ondragover: edit ? over : null, ondragleave: ev => ev.currentTarget.classList.remove("drop"), ondrop: drop(null, k, true) },
+        "data-drop": edit ? "1" : null, "data-date": k, "data-keep": "1" },
         h("div", { class: "op-md-h" }, h("span", null, d.getDate()),
           dbl[k].length ? h("small", { class: "op-warn", title: dbl[k].map(id => noEx(empName(id))).join(", ") + " : sur deux jobs" }, "⚠") : null,
           edit ? h("button", { class: "op-md-add", type: "button", "aria-label": "Planifier une job le " + dMonth.format(d), onclick: () => openPlan({ date: k }) }, "+") : null),
@@ -5841,7 +6092,7 @@ function opPlan() {
         h("th", { class: "op-team", scope: "row" }, h("span", { class: "op-dot", style: "--c:" + r.color }),
           h("span", null, r.name, r.t ? h("small", null, r.t.members.filter(id => emp(id)).map(id => noEx(empName(id)).split(" ")[0]).join(", ") || "aucun membre") : h("small", null, "jobs sans équipe"))),
         keys.map(k => h("td", { class: "op-cell" + (k === TODAY ? " today" : ""),
-          ondragover: edit ? ev => { ev.preventDefault(); ev.currentTarget.classList.add("drop"); } : null, ondragleave: ev => ev.currentTarget.classList.remove("drop"), ondrop: drop(r.id, k) },
+          "data-drop": edit ? "1" : null, "data-date": k, "data-team": r.id || "" },
           weekPlans.filter(p => p.date === k && (p.teamId || null) === r.id).sort((a, b) => (a.start || "").localeCompare(b.start || "")).map(chip),
           edit ? h("button", { class: "sh-add", type: "button", "aria-label": "Planifier une job pour " + r.name + " le " + dMonth.format(parse(k)), onclick: () => openPlan({ teamId: r.id || "", date: k }) }, "+") : null)));
     })),
@@ -5868,8 +6119,8 @@ function opPlan() {
   const calHint = edit && MAIL_ST === null ? h("p", { class: "note", style: "margin:6px 0 0" }, "Astuce : connecte ton agenda Google ou Outlook dans ", h("a", { href: "#compte/courriel" }, "Mon compte › Courriel › Connexion"), " pour y recevoir tes jobs et voir tes rendez-vous ici.")
     : calOn && CAL.err ? h("p", { class: "note op-warn", style: "margin:6px 0 0" }, "Ton agenda n'a pas pu être lu : " + CAL.err) : null;
   const nF = weekPlans.length, fbar = F ? h("div", { class: "op-fbar", role: "status" },
-    h("span", null, fk === "e" ? "Calendrier de " : "Affiché : ", h("b", null, fName), " · " + (nF ? nF + " journée" + (nF > 1 ? "s" : "") + " de job" : "aucune job") + (mode === "mois" ? " ce mois-ci" : " cette semaine")),
-    h("button", { class: "btn sm ghost", type: "button", onclick: () => setF("") }, "× Tout voir")) : null;
+    h("span", null, "Affiché : ", h("b", null, fName), " · " + (nF ? nF + " journée" + (nF > 1 ? "s" : "") + " de job" : "aucune job") + (mode === "mois" ? " ce mois-ci" : " cette semaine")),
+    h("button", { class: "btn sm ghost", type: "button", onclick: () => setF([]) }, "× Tout voir")) : null;
   const body = h("section", { class: "panel sh-panel" }, fbar, teamsKey, mgrid || grid, D.teams.length || !edit ? legend : null, calHint);
   if (!D.teams.length && edit) return [head, h("section", { class: "panel op-empty" }, h("b", null, "Commencez par créer vos équipes"), h("p", { class: "note" }, "Ex. : Équipe 1 (un chef et deux gars). Vous assignerez ensuite les jobs aux équipes."), h("a", { class: "btn primary", href: "#operations/equipes" }, "Créer une équipe")), pool, mapSec, body];
   return [head, pool, mapSec, body];
