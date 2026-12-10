@@ -15,6 +15,7 @@ main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 24px}
 h1{font-size:1.8rem;line-height:1.2;margin:0 0 6px}
 h2{font-size:1.15rem;margin:28px 0 8px}
+h3{font-size:1rem;margin:18px 0 4px}
 .muted{color:var(--muted);font-size:.92rem}
 ul{padding-left:20px}
 a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:2px}
@@ -29,7 +30,8 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 <div class="top"><a href="home.html">‹ Chantio home</a><a href="confidentialite.html" lang="fr">Version française</a></div>
 <div class="card">
 <h1>Chantio Privacy Policy</h1>
-<p class="muted">Effective December 10, 2026 · Compliant with Québec's Act respecting the protection of personal information in the private sector (Law 25). In case of discrepancy, the <a href="confidentialite.html">French version</a> prevails.</p>
+<p class="muted">Effective December 10, 2026 · Compliant with Québec's Act respecting the protection of personal information in the private sector (Law 25).</p>
+<p>This Privacy Policy explains what personal information the Chantio application (https://app.chantio.ca) collects, how it is used, stored, shared and deleted, including data obtained through Google APIs (see <a href="#google">section 3</a>).</p>
 
 <h2>1. Who we are</h2>
 <p>Chantio (app.chantio.ca) is an online operations management application for construction and renovation businesses: employee time tracking, leave, receipts, documents, trainings, job scheduling, clients and quotes. In this policy, “we” and “us” refer to the operator of Chantio, based in Québec, Canada.</p>
@@ -62,13 +64,32 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 <tr><td>Send email on your behalf<br><span class="muted">https://www.googleapis.com/auth/gmail.send</span></td><td>Send to your clients the quotes that <b>you</b> choose to send, from your own address. Chantio does <b>not</b> read, list, label or delete any email in your mailbox.</td></tr>
 <tr><td>View and edit events on your calendars<br><span class="muted">https://www.googleapis.com/auth/calendar.events</span></td><td>Create, update and remove in your primary calendar the scheduled jobs and quote appointments created in Chantio. Read your events for the period displayed in order to show them in the Chantio calendar, on your screen only. Chantio never changes or deletes events it did not create.</td></tr>
 </table>
+
+<h3>Data accessed</h3>
+<p>When a user connects their Google account, Chantio accesses only: (1) the email address of the Google account; (2) the ability to send emails from that account (Gmail API, gmail.send scope); (3) the events of the user's primary Google Calendar for the dates displayed in Chantio, and the events Chantio creates (Google Calendar API, calendar.events scope). Chantio does not access the content of the user's inbox, contacts, Drive files or any other Google data.</p>
+
+<h3>Data usage</h3>
+<p>Google user data is used only to provide the features the user requested in Chantio:</p>
 <ul>
-<li><b>Data accessed and used:</b> only the data described in the table above, only to provide these user-facing features.</li>
-<li><b>Storage:</b> Chantio stores only the connected account's email address, an encrypted access authorization (refresh token), and the identifiers of the calendar events it created itself. The content of your emails and calendar events is not stored on our servers: your events are read when displayed, then discarded.</li>
-<li><b>Sharing:</b> Google user data is never sold, never used for advertising, never transferred to third parties (except as required by law), and never used to develop, improve or train generalized artificial intelligence or machine learning models. No Chantio staff reads this data, except with your consent for technical support, for security purposes, or as required by law.</li>
-<li><b>Limited Use:</b> Chantio's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</li>
-<li><b>Disconnection and deletion:</b> the “Disconnect” button (My account › Email and calendar) removes from your calendar the events added by Chantio, deletes the stored authorization and email address, and revokes the access with Google. You can also revoke access at any time at <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>, or ask us to delete your data at support@chantio.ca.</li>
+<li>Gmail: to send the quotes the user chooses to send to their own clients, from the user's own address. Each email is sent only when the user clicks “Send”.</li>
+<li>Google Calendar: to add, update and remove the user's scheduled jobs and quote appointments in their calendar, and to display the user's own events inside the Chantio calendar so they can avoid scheduling conflicts.</li>
 </ul>
+<p>Google user data is not used for advertising, profiling, analytics, credit decisions or any purpose unrelated to these features.</p>
+
+<h3>Data sharing</h3>
+<p>Chantio does not sell, rent or share Google user data with third parties. Google user data is not transferred to anyone, except: (a) to Google itself to perform the requested action (send the email or write the calendar event); (b) to our hosting provider Supabase (Canada), which stores the encrypted authorization on our behalf; (c) if required by law. No human at Chantio reads Google user data, unless the user gives explicit consent for technical support, it is necessary for security purposes, or it is required by law.</p>
+
+<h3>Data storage and protection</h3>
+<p>Chantio stores only: the connected Google account's email address, an access authorization (refresh token) encrypted with AES-256-GCM, and the identifiers of the calendar events Chantio created. The content of emails and calendar events is not stored on our servers: calendar events are read when displayed, then discarded. All data is transmitted over HTTPS and stored in Canada with encryption at rest and access restricted to the user's own account.</p>
+
+<h3>Data retention and deletion</h3>
+<p>Google user data is kept only while the Google account remains connected. When the user clicks “Disconnect” (My account › Email and calendar), Chantio immediately deletes the stored authorization and email address, removes from the user's calendar the events Chantio added, deletes their identifiers, and revokes its access with Google. Users can also revoke access at any time at <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>, or request deletion of all their data by writing to <a href="mailto:support@chantio.ca">support@chantio.ca</a>; we complete deletion within 30 days.</p>
+
+<h3>Artificial intelligence</h3>
+<p>Chantio does not use Google Workspace API data to develop, improve, or train generalized AI and/or ML models. Chantio does not use Google user data with any generative AI, and does not generate images or any other content from Google user data.</p>
+
+<h3>Limited Use disclosure</h3>
+<p>Chantio's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 
 <h2>4. Who can access the data</h2>
 <ul>

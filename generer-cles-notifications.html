@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chantio · Clés de notifications</title>
+<style>
+  body{margin:0;min-height:100vh;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:#eef2ea;
+    background:radial-gradient(700px 400px at 10% 0%,rgba(132,213,31,.18),transparent 70%),linear-gradient(160deg,#0b0d0f,#050607)}
+  main{max-width:720px;margin:0 auto;padding:40px 20px}
+  h1{margin:0 0 6px;font-size:1.5rem}
+  p{color:#b7beb2}
+  .box{margin:18px 0;padding:16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+  label{display:block;font-weight:700;margin-bottom:6px}
+  code,textarea{display:block;width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);
+    background:#0c0f11;color:#dff7b8;font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-all;resize:none}
+  button{margin-top:8px;padding:9px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer;background:#84d51f;color:#0e1703}
+  button.sec{background:rgba(255,255,255,.08);color:#eef2ea}
+  .warn{color:#ffc56b}
+</style>
+</head>
+<body>
+<main>
+  <h1>Clés de notifications Chantio</h1>
+  <p>Cette page crée, <b>sur votre ordinateur seulement</b>, la paire de clés qui permet à Chantio d'envoyer des notifications. Rien n'est envoyé sur Internet.
+     Faites-le <b>une seule fois</b> : si vous changez les clés plus tard, chaque employé devra réactiver les notifications.</p>
+  <button id="gen">Créer les clés</button>
+  <div id="out" hidden>
+    <div class="box">
+      <label>VAPID_PUBLIC_KEY</label>
+      <textarea id="pub" rows="2" readonly></textarea>
+      <button class="sec" data-copy="pub">Copier</button>
+    </div>
+    <div class="box">
+      <label>VAPID_PRIVATE_KEY <span class="warn">(secrète : ne la donnez à personne)</span></label>
+      <textarea id="priv" rows="1" readonly></textarea>
+      <button class="sec" data-copy="priv">Copier</button>
+    </div>
+    <div class="box">
+      <label>VAPID_SUBJECT</label>
+      <textarea id="subj" rows="1" readonly>mailto:info@chantio.ca</textarea>
+      <button class="sec" data-copy="subj">Copier</button>
+    </div>
+    <p>Collez ces trois valeurs dans Supabase › Edge Functions › Secrets, puis fermez cette page.</p>
+  </div>
+</main>
+<script>
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+document.getElementById("gen").onclick = async () => {
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const raw = await crypto.subtle.exportKey("raw", kp.publicKey);
+  const jwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  document.getElementById("pub").value = b64u(raw);
+  document.getElementById("priv").value = jwk.d;
+  document.getElementById("out").hidden = false;
+  document.getElementById("gen").textContent = "Créer d'autres clés";
+};
+document.addEventListener("click", async e => {
+  const id = e.target.dataset?.copy; if (!id) return;
+  await navigator.clipboard.writeText(document.getElementById(id).value.trim());
+  e.target.textContent = "Copié ✓"; setTimeout(() => e.target.textContent = "Copier", 1500);
+});
+</script>
+</body>
+</html>
