@@ -1713,6 +1713,7 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"(commencez à écrire, puis choisissez)": "(start typing, then pick)",
 "Prénom": "First name",
 "Nom de l'entreprise": "Company name",
 "(laisser vide pour un particulier)": "(leave empty for an individual)",
@@ -1983,6 +1984,16 @@ tfoot td{font-weight:600;border-bottom:none}
 .pill.st-cours{background:rgba(63,167,255,.16);color:#6cbcff}
 .pill.st-plan{background:rgba(255,159,67,.16);color:#ffad5f}
 .pill.st-done{background:rgba(132,213,31,.16);color:#9be03c}
+.addr-wrap{position:relative}
+.addr-wrap>input{width:100%}
+.addr-ac{position:absolute;z-index:60;left:0;right:0;top:calc(100% + 4px);display:grid;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--panel,#15181b);box-shadow:0 12px 32px rgba(0,0,0,.45);max-height:320px;overflow:auto}
+.addr-ac[hidden]{display:none}
+.addr-opt{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.addr-opt:hover,.addr-opt.on{background:rgba(132,213,31,.12)}
+.addr-opt svg{width:16px;height:16px;flex:none;margin-top:2px;color:var(--chantio,#84d51f)}
+.addr-opt span{display:grid;gap:1px;min-width:0}
+.addr-opt small{color:var(--muted);font-size:.8rem}
+.addr-src{font-size:.68rem;color:var(--muted);text-align:right;padding:2px 8px 0}
 .jl{display:grid;gap:12px}
 .jl-new{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:12px}
 .jl-new textarea{width:100%;resize:vertical;min-height:58px}
@@ -5255,6 +5266,58 @@ function opMap(pts, opts = {}) {
   };
   go(); return el;
 }
+/* Suggestions d'adresse pendant la saisie (Photon / OpenStreetMap, gratuit, sans clé).
+   addrAuto(input, onPick) : enveloppe le champ et propose des adresses ; onPick({ street, city, postal, full, lat, lng }) */
+const AC_CACHE = new Map();
+async function addrSearch(q) {
+  const k = q.toLowerCase(); if (AC_CACHE.has(k)) return AC_CACHE.get(k);
+  const r = await fetch("https://photon.komoot.io/api/?limit=8&lang=fr&lat=46.81&lon=-71.21&q=" + encodeURIComponent(q));
+  if (!r.ok) throw new Error("photon " + r.status);
+  const num = (/^\s*(\d+[A-Za-z]?(?:-\d+)?)\b/.exec(q) || [])[1] || "";
+  const seen = new Set(), out = [];
+  for (const f of (await r.json()).features || []) {
+    const p = f.properties || {}; if (p.countrycode !== "CA") continue;
+    const road = p.street || (["house", "street"].includes(p.type) || p.osm_key === "highway" ? p.name : "");
+    if (!road) continue;
+    const street = ((p.housenumber || num) + " " + road).trim(), city = p.city || p.town || p.village || p.district || p.county || "";
+    const postal = p.postcode && PC_RX.test(p.postcode) ? fmtPostal(p.postcode) : "";
+    const prov = p.state === "Québec" || p.state === "Quebec" ? "QC" : (p.state || "");
+    const full = [street, city, (prov + " " + postal).trim()].filter(Boolean).join(", "), key = (street + city).toLowerCase();
+    if (seen.has(key)) continue; seen.add(key);
+    out.push({ street, city, postal, prov, full, lat: f.geometry?.coordinates?.[1], lng: f.geometry?.coordinates?.[0], exact: !!p.housenumber });
+    if (out.length >= 6) break;
+  }
+  AC_CACHE.set(k, out); return out;
+}
+function addrAuto(inp, onPick) {
+  const box = h("div", { class: "addr-ac", role: "listbox", hidden: true }), wrap = h("div", { class: "addr-wrap" }, inp, box);
+  let t = null, items = [], sel = -1, seq = 0;
+  inp.setAttribute("autocomplete", "off"); inp.setAttribute("role", "combobox"); inp.setAttribute("aria-autocomplete", "list");
+  const close = () => { box.hidden = true; sel = -1; inp.setAttribute("aria-expanded", "false"); };
+  const pick = it => { close(); if (onPick) onPick(it); else { inp.value = it.full; inp.dispatchEvent(new Event("input", { bubbles: true })); } inp.dataset.lat = it.lat ?? ""; inp.dataset.lng = it.lng ?? ""; };
+  const paint = () => {
+    box.replaceChildren(...items.map((it, i) => h("button", { type: "button", role: "option", class: "addr-opt" + (i === sel ? " on" : ""), "aria-selected": String(i === sel), "data-notr": "",
+      onmousedown: ev => ev.preventDefault(), onclick: () => pick(it) },
+      svgIcon('<path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+      h("span", null, h("b", null, it.street), h("small", null, [it.city, it.prov, it.postal].filter(Boolean).join(", "))))),
+      h("div", { class: "addr-src" }, "© OpenStreetMap"));
+    box.hidden = !items.length; inp.setAttribute("aria-expanded", String(!!items.length));
+  };
+  inp.addEventListener("input", ev => {
+    if (!ev.isTrusted) return;
+    clearTimeout(t); const q = inp.value.trim(); if (q.length < 4) { items = []; return close(); }
+    t = setTimeout(async () => { const my = ++seq; try { const r = await addrSearch(q); if (my !== seq || document.activeElement !== inp) return; items = r; sel = -1; paint(); } catch (e) { console.warn("adresse", e); } }, 280);
+  });
+  inp.addEventListener("keydown", ev => {
+    if (box.hidden || !items.length) return;
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); sel = (sel + (ev.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; paint(); }
+    else if (ev.key === "Enter" && sel >= 0) { ev.preventDefault(); pick(items[sel]); }
+    else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(); }
+  });
+  inp.addEventListener("blur", () => setTimeout(close, 120));
+  return wrap;
+}
+
 /* Trouve les coordonnées d'une adresse (OpenStreetMap / Nominatim) */
 async function geocode(addr) {
   if (!addr) return null;
@@ -5545,7 +5608,7 @@ function jobForm(ed, preset = {}) {
       h("div", { id: "jNewCl", class: "grid op-newcl", hidden: true, style: "grid-column:1/-1" },
         h("label", { class: "f" }, "Nom du nouveau client", h("input", { id: "j_cname", placeholder: "Famille Roy / Garage XYZ" })),
         h("label", { class: "f" }, "Téléphone", h("input", { id: "j_cphone", type: "tel" }))),
-      h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse des travaux", h("input", { id: "j_addr", placeholder: "123 rue Principale, Québec, QC", autocomplete: "street-address", value: ed?.address ?? (client(cid)?.address || "") })),
+      h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse des travaux", addrAuto(h("input", { id: "j_addr", placeholder: "123 rue Principale, Québec, QC", value: ed?.address ?? (client(cid)?.address || "") }))),
       h("label", { class: "f" }, "Statut", h("select", { id: "j_status" }, Object.entries(JOB_ST).map(([k, [l]]) => h("option", { value: k, selected: k === (ed?.status || "actif") }, l)))),
       h("label", { class: "f" }, h("span", null, "Budget ", h("span", { class: "hint" }, "(heures, 0 = aucun)")), h("input", { id: "j_budget", type: "number", min: "0", step: "1", value: ed?.budget || "" })),
       h("label", { class: "f" }, "Début prévu", h("input", { id: "j_start", type: "date", value: ed?.startDate || "" })),
@@ -5720,7 +5783,8 @@ function clientForm(ed) {
       h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Nom de l'entreprise ", h("span", { class: "hint" }, "(laisser vide pour un particulier)")), h("input", { id: "c_company", name: "c_company", autocomplete: "off", value: v.company })),
       h("label", { class: "f" }, "Téléphone", h("input", { id: "c_phone", type: "tel", autocomplete: "off", placeholder: "418 555-0123", value: ed?.phone || "" })),
       h("label", { class: "f" }, "Courriel", h("input", { id: "c_email", type: "email", autocomplete: "off", value: ed?.email || "" })),
-      h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse", h("input", { id: "c_street", name: "c_street", autocomplete: "off", placeholder: "123 rue Principale", value: v.street })),
+      h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Adresse ", h("span", { class: "hint" }, "(commencez à écrire, puis choisissez)")), addrAuto(h("input", { id: "c_street", name: "c_street", autocomplete: "off", placeholder: "123 rue Principale", value: v.street }),
+        it => { const f = document.getElementById("c_street").form; f.c_street.value = it.street; if (it.city) f.c_city.value = it.city; if (it.postal) f.c_postal.value = it.postal; else f.c_postal.focus(); })),
       h("label", { class: "f" }, "Ville", h("input", { id: "c_city", name: "c_city", autocomplete: "off", placeholder: "Québec", value: v.city })),
       h("label", { class: "f" }, "Code postal", h("input", { id: "c_postal", name: "c_postal", autocomplete: "off", placeholder: "G1K 3A1", maxlength: "7", style: "text-transform:uppercase", value: v.postal })),
       h("label", { class: "f", style: "grid-column:1/-1" }, "Notes", h("textarea", { id: "c_notes", rows: 2 }, ed?.notes || "")),
@@ -6099,7 +6163,7 @@ function opQuoteEdit(id) {
       st.clientId ? null : h("label", { class: "f" }, h("span", null, "Nom du client ", REQ()), h("input", { id: "q_cname", autocomplete: "off", placeholder: "Famille Roy / Garage XYZ", value: st.clientName || "", oninput: set(st, "clientName") })),
       h("label", { class: "f" }, "Courriel du client", h("input", { id: "q_email", type: "email", autocomplete: "off", value: st.email || "", oninput: set(st, "email") })),
       h("label", { class: "f" }, "Téléphone", h("input", { id: "q_phone", type: "tel", autocomplete: "off", value: st.phone || "", oninput: set(st, "phone") })),
-      h("label", { class: "f q-wide" }, "Adresse des travaux", h("input", { id: "q_addr", autocomplete: "off", placeholder: "123 rue Principale, Québec, QC", value: st.address || "", oninput: set(st, "address") })),
+      h("label", { class: "f q-wide" }, "Adresse des travaux", addrAuto(h("input", { id: "q_addr", autocomplete: "off", placeholder: "123 rue Principale, Québec, QC", value: st.address || "", oninput: set(st, "address") }))),
       h("label", { class: "f" }, "Date", h("input", { id: "q_date", type: "date", value: st.date, onchange: ev => { st.date = ev.target.value; dirty(); } })),
       h("label", { class: "f" }, "Valide jusqu'au", h("input", { id: "q_valid", type: "date", value: st.validUntil || "", onchange: ev => { st.validUntil = ev.target.value; dirty(); } })),
       h("label", { class: "f" }, h("span", null, "Rendez-vous chez le client ", h("span", { class: "hint" }, "(va dans ton agenda)")),
