@@ -1453,6 +1453,16 @@ button.op-plrow:disabled{cursor:default;opacity:1}
 .op-autocode{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1px dashed rgba(255,255,255,.15);background:rgba(255,255,255,.03)}
 .op-autocode b{font-size:1rem;letter-spacing:.03em;color:var(--chantio)}
 .op-autocode small{color:var(--muted);font-weight:600}
+/* ===== Mon agenda dans le Calendrier ===== */
+.op-ag{display:grid;gap:1px;width:100%;box-sizing:border-box;text-align:left;padding:5px 7px;margin:0 0 4px;border-radius:8px;border:1px dashed rgba(255,255,255,.2);background:rgba(255,255,255,.03);color:var(--ink);font-size:.78rem;line-height:1.25;text-decoration:none}
+.op-ag b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op-ag span{color:var(--muted);font-size:.72rem}
+a.op-ag:hover{border-color:rgba(255,255,255,.45)}
+.op-ag.rdv{border-style:solid;border-color:rgba(255,210,63,.55);background:rgba(255,210,63,.09)}
+.op-ag.mini{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 6px;font-size:.72rem;color:var(--muted)}
+.op-ag.mini b{display:inline;font-weight:500;color:var(--ink)}
+.op-agrow>th,.op-agrow>td{background:rgba(255,255,255,.02)}
+.op-ag-more{display:block;color:var(--muted);font-size:.7rem;padding:0 6px}
 /* ===== Mon courriel ===== */
 .mail-pick{display:grid;gap:10px}
 .mail-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:var(--ink);font:inherit;text-align:left}
@@ -2308,11 +2318,12 @@ function route() {
   /* Retour de Google / Microsoft après la connexion de la boîte courriel : #compte/courriel/ok (ou /erreur/raison) */
   if (S.view === "compte" && sub === "courriel") {
     const [, , res, why] = location.hash.slice(1).split("/"); S.acct = "courriel"; MAIL_ST = undefined;
-    if (res === "ok") setTimeout(() => toast("Boîte courriel connectée ✔ Les soumissions partiront maintenant de ton adresse."), 300);
+    if (res === "ok") { try { localStorage.removeItem("chantio-calsig-" + ME.id); } catch (e) {} setTimeout(() => toast("Compte connecté ✔ Les soumissions partent de ton adresse et ton agenda se synchronise."), 300); }
     else if (res === "erreur") setTimeout(() => toast("La connexion n'a pas fonctionné : " + decodeURIComponent(why || "raison inconnue")), 300);
     if (res) history.replaceState(null, "", "#compte");
   }
   if (S.view !== "employes" || S.tsEmp) S.empBack = null;
+  mailLoad();
   applyBrand(ORG?.brand); /* une couleur essayée mais non enregistrée ne reste pas affichée */
   if (S.tsEmp) scrollTo(0, 0); S.punchOut = false; S.switchProj = false; S.editEntry = null; S.confirmDel = null; S.newSecret = null; render(false);
   /* « Modifier la fiche » : on amène l'écran directement sur le formulaire */
@@ -3488,6 +3499,22 @@ function opPlan() {
         : [h("span", null, [p.start ? fmtClock(p.start) : "", city(jobAddr(j)) || jobClient(j)].filter(Boolean).join(" · ")),
           h("span", { class: "op-chip-crew" }, crew.length ? crew.map(id => initials(empName(id))).join(" ") : "personne", warn ? " ⚠" : "")]);
   };
+  /* Mon agenda : rendez-vous de soumission + événements de l'agenda Google/Outlook connecté */
+  const calOn = edit && !!MAIL_ST?.cal, agenda = calOn ? calFetch(r0, r1) : null;
+  const rdvs = edit ? (D.quotes || []).filter(q => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(q.rdv || "") && q.status !== "refuse" && q.rdv.slice(0, 10) >= r0 && q.rdv.slice(0, 10) <= r1) : [];
+  const agOn = k => [
+    ...rdvs.filter(q => q.rdv.slice(0, 10) === k).map(q => ({ rdv: q, start: q.rdv.slice(0, 16), title: "Soumission " + q.num + " · " + noEx(q.clientName || ""), location: q.address || "" })),
+    ...(agenda || []).filter(e => e.allDay ? e.start <= k && k < e.end : String(e.start).slice(0, 10) === k)
+  ].sort((a, b) => (a.allDay ? "" : a.start).localeCompare(b.allDay ? "" : b.start));
+  const agChip = (e, mini) => {
+    const when = e.allDay ? "Journée" : fmtClock(String(e.start).slice(11, 16)), tip = e.title + "\n" + when + (e.location ? "\n" + e.location : "");
+    const kids = [h("b", null, e.title), mini ? null : h("span", null, when)];
+    const cls = "op-ag" + (e.rdv ? " rdv" : "") + (mini ? " mini" : "");
+    return e.rdv ? h("a", { class: cls, href: "#operations/devis/" + encodeURIComponent(e.rdv.id), title: tip }, mini ? when + " " : null, kids)
+      : e.link ? h("a", { class: cls, href: e.link, target: "_blank", rel: "noopener", title: tip }, mini && !e.allDay ? when + " " : null, kids)
+      : h("span", { class: cls, title: tip }, mini && !e.allDay ? when + " " : null, kids);
+  };
+  const agRow = calOn || rdvs.length;
   const toPlan = D.projects.filter(p => p.status === "actif" && !weekPlans.some(x => x.projectId === p.id));
   const label = mode === "mois" ? MONTH_FMT.format(m0).replace(/^./, c => c.toUpperCase()) : dMonth.format(days[0]).replace(/ \d{4}$/, "") + " – " + dMonth.format(days[6]);
   const head = h("div", { class: "row op-bar" },
@@ -3519,12 +3546,17 @@ function opPlan() {
         h("div", { class: "op-md-h" }, h("span", null, d.getDate()),
           dbl[k].length ? h("small", { class: "op-warn", title: dbl[k].map(id => noEx(empName(id))).join(", ") + " : sur deux jobs" }, "⚠") : null,
           edit ? h("button", { class: "op-md-add", type: "button", "aria-label": "Planifier une job le " + dMonth.format(d), onclick: () => openPlan({ date: k }) }, "+") : null),
-        ps.map(p => chip(p, true)));
+        ps.map(p => chip(p, true)),
+        (() => { const ag = agRow ? agOn(k) : []; return ag.length ? [ag.slice(0, 3).map(e => agChip(e, true)), ag.length > 3 ? h("small", { class: "op-ag-more", title: ag.slice(3).map(e => e.title).join("\n") }, "+ " + (ag.length - 3) + " autre(s)") : null] : null; })());
     }));
   const grid = mode === "mois" ? null : h("div", { class: "tblwrap op-wrap" }, h("table", { class: "op-grid" },
     h("thead", null, h("tr", null, h("th", { class: "op-team" }, "Équipe"),
       days.map(d => h("th", { class: iso(d) === TODAY ? "today" : null }, h("span", null, dWeekday.format(d).slice(0, 3).replace(/^./, c => c.toUpperCase()) + "."), h("small", null, d.getDate() + " " + dMonth.format(d).split(" ")[1]))))),
-    h("tbody", null, rows.map(r => {
+    h("tbody", null, agRow ? h("tr", { class: "op-agrow" },
+      h("th", { class: "op-team", scope: "row" }, h("span", { class: "op-dot", style: "--c:#9aa5b1" }),
+        h("span", null, "Mon agenda", h("small", null, !calOn ? "rendez-vous de soumission" : agenda === null ? "chargement…" : CAL.err ? "lecture impossible" : MAIL_ST.email))),
+      keys.map(k => h("td", { class: "op-cell op-agcell" + (k === TODAY ? " today" : "") }, agOn(k).map(e => agChip(e))))) : null,
+    rows.map(r => {
       const has = weekPlans.some(p => (p.teamId || null) === r.id);
       if (r.id === null && !has && !edit) return null;
       return h("tr", { class: r.id ? null : "op-unassigned" },
@@ -3555,7 +3587,9 @@ function opPlan() {
     ? "Glissez une job d'un jour à l'autre pour la déplacer (l'équipe reste la même), ou cliquez dessus pour changer l'équipe et les gars. ⚠ = un gars est placé sur deux jobs la même journée."
     : "Glissez une job d'une case à l'autre pour la déplacer, ou cliquez dessus pour changer l'équipe et les gars. ⚠ = un gars est placé sur deux jobs la même journée. L'horaire des employés reste à faire dans Horaire.");
   const teamsKey = mode === "mois" && D.teams.length ? h("div", { class: "op-key" }, [...D.teams, { name: "À assigner", color: "#6b7280" }].map(t => h("span", null, h("span", { class: "op-dot", style: "--c:" + t.color }), t.name))) : null;
-  const body = h("section", { class: "panel sh-panel" }, teamsKey, mgrid || grid, D.teams.length || !edit ? legend : null);
+  const calHint = edit && MAIL_ST === null ? h("p", { class: "note", style: "margin:6px 0 0" }, "Astuce : connecte ton agenda Google ou Outlook dans ", h("a", { href: "#compte/courriel" }, "Mon compte › Courriel et agenda"), " pour y recevoir tes jobs et voir tes rendez-vous ici.")
+    : calOn && CAL.err ? h("p", { class: "note op-warn", style: "margin:6px 0 0" }, "Ton agenda n'a pas pu être lu : " + CAL.err) : null;
+  const body = h("section", { class: "panel sh-panel" }, teamsKey, mgrid || grid, D.teams.length || !edit ? legend : null, calHint);
   if (!D.teams.length && edit) return [head, h("section", { class: "panel op-empty" }, h("b", null, "Commencez par créer vos équipes"), h("p", { class: "note" }, "Ex. : Équipe 1 (un chef et deux gars). Vous assignerez ensuite les jobs aux équipes."), h("a", { class: "btn primary", href: "#operations/equipes" }, "Créer une équipe")), pool, mapSec, body];
   return [head, pool, mapSec, body];
 }
@@ -4027,7 +4061,9 @@ function opQuoteEdit(id) {
       h("label", { class: "f" }, "Téléphone", h("input", { id: "q_phone", type: "tel", autocomplete: "off", value: st.phone || "", oninput: set(st, "phone") })),
       h("label", { class: "f q-wide" }, "Adresse des travaux", h("input", { id: "q_addr", autocomplete: "off", placeholder: "123 rue Principale, Québec, QC", value: st.address || "", oninput: set(st, "address") })),
       h("label", { class: "f" }, "Date", h("input", { id: "q_date", type: "date", value: st.date, onchange: ev => { st.date = ev.target.value; dirty(); } })),
-      h("label", { class: "f" }, "Valide jusqu'au", h("input", { id: "q_valid", type: "date", value: st.validUntil || "", onchange: ev => { st.validUntil = ev.target.value; dirty(); } }))));
+      h("label", { class: "f" }, "Valide jusqu'au", h("input", { id: "q_valid", type: "date", value: st.validUntil || "", onchange: ev => { st.validUntil = ev.target.value; dirty(); } })),
+      h("label", { class: "f" }, h("span", null, "Rendez-vous chez le client ", h("span", { class: "hint" }, "(va dans ton agenda)")),
+        h("input", { id: "q_rdv", type: "datetime-local", step: "900", value: st.rdv || "", onchange: ev => { st.rdv = ev.target.value; dirty(); } }))));
   const tplOpts = (lbl, none) => [h("option", { value: "" }, lbl), D.qtemplates.map(x => h("option", { value: x.id }, x.name + (x.rate ? " · " + money.format(x.rate) + "/pi²" : ""))), h("option", { value: "__vide" }, none)];
   const services = h("section", { class: "panel" }, h("h3", null, "Services"),
     st.sections.length ? null : h("p", { class: "note" }, "Choisissez un modèle de service, puis entrez la superficie et le prix au pi²."),
@@ -5310,29 +5346,103 @@ function showMail(m) {
 /* ---------- Mon courriel : envoyer les soumissions depuis sa propre boîte (Gmail / Google Workspace ou Outlook / Microsoft 365) ----------
    MAIL_ST : undefined = pas encore lu, null = rien de connecté, { provider, email } = connecté, { demo: true } = mode démo.
    La connexion se fait sur le serveur (fonction Supabase « mail-oauth ») : l'app ne voit jamais le mot de passe ni les jetons. */
-var MAIL_ST, MAIL_BUSY = false;
-const MAIL_PROV = { google: ["Gmail / Google Workspace", "#ea4335"], microsoft: ["Outlook / Microsoft 365", "#0a64d6"] };
+var MAIL_ST, MAIL_BUSY = false, MAIL_FOR = null;
+const MAIL_PROV = { google: ["Google (Gmail et Agenda)", "#ea4335"], microsoft: ["Microsoft (Outlook et Calendrier)", "#0a64d6"] };
 async function mailStatus() { return { demo: true }; }
 async function mailConnect(provider) { toast("La connexion d'une boîte courriel fonctionne dans la version en ligne (pas en démo)."); }
 async function mailDisconnect() { return ""; }
 async function mailTest() { return "pas disponible en démo"; }
+async function calList(from, to) { return []; }
+async function calPush(from, to, events) { return { ok: true }; }
+/* Lit une fois l'état de la connexion (gestion seulement), puis lance la synchro de l'agenda */
+function mailLoad() {
+  if (!ME || !can.manage()) return;
+  if (MAIL_FOR !== ME.id) { MAIL_FOR = ME.id; MAIL_ST = undefined; CAL.key = ""; CAL.ev = null; }
+  if (MAIL_ST !== undefined || MAIL_BUSY) return;
+  MAIL_BUSY = true;
+  mailStatus().then(r => { MAIL_ST = r || null; }).catch(e => { MAIL_ST = { err: e.message || String(e) }; })
+    .finally(() => { MAIL_BUSY = false; calQueue(1500);
+      if ((S.view === "compte" && S.acct === "courriel") || (S.view === "operations" && (S.opTab || "plan") === "plan")) render(false); });
+}
+
+/* ---------- Agenda : Chantio → Google/Outlook (jobs planifiées + rendez-vous de soumission) ---------- */
+const CAL = { ev: null, key: "", at: 0, busy: false, err: "", last: null };
+const addMin = (hhmm, n) => { const [a, b] = hhmm.split(":").map(Number), m = Math.min(23 * 60 + 59, a * 60 + b + n); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+function calWanted() {
+  opData();
+  const from = iso(addDays(parse(TODAY), -7)), to = iso(addDays(parse(TODAY), 90)), ev = [], base = appLink();
+  D.plans.filter(p => p.date >= from && p.date <= to).forEach(p => {
+    const j = proj(p.projectId); if (!j) return;
+    const t = team(p.teamId), crew = crewOf(p).map(id => noEx(empName(id)));
+    ev.push({ key: "plan:" + p.id, date: p.date, allDay: true,
+      title: (p.start ? fmtClock(p.start) + " · " : "") + jobTitle(j) + " — " + (t?.name || "À assigner"),
+      location: jobAddr(j),
+      desc: [jobClient(j) ? "Client : " + jobClient(j) : "", crew.length ? "Sur la job : " + crew.join(", ") : "", p.note ? "Notes : " + p.note : "", "Ajouté par Chantio : " + base + "#operations/jobs/" + j.id].filter(Boolean).join("\n") });
+  });
+  (D.quotes || []).filter(q => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(q.rdv || "") && q.status !== "refuse").forEach(q => {
+    const d = q.rdv.slice(0, 10), t = q.rdv.slice(11, 16); if (d < from || d > to) return;
+    ev.push({ key: "rdv:" + q.id, date: d, start: t, end: addMin(t, 60), allDay: false,
+      title: "Rendez-vous soumission " + q.num + " — " + noEx(q.clientName || client(q.clientId)?.name || ""),
+      location: q.address || "",
+      desc: [q.phone ? "Tél. : " + q.phone : "", q.email ? "Courriel : " + q.email : "", "Ajouté par Chantio : " + base + "#operations/devis/" + encodeURIComponent(q.id)].filter(Boolean).join("\n") });
+  });
+  return { from, to, ev };
+}
+const sigOf = s => { let a = 5381; for (let i = 0; i < s.length; i++) a = (a * 33 + s.charCodeAt(i)) >>> 0; return s.length + ":" + a; };
+let CAL_T = null;
+function calQueue(ms = 3000) { if (!MAIL_ST?.cal || !ME || !can.manage()) return; clearTimeout(CAL_T); CAL_T = setTimeout(() => calSync(false), ms); }
+async function calSync(force) {
+  if (!MAIL_ST?.cal) return { err: "agenda non connecté" };
+  const w = calWanted(), sig = sigOf(JSON.stringify(w)), k = "chantio-calsig-" + ME.id;
+  let last = ""; try { last = localStorage.getItem(k) || ""; } catch (e) {}
+  if (!force && sig === last) return { same: true };
+  try {
+    const r = await calPush(w.from, w.to, w.ev);
+    CAL.last = { at: Date.now(), ...r }; CAL.at = 0;
+    if (!r.failed) { try { localStorage.setItem(k, sig); } catch (e) {} }
+    else console.warn("agenda", r.error);
+    return r;
+  } catch (e) { CAL.last = { at: Date.now(), err: e.message || String(e) }; return { err: e.message || String(e) }; }
+}
+/* ---------- Agenda : Google/Outlook → Calendrier Chantio (lecture, gardée 5 minutes) ---------- */
+function calFetch(r0, r1) {
+  if (!MAIL_ST?.cal) return null;
+  const k = r0 + "|" + r1, fresh = CAL.key === k && Date.now() - CAL.at < 5 * 60e3;
+  if (!fresh && !CAL.busy) {
+    CAL.busy = true;
+    calList(r0, r1).then(ev => { CAL.ev = ev || []; CAL.err = ""; }).catch(e => { CAL.ev = []; CAL.err = e.message || String(e); })
+      .finally(() => { CAL.busy = false; CAL.key = k; CAL.at = Date.now(); if (S.view === "operations" && (S.opTab || "plan") === "plan") render(false); });
+  }
+  return CAL.key === k ? CAL.ev : null;
+}
+
 function aMail() {
-  if (MAIL_ST === undefined && !MAIL_BUSY) { MAIL_BUSY = true; mailStatus().then(r => { MAIL_ST = r || null; }).catch(e => { MAIL_ST = { err: e.message || String(e) }; }).finally(() => { MAIL_BUSY = false; if (S.view === "compte" && S.acct === "courriel") render(false); }); }
+  mailLoad();
   const st = MAIL_ST, conn = st && st.provider;
   const logo = p => h("span", { class: "mail-prov", style: "--c:" + MAIL_PROV[p][1], "aria-hidden": "true" }, p === "google" ? "G" : "O");
   const body = st === undefined ? h("p", { class: "note" }, "Lecture…")
     : st?.err ? h("p", { class: "lv-notice" }, "Impossible de lire l'état de la connexion : " + st.err)
-    : conn ? h("div", { class: "mail-card on" }, logo(st.provider),
+    : conn ? h("div", { class: "mail-pick" },
+      h("div", { class: "mail-card on" }, logo(st.provider),
         h("div", null, h("b", null, "Connecté : " + st.email), h("small", null, MAIL_PROV[st.provider][0] + " · les soumissions partent de cette adresse et apparaissent dans tes éléments envoyés.")),
         h("div", { class: "row" },
           h("button", { class: "btn sm", type: "button", onclick: async ev => { ev.target.disabled = true; toast("Envoi d'un courriel test à " + st.email + "…"); const why = await mailTest(); ev.target.disabled = false; toast(why ? "Le test n'a pas fonctionné : " + why : "Courriel test envoyé à " + st.email + ". Regarde ta boîte de réception."); } }, "Envoyer un test"),
-          confirmBtn("mailoff", "Déconnecter", async () => { const why = await mailDisconnect(); if (why) return toast("Impossible de déconnecter : " + why); MAIL_ST = null; toast("Boîte courriel déconnectée."); render(false); })))
+          confirmBtn("mailoff", "Déconnecter", async () => { const why = await mailDisconnect(); if (why) return toast("Impossible de déconnecter : " + why); MAIL_ST = null; CAL.ev = null; CAL.key = ""; try { localStorage.removeItem("chantio-calsig-" + ME.id); } catch (e) {} toast("Compte déconnecté. Les événements ajoutés par Chantio ont été retirés de ton agenda."); render(false); }))),
+      st.cal ? h("div", { class: "mail-card on" }, h("span", { class: "mail-prov", style: "--c:#2ea44f", "aria-hidden": "true" }, "📅"),
+        h("div", null, h("b", null, "Agenda synchronisé"),
+          h("small", null, "Tes jobs planifiées (90 prochains jours) et tes rendez-vous de soumission sont ajoutés à ton agenda automatiquement. Tes propres rendez-vous apparaissent dans Chantio › Calendrier."),
+          CAL.last ? h("small", null, CAL.last.err ? "Dernière synchro : erreur (" + CAL.last.err + ")"
+            : "Dernière synchro à " + new Intl.DateTimeFormat("fr-CA", { timeStyle: "short" }).format(CAL.last.at) + (CAL.last.added || CAL.last.changed || CAL.last.removed ? " · " + [CAL.last.added && CAL.last.added + " ajouté(s)", CAL.last.changed && CAL.last.changed + " modifié(s)", CAL.last.removed && CAL.last.removed + " retiré(s)"].filter(Boolean).join(", ") : " · tout est à jour") + (CAL.last.failed ? " · " + CAL.last.failed + " en erreur" : "")) : null),
+        h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", onclick: async ev => { ev.target.disabled = true; toast("Synchronisation de l'agenda…"); const r = await calSync(true); render(false); toast(r.err ? "La synchro n'a pas fonctionné : " + r.err : r.failed ? "Synchro faite, mais " + r.failed + " élément(s) en erreur : " + (r.error || "") : "Agenda à jour ✔"); } }, "Synchroniser maintenant")))
+      : h("div", { class: "mail-card" }, h("span", { class: "mail-prov", style: "--c:#6b7280", "aria-hidden": "true" }, "📅"),
+        h("div", null, h("b", null, "Agenda non connecté"), h("small", null, "L'accès à l'agenda n'a pas été accordé. Reconnecte ton compte et accepte l'accès à l'agenda.")),
+        h("div", { class: "row" }, h("button", { class: "btn sm primary", type: "button", onclick: ev => { ev.target.disabled = true; mailConnect(st.provider); } }, "Connecter l'agenda"))))
     : h("div", { class: "mail-pick" },
         st?.demo ? h("p", { class: "lv-notice" }, "Mode démo : la connexion fonctionne seulement dans la version en ligne.") : null,
         Object.keys(MAIL_PROV).map(p => h("button", { class: "mail-card", type: "button", disabled: !!st?.demo, onclick: ev => { ev.currentTarget.disabled = true; mailConnect(p); } }, logo(p),
           h("div", null, h("b", null, "Connecter " + MAIL_PROV[p][0]), h("small", null, p === "google" ? "Adresse Gmail ou adresse d'entreprise gérée par Google" : "Adresse Outlook, Hotmail ou adresse d'entreprise Microsoft 365")))),
-        h("p", { class: "note", style: "margin:4px 0 0" }, "Tu seras envoyé sur la page de Google ou de Microsoft pour accepter. Chantio demande seulement la permission d'envoyer des courriels en ton nom : il ne lit pas ta boîte."));
-  return [section("Mon courriel", "Les soumissions partent de ta propre adresse courriel. Tes clients te répondent directement et tout reste dans tes éléments envoyés.", body),
+        h("p", { class: "note", style: "margin:4px 0 0" }, "Tu seras envoyé sur la page de Google ou de Microsoft pour accepter. Chantio demande la permission d'envoyer des courriels en ton nom (il ne lit pas ta boîte) et de gérer les événements de ton agenda."));
+  return [section("Courriel et agenda", "Les soumissions partent de ta propre adresse courriel, tes jobs et rendez-vous vont dans ton agenda, et tes rendez-vous apparaissent dans le Calendrier Chantio.", body),
     conn ? null : h("p", { class: "note" }, "Sans boîte connectée, les soumissions partent quand même de l'adresse d'envoi de Chantio, et les réponses des clients arrivent à ton courriel.")];
 }
 
@@ -5348,7 +5458,7 @@ const ICONS = {
   tickets: '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/>',
 };
 ICONS.courriel = '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/><path d="M15 19l2 2 4-4"/>';
-const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["courriel", "Mon courriel", can.manage], ["tickets", "Bugs et idées", () => true], ["entreprise", "Entreprise", can.admin], ["parametres", "Paramètres de travail", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["librairie", "Librairie", can.admin], ["courriels", "Courriels envoyés", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()]];
+const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["courriel", "Courriel et agenda", can.manage], ["tickets", "Bugs et idées", () => true], ["entreprise", "Entreprise", can.admin], ["parametres", "Paramètres de travail", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["librairie", "Librairie", can.admin], ["courriels", "Courriels envoyés", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()]];
 function icon(name) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true"); s.innerHTML = ICONS[name]; return s; }
 function vAccount() {
   const tabs = ACCT_TABS.filter(t => t[2]());
@@ -6192,6 +6302,11 @@ mailConnect = async function (provider) {
 };
 mailDisconnect = async function () { try { await mailCall({ action: "disconnect" }); return ""; } catch (e) { return e.message || String(e); } };
 mailTest = async function () { try { await mailCall({ action: "test" }); return ""; } catch (e) { return e.message || String(e); } };
+calList = async function (from, to) { return (await mailCall({ action: "cal_list", from, to })).events || []; };
+calPush = async function (from, to, events) { return mailCall({ action: "cal_sync", from, to, events }); };
+/* Chaque enregistrement (job planifiée, déplacée, rendez-vous…) relance la synchro de l'agenda quelques secondes plus tard */
+const saveNoCal = save;
+save = function () { saveNoCal(); calQueue(); };
 /* ---------- Notifications push (fonction Supabase « notify-push ») ---------- */
 const pushCall = async body => {
   const { data, error } = await sb.functions.invoke("notify-push", { body });
