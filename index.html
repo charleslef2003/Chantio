@@ -1713,6 +1713,12 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"Prénom": "First name",
+"Nom de l'entreprise": "Company name",
+"(laisser vide pour un particulier)": "(leave empty for an individual)",
+"Code postal": "Postal code",
+"Inscrivez au moins le nom du client ou le nom de l'entreprise.": "Enter at least the client's name or the company name.",
+"Le code postal n'est pas valide (ex. : G1K 3A1).": "The postal code is not valid (e.g. G1K 3A1).",
 "Notes et fichiers du chantier": "Job site notes and files",
 "Note sur le chantier": "Job site note",
 "Ex. : 2e couche faite, manque 1 sac de flocons, client absent jusqu'à 13 h…": "E.g.: 2nd coat done, missing 1 bag of flakes, client away until 1 p.m.…",
@@ -5678,25 +5684,47 @@ function jobLog(p) {
 }
 
 /* ---------- Clients ---------- */
+/* Champs séparés (prénom, nom, entreprise, adresse, ville, code postal) ; name / contact / address restent calculés pour le reste de l'app */
+const PC_RX = /\b([A-Za-z]\d[A-Za-z])\s?(\d[A-Za-z]\d)\b/;
+const fmtPostal = s => { const m = PC_RX.exec(s || ""); return m ? (m[1] + " " + m[2]).toUpperCase() : (s || "").trim().toUpperCase(); };
+function clFields(c) {
+  if (!c) return { firstName: "", lastName: "", company: "", street: "", city: "", postal: "" };
+  if (c.firstName != null || c.lastName != null || c.company != null || c.street != null) return { firstName: c.firstName || "", lastName: c.lastName || "", company: c.company || "", street: c.street || "", city: c.city || "", postal: c.postal || "" };
+  /* ancien client : on devine à partir des champs d'avant */
+  const ct = (c.contact || "").trim().split(/\s+/), parts = (c.address || "").split(",").map(s => s.trim()).filter(Boolean);
+  const pc = PC_RX.exec(c.address || "");
+  return { firstName: c.contact ? ct[0] : "", lastName: c.contact ? ct.slice(1).join(" ") : "", company: noEx(c.name || ""),
+    street: parts[0] || "", city: (parts[1] || "").replace(/\s*\(.*\)$/, "").replace(PC_RX, "").trim(), postal: pc ? fmtPostal(pc[0]) : "" };
+}
 function clientForm(ed) {
+  const v = clFields(ed);
   return h("section", { class: "panel", id: "clForm" }, h("h3", null, ed ? "Modifier · " + noEx(ed.name) : "Nouveau client"),
     h("form", { class: "grid", onsubmit: ev => {
-      ev.preventDefault(); const f = ev.target;
-      const data = { name: f.c_name.value.trim(), contact: f.c_contact.value.trim(), phone: f.c_phone.value.trim(), email: f.c_email.value.trim().toLowerCase(), address: f.c_addr.value.trim(), notes: f.c_notes.value.trim() };
-      if (!data.name) return toast("Le nom du client est obligatoire.");
+      ev.preventDefault(); const f = ev.target, val = k => f[k].value.trim().replace(/\s+/g, " ");
+      const firstName = val("c_first"), lastName = val("c_last"), company = val("c_company"), street = val("c_street"), city = val("c_city"), postal = fmtPostal(val("c_postal"));
+      const person = [firstName, lastName].filter(Boolean).join(" ");
+      if (!company && !person) return toast("Inscrivez au moins le nom du client ou le nom de l'entreprise.");
+      if (f.c_postal.value.trim() && !PC_RX.test(postal)) return toast("Le code postal n'est pas valide (ex. : G1K 3A1).");
+      const address = [street, city, street || city ? ("QC " + postal).trim() : postal].filter(Boolean).join(", ");
+      const data = { firstName, lastName, company, street, city, postal, name: company || person, contact: company ? person : "",
+        phone: f.c_phone.value.trim(), email: f.c_email.value.trim().toLowerCase(), address, notes: f.c_notes.value.trim() };
+      if (ed && ed.address !== address) { delete ed.lat; delete ed.lng; }
       if (data.email && !validEmail(data.email)) return toast("Ce courriel n'est pas valide.");
       let rec = ed; if (ed) Object.assign(ed, data); else D.clients.push(rec = { id: uid(), ...data, createdAt: Date.now() });
       D.projects.filter(p => p.clientId === rec.id).forEach(p => p.client = rec.name);
       save(); S.opClEdit = null; toast(ed ? "Client mis à jour." : "Client ajouté.");
       location.hash = "#operations/clients/" + rec.id; if (S.opClient === rec.id) render(false);
     } },
-      h("label", { class: "f" }, h("span", null, "Nom du client ou de l'entreprise ", REQ()), h("input", { id: "c_name", required: true, value: ed?.name || "" })),
-      h("label", { class: "f" }, "Personne contact", h("input", { id: "c_contact", value: ed?.contact || "" })),
-      h("label", { class: "f" }, "Téléphone", h("input", { id: "c_phone", type: "tel", autocomplete: "tel", value: ed?.phone || "" })),
-      h("label", { class: "f" }, "Courriel", h("input", { id: "c_email", type: "email", value: ed?.email || "" })),
-      h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse", h("input", { id: "c_addr", placeholder: "123 rue Principale, Québec, QC", value: ed?.address || "" })),
+      h("label", { class: "f" }, "Prénom", h("input", { id: "c_first", name: "c_first", autocomplete: "off", value: v.firstName })),
+      h("label", { class: "f" }, "Nom", h("input", { id: "c_last", name: "c_last", autocomplete: "off", value: v.lastName })),
+      h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Nom de l'entreprise ", h("span", { class: "hint" }, "(laisser vide pour un particulier)")), h("input", { id: "c_company", name: "c_company", autocomplete: "off", value: v.company })),
+      h("label", { class: "f" }, "Téléphone", h("input", { id: "c_phone", type: "tel", autocomplete: "off", placeholder: "418 555-0123", value: ed?.phone || "" })),
+      h("label", { class: "f" }, "Courriel", h("input", { id: "c_email", type: "email", autocomplete: "off", value: ed?.email || "" })),
+      h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse", h("input", { id: "c_street", name: "c_street", autocomplete: "off", placeholder: "123 rue Principale", value: v.street })),
+      h("label", { class: "f" }, "Ville", h("input", { id: "c_city", name: "c_city", autocomplete: "off", placeholder: "Québec", value: v.city })),
+      h("label", { class: "f" }, "Code postal", h("input", { id: "c_postal", name: "c_postal", autocomplete: "off", placeholder: "G1K 3A1", maxlength: "7", style: "text-transform:uppercase", value: v.postal })),
       h("label", { class: "f", style: "grid-column:1/-1" }, "Notes", h("textarea", { id: "c_notes", rows: 2 }, ed?.notes || "")),
-      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter le client"),
+      h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter le client"),
         h("button", { class: "btn", type: "button", onclick: () => { S.opClEdit = null; render(false); } }, "Annuler"))));
 }
 const cityOf = a => { const p = (a || "").split(",").map(s => s.trim()).filter(Boolean); return p.length > 1 ? p[1].replace(/\s*\(.*\)$/, "") : ""; };
@@ -5707,7 +5735,7 @@ function clRow(c, n, edit) {
     h("span", { class: "cl-main" }, h("b", null, noEx(c.name)), c.contact ? h("small", null, c.contact) : null),
     h("span", { class: "cl-mail" }, c.email || "—"),
     h("span", { class: "cl-phone" }, c.phone || "—"),
-    h("span", { class: "cl-city" }, cityOf(c.address) || "—"),
+    h("span", { class: "cl-city" }, c.city || cityOf(c.address) || "—"),
     (() => { const ks = D.projects.filter(p => p.clientId === c.id).map(jobKey), nc = ks.filter(k => k === "cours").length, np = ks.filter(k => k === "plan").length;
       return h("span", { class: "cl-jobs" }, nc ? h("span", { class: "pill st-cours", title: "En cours" }, String(nc)) : null, np ? h("span", { class: "pill st-plan", title: "À planifier" }, String(np)) : null, !nc && !np ? "—" : null); })(),
     h("span", { class: "cl-chev", "aria-hidden": "true" }, svgIcon('<path d="m6 9 6 6 6-6"/>')));
@@ -5741,7 +5769,7 @@ function opClients() {
   const list = D.clients.filter(c => !q || [c.name, c.contact, c.phone, c.email, c.address].join(" ").toLowerCase().includes(q)).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
   return [S.opClEdit === "new" ? clientForm(null) : null,
     h("div", { class: "row op-filt" }, h("input", { id: "opClQ", type: "search", class: "op-q", placeholder: "Rechercher un client, un téléphone, une ville…", value: S.opClQ || "", oninput: ev => { S.opClQ = ev.target.value; render(); } }),
-      edit ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opClEdit = "new"; render(false); setTimeout(() => document.getElementById("c_name")?.focus(), 0); } }, "+ Nouveau client") : null),
+      edit ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opClEdit = "new"; render(false); setTimeout(() => document.getElementById("c_first")?.focus(), 0); } }, "+ Nouveau client") : null),
     list.length ? h("div", { class: "cl-list", role: "list" }, h("div", { class: "cl-head", "aria-hidden": "true" }, h("span"), h("span", null, list.length + " client" + (list.length > 1 ? "s" : "")), h("span", { class: "cl-mail" }, "Courriel"), h("span", { class: "cl-phone" }, "Téléphone"), h("span", { class: "cl-city" }, "Ville"), h("span", null, "Jobs"), h("span")),
       list.map(c => clRow(c, nJobs(c.id), edit)))
       : emptyBox(q ? "Aucun client ne correspond à la recherche." : "Aucun client pour l'instant.", edit && !q ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opClEdit = "new"; render(false); } }, "+ Nouveau client") : null)];
