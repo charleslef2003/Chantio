@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chantio · Gestion des opérations pour entrepreneurs</title>
+<meta name="description" content="Chantio : pointage, heures, congés, calendrier des jobs, clients et soumissions pour les entreprises de construction et de rénovation au Québec.">
+<link rel="icon" href="icon-32.png">
+<style>
+:root{--bg:#0b0d0f;--panel:#14171b;--ink:#eef2ea;--muted:#9aa5b1;--line:#262b31;--accent:#84d51f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;gap:12px;padding:20px 0}
+header img{width:40px;height:40px;border-radius:10px}
+header b{font-size:1.25rem;letter-spacing:.2px}
+header .sp{flex:1}
+.btn{display:inline-block;padding:10px 18px;border-radius:12px;background:var(--accent);color:#0b0d0f;font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hero{padding:48px 0 32px}
+.hero h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;margin:0 0 14px}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:1.15rem;color:var(--muted);max-width:640px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:8px 0 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.card p{margin:0;color:var(--muted)}
+h2{font-size:1.4rem;margin:40px 0 12px}
+.google{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.google ul{margin:8px 0 0;padding-left:20px;color:var(--muted)}
+.google li{margin:6px 0}
+.google li b{color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0 40px;color:var(--muted);font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px 20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="icon-192.png" alt="">
+  <b>Chantio</b>
+  <span class="sp"></span>
+  <a class="btn" href="./">Se connecter</a>
+</header>
+
+<section class="hero">
+  <h1>Une gestion saine de vos opérations, <span>à un seul endroit.</span></h1>
+  <p>Chantio est un logiciel en ligne pour les entrepreneurs en construction et en rénovation : le pointage de vos employés, vos jobs, votre calendrier, vos clients et vos soumissions.</p>
+  <a class="btn" href="./">Ouvrir Chantio</a>
+  <a class="btn ghost" href="#google" style="margin-left:6px">Connexion à Google</a>
+</section>
+
+<div class="grid">
+  <div class="card"><h3>Pointage et heures</h3><p>Feuilles de temps par employé, banque d'heures et rapports de paie exportés vers Excel.</p></div>
+  <div class="card"><h3>Calendrier des jobs</h3><p>Planifiez vos jobs par équipe, à la semaine ou au mois, avec la carte et l'itinéraire.</p></div>
+  <div class="card"><h3>Soumissions</h3><p>Préparez une soumission sur place, faites-la signer et envoyez-la au client par courriel.</p></div>
+  <div class="card"><h3>Congés, factures et documents</h3><p>Demandes de congé, photos de factures et documents de l'entreprise, au même endroit.</p></div>
+</div>
+
+<h2 id="google">Connexion à Google (facultative)</h2>
+<div class="google">
+  <p style="margin:0">Un gestionnaire peut connecter son compte Google dans Chantio (Mon compte › Courriel et agenda). Chantio demande alors seulement :</p>
+  <ul>
+    <li><b>Envoyer des courriels en votre nom</b> : les soumissions que vous choisissez d'envoyer partent de votre propre adresse. Chantio ne lit pas votre boîte de réception.</li>
+    <li><b>Les événements de votre agenda</b> : vos jobs planifiées et vos rendez-vous de soumission sont ajoutés à votre Google Agenda, et vos rendez-vous s'affichent dans le calendrier Chantio, pour vous seulement.</li>
+  </ul>
+  <p style="margin:12px 0 0;color:var(--muted)">Vous pouvez retirer cet accès en tout temps. L'utilisation des données reçues de Google respecte la Règle relative aux données utilisateur des services API Google, y compris les exigences d'utilisation limitée. Détails dans notre <a href="confidentialite.html#google">politique de confidentialité</a>.</p>
+</div>
+
+<footer>
+  <span>© 2026 Chantio · Québec, Canada</span>
+  <a href="confidentialite.html">Politique de confidentialité</a>
+  <a href="conditions.html">Conditions d'utilisation</a>
+  <a href="mailto:support@chantio.ca">support@chantio.ca</a>
+</footer>
+</div>
+</body>
+</html>

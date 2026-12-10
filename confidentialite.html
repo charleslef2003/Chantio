@@ -28,10 +28,10 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 <a class="back" href="./">‹ Retour à Chantio</a>
 <div class="card">
 <h1>Politique de confidentialité</h1>
-<p class="muted">En vigueur le 6 décembre 2026 · Conforme à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25).</p>
+<p class="muted">En vigueur le 10 décembre 2026 · Conforme à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec (Loi 25).</p>
 
 <h2>1. Qui sommes-nous</h2>
-<p>Chantio est un logiciel en ligne de gestion des opérations (pointage, heures, congés, factures, documents et formations) offert aux entreprises. Dans cette politique, « nous » désigne l'exploitant de Chantio.</p>
+<p>Chantio est un logiciel en ligne de gestion des opérations (pointage, heures, congés, factures, documents, formations, calendrier des jobs, clients et soumissions) offert aux entreprises. Dans cette politique, « nous » désigne l'exploitant de Chantio.</p>
 <p><b>Deux rôles distincts :</b></p>
 <ul>
 <li><b>L'entreprise cliente</b> (l'employeur) décide quels renseignements de ses employés elle inscrit dans Chantio et pourquoi. Elle est responsable de ces renseignements et doit avoir son propre responsable de la protection des renseignements personnels, affiché dans l'application (Mon compte).</li>
@@ -44,13 +44,31 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 <tr><td>Compte</td><td>Nom, courriel, mot de passe (chiffré, jamais lisible)</td><td>Connexion et sécurité</td></tr>
 <tr><td>Fiche d'employé</td><td>Prénom, nom, courriel, téléphone, métier, taux horaire</td><td>Gestion du personnel et de la paie</td></tr>
 <tr><td>Renseignements sensibles (facultatifs)</td><td>Adresse, date de naissance, numéro d'assurance sociale</td><td>Paie et obligations fiscales de l'employeur. Lisibles par l'administrateur seulement.</td></tr>
+<tr><td>Notifications (si activées)</td><td>Adresse d'abonnement de l'appareil aux notifications</td><td>Avertir des nouveaux horaires, congés et messages</td></tr>
 <tr><td>Temps de travail</td><td>Heures d'entrée et de sortie, pauses, banque d'heures, congés</td><td>Calcul des heures et de la paie</td></tr>
 <tr><td>Position (si activée par l'employeur)</td><td>Position GPS au moment du pointage seulement</td><td>Confirmer la présence sur le chantier. Jamais suivie en continu.</td></tr>
 <tr><td>Fichiers</td><td>Photos de factures, documents, formations</td><td>Remboursements et communication interne</td></tr>
+<tr><td>Clients et soumissions</td><td>Nom, courriel, téléphone et adresse des clients de l'entreprise, soumissions, signatures</td><td>Préparer, envoyer et faire signer les soumissions, planifier les jobs</td></tr>
+<tr><td>Compte Google connecté (facultatif)</td><td>Adresse courriel du compte Google, autorisation d'accès (chiffrée), événements de l'agenda</td><td>Envoyer les soumissions depuis l'adresse de l'utilisateur et synchroniser son agenda (voir la section 3)</td></tr>
 </table>
 <p>Nous ne vendons aucun renseignement personnel et ne faisons aucune publicité ciblée.</p>
 
-<h2>3. Qui y a accès</h2>
+<h2 id="google">3. Données Google (Gmail et Google Agenda)</h2>
+<p>Un gestionnaire peut, s'il le choisit, connecter son compte Google à Chantio (Mon compte › Courriel et agenda). Chantio demande alors seulement les autorisations suivantes :</p>
+<table>
+<tr><th>Autorisation Google</th><th>Ce que Chantio en fait</th></tr>
+<tr><td>Adresse courriel du compte<br><span class="muted">openid, email</span></td><td>Afficher quel compte est connecté et l'indiquer comme expéditeur.</td></tr>
+<tr><td>Envoyer des courriels en votre nom<br><span class="muted">gmail.send</span></td><td>Envoyer à vos clients les soumissions que <b>vous</b> choisissez d'envoyer, à partir de votre adresse. Chantio <b>ne lit pas</b>, ne supprime pas et ne classe pas les courriels de votre boîte.</td></tr>
+<tr><td>Afficher et modifier les événements de votre agenda<br><span class="muted">calendar.events</span></td><td>Ajouter, mettre à jour et retirer dans votre agenda principal les jobs planifiées et les rendez-vous de soumission créés dans Chantio. Lire vos événements de la période affichée pour les montrer dans le Calendrier Chantio, sur votre écran seulement. Chantio ne modifie ni ne supprime jamais les événements qu'il n'a pas créés.</td></tr>
+</table>
+<ul>
+<li><b>Stockage :</b> Chantio conserve seulement l'adresse du compte connecté, une autorisation d'accès chiffrée et l'identifiant des événements qu'il a lui-même créés. Le contenu de vos courriels et de vos événements n'est pas enregistré sur nos serveurs : vos événements sont lus au moment de l'affichage, puis oubliés.</li>
+<li><b>Partage :</b> les données Google ne sont jamais vendues, jamais utilisées pour de la publicité et jamais transmises à des tiers, sauf si la loi l'exige. Elles ne servent à entraîner aucun modèle d'intelligence artificielle. Aucun employé de Chantio ne les consulte, sauf avec votre accord pour un soutien technique, pour des raisons de sécurité ou si la loi l'exige.</li>
+<li><b>Utilisation limitée :</b> l'utilisation et le transfert à toute autre application des informations reçues des API Google par Chantio respectent la <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Règle relative aux données utilisateur des services API Google</a> (Google API Services User Data Policy), y compris les exigences d'utilisation limitée (Limited Use).</li>
+<li><b>Déconnexion et suppression :</b> le bouton « Déconnecter » (Mon compte › Courriel et agenda) retire de votre agenda les événements ajoutés par Chantio, efface l'autorisation et l'adresse enregistrées, et révoque l'accès auprès de Google. Vous pouvez aussi retirer l'accès en tout temps sur <a href="https://myaccount.google.com/permissions" rel="noopener">myaccount.google.com/permissions</a>.</li>
+</ul>
+
+<h2>4. Qui y a accès</h2>
 <ul>
 <li>Chaque entreprise voit seulement ses propres données (séparation stricte appliquée par le serveur).</li>
 <li>Un employé voit seulement ses propres heures, congés et factures, et les documents qui lui sont destinés.</li>
@@ -58,15 +76,19 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 <li>Notre personnel n'accède aux données que si c'est nécessaire au soutien technique demandé par l'entreprise cliente.</li>
 </ul>
 
-<h2>4. Où sont conservées les données</h2>
+<h2>5. Où sont conservées les données</h2>
 <p>Les données de l'application et les fichiers sont hébergés au <b>Canada</b>. Certains fournisseurs sont situés à l'extérieur du Québec ; avant de leur confier des renseignements, nous avons évalué qu'ils offrent une protection adéquate :</p>
 <ul>
 <li><b>Supabase</b> : base de données, connexions et fichiers (région Canada).</li>
-<li><b>Resend</b> (États-Unis) : envoi des courriels d'invitation. Seuls le nom, le courriel et le nom de l'entreprise sont transmis.</li>
+<li><b>Resend</b> (États-Unis) : envoi des courriels d'invitation et des soumissions lorsqu'aucun compte Google n'est connecté. Seuls les renseignements nécessaires au courriel sont transmis.</li>
+<li><b>Google</b> (États-Unis), seulement si un gestionnaire connecte son compte : envoi des soumissions par Gmail et synchronisation de Google Agenda (voir la section 3). Les détails des jobs et des rendez-vous ajoutés à l'agenda (adresse, nom et coordonnées du client, prénoms des employés assignés) sont alors conservés par Google dans l'agenda de ce gestionnaire, selon les règles de Google.</li>
 <li><b>GitHub Pages</b> (États-Unis) : hébergement du code de l'application. Aucune donnée d'entreprise n'y est stockée.</li>
+<li><b>OpenStreetMap</b> (Royaume-Uni) : placer les jobs sur la carte. Seule l'adresse des travaux est transmise au service de géolocalisation (Nominatim), et les fonds de carte sont téléchargés de ses serveurs.</li>
+<li><b>Cloudflare</b> (États-Unis) : téléchargement de la bibliothèque qui affiche la carte. Aucune donnée d'entreprise n'est transmise.</li>
+<li><b>Services de notifications des navigateurs</b> (Google, Apple, Mozilla) : livraison des notifications sur les appareils qui les ont activées. Le contenu des notifications est chiffré de bout en bout.</li>
 </ul>
 
-<h2>5. Sécurité</h2>
+<h2>6. Sécurité</h2>
 <ul>
 <li>Connexions chiffrées (HTTPS) et données chiffrées sur les serveurs.</li>
 <li>Mots de passe jamais stockés en clair.</li>
@@ -74,24 +96,24 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 <li>Déconnexion automatique des administrateurs après une période d'inactivité.</li>
 </ul>
 
-<h2>6. Conservation</h2>
+<h2>7. Conservation</h2>
 <p>Les renseignements sont conservés tant que l'entreprise cliente utilise Chantio. L'administrateur peut supprimer une fiche d'employé ou l'entreprise au complet en tout temps (Mon compte › Entreprise). Les données supprimées disparaissent des copies de sauvegarde dans un délai maximal de 30 jours.</p>
 
-<h2>7. Vos droits</h2>
+<h2>8. Vos droits</h2>
 <p>Vous pouvez demander l'<b>accès</b> à vos renseignements, leur <b>rectification</b>, leur <b>suppression</b> ou une <b>copie</b> dans un format courant. Si vous êtes employé, adressez-vous d'abord au responsable de la protection des renseignements personnels de votre employeur (affiché dans Chantio, Mon compte). Nous répondons à toute demande dans un délai de 30 jours.</p>
 
-<h2>8. Incident de confidentialité</h2>
+<h2>9. Incident de confidentialité</h2>
 <p>En cas d'incident présentant un risque de préjudice sérieux, nous avisons sans délai les entreprises clientes concernées, qui avisent la Commission d'accès à l'information et les personnes touchées, comme l'exige la loi. Un registre des incidents est tenu.</p>
 
-<h2>9. Témoins et stockage local</h2>
+<h2>10. Témoins et stockage local</h2>
 <p>Chantio n'utilise aucun témoin publicitaire ni outil de suivi. L'application garde sur votre appareil seulement ce qui est nécessaire : votre session de connexion et vos préférences d'affichage.</p>
 
-<h2>10. Nous joindre</h2>
+<h2>11. Nous joindre</h2>
 <p>Responsable de la protection des renseignements personnels de Chantio :<br>
-<b>[Nom du responsable]</b> · <a href="mailto:confidentialite@chantio.ca">confidentialite@chantio.ca</a></p>
+<b>Charles Lefebvre</b> · <a href="mailto:support@chantio.ca">support@chantio.ca</a></p>
 <p>Vous pouvez aussi porter plainte auprès de la <a href="https://www.cai.gouv.qc.ca" rel="noopener">Commission d'accès à l'information du Québec</a>.</p>
 
-<h2>11. Modifications</h2>
+<h2>12. Modifications</h2>
 <p>Nous publierons toute modification sur cette page en indiquant la nouvelle date d'entrée en vigueur. Les changements importants seront annoncés dans l'application.</p>
 </div>
 </main>

@@ -5347,6 +5347,7 @@ function showMail(m) {
    MAIL_ST : undefined = pas encore lu, null = rien de connecté, { provider, email } = connecté, { demo: true } = mode démo.
    La connexion se fait sur le serveur (fonction Supabase « mail-oauth ») : l'app ne voit jamais le mot de passe ni les jetons. */
 var MAIL_ST, MAIL_BUSY = false, MAIL_FOR = null;
+const MAIL_MS_ON = false; /* Microsoft (Outlook) : mettre true quand l'app Microsoft sera inscrite et les secrets MS_ ajoutés dans Supabase */
 const MAIL_PROV = { google: ["Google (Gmail et Agenda)", "#ea4335"], microsoft: ["Microsoft (Outlook et Calendrier)", "#0a64d6"] };
 async function mailStatus() { return { demo: true }; }
 async function mailConnect(provider) { toast("La connexion d'une boîte courriel fonctionne dans la version en ligne (pas en démo)."); }
@@ -5439,9 +5440,9 @@ function aMail() {
         h("div", { class: "row" }, h("button", { class: "btn sm primary", type: "button", onclick: ev => { ev.target.disabled = true; mailConnect(st.provider); } }, "Connecter l'agenda"))))
     : h("div", { class: "mail-pick" },
         st?.demo ? h("p", { class: "lv-notice" }, "Mode démo : la connexion fonctionne seulement dans la version en ligne.") : null,
-        Object.keys(MAIL_PROV).map(p => h("button", { class: "mail-card", type: "button", disabled: !!st?.demo, onclick: ev => { ev.currentTarget.disabled = true; mailConnect(p); } }, logo(p),
+        Object.keys(MAIL_PROV).filter(p => p !== "microsoft" || MAIL_MS_ON).map(p => h("button", { class: "mail-card", type: "button", disabled: !!st?.demo, onclick: ev => { ev.currentTarget.disabled = true; mailConnect(p); } }, logo(p),
           h("div", null, h("b", null, "Connecter " + MAIL_PROV[p][0]), h("small", null, p === "google" ? "Adresse Gmail ou adresse d'entreprise gérée par Google" : "Adresse Outlook, Hotmail ou adresse d'entreprise Microsoft 365")))),
-        h("p", { class: "note", style: "margin:4px 0 0" }, "Tu seras envoyé sur la page de Google ou de Microsoft pour accepter. Chantio demande la permission d'envoyer des courriels en ton nom (il ne lit pas ta boîte) et de gérer les événements de ton agenda."));
+        h("p", { class: "note", style: "margin:4px 0 0" }, "Tu seras envoyé sur la page de " + (MAIL_MS_ON ? "Google ou de Microsoft" : "Google") + " pour accepter. Chantio demande la permission d'envoyer des courriels en ton nom (il ne lit pas ta boîte) et de gérer les événements de ton agenda. ", legalLink("confidentialite.html#google", "Ce que Chantio fait avec tes données Google"), "."));
   return [section("Courriel et agenda", "Les soumissions partent de ta propre adresse courriel, tes jobs et rendez-vous vont dans ton agenda, et tes rendez-vous apparaissent dans le Calendrier Chantio.", body),
     conn ? null : h("p", { class: "note" }, "Sans boîte connectée, les soumissions partent quand même de l'adresse d'envoi de Chantio, et les réponses des clients arrivent à ton courriel.")];
 }
