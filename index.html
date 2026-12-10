@@ -1713,6 +1713,11 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"Filtrer le calendrier": "Filter the calendar",
+"Jobs à assigner": "Jobs to assign",
+"Calendrier de ": "Calendar of ",
+"Affiché : ": "Showing: ",
+"× Tout voir": "× Show all",
 "Aucune job (atelier, formation, autre…)": "No job (shop, training, other…)",
 "Aucune job planifiée ce jour-là": "No job planned that day",
 "(seulement les jobs planifiées ce jour-là au calendrier)": "(only jobs planned that day on the calendar)",
@@ -3664,6 +3669,11 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .sh-leave.pend{background:transparent;border-style:dashed;color:var(--muted);border-color:rgba(255,255,255,.2)}
 .sh-cell.is-off{background:repeating-linear-gradient(-45deg,rgba(240,176,74,.05) 0 8px,transparent 8px 16px)}
 .sh-pill.cancel{background:rgba(255,255,255,.04);opacity:.6}
+.op-filt-l{display:inline-flex;align-items:center;gap:6px}
+.op-filt-l svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.op-filt-sel{width:auto;min-width:150px;max-width:220px;padding:6px 10px;font-size:.88rem}
+.op-filt-sel.on{border-color:var(--chantio);box-shadow:0 0 0 1px var(--chantio)}
+.op-fbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;border-radius:10px;background:color-mix(in srgb,var(--chantio) 12%,transparent);font-size:.9rem}
 .sh-pill[style*="--c"]{box-shadow:inset 3px 0 0 var(--c)}
 .sh-pill .sh-pj{color:var(--ink);opacity:.8;font-weight:600}
 .sh-pill .sh-stale,.sh-warn{color:var(--warn);font-weight:700}
@@ -5732,7 +5742,15 @@ function opPlan() {
   const hasToday = TODAY >= r0 && TODAY <= r1, defDay = hasToday ? TODAY : r0;
   const go = n => { if (mode === "mois") S.opMonth = iso(new Date(m0.getFullYear(), m0.getMonth() + n, 1)); else S.opWeek = iso(addDays(ws, n * 7)); render(false); };
   const rows = [...D.teams.map(t => ({ id: t.id, name: t.name, color: t.color, t })), { id: null, name: "À assigner", color: "#6b7280" }];
-  const weekPlans = D.plans.filter(p => p.date >= r0 && p.date <= r1);
+  /* Filtre : tout, une équipe (t:id, « t: » = à assigner) ou un employé (e:id = les journées où il est placé) */
+  if (S.opCalF === undefined) { try { S.opCalF = localStorage.getItem("chantio-calf-" + (ME?.id || "")) || ""; } catch (e) { S.opCalF = ""; } }
+  let F = S.opCalF || ""; const fk = F.slice(0, 1), fid = F.slice(2);
+  if ((fk === "t" && fid && !team(fid)) || (fk === "e" && !emp(fid)) || (F && fk !== "t" && fk !== "e")) F = S.opCalF = "";
+  const fOk = p => !F ? true : fk === "t" ? (p.teamId || null) === (fid || null) : crewOf(p).includes(fid);
+  const fName = !F ? "" : fk === "t" ? (fid ? team(fid).name : "Jobs à assigner") : noEx(empName(fid));
+  const setF = v => { S.opCalF = v; try { localStorage.setItem("chantio-calf-" + (ME?.id || ""), v); } catch (e) {} render(false); };
+  const weekAll = D.plans.filter(p => p.date >= r0 && p.date <= r1), weekPlans = weekAll.filter(fOk);
+  const rowsShown = !F ? rows : fk === "t" ? rows.filter(r => (r.id || "") === fid) : rows.filter(r => weekPlans.some(p => (p.teamId || null) === r.id) || (r.t && r.t.members.includes(fid)));
   const dbl = Object.fromEntries(vis.map(k => [k, doubleBooked(k)]));
   let dragId = null, dragJob = null;
   /* keepTeam : en vue Mois, on change seulement la date (l'équipe reste la même) */
@@ -5769,8 +5787,8 @@ function opPlan() {
       : e.link ? h("a", { class: cls, href: e.link, target: "_blank", rel: "noopener", title: tip }, mini && !e.allDay ? when + " " : null, kids)
       : h("span", { class: cls, title: tip }, mini && !e.allDay ? when + " " : null, kids);
   };
-  const agRow = calOn || rdvs.length;
-  const toPlan = D.projects.filter(p => p.status === "actif" && !weekPlans.some(x => x.projectId === p.id));
+  const agRow = (calOn || rdvs.length) && !F;
+  const toPlan = D.projects.filter(p => p.status === "actif" && !weekAll.some(x => x.projectId === p.id));
   const label = mode === "mois" ? MONTH_FMT.format(m0).replace(/^./, c => c.toUpperCase()) : dMD.format(days[0]) + " – " + dMonth.format(days[6]);
   const head = h("div", { class: "row op-bar" },
     h("div", { class: "op-seg", role: "group", "aria-label": "Affichage" }, [["semaine", "Semaine"], ["mois", "Mois"]].map(([k, l]) =>
@@ -5784,6 +5802,11 @@ function opPlan() {
     h("button", { class: "btn sm", type: "button", "aria-label": mode === "mois" ? "Mois suivant" : "Semaine suivante", onclick: () => go(1) }, "›"),
     hasToday ? null : h("button", { class: "btn sm ghost", type: "button", onclick: () => { S.opWeek = null; S.opMonth = null; render(false); } }, "Aujourd'hui"),
     h("span", { class: "spacer" }),
+    h("label", { class: "op-filt-l" }, svgIcon('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'),
+      h("select", { class: "op-filt-sel" + (F ? " on" : ""), "aria-label": "Filtrer le calendrier", onchange: ev => setF(ev.target.value) },
+        h("option", { value: "", selected: !F }, "Tout voir"),
+        D.teams.length ? h("optgroup", { label: "Équipes" }, D.teams.map(t => h("option", { value: "t:" + t.id, selected: F === "t:" + t.id }, t.name)), h("option", { value: "t:", selected: F === "t:" }, "À assigner")) : null,
+        h("optgroup", { label: "Employés" }, D.employees.filter(e => e.active !== false || F === "e:" + e.id).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name))).map(e => h("option", { value: "e:" + e.id, selected: F === "e:" + e.id }, noEx(e.name)))))),
     h("button", { class: "btn sm" + (S.opMap ? " on" : ""), type: "button", "aria-pressed": String(!!S.opMap), onclick: () => { S.opMap = !S.opMap; S.opMapDay ||= defDay; render(false); } }, svgIcon('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'), "Carte"),
     edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => openPlan({ date: defDay }) }, "+ Planifier") : null);
   const pool = edit && toPlan.length ? h("section", { class: "op-pool", "aria-label": "Jobs actives pas encore planifiées " + (mode === "mois" ? "ce mois-ci" : "cette semaine") },
@@ -5795,7 +5818,7 @@ function opPlan() {
   const mgrid = mode !== "mois" ? null : h("div", { class: "op-month", role: "grid", "aria-label": "Calendrier du mois" },
     ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map(d => h("div", { class: "op-mh", role: "columnheader" }, d)),
     mDays.map(d => {
-      const k = iso(d), ps = plansOn(k).sort((a, b) => (team(a.teamId)?.name || "~").localeCompare(team(b.teamId)?.name || "~") || (a.start || "").localeCompare(b.start || ""));
+      const k = iso(d), ps = plansOn(k).filter(fOk).sort((a, b) => (team(a.teamId)?.name || "~").localeCompare(team(b.teamId)?.name || "~") || (a.start || "").localeCompare(b.start || ""));
       return h("div", { class: "op-md" + (d.getMonth() !== m0.getMonth() ? " out" : "") + (k === TODAY ? " today" : "") + (d.getDay() % 6 === 0 ? " we" : ""), role: "gridcell",
         ondragover: edit ? over : null, ondragleave: ev => ev.currentTarget.classList.remove("drop"), ondrop: drop(null, k, true) },
         h("div", { class: "op-md-h" }, h("span", null, d.getDate()),
@@ -5811,7 +5834,7 @@ function opPlan() {
       h("th", { class: "op-team", scope: "row" }, h("span", { class: "op-dot", style: "--c:#9aa5b1" }),
         h("span", null, "Mon agenda", h("small", null, !calOn ? "rendez-vous de soumission" : agenda === null ? "chargement…" : CAL.err ? "lecture impossible" : MAIL_ST.email))),
       keys.map(k => h("td", { class: "op-cell op-agcell" + (k === TODAY ? " today" : "") }, agOn(k).map(e => agChip(e))))) : null,
-    rows.map(r => {
+    rowsShown.map(r => {
       const has = weekPlans.some(p => (p.teamId || null) === r.id);
       if (r.id === null && !has && !edit) return null;
       return h("tr", { class: r.id ? null : "op-unassigned" },
@@ -5822,12 +5845,12 @@ function opPlan() {
           weekPlans.filter(p => p.date === k && (p.teamId || null) === r.id).sort((a, b) => (a.start || "").localeCompare(b.start || "")).map(chip),
           edit ? h("button", { class: "sh-add", type: "button", "aria-label": "Planifier une job pour " + r.name + " le " + dMonth.format(parse(k)), onclick: () => openPlan({ teamId: r.id || "", date: k }) }, "+") : null)));
     })),
-    h("tfoot", null, h("tr", null, h("th", { class: "op-team" }, "Jobs"), keys.map(k => { const n = new Set(plansOn(k).map(p => p.projectId)).size, w = dbl[k].length;
+    h("tfoot", null, h("tr", null, h("th", { class: "op-team" }, "Jobs"), keys.map(k => { const n = new Set(plansOn(k).filter(fOk).map(p => p.projectId)).size, w = dbl[k].length;
       return h("td", { class: "sh-count" }, n ? n + " job" + (n > 1 ? "s" : "") : "—", w ? h("small", { class: "op-warn", title: dbl[k].map(id => noEx(empName(id))).join(", ") }, "⚠ " + w + " en double") : null); })))));
   let mapSec = null;
   if (S.opMap) {
     const day = S.opMapDay >= r0 && S.opMapDay <= r1 ? S.opMapDay : defDay;
-    const dp = plansOn(day), missing = dp.filter(p => proj(p.projectId)?.lat == null);
+    const dp = plansOn(day).filter(fOk), missing = dp.filter(p => proj(p.projectId)?.lat == null);
     mapSec = h("section", { class: "panel op-mapsec" },
       h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Carte du " + dLong.format(parse(day))), h("span", { class: "spacer" }),
         mode === "mois" ? h("input", { type: "date", class: "op-mapdate", "aria-label": "Jour affiché sur la carte", value: day, min: r0, max: r1, onchange: ev => { if (ev.target.value) { S.opMapDay = ev.target.value; render(false); } } })
@@ -5844,7 +5867,10 @@ function opPlan() {
   const teamsKey = mode === "mois" && D.teams.length ? h("div", { class: "op-key" }, [...D.teams, { name: "À assigner", color: "#6b7280" }].map(t => h("span", null, h("span", { class: "op-dot", style: "--c:" + t.color }), t.name))) : null;
   const calHint = edit && MAIL_ST === null ? h("p", { class: "note", style: "margin:6px 0 0" }, "Astuce : connecte ton agenda Google ou Outlook dans ", h("a", { href: "#compte/courriel" }, "Mon compte › Courriel › Connexion"), " pour y recevoir tes jobs et voir tes rendez-vous ici.")
     : calOn && CAL.err ? h("p", { class: "note op-warn", style: "margin:6px 0 0" }, "Ton agenda n'a pas pu être lu : " + CAL.err) : null;
-  const body = h("section", { class: "panel sh-panel" }, teamsKey, mgrid || grid, D.teams.length || !edit ? legend : null, calHint);
+  const nF = weekPlans.length, fbar = F ? h("div", { class: "op-fbar", role: "status" },
+    h("span", null, fk === "e" ? "Calendrier de " : "Affiché : ", h("b", null, fName), " · " + (nF ? nF + " journée" + (nF > 1 ? "s" : "") + " de job" : "aucune job") + (mode === "mois" ? " ce mois-ci" : " cette semaine")),
+    h("button", { class: "btn sm ghost", type: "button", onclick: () => setF("") }, "× Tout voir")) : null;
+  const body = h("section", { class: "panel sh-panel" }, fbar, teamsKey, mgrid || grid, D.teams.length || !edit ? legend : null, calHint);
   if (!D.teams.length && edit) return [head, h("section", { class: "panel op-empty" }, h("b", null, "Commencez par créer vos équipes"), h("p", { class: "note" }, "Ex. : Équipe 1 (un chef et deux gars). Vous assignerez ensuite les jobs aux équipes."), h("a", { class: "btn primary", href: "#operations/equipes" }, "Créer une équipe")), pool, mapSec, body];
   return [head, pool, mapSec, body];
 }
