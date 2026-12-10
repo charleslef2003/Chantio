@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Connexion de votre courriel · Chantio</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d0f;color:#eef2ea;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+  .dot{width:34px;height:34px;margin:0 auto 14px;border-radius:50%;border:4px solid #2a2f33;border-top-color:#84d51f;animation:t .8s linear infinite}
+  @keyframes t{to{transform:rotate(360deg)}}
+  a{color:#84d51f}
+</style>
+</head>
+<body>
+<main>
+  <div class="dot" aria-hidden="true"></div>
+  <p>Connexion de votre courriel en cours…</p>
+  <p id="m" hidden>Si rien ne se passe, <a href="/">retournez dans Chantio</a> et recommencez.</p>
+</main>
+<script>
+  /* Retour de Google ou Microsoft : on transmet la réponse (code + state) au serveur Chantio, qui termine la connexion
+     puis vous ramène dans l'app (Mon compte › Mon courriel). Cette page ne garde rien. */
+  var q = location.search;
+  if (/[?&]state=/.test(q)) location.replace("https://rtttuadngdnieglamfzc.supabase.co/functions/v1/mail-oauth" + q);
+  else document.getElementById("m").hidden = false;
+  setTimeout(function () { document.getElementById("m").hidden = false; }, 8000);
+</script>
+</body>
+</html>
