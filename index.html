@@ -1713,6 +1713,12 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"Acceptée le ": "Accepted on ",
+"Statut / Supprimer ▾": "Status / Delete ▾",
+"Supprimer la soumission": "Delete quote",
+"Marquer acceptée": "Mark accepted",
+"Garder la job": "Keep the job",
+"Supprimer aussi la job": "Also delete the job",
 "Voir la job et le client": "See the job and the client",
 "Tous les calendriers": "All calendars",
 " calendriers": " calendars",
@@ -3677,6 +3683,14 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .sh-leave.pend{background:transparent;border-style:dashed;color:var(--muted);border-color:rgba(255,255,255,.2)}
 .sh-cell.is-off{background:repeating-linear-gradient(-45deg,rgba(240,176,74,.05) 0 8px,transparent 8px 16px)}
 .sh-pill.cancel{background:rgba(255,255,255,.04);opacity:.6}
+.q-kebab{border:1px solid transparent;background:none;color:var(--muted);font:inherit;font-size:1.15rem;line-height:1;padding:2px 8px 6px;border-radius:8px;cursor:pointer;margin-left:4px}
+.q-kebab:hover,.q-kebab.pop-open{background:rgba(255,255,255,.08);color:var(--ink);border-color:var(--line)}
+.cpop-sep{height:1px;background:var(--line);margin:6px 4px}
+.cpop-opt.danger{color:#ff7b72}.cpop-opt.danger:hover{background:rgba(255,90,80,.12)}
+.cpop-opt .pill{pointer-events:none}
+.q-mdlg{max-width:440px}
+.q-jobch{display:grid;gap:8px;margin:10px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px}
+.q-jobch .note{margin:0}
 a.sh-pill-job{display:grid;text-decoration:none;color:var(--ink);border-left:4px solid var(--c,var(--chantio))}
 a.sh-pill-job .sh-go{font-size:.8rem;font-weight:700;color:var(--chantio);margin-top:2px}
 .pz-job{border-left:4px solid var(--c,var(--chantio))}
@@ -6604,7 +6618,7 @@ function openSign(q) {
 /* Une soumission devient une job UNIQUEMENT ici : quand le client l'accepte et la signe (numéro de job automatique), puis la copie signée part par courriel */
 function acceptQuote(q, sig) {
   opData();
-  Object.assign(q, { signature: sig, status: "accepte", acceptedAt: sig.at, updatedAt: Date.now() });
+  Object.assign(q, { signature: sig || null, status: "accepte", acceptedAt: sig?.at || Date.now(), updatedAt: Date.now() });
   let j = q.jobId && proj(q.jobId);
   if (!j) {
     const extras = (q.items || []).map(x => x.name + " (" + nf.format(qNum(x.qty)) + " " + (x.unit || "") + ")").join(", ");
@@ -6616,8 +6630,71 @@ function acceptQuote(q, sig) {
   S.qEdit = null; save(); render(false);
   toast("Soumission acceptée ✔ La job " + jobTitle(j) + " est créée.");
   if (jobAddr(j)) locateJob(j, true);
-  if (q.email && validEmail(q.email)) setTimeout(() => quoteSendFlow(q, true), 900);
+  if (sig && q.email && validEmail(q.email)) setTimeout(() => quoteSendFlow(q, true), 900);
 }
+
+/* ---------- Gérer une soumission : changer le statut ou la supprimer ---------- */
+function qDlg(title, body, okLabel, danger, onOk) {
+  const dlg = h("dialog", { class: "op-dlg q-mdlg", "aria-label": title }); const close = () => { dlg.close(); dlg.remove(); };
+  dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => { ev.preventDefault(); close(); onOk(dlg); } },
+    h("div", { class: "op-dlg-h" }, h("h3", null, title), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+    body,
+    h("div", { class: "row op-dlg-a" }, h("button", { class: "btn " + (danger ? "danger" : "primary"), type: "submit" }, okLabel), h("button", { class: "btn", type: "button", onclick: close }, "Annuler"))));
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  document.body.append(dlg); dlg.showModal();
+}
+/* Choix pour la job créée par la soumission : la garder ou la supprimer (avec ses journées au calendrier) */
+function qJobChoice(j, verb) {
+  const n = D.plans.filter(x => x.projectId === j.id).length;
+  return h("div", { class: "q-jobch" },
+    h("p", { class: "note" }, "Cette soumission a créé la job ", h("b", null, jobTitle(j)), n ? " (" + n + " journée" + (n > 1 ? "s" : "") + " au calendrier)." : "."),
+    h("label", { class: "chk" }, h("input", { type: "radio", name: "qjob", value: "keep", checked: true }), "Garder la job"),
+    h("label", { class: "chk" }, h("input", { type: "radio", name: "qjob", value: "del" }), "Supprimer aussi la job" + (n ? " et ses journées au calendrier" : "")));
+}
+function qDropJob(q) {
+  const j = q.jobId && proj(q.jobId); if (!j) return "";
+  D.plans = D.plans.filter(x => x.projectId !== j.id); D.projects = D.projects.filter(x => x.id !== j.id); q.jobId = null;
+  return " La job " + jobTitle(j) + " est supprimée.";
+}
+function setQuoteStatus(q, st) {
+  if (q.status === st) return;
+  if (st === "accepte") {
+    return qDlg("Marquer acceptée", h("p", { class: "note" }, "La soumission " + q.num + " passe à « Acceptée » sans signature du client." + (q.jobId && proj(q.jobId) ? "" : " La job sera créée automatiquement.") + " Pour une signature, utilisez plutôt « Faire signer »."),
+      "Marquer acceptée", false, () => acceptQuote(q, null));
+  }
+  const apply = (dropJob) => {
+    const wasAcc = q.status === "accepte";
+    q.status = st; q.updatedAt = Date.now();
+    if (wasAcc) { q.signature = null; q.acceptedAt = null; }
+    const msg = dropJob ? qDropJob(q) : "";
+    S.qEdit = null; save(); render(false);
+    toast("Soumission " + q.num + " : " + Q_ST[st][0].toLowerCase() + "." + msg);
+  };
+  const j = q.status === "accepte" && q.jobId && proj(q.jobId);
+  if (q.status === "accepte") return qDlg("Retirer de « Acceptée »", [h("p", { class: "note" }, "La soumission " + q.num + " redevient « " + Q_ST[st][0] + " ». La signature enregistrée sera retirée."), j ? qJobChoice(j) : null].filter(Boolean),
+    "Confirmer", false, dlg => apply(dlg.querySelector('input[name=qjob]:checked')?.value === "del"));
+  apply(false);
+}
+function deleteQuote(q) {
+  const j = q.jobId && proj(q.jobId);
+  qDlg("Supprimer la soumission", [h("p", { class: "note" }, "La soumission " + q.num + " (" + (noEx(q.clientName) || "client") + ", " + money.format(qTotals(q).total) + ") sera supprimée pour de bon."), j ? qJobChoice(j) : null].filter(Boolean),
+    "Supprimer", true, dlg => {
+      const msg = dlg.querySelector('input[name=qjob]:checked')?.value === "del" ? qDropJob(q) : "";
+      D.quotes = D.quotes.filter(x => x.id !== q.id); S.qEdit = null; S.qDraft = null; save();
+      toast("Soumission supprimée." + msg);
+      if (location.hash !== "#operations/devis") location.hash = "#operations/devis"; else render(false);
+    });
+}
+function quoteMenu(q, anchor) {
+  const it = (st) => h("button", { type: "button", class: "cpop-opt" + (q.status === st ? " sel" : ""), onclick: () => { popClose(); setQuoteStatus(q, st); } },
+    h("span", { class: "cpop-ck", "aria-hidden": "true" }, q.status === st ? "✓" : ""), h("span", { class: "pill " + Q_ST[st][1] }, Q_ST[st][0]));
+  popOpen(anchor, h("div", { class: "cpop-list" },
+    h("div", { class: "cpop-h" }, "Changer le statut"), ["brouillon", "envoye", "accepte", "refuse"].map(it),
+    h("div", { class: "cpop-sep" }),
+    h("button", { type: "button", class: "cpop-opt danger", onclick: () => { popClose(); deleteQuote(q); } }, h("span", { class: "cpop-ck", "aria-hidden": "true" }, "🗑"), h("span", null, "Supprimer la soumission"))), { minWidth: 230 });
+}
+const quoteMenuBtn = (q, cls, label) => h("button", { class: cls || "btn sm", type: "button", "aria-haspopup": "true", "aria-label": "Changer le statut ou supprimer la soumission " + q.num,
+  onclick: ev => { ev.preventDefault(); ev.stopPropagation(); quoteMenu(q, ev.currentTarget); } }, label || "Statut / Supprimer ▾");
 
 /* ---------- Courriel ---------- */
 const quoteSubject = q => (q.status === "accepte" ? "Votre soumission signée " : "Soumission ") + q.num + " – " + ORG.name;
@@ -6662,12 +6739,12 @@ function opQuotes() {
     edit ? h("a", { class: "btn primary", href: "#operations/devis/nouveau" }, "+ Nouvelle soumission") : null);
   const cards = list.length ? h("div", { class: "op-cards" }, list.map(x => { const [sl, sc] = Q_ST[x.status] || Q_ST.brouillon, t = qTotals(x);
     return h("a", { class: "op-card q-card", href: "#operations/devis/" + x.id },
-      h("div", { class: "row" }, h("span", { class: "code" }, x.num), h("span", { class: "spacer" }), h("span", { class: "pill " + sc }, sl)),
+      h("div", { class: "row" }, h("span", { class: "code" }, x.num), h("span", { class: "spacer" }), h("span", { class: "pill " + sc }, sl), edit ? quoteMenuBtn(x, "q-kebab", "⋯") : null),
       h("b", { class: "op-card-t" }, noEx(x.clientName) || "Client à préciser"),
       h("span", { class: "op-card-l" }, qTitle(x)),
       x.address ? h("span", { class: "op-card-l" }, svgIcon('<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'), x.address) : null,
       h("div", { class: "q-card-f" }, h("b", null, money.format(t.total)),
-        h("small", null, x.status === "accepte" && x.acceptedAt ? "Signée le " + dMonth.format(new Date(x.acceptedAt)) : x.sentAt ? "Envoyée le " + dMonth.format(new Date(x.sentAt)) : "Créée le " + qDate(x.date))));
+        h("small", null, x.status === "accepte" && x.acceptedAt ? (x.signature ? "Signée le " : "Acceptée le ") + dMonth.format(new Date(x.acceptedAt)) : x.sentAt ? "Envoyée le " + dMonth.format(new Date(x.sentAt)) : "Créée le " + qDate(x.date))));
   })) : emptyBox(s ? "Aucune soumission ne correspond à la recherche." : "Aucune soumission ici.", edit && !s ? h("a", { class: "btn primary", href: "#operations/devis/nouveau" }, "+ Nouvelle soumission") : null);
   const hint = edit && !D.qtemplates.length ? h("p", { class: "lv-notice" }, "Astuce : créez d'abord vos modèles de service (ex. « Époxy flocons – garage ») dans ", h("a", { href: "#compte", onclick: () => { S.acct = "catalogue"; } }, "Mon compte › Produits et services"), ". Ensuite, une soumission se monte en une minute.") : null;
   return [tiles, bar, hint, cards];
@@ -6777,9 +6854,8 @@ function opQuoteEdit(id) {
     h("button", { class: "btn", type: "button", onclick: act(r => { render(false); openSign(r); }) }, "Faire signer"),
     h("button", { class: "btn", type: "button", onclick: act(r => quoteSendFlow(r)) }, st.sentAt ? "Renvoyer par courriel" : "Envoyer par courriel"),
     h("span", { class: "spacer" }),
-    saved && st.status === "envoye" ? h("button", { class: "btn ghost", type: "button", onclick: () => { saved.status = "refuse"; saved.updatedAt = Date.now(); S.qEdit = null; save(); toast("Soumission marquée refusée."); render(false); } }, "Refusée") : null,
-    saved && st.status === "refuse" ? h("button", { class: "btn ghost", type: "button", onclick: () => { saved.status = saved.sentAt ? "envoye" : "brouillon"; S.qEdit = null; save(); render(false); } }, "Remettre en cours") : null,
-    saved ? confirmBtn("q" + saved.id, "Supprimer", () => { D.quotes = D.quotes.filter(x => x.id !== saved.id); S.qEdit = null; save(); toast("Soumission supprimée."); location.hash = "#operations/devis"; }) : null);
+    saved ? h("button", { id: "q_manage", class: "btn ghost", type: "button", "aria-haspopup": "true", onclick: ev => { let b = ev.currentTarget; if (st._dirty) { const r = commit(); if (!r) return; render(false); b = document.getElementById("q_manage"); if (!b) return; } quoteMenu(saved, b); } }, "Statut / Supprimer ▾") : null,
+    !saved ? h("button", { class: "btn ghost danger", type: "button", onclick: () => { S.qDraft = null; S.qEdit = null; S.qPreset = null; location.hash = "#operations/devis"; } }, "Annuler") : null);
   return [back, head, services, products, totals, notes, actions];
 }
 /* Soumission signée : lecture seule */
@@ -6790,7 +6866,8 @@ function opQuoteRead(q, back) {
       h("div", { class: "row" }, h("span", { class: "code" }, q.num), h("span", { class: "pill " + sc }, sl), h("span", { class: "spacer" }),
         h("button", { class: "btn sm", type: "button", onclick: () => openQuoteView(q) }, "Plein écran"),
         h("button", { class: "btn sm", type: "button", onclick: () => printQuote(q) }, "Imprimer / PDF"),
-        can.manage() && q.email ? h("button", { class: "btn sm", type: "button", onclick: () => quoteSendFlow(q, q.status === "accepte") }, "Renvoyer par courriel") : null),
+        can.manage() && q.email ? h("button", { class: "btn sm", type: "button", onclick: () => quoteSendFlow(q, q.status === "accepte") }, "Renvoyer par courriel") : null,
+        can.manage() ? quoteMenuBtn(q) : null),
       q.signature ? h("p", { class: "note", style: "margin:8px 0 0" }, "Signée par " + q.signature.name + " le " + qWhen(q.signature.at) + (q.sentAt ? " · copie envoyée à " + q.sentTo : "")) : null,
       j ? h("p", { style: "margin:8px 0 0" }, "Job créée : ", h("a", { href: "#operations/jobs/" + j.id }, jobTitle(j)), " — ", h("a", { href: "#operations/plan" }, "la mettre au calendrier")) : null),
     h("div", { class: "qview-paper inline" }, quoteDoc(q))];
