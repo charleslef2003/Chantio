@@ -5670,7 +5670,9 @@ const teamColor = id => team(id)?.color || "#9aa5b1";
 const crewOf = pl => { const t = team(pl.teamId), off = pl.off || []; return [...new Set([...(t ? t.members.filter(id => !off.includes(id)) : []), ...(pl.extra || [])])].filter(id => emp(id)); };
 const plansOn = date => (D.plans || []).filter(p => p.date === date);
 /* Journées de job d'un employé (par son équipe ou ajouté à la journée), en ordre */
-const myPlans = (eid, from, to) => (D.plans || []).filter(p => p.date >= from && p.date <= to && proj(p.projectId) && crewOf(p).includes(eid))
+/* L'employé est sur cette journée de job : par l'équipe / ajouté au calendrier, OU par un quart publié de l'Horaire lié à cette job */
+const onPlan = (p, eid) => crewOf(p).includes(eid) || (D.shifts || []).some(s => s.employeeId === eid && s.planId === p.id && s.pub !== false);
+const myPlans = (eid, from, to) => (D.plans || []).filter(p => p.date >= from && p.date <= to && proj(p.projectId) && onPlan(p, eid))
   .sort((a, b) => a.date.localeCompare(b.date) || (a.start || "").localeCompare(b.start || ""));
 /* Employé : fiche de la job et fiche du client, en lecture seule, à partir de son horaire */
 function empJobPage(planId, me) {
@@ -5694,7 +5696,7 @@ function openEmpJob(planId) {
 const empJobLink = (pl, attrs, ...kids) => h("a", { ...attrs, href: "#horaire/job/" + encodeURIComponent(pl.id), onclick: ev => { ev.preventDefault(); ev.stopPropagation(); openEmpJob(pl.id); } }, ...kids);
 function empJobBody(planId, me, inDlg) {
   const pl = (D.plans || []).find(x => x.id === planId), j = pl && proj(pl.projectId);
-  if (!pl || !j || !crewOf(pl).includes(me.id)) return [emptyBox("Cette job n'est plus à votre horaire.")];
+  if (!pl || !j || !onPlan(pl, me.id)) return [emptyBox("Cette job n'est plus à votre horaire.")];
   const c = client(j.clientId), t = team(pl.teamId), crew = crewOf(pl), addr = jobAddr(j), [sl, sc] = jobSt(j);
   const all = (D.plans || []).filter(x => x.projectId === j.id).sort((a, b) => a.date.localeCompare(b.date)), idx = all.findIndex(x => x.id === pl.id);
   const mine = myPlans(me.id, "0000-01-01", "9999-12-31").filter(x => x.projectId === j.id);
