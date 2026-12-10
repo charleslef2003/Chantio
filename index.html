@@ -1713,6 +1713,12 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"Envoyés": "Sent",
+"Connexion": "Connection",
+"Mon compte › Courriel › Connexion": "My account › Email › Connection",
+"Aucun courriel envoyé pour l'instant. Les soumissions envoyées aux clients apparaîtront ici.": "No email sent yet. Quotes sent to clients will appear here.",
+"Soumissions envoyées à vos clients, invitations et mots de passe envoyés aux employés. Cliquez pour ouvrir.": "Quotes sent to your clients, invitations and passwords sent to employees. Click to open.",
+"Soumissions envoyées à vos clients. Cliquez pour ouvrir.": "Quotes sent to your clients. Click to open.",
 "Numéro de licence RBQ": "RBQ licence number",
 "Licence RBQ :": "RBQ licence:",
 "Produits et services": "Products and services",
@@ -3463,6 +3469,7 @@ button.mail-card:disabled{opacity:.55;cursor:default}
 .qdoc-tot .big td{font-size:1.2rem;font-weight:800;border-top:2px solid #111;padding-top:8px}
 .qdoc-tot .dep td{font-size:.86rem;color:#555}
 .qdoc-terms{font-size:.82rem;color:#444}
+.mail-seg{margin-bottom:12px;width:max-content;max-width:100%}
 .qdoc-intro{margin:0;white-space:pre-line;color:#333}
 .qdoc-foot{text-align:center;font-size:.8rem;color:#777;border-top:1px solid #eee;padding-top:10px;white-space:pre-line}
 .qt-wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
@@ -4251,7 +4258,7 @@ function route() {
   if (S.view === "operations") { const [, t, id] = location.hash.slice(1).split("/"); S.opTab = OP_TABS.some(([k]) => k === t) ? t : (S.opTab || "plan"); S.opJob = t === "jobs" && id ? id : null; S.opClient = t === "clients" && id ? id : null; S.opQuote = t === "devis" && id ? decodeURIComponent(id) : null; if (id) scrollTo(0, 0); }
   /* Retour de Google / Microsoft après la connexion de la boîte courriel : #compte/courriel/ok (ou /erreur/raison) */
   if (S.view === "compte" && sub === "courriel") {
-    const [, , res, why] = location.hash.slice(1).split("/"); S.acct = "courriel"; MAIL_ST = undefined;
+    const [, , res, why] = location.hash.slice(1).split("/"); S.acct = "courriel"; S.mailTab = "connexion"; MAIL_ST = undefined;
     if (res === "ok") { try { localStorage.removeItem("chantio-calsig-" + ME.id); } catch (e) {} setTimeout(() => toast("Compte connecté ✔ Les soumissions partent de ton adresse et ton agenda se synchronise."), 300); }
     else if (res === "erreur") setTimeout(() => toast("La connexion n'a pas fonctionné : " + decodeURIComponent(why || "raison inconnue")), 300);
     if (res) history.replaceState(null, "", "#compte");
@@ -5617,7 +5624,7 @@ function opPlan() {
     ? "Glissez une job d'un jour à l'autre pour la déplacer (l'équipe reste la même), ou cliquez dessus pour voir les détails de la job et du client. ⚠ = un gars est placé sur deux jobs la même journée."
     : "Glissez une job d'une case à l'autre pour la déplacer, ou cliquez dessus pour voir les détails de la job et du client. ⚠ = un gars est placé sur deux jobs la même journée. L'horaire des employés reste à faire dans Horaire.");
   const teamsKey = mode === "mois" && D.teams.length ? h("div", { class: "op-key" }, [...D.teams, { name: "À assigner", color: "#6b7280" }].map(t => h("span", null, h("span", { class: "op-dot", style: "--c:" + t.color }), t.name))) : null;
-  const calHint = edit && MAIL_ST === null ? h("p", { class: "note", style: "margin:6px 0 0" }, "Astuce : connecte ton agenda Google ou Outlook dans ", h("a", { href: "#compte/courriel" }, "Mon compte › Courriel et agenda"), " pour y recevoir tes jobs et voir tes rendez-vous ici.")
+  const calHint = edit && MAIL_ST === null ? h("p", { class: "note", style: "margin:6px 0 0" }, "Astuce : connecte ton agenda Google ou Outlook dans ", h("a", { href: "#compte/courriel" }, "Mon compte › Courriel › Connexion"), " pour y recevoir tes jobs et voir tes rendez-vous ici.")
     : calOn && CAL.err ? h("p", { class: "note op-warn", style: "margin:6px 0 0" }, "Ton agenda n'a pas pu être lu : " + CAL.err) : null;
   const body = h("section", { class: "panel sh-panel" }, teamsKey, mgrid || grid, D.teams.length || !edit ? legend : null, calHint);
   if (!D.teams.length && edit) return [head, h("section", { class: "panel op-empty" }, h("b", null, "Commencez par créer vos équipes"), h("p", { class: "note" }, "Ex. : Équipe 1 (un chef et deux gars). Vous assignerez ensuite les jobs aux équipes."), h("a", { class: "btn primary", href: "#operations/equipes" }, "Créer une équipe")), pool, mapSec, body];
@@ -7616,7 +7623,7 @@ const ICONS = {
   tickets: '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9 6v12" stroke-dasharray="2 2"/>',
 };
 ICONS.courriel = '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/><path d="M15 19l2 2 4-4"/>';
-const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["courriel", "Courriel et agenda", can.manage], ["tickets", "Bugs et idées", () => true], ["entreprise", "Entreprise", can.admin], ["jobs", "Jobs", can.admin], ["soumissions", "Soumissions", can.admin], ["catalogue", "Produits et services", can.admin], ["parametres", "Paramètres de travail", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["librairie", "Librairie", can.admin], ["courriels", "Courriels envoyés", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()]];
+const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["courriel", "Courriel", can.manage], ["tickets", "Bugs et idées", () => true], ["entreprise", "Entreprise", can.admin], ["jobs", "Jobs", can.admin], ["soumissions", "Soumissions", can.admin], ["catalogue", "Produits et services", can.admin], ["parametres", "Paramètres de travail", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["librairie", "Librairie", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()]];
 function icon(name) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true"); s.innerHTML = ICONS[name]; return s; }
 function vAccount() {
   const tabs = ACCT_TABS.filter(t => t[2]());
@@ -7624,7 +7631,7 @@ function vAccount() {
   const tkN = ticketBadge();
   const nav = h("nav", { class: "subnav", "aria-label": "Sections du compte" }, tabs.map(([k, l]) => h("button", { type: "button", "aria-current": String(S.acct === k), onclick: () => { S.acct = k; S.confirmDel = null; S.newSecret = null; render(false); } }, icon(k), l,
     k === "tickets" && tkN ? h("span", { class: "nav-badge", "aria-label": tkN + (can.admin() ? " nouveau(x)" : " réponse(s)") }, tkN) : null)));
-  const body = { profil: aProfile, securite: aSecurity, courriel: aMail, tickets: aTickets, entreprise: aCompany, jobs: aJobSettings, soumissions: aQuoteSettings, catalogue: () => opQuoteLib(true), parametres: aSettings, utilisateurs: aUsers, librairie: aLibrary, courriels: aOutbox, abonnement: aBilling }[S.acct]();
+  const body = { profil: aProfile, securite: aSecurity, courriel: aMailHub, tickets: aTickets, entreprise: aCompany, jobs: aJobSettings, soumissions: aQuoteSettings, catalogue: () => opQuoteLib(true), parametres: aSettings, utilisateurs: aUsers, librairie: aLibrary, courriels: aOutbox, abonnement: aBilling }[S.acct]();
   return [h("div", { class: "row" }, h("h2", null, "Mon compte"), h("span", { class: "spacer" }), h("span", { class: "muted" }, ORG.name + " · " + roleName(ME))),
     h("div", { class: "acct" }, nav, h("div", { class: "acct-body" }, body)),
     /* Portail employé (pas de menu latéral) : déconnexion toujours visible ici */
@@ -8129,6 +8136,25 @@ function aUsers() {
     section("Utilisateurs (" + users.length + ")", null, table)];
 }
 
+/* Mon compte › Courriel : deux onglets, Envoyés (soumissions + accès envoyés) et Connexion (boîte Google / Outlook + agenda) */
+function aMailHub() {
+  const tab = S.mailTab === "envoyes" ? "envoyes" : "connexion";
+  const seg = h("div", { class: "op-seg mail-seg", role: "tablist", "aria-label": "Courriel" }, [["connexion", "Connexion"], ["envoyes", "Envoyés"]].map(([k, l]) =>
+    h("button", { type: "button", role: "tab", class: k === tab ? "on" : null, "aria-selected": String(k === tab), onclick: () => { S.mailTab = k; render(false); } }, l)));
+  return [seg, ...[].concat(tab === "connexion" ? aMail() : aSent())];
+}
+function aSent() {
+  const QS = { envoye: "Envoyée", accepte: "Signée", refuse: "Refusée", brouillon: "Brouillon" };
+  const rows = [
+    ...(D.quotes || []).filter(q => q.sentAt).map(q => ({ at: q.sentAt, kind: "Soumission", subject: quoteSubject(q), to: q.sentTo || q.email || "", tag: QS[q.status] || "", open: () => { location.hash = "#operations/devis/" + encodeURIComponent(q.id); } })),
+    ...(can.admin() ? (A.outbox || []).filter(m => m.orgId === ORG.id && m.kind !== "devis") : []).map(m => ({ at: m.at, kind: ({ invite: "Invitation", reset: "Mot de passe" })[m.kind] || "Courriel", subject: m.subject, to: m.to, open: () => showMail(m) }))
+  ].sort((a, b) => b.at - a.at);
+  const list = rows.length ? h("div", { class: "mail-list" }, rows.map(m => h("button", { class: "mail-row", type: "button", onclick: m.open },
+    h("span", { class: "s" }, m.subject), h("span", { class: "t note" }, new Date(m.at).toLocaleString(LOCALE, { dateStyle: "short", timeStyle: "short" })),
+    h("span", { class: "note" }, m.kind + " · à " + m.to + (m.tag ? " · " + m.tag : "")))))
+    : h("p", { class: "muted" }, "Aucun courriel envoyé pour l'instant. Les soumissions envoyées aux clients apparaîtront ici.");
+  return [section("Courriels envoyés (" + rows.length + ")", "Soumissions envoyées à vos clients" + (can.admin() ? ", invitations et mots de passe envoyés aux employés" : "") + ". Cliquez pour ouvrir.", list)];
+}
 function aOutbox() {
   const mails = (A.outbox || []).filter(m => m.orgId === ORG.id);
   const KIND = { invite: "Invitation", reset: "Mot de passe" };
@@ -8600,7 +8626,7 @@ pushRefresh = async function () {
   const why = await pushEnsure(); if (why) console.warn("pushRefresh", why);
 };
 { const fine = document.getElementById("authFine"); if (fine) fine.textContent = "Vos données sont enregistrées en ligne, de façon sécurisée, au Canada."; }
-const iC = ACCT_TABS.findIndex(t => t[0] === "courriels"); if (iC >= 0) ACCT_TABS.splice(iC, 1);
+/* (onglet « Courriels envoyés » remplacé par Mon compte › Courriel › Envoyés) */
 
 /* ---------- Mot de passe (Mon compte › Sécurité) ---------- */
 aSecurity = function () {
