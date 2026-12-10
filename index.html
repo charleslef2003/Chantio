@@ -862,8 +862,8 @@ Object.assign(EN, {
 "Gestion": "Management",
 "Gestionnaires seulement": "Managers only",
 "Glissez dans une case, ou cliquez pour planifier": "Drag into a cell, or click to schedule",
-"Glissez une job d'un jour à l'autre pour la déplacer (l'équipe reste la même), ou cliquez dessus pour changer l'équipe et les gars. ⚠ = un gars est placé sur deux jobs la même journée.": "Drag a job from one day to another to move it (the crew stays the same), or click it to change the crew and workers. ⚠ = a worker is on two jobs the same day.",
-"Glissez une job d'une case à l'autre pour la déplacer, ou cliquez dessus pour changer l'équipe et les gars. ⚠ = un gars est placé sur deux jobs la même journée. L'horaire des employés reste à faire dans Horaire.": "Drag a job from one cell to another to move it, or click it to change the crew and workers. ⚠ = a worker is on two jobs the same day. Employee schedules are still done in Schedule.",
+"Glissez une job d'un jour à l'autre pour la déplacer (l'équipe reste la même), ou cliquez dessus pour voir les détails de la job et du client. ⚠ = un gars est placé sur deux jobs la même journée.": "Drag a job from one day to another to move it (the crew stays the same), or click it to see the job and client details. ⚠ = a worker is on two jobs the same day.",
+"Glissez une job d'une case à l'autre pour la déplacer, ou cliquez dessus pour voir les détails de la job et du client. ⚠ = un gars est placé sur deux jobs la même journée. L'horaire des employés reste à faire dans Horaire.": "Drag a job from one cell to another to move it, or click it to see the job and client details. ⚠ = a worker is on two jobs the same day. Employee schedules are still done in Schedule.",
 "Glissez vos fichiers ici": "Drop your files here",
 "Google (Gmail et Agenda)": "Google (Gmail and Calendar)",
 "Google ou de Microsoft": "Google or Microsoft",
@@ -1712,6 +1712,37 @@ Object.assign(EN, {
 "Employé(e)": "Employee",
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
+"Appeler": "Call",
+"Notes et fichiers du chantier": "Job site notes and files",
+"Note sur le chantier": "Job site note",
+"Ex. : 2e couche faite, manque 1 sac de flocons, client absent jusqu'à 13 h…": "E.g.: 2nd coat done, missing 1 bag of flakes, client away until 1 p.m.…",
+"📷 Photos": "📷 Photos",
+"📎 Document": "📎 Document",
+"Publier": "Post",
+"Envoi…": "Sending…",
+"Note ajoutée.": "Note added.",
+"Retiré du journal.": "Removed from the log.",
+"Écrivez une note ou ajoutez une photo.": "Write a note or add a photo.",
+"Impossible d'ouvrir ce fichier.": "Unable to open this file.",
+"Photo introuvable": "Photo not found",
+"Rien encore. Les chefs d'équipe peuvent ajouter ici les notes de la journée, les photos avant / après et les documents (plans, bons de commande…).": "Nothing yet. Crew leaders can add the day's notes, before / after photos and documents (plans, purchase orders…) here.",
+"Ouvrir la fiche de la job": "Open the job file",
+"Notes sur le client": "Notes about the client",
+"Rouvrir la job": "Reopen the job",
+"Job rouverte.": "Job reopened.",
+"✓ Marquer complétée": "✓ Mark as completed",
+"Job marquée complétée.": "Job marked as completed.",
+"✓ Complétée le": "✓ Completed on",
+"Prête pour la facturation.": "Ready for invoicing.",
+"Complétées": "Completed",
+"Active (en cours ou à planifier)": "Active (in progress or to schedule)",
+"À planifier": "To schedule",
+"Écrire": "Email",
+"+ Soumission": "+ Quote",
+"+ Job": "+ Job",
+"Ouvrir la fiche": "Open the file",
+"Ville": "City",
+"Aucune job ni soumission pour ce client.": "No jobs or quotes for this client.",
 "journée planifiée": "day scheduled"
 });
 var tr = (function () {
@@ -1943,6 +1974,43 @@ tfoot td{font-weight:600;border-bottom:none}
 .pill.warn{background:var(--warn-soft);color:var(--warn)}
 .pill.off{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
 .pill.act{background:var(--accent-soft);color:var(--accent-text)}
+.pill.st-cours{background:rgba(63,167,255,.16);color:#6cbcff}
+.pill.st-plan{background:rgba(255,159,67,.16);color:#ffad5f}
+.pill.st-done{background:rgba(132,213,31,.16);color:#9be03c}
+.jl{display:grid;gap:12px}
+.jl-new{display:grid;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:12px}
+.jl-new textarea{width:100%;resize:vertical;min-height:58px}
+.jl-pend{display:flex;flex-wrap:wrap;gap:6px}
+.jl-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(255,255,255,.06);font-size:.82rem;max-width:100%}
+.jl-chip button{border:0;background:none;color:var(--muted);font-size:1rem;cursor:pointer;padding:0 4px}
+.jl-list{display:grid;gap:10px}
+.jl-e{display:grid;gap:8px;padding:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.jl-eh{display:flex;align-items:center;gap:8px}
+.jl-eh .avatar{width:26px;height:26px;font-size:.7rem}
+.jl-eh small{color:var(--muted)}
+.jl-txt{margin:0;white-space:pre-wrap}
+.jl-phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.jl-ph{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:rgba(255,255,255,.05);cursor:zoom-in}
+.jl-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.jl-miss{font-size:.75rem;color:var(--muted);padding:6px;display:block}
+.jl-docs{display:flex;flex-wrap:wrap;gap:6px}
+.jl-doc{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem;max-width:100%}
+.jl-doc svg{width:16px;height:16px;flex:none}
+.jl-doc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jl-doc small{color:var(--muted)}
+.op-peek{max-width:560px}
+.op-peek .op-dlg-h{display:flex;justify-content:space-between;align-items:center}
+.op-peek-t{margin:0;font-size:1.3rem;line-height:1.25}
+.op-peek-day{display:grid;gap:2px;padding:10px 12px;border-radius:10px;border-left:4px solid var(--c);background:rgba(255,255,255,.04)}
+.op-peek-day span,.op-peek-day small{color:var(--muted);font-size:.88rem}
+.op-peek-day p{margin:6px 0 0;font-size:.9rem}
+.op-peek-kv{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.btn.done{background:#84d51f;border-color:#84d51f;color:#0b0d0f;font-weight:800}
+.btn.done:hover{filter:brightness(1.08)}
+.info.ok-info{border-color:rgba(132,213,31,.35);background:rgba(132,213,31,.1);color:var(--ink)}
+.st-dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.st-dot.st-cours{background:#3fa7ff}.st-dot.st-plan{background:#ff9f43}.st-dot.st-done{background:#84d51f}
+[data-theme="light"] .pill.st-cours{color:#0b6fc2}[data-theme="light"] .pill.st-plan{color:#b45f00}[data-theme="light"] .pill.st-done{color:#3d7a00}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:6px;min-width:0}
 .card .code{font-family:var(--mono);font-size:.8rem;color:var(--accent-text)}
@@ -3163,6 +3231,39 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .op-seg button{display:flex;align-items:center;gap:5px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:.84rem;padding:7px 11px;border-radius:9px;cursor:pointer;white-space:nowrap}
 .op-seg button small{font-size:.7rem;opacity:.75}
 .op-seg button.on{background:rgba(255,255,255,.1);color:var(--ink)}
+.cl-list{border:1px solid rgba(255,255,255,.08);border-radius:var(--r);background:rgba(18,21,24,.65);overflow:hidden}
+.cl-head,.cl-row{display:grid;grid-template-columns:32px minmax(0,2fr) minmax(0,1.7fr) minmax(0,1.1fr) minmax(0,.9fr) 88px 22px;align-items:center;gap:12px}
+.cl-head{padding:9px 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.06)}
+.cl-item+.cl-item{border-top:1px solid rgba(255,255,255,.06)}
+.cl-row{width:100%;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cl-row:hover{background:rgba(255,255,255,.035)}
+.cl-row:focus-visible{outline:2px solid var(--chantio);outline-offset:-2px}
+.cl-row .avatar{width:32px;height:32px;font-size:.75rem}
+.cl-main{display:grid;min-width:0}
+.cl-main b,.cl-main small,.cl-mail,.cl-phone,.cl-city{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-main small,.cl-mail,.cl-phone,.cl-city{color:var(--muted);font-size:.85rem}.cl-jobs{display:flex;gap:4px;font-size:.8rem;color:var(--muted)}
+.cl-jobs .pill{min-width:26px;text-align:center}
+.cl-chev{display:flex;color:var(--muted);transition:transform .15s}
+.cl-item.open .cl-chev{transform:rotate(180deg)}
+.cl-item.open{background:rgba(255,255,255,.03)}
+.cl-body{display:grid;gap:12px;padding:4px 14px 16px 58px}
+.cl-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cl-info{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 16px}
+.cl-info>div{display:grid;gap:2px;min-width:0}
+.cl-info>div.wide{grid-column:1/-1}
+.cl-info span{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.cl-info p{margin:0;white-space:pre-wrap}
+.cl-info a{color:var(--ink);font-weight:700;text-decoration-color:var(--chantio)}
+.cl-links{display:grid;gap:4px}
+.cl-links a{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.9rem}
+.cl-links a:hover{background:rgba(255,255,255,.05)}
+.cl-links small{margin-left:auto;color:var(--muted)}
+@media (max-width:700px){
+  .cl-head{display:none}
+  .cl-row{grid-template-columns:32px minmax(0,1fr) auto 22px}
+  .cl-mail,.cl-phone,.cl-city{display:none}
+  .cl-body{padding-left:14px}
+}
 .op-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 .op-card{display:grid;gap:6px;align-content:start;padding:14px 15px;border-radius:var(--r);border:1px solid rgba(255,255,255,.08);background:rgba(18,21,24,.65);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
 a.op-card:hover{border-color:color-mix(in srgb,var(--chantio) 50%,transparent);transform:translateY(-1px)}
@@ -5080,7 +5181,11 @@ function vSchedule() {
    ===================================================================== */
 const OP_TABS = [["plan", "Calendrier"], ["devis", "Soumissions"], ["jobs", "Jobs"], ["clients", "Clients"], ["equipes", "Équipes"]];
 const OP_COLORS = ["#84d51f", "#3fa7ff", "#ff9f43", "#b57bff", "#ff5d73", "#2ed3b7", "#ffd23f", "#9aa5b1"];
-const JOB_ST = { actif: ["Active", "act"], soumission: ["Soumission", "off"], pause: ["En pause", "warn"], termine: ["Terminée", "ok"] };
+const JOB_ST = { actif: ["Active (en cours ou à planifier)", "st-cours"], soumission: ["Soumission", "off"], pause: ["En pause", "off"], termine: ["Complétée", "st-done"] };
+/* État affiché : En cours (journées au calendrier à venir), À planifier (rien de prévu), Complétée */
+const jobKey = p => p.status === "termine" || p.status === "pause" || p.status === "soumission" ? p.status : D.plans.some(x => x.projectId === p.id && x.date >= TODAY) ? "cours" : "plan";
+const JOB_VIEW = { cours: ["En cours", "st-cours"], plan: ["À planifier", "st-plan"], termine: ["Complétée", "st-done"], pause: ["En pause", "off"], soumission: ["Soumission", "off"] };
+const jobSt = p => JOB_VIEW[jobKey(p)];
 /* Numéros de job : abréviation choisie dans les paramètres (ex. PO) + numéro qui suit (PO-01, PO-02…) */
 const jobPad = n => String(n).padStart(2, "0");
 const jobCodeExample = (pre, start) => { pre = String(pre || "").trim().toUpperCase(); const n = Math.max(0, parseInt(start, 10) || 0);
@@ -5219,6 +5324,46 @@ function openPlan(preset = {}) {
   dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
 }
 
+/* Fiche rapide d'une journée planifiée : détails de la job + client, sans quitter le calendrier */
+function openJobPeek(planId) {
+  const pl = D.plans.find(x => x.id === planId); if (!pl) return;
+  const j = proj(pl.projectId), edit = can.manage();
+  if (!j) return edit ? openPlan({ id: planId }) : null;
+  const c = client(j.clientId), t = team(pl.teamId), crew = crewOf(pl), addr = jobAddr(j), [sl, sc] = jobSt(j);
+  const tel = (c?.phone || "").replace(/[^\d+]/g, "");
+  const all = D.plans.filter(x => x.projectId === j.id).sort((a, b) => a.date.localeCompare(b.date)), idx = all.findIndex(x => x.id === pl.id);
+  const dlg = h("dialog", { class: "op-dlg op-peek", "aria-label": jobTitle(j) });
+  const close = () => { dlg.close(); dlg.remove(); };
+  const kv = (k, v) => v ? h("div", null, h("span", null, k), v) : null;
+  dlg.append(h("div", { class: "op-dlg-f" },
+    h("div", { class: "op-dlg-h" }, h("div", { class: "row", style: "gap:8px" }, h("span", { class: "code" }, j.code || "—"), h("span", { class: "pill " + sc }, sl)),
+      h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+    h("h3", { class: "op-peek-t" }, noEx(j.name)),
+    h("div", { class: "op-peek-day", style: "--c:" + teamColor(pl.teamId) },
+      h("b", null, (pl.date === TODAY ? "Aujourd'hui" : dLong.format(parse(pl.date))) + (pl.start ? " · " + fmtClock(pl.start) : "")),
+      h("span", null, (t?.name || "À assigner") + (crew.length ? " · " + crew.map(id => noEx(empName(id)).split(" ")[0]).join(", ") : "")),
+      all.length > 1 ? h("small", null, "Jour " + (idx + 1) + " de " + all.length) : null,
+      pl.note ? h("p", null, "📝 " + pl.note) : null),
+    h("div", { class: "op-kv op-peek-kv" },
+      kv("Client", c ? h("a", { href: "#operations/clients/" + c.id, onclick: close }, noEx(c.name)) : jobClient(j) ? h("b", null, jobClient(j)) : h("b", null, "—")),
+      kv("Contact", c?.contact ? h("b", null, c.contact) : null),
+      kv("Téléphone", c?.phone ? h("a", { href: "tel:" + tel }, c.phone) : null),
+      kv("Courriel", c?.email ? h("a", { href: "mailto:" + c.email }, c.email) : null),
+      kv("Période prévue", j.startDate ? h("b", null, dMonth.format(parse(j.startDate)) + (j.endDate && j.endDate !== j.startDate ? " → " + dMonth.format(parse(j.endDate)) : "")) : null)),
+    addr ? h("div", { class: "op-addr" }, h("b", null, addr), itinBtns(j)) : null,
+    j.desc ? h("div", { class: "op-txt" }, h("h4", null, "Travaux"), h("p", null, j.desc)) : null,
+    j.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes internes"), h("p", null, j.notes)) : null,
+    c?.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes sur le client"), h("p", null, c.notes)) : null,
+    h("div", { class: "row op-dlg-a" },
+      edit ? h("button", { class: "btn primary", type: "button", onclick: () => { close(); openPlan({ id: pl.id }); } }, "Modifier la planification") : null,
+      h("a", { class: "btn", href: "#operations/jobs/" + j.id, onclick: close }, "Ouvrir la fiche de la job"),
+      h("span", { class: "spacer" }),
+      edit && j.status !== "termine" ? h("button", { class: "btn done", type: "button", onclick: () => { j.prevStatus = j.status || "actif"; j.status = "termine"; j.completedAt = Date.now(); j.completedBy = ME.name || ""; save(); close(); toast("Job marquée complétée."); render(false); } }, "✓ Marquer complétée") : null)));
+  document.body.append(dlg); dlg.showModal();
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  dlg.addEventListener("click", ev => { if (ev.target === dlg) close(); });
+}
+
 /* ---------- Vue principale ---------- */
 function vOps() {
   opData();
@@ -5261,7 +5406,7 @@ function opPlan() {
     return h("button", { class: "op-chip" + (mini ? " mini" : "") + (warn ? " warn" : ""), type: "button", draggable: edit ? "true" : null, style: "--c:" + teamColor(p.teamId),
       title: jobTitle(j) + "\n" + (team(p.teamId)?.name || "À assigner") + (p.start ? " · " + fmtClock(p.start) : "") + (jobAddr(j) ? "\n" + jobAddr(j) : "") + (crew.length ? "\n" + crew.map(id => noEx(empName(id))).join(", ") : "") + (warn ? "\n⚠ un gars est sur deux jobs ce jour" : ""),
       ondragstart: ev => { dragId = p.id; ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", p.id); },
-      onclick: () => edit ? openPlan({ id: p.id }) : (location.hash = "#operations/jobs/" + p.projectId) },
+      onclick: () => openJobPeek(p.id) },
       h("b", null, j ? noEx(j.name) : "Job supprimée"),
       mini ? h("span", null, [team(p.teamId)?.name || "À assigner", p.start ? fmtClock(p.start) : ""].filter(Boolean).join(" · "), warn ? " ⚠" : "")
         : [h("span", null, [p.start ? fmtClock(p.start) : "", city(jobAddr(j)) || jobClient(j)].filter(Boolean).join(" · ")),
@@ -5352,8 +5497,8 @@ function opPlan() {
       missing.length ? h("p", { class: "note", style: "margin:8px 0 0" }, "Pas sur la carte (adresse à vérifier) : " + missing.map(p => jobTitle(proj(p.projectId))).join(", ")) : null);
   }
   const legend = h("p", { class: "note", style: "margin:10px 0 0" }, !edit ? "Calendrier en lecture seule." : mode === "mois"
-    ? "Glissez une job d'un jour à l'autre pour la déplacer (l'équipe reste la même), ou cliquez dessus pour changer l'équipe et les gars. ⚠ = un gars est placé sur deux jobs la même journée."
-    : "Glissez une job d'une case à l'autre pour la déplacer, ou cliquez dessus pour changer l'équipe et les gars. ⚠ = un gars est placé sur deux jobs la même journée. L'horaire des employés reste à faire dans Horaire.");
+    ? "Glissez une job d'un jour à l'autre pour la déplacer (l'équipe reste la même), ou cliquez dessus pour voir les détails de la job et du client. ⚠ = un gars est placé sur deux jobs la même journée."
+    : "Glissez une job d'une case à l'autre pour la déplacer, ou cliquez dessus pour voir les détails de la job et du client. ⚠ = un gars est placé sur deux jobs la même journée. L'horaire des employés reste à faire dans Horaire.");
   const teamsKey = mode === "mois" && D.teams.length ? h("div", { class: "op-key" }, [...D.teams, { name: "À assigner", color: "#6b7280" }].map(t => h("span", null, h("span", { class: "op-dot", style: "--c:" + t.color }), t.name))) : null;
   const calHint = edit && MAIL_ST === null ? h("p", { class: "note", style: "margin:6px 0 0" }, "Astuce : connecte ton agenda Google ou Outlook dans ", h("a", { href: "#compte/courriel" }, "Mon compte › Courriel et agenda"), " pour y recevoir tes jobs et voir tes rendez-vous ici.")
     : calOn && CAL.err ? h("p", { class: "note op-warn", style: "margin:6px 0 0" }, "Ton agenda n'a pas pu être lu : " + CAL.err) : null;
@@ -5407,15 +5552,18 @@ function jobForm(ed, preset = {}) {
 function opJobs() {
   const edit = can.manage(), f = S.opJobF || "actif", q = (S.opJobQ || "").toLowerCase();
   const nextPlan = id => D.plans.filter(p => p.projectId === id && p.date >= TODAY).sort((a, b) => a.date.localeCompare(b.date))[0];
-  const list = D.projects.filter(p => (f === "tous" || p.status === f) && (!q || [p.code, p.name, jobClient(p), jobAddr(p)].join(" ").toLowerCase().includes(q)))
+  const inF = (p, k) => k === "tous" || (k === "actif" ? p.status === "actif" || !p.status : jobKey(p) === k);
+  const list = D.projects.filter(p => inF(p, f) && (!q || [p.code, p.name, jobClient(p), jobAddr(p)].join(" ").toLowerCase().includes(q)))
     .sort((a, b) => (nextPlan(a.id)?.date || "9").localeCompare(nextPlan(b.id)?.date || "9") || jobTitle(a).localeCompare(jobTitle(b)));
+  const tabs = [["actif", "Actives"], ["cours", "En cours", "st-cours"], ["plan", "À planifier", "st-plan"], ["termine", "Complétées", "st-done"], ["soumission", "Soumissions"], ["pause", "En pause"], ["tous", "Toutes"]]
+    .filter(([k]) => !["soumission", "pause"].includes(k) || k === f || D.projects.some(p => p.status === k));
   const filt = h("div", { class: "row op-filt" },
-    h("div", { class: "op-seg", role: "group", "aria-label": "Statut" }, [["actif", "Actives"], ["soumission", "Soumissions"], ["pause", "En pause"], ["termine", "Terminées"], ["tous", "Toutes"]].map(([k, l]) =>
-      h("button", { type: "button", class: k === f ? "on" : null, "aria-pressed": String(k === f), onclick: () => { S.opJobF = k; render(false); } }, l, h("small", null, k === "tous" ? D.projects.length : D.projects.filter(p => p.status === k).length)))),
+    h("div", { class: "op-seg", role: "group", "aria-label": "Statut" }, tabs.map(([k, l, dot]) =>
+      h("button", { type: "button", class: k === f ? "on" : null, "aria-pressed": String(k === f), onclick: () => { S.opJobF = k; render(false); } }, dot ? h("span", { class: "st-dot " + dot, "aria-hidden": "true" }) : null, l, h("small", null, D.projects.filter(p => inF(p, k)).length)))),
     h("input", { id: "opJobQ", type: "search", class: "op-q", placeholder: "Rechercher une job, un client, une ville…", value: S.opJobQ || "", oninput: ev => { S.opJobQ = ev.target.value; render(); } }),
     edit ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opJobEdit = "new"; render(false); setTimeout(() => document.getElementById("j_name")?.focus(), 0); } }, "+ Nouvelle job") : null);
   const cards = list.length ? h("div", { class: "op-cards" }, list.map(p => {
-    const [sl, sc] = JOB_ST[p.status] || JOB_ST.actif, np = nextPlan(p.id);
+    const [sl, sc] = jobSt(p), np = nextPlan(p.id);
     return h("a", { class: "op-card", href: "#operations/jobs/" + p.id },
       h("div", { class: "row" }, h("span", { class: "code" }, p.code || "—"), h("span", { class: "spacer" }), h("span", { class: "pill " + sc }, sl)),
       h("b", { class: "op-card-t" }, noEx(p.name)),
@@ -5430,7 +5578,7 @@ function opJobFiche(id) {
   const p = proj(id), edit = can.manage();
   if (!p) return [h("a", { class: "op-back", href: "#operations/jobs" }, "‹ Jobs"), emptyBox("Cette job n'existe plus.")];
   if (S.opJobEdit === p.id) return [h("a", { class: "op-back", href: "#operations/jobs/" + p.id, onclick: () => { S.opJobEdit = null; } }, "‹ Retour à la job"), jobForm(p)];
-  const c = client(p.clientId), [sl, sc] = JOB_ST[p.status] || JOB_ST.actif;
+  const c = client(p.clientId), [sl, sc] = jobSt(p);
   const pls = D.plans.filter(x => x.projectId === p.id).sort((a, b) => a.date.localeCompare(b.date));
   const up = pls.filter(x => x.date >= TODAY), past = pls.filter(x => x.date < TODAY);
   const hrs = D.entries.filter(e => e.projectId === p.id).reduce((s, e) => s + (e.hours || 0), 0);
@@ -5441,8 +5589,12 @@ function opJobFiche(id) {
   return [h("a", { class: "op-back", href: "#operations/jobs" }, "‹ Jobs"),
     h("section", { class: "panel op-fiche" },
       h("div", { class: "row" }, h("span", { class: "code" }, p.code || "—"), h("span", { class: "pill " + sc }, sl), h("span", { class: "spacer" }),
-        edit ? h("button", { class: "btn sm", type: "button", onclick: () => { S.opJobEdit = p.id; render(false); scrollTo(0, 0); } }, "Modifier") : null),
+        edit ? h("button", { class: "btn sm", type: "button", onclick: () => { S.opJobEdit = p.id; render(false); scrollTo(0, 0); } }, "Modifier") : null,
+        edit ? (p.status === "termine"
+          ? h("button", { class: "btn sm", type: "button", onclick: () => { p.status = p.prevStatus && p.prevStatus !== "termine" ? p.prevStatus : "actif"; delete p.completedAt; delete p.completedBy; save(); toast("Job rouverte."); render(false); } }, "Rouvrir la job")
+          : h("button", { class: "btn sm done", type: "button", onclick: () => { p.prevStatus = p.status || "actif"; p.status = "termine"; p.completedAt = Date.now(); p.completedBy = ME.name || ""; save(); toast("Job marquée complétée."); render(false); } }, "✓ Marquer complétée")) : null),
       h("h2", { class: "op-fiche-t" }, noEx(p.name)),
+      p.status === "termine" && p.completedAt ? h("div", { class: "info ok-info" }, "✓ Complétée le " + dMonth.format(new Date(p.completedAt)) + (p.completedBy ? " par " + p.completedBy : "") + ". Prête pour la facturation.") : null,
       h("div", { class: "op-kv" },
         h("div", null, h("span", null, "Client"), c ? h("a", { href: "#operations/clients/" + c.id }, noEx(c.name)) : h("b", null, jobClient(p) || "—")),
         c?.phone ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + c.phone.replace(/[^\d+]/g, "") }, c.phone)) : null,
@@ -5456,13 +5608,73 @@ function opJobFiche(id) {
       p.lat != null && edit ? h("p", { class: "note", style: "margin:6px 0 0" }, "Le point n'est pas au bon endroit ? Glissez-le sur la carte.") : null,
       p.desc ? h("div", { class: "op-txt" }, h("h4", null, "Travaux"), h("p", null, p.desc)) : null,
       p.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes internes"), h("p", null, p.notes)) : null),
+    jobLog(p),
     h("section", { class: "panel" },
       h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Au calendrier"), h("span", { class: "spacer" }),
         edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => openPlan({ projectId: p.id, date: p.startDate && p.startDate > TODAY ? p.startDate : TODAY }) }, "+ Planifier") : null),
       up.length ? h("div", { class: "op-pllist" }, up.map(plRow)) : h("p", { class: "note" }, "Aucune journée à venir."),
       past.length ? h("details", { class: "op-past" }, h("summary", null, past.length + " journée" + (past.length > 1 ? "s" : "") + " passée" + (past.length > 1 ? "s" : "")), h("div", { class: "op-pllist" }, past.reverse().map(plRow))) : null),
     edit ? h("div", { class: "row" }, h("span", { class: "spacer" }), confirmBtn("job" + p.id, "Supprimer la job", () => {
+      (p.log || []).forEach(e => (e.files || []).forEach(f => idb.del(jlKey(f.id)).catch(() => {})));
       D.plans = D.plans.filter(x => x.projectId !== p.id); D.projects = D.projects.filter(x => x.id !== p.id); save(); toast("Job supprimée."); location.hash = "#operations/jobs"; })) : null];
+}
+
+/* ---------- Journal du chantier : notes, photos et documents ajoutés sur la job (chefs d'équipe) ----------
+   p.log = [{ id, at, by, byId, text, files: [{ id, name, type, size, img }] }] ; fichiers dans le stockage (comme les factures) */
+const jlKey = id => fileKey("j-" + id);
+const JL_URL = new Map();
+async function jlUrl(f) {
+  if (JL_URL.has(f.id)) return JL_URL.get(f.id);
+  const b = await idb.get(jlKey(f.id)); if (!b) throw new Error("absent");
+  const u = URL.createObjectURL(b); JL_URL.set(f.id, u); return u;
+}
+async function jlOpen(f, download) {
+  try { const u = await jlUrl(f), a = h("a", download ? { href: u, download: f.name } : { href: u, target: "_blank", rel: "noopener" }); document.body.append(a); a.click(); a.remove(); }
+  catch (e) { toast("Impossible d'ouvrir ce fichier."); }
+}
+const jlSize = n => n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n / 1024)) + " Ko";
+function jobLog(p) {
+  S.jl ||= {}; const dr = S.jl[p.id] ||= { text: "", files: [] };
+  const log = [...(p.log || [])].sort((a, b) => b.at - a.at), mgr = can.manage();
+  const nPh = log.reduce((s, e) => s + (e.files || []).filter(f => f.img).length, 0), nDoc = log.reduce((s, e) => s + (e.files || []).filter(f => !f.img).length, 0);
+  const pick = h("input", { type: "file", multiple: true, hidden: true, accept: "image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv",
+    onchange: ev => { const big = [...ev.target.files].filter(f => !f.type.startsWith("image/") && f.size > 15728640); if (big.length) toast("Fichier trop gros (15 Mo maximum) : " + big[0].name);
+      dr.files.push(...[...ev.target.files].filter(f => !big.includes(f))); ev.target.value = ""; render(false); } });
+  const post = async btn => {
+    const text = dr.text.trim(); if (!text && !dr.files.length) return toast("Écrivez une note ou ajoutez une photo.");
+    btn.disabled = true; btn.textContent = "Envoi…";
+    const files = [];
+    for (const f of dr.files) {
+      const img = f.type.startsWith("image/"), id = uid();
+      try { const blob = img ? await shrinkImage(f, 1800, .82) : f; await idb.put(jlKey(id), blob); files.push({ id, name: img ? f.name.replace(/\.[^.]+$/, "") + ".jpg" : f.name, type: img ? "image/jpeg" : f.type, size: blob.size, img }); }
+      catch (e) { toast("Impossible d'envoyer « " + f.name + " »."); }
+    }
+    if (!text && !files.length) { btn.disabled = false; btn.textContent = "Publier"; return; }
+    (p.log ||= []).push({ id: uid(), at: Date.now(), by: ME.name || "", byId: ME.id, text, files });
+    S.jl[p.id] = { text: "", files: [] }; save(); toast(files.length ? "Ajouté au journal (" + files.length + " fichier" + (files.length > 1 ? "s" : "") + ")." : "Note ajoutée."); render(false);
+  };
+  const thumb = f => { const im = h("img", { alt: f.name, loading: "lazy" }); jlUrl(f).then(u => im.src = u).catch(() => im.replaceWith(h("span", { class: "jl-miss" }, "Photo introuvable")));
+    return h("button", { type: "button", class: "jl-ph", title: f.name, onclick: () => jlOpen(f) }, im); };
+  const entry = e => h("article", { class: "jl-e" },
+    h("div", { class: "jl-eh" }, h("span", { class: "avatar" }, initials(e.by || "?")), h("b", null, noEx(e.by || "—")), h("small", null, dDay.format(new Date(e.at)) + " · " + fmtClock(new Date(e.at).toTimeString().slice(0, 5))), h("span", { class: "spacer" }),
+      mgr || e.byId === ME.id ? confirmBtn("jl" + e.id, "Supprimer", () => { (e.files || []).forEach(f => idb.del(jlKey(f.id)).catch(() => {})); p.log = p.log.filter(x => x.id !== e.id); save(); toast("Retiré du journal."); render(false); }) : null),
+    e.text ? h("p", { class: "jl-txt" }, e.text) : null,
+    (e.files || []).some(f => f.img) ? h("div", { class: "jl-phs" }, e.files.filter(f => f.img).map(thumb)) : null,
+    (e.files || []).some(f => !f.img) ? h("div", { class: "jl-docs" }, e.files.filter(f => !f.img).map(f => h("button", { type: "button", class: "jl-doc", onclick: () => jlOpen(f, true) },
+      svgIcon('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'), h("span", null, f.name), h("small", null, jlSize(f.size || 0))))) : null);
+  return h("section", { class: "panel jl" },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Notes et fichiers du chantier"), h("span", { class: "spacer" }),
+      log.length ? h("small", { class: "note", style: "margin:0" }, [log.length + " note" + (log.length > 1 ? "s" : ""), nPh ? nPh + " photo" + (nPh > 1 ? "s" : "") : "", nDoc ? nDoc + " document" + (nDoc > 1 ? "s" : "") : ""].filter(Boolean).join(" · ")) : null),
+    h("div", { class: "jl-new" },
+      h("textarea", { rows: 2, maxlength: "2000", "aria-label": "Note sur le chantier", placeholder: "Ex. : 2e couche faite, manque 1 sac de flocons, client absent jusqu'à 13 h…", oninput: ev => dr.text = ev.target.value }, dr.text),
+      dr.files.length ? h("div", { class: "jl-pend" }, dr.files.map((f, i) => h("span", { class: "jl-chip" }, (f.type.startsWith("image/") ? "📷 " : "📄 ") + f.name,
+        h("button", { type: "button", "aria-label": "Retirer " + f.name, onclick: () => { dr.files.splice(i, 1); render(false); } }, "×")))) : null,
+      h("div", { class: "row" }, pick,
+        h("button", { type: "button", class: "btn sm", onclick: () => { pick.removeAttribute("capture"); pick.accept = "image/*"; pick.click(); pick.accept = "image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"; } }, "📷 Photos"),
+        h("button", { type: "button", class: "btn sm", onclick: () => pick.click() }, "📎 Document"),
+        h("span", { class: "spacer" }),
+        h("button", { type: "button", class: "btn primary sm", onclick: ev => post(ev.currentTarget) }, "Publier"))),
+    log.length ? h("div", { class: "jl-list" }, log.map(entry)) : h("p", { class: "note", style: "margin:0" }, "Rien encore. Les chefs d'équipe peuvent ajouter ici les notes de la journée, les photos avant / après et les documents (plans, bons de commande…)."));
 }
 
 /* ---------- Clients ---------- */
@@ -5487,6 +5699,42 @@ function clientForm(ed) {
       h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter le client"),
         h("button", { class: "btn", type: "button", onclick: () => { S.opClEdit = null; render(false); } }, "Annuler"))));
 }
+const cityOf = a => { const p = (a || "").split(",").map(s => s.trim()).filter(Boolean); return p.length > 1 ? p[1].replace(/\s*\(.*\)$/, "") : ""; };
+function clRow(c, n, edit) {
+  const open = S.opClOpen === c.id, tel = (c.phone || "").replace(/[^\d+]/g, "");
+  const head = h("button", { class: "cl-row", type: "button", "aria-expanded": String(open), onclick: () => { S.opClOpen = open ? null : c.id; render(); } },
+    h("span", { class: "avatar" }, initials(noEx(c.name))),
+    h("span", { class: "cl-main" }, h("b", null, noEx(c.name)), c.contact ? h("small", null, c.contact) : null),
+    h("span", { class: "cl-mail" }, c.email || "—"),
+    h("span", { class: "cl-phone" }, c.phone || "—"),
+    h("span", { class: "cl-city" }, cityOf(c.address) || "—"),
+    (() => { const ks = D.projects.filter(p => p.clientId === c.id).map(jobKey), nc = ks.filter(k => k === "cours").length, np = ks.filter(k => k === "plan").length;
+      return h("span", { class: "cl-jobs" }, nc ? h("span", { class: "pill st-cours", title: "En cours" }, String(nc)) : null, np ? h("span", { class: "pill st-plan", title: "À planifier" }, String(np)) : null, !nc && !np ? "—" : null); })(),
+    h("span", { class: "cl-chev", "aria-hidden": "true" }, svgIcon('<path d="m6 9 6 6 6-6"/>')));
+  if (!open) return h("div", { class: "cl-item", role: "listitem" }, head);
+  const jobs = D.projects.filter(p => p.clientId === c.id).sort((a, b) => (a.status === "termine") - (b.status === "termine") || (b.startDate || "").localeCompare(a.startDate || ""));
+  const qs = (D.quotes || []).filter(q => q.clientId === c.id).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  return h("div", { class: "cl-item open", role: "listitem" }, head,
+    h("div", { class: "cl-body" },
+      h("div", { class: "cl-acts" },
+        tel ? h("a", { class: "btn sm", href: "tel:" + tel }, "Appeler") : null,
+        c.email ? h("a", { class: "btn sm", href: "mailto:" + c.email }, "Écrire") : null,
+        edit ? h("button", { class: "btn sm primary", type: "button", onclick: () => { S.qDraft = null; S.qEdit = null; S.qPreset = { clientId: c.id }; location.hash = "#operations/devis/nouveau"; } }, "+ Soumission") : null,
+        edit ? h("button", { class: "btn sm", type: "button", onclick: () => { S.opJobEdit = "new"; S.opJobPreset = { clientId: c.id }; location.hash = "#operations/jobs"; } }, "+ Job") : null,
+        h("span", { class: "spacer" }),
+        edit ? h("button", { class: "btn sm", type: "button", onclick: () => { S.opClEdit = c.id; location.hash = "#operations/clients/" + c.id; } }, "Modifier") : null,
+        h("a", { class: "btn sm", href: "#operations/clients/" + c.id }, "Ouvrir la fiche")),
+      h("div", { class: "cl-info" },
+        c.contact ? h("div", null, h("span", null, "Contact"), h("b", null, c.contact)) : null,
+        c.phone ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + tel }, c.phone)) : null,
+        c.email ? h("div", null, h("span", null, "Courriel"), h("a", { href: "mailto:" + c.email }, c.email)) : null,
+        c.address ? h("div", { class: "wide" }, h("span", null, "Adresse"), h("b", null, c.address), itinBtns({ address: c.address })) : null,
+        c.notes ? h("div", { class: "wide" }, h("span", null, "Notes"), h("p", null, c.notes)) : null),
+      jobs.length || qs.length ? h("div", { class: "cl-links" },
+        jobs.map(p => { const [sl, sc] = jobSt(p); return h("a", { href: "#operations/jobs/" + p.id }, h("span", { class: "pill " + sc }, sl), h("b", null, jobTitle(p)), h("small", null, p.startDate ? dMonth.format(parse(p.startDate)) : "")); }),
+        qs.map(q => { const [sl, sc] = Q_ST[q.status] || Q_ST.brouillon; return h("a", { href: "#operations/devis/" + q.id }, h("span", { class: "pill " + sc }, sl), h("b", null, q.num), h("span", { class: "note" }, qTitle(q)), h("small", null, money.format(qTotals(q).total))); }))
+        : h("p", { class: "note", style: "margin:0" }, "Aucune job ni soumission pour ce client.")));
+}
 function opClients() {
   const edit = can.manage(), q = (S.opClQ || "").toLowerCase();
   const nJobs = id => D.projects.filter(p => p.clientId === id && p.status !== "termine").length;
@@ -5494,12 +5742,8 @@ function opClients() {
   return [S.opClEdit === "new" ? clientForm(null) : null,
     h("div", { class: "row op-filt" }, h("input", { id: "opClQ", type: "search", class: "op-q", placeholder: "Rechercher un client, un téléphone, une ville…", value: S.opClQ || "", oninput: ev => { S.opClQ = ev.target.value; render(); } }),
       edit ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opClEdit = "new"; render(false); setTimeout(() => document.getElementById("c_name")?.focus(), 0); } }, "+ Nouveau client") : null),
-    list.length ? h("div", { class: "op-cards" }, list.map(c => h("a", { class: "op-card", href: "#operations/clients/" + c.id },
-      h("div", { class: "row" }, h("span", { class: "avatar" }, initials(noEx(c.name))), h("b", { class: "op-card-t" }, noEx(c.name))),
-      c.contact ? h("span", { class: "op-card-l" }, c.contact) : null,
-      c.phone ? h("span", { class: "op-card-l" }, svgIcon('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'), c.phone) : null,
-      c.address ? h("span", { class: "op-card-l" }, svgIcon('<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'), c.address) : null,
-      h("span", { class: "op-card-next" + (nJobs(c.id) ? "" : " none") }, nJobs(c.id) ? nJobs(c.id) + " job" + (nJobs(c.id) > 1 ? "s" : "") + " en cours" : "Aucune job en cours"))))
+    list.length ? h("div", { class: "cl-list", role: "list" }, h("div", { class: "cl-head", "aria-hidden": "true" }, h("span"), h("span", null, list.length + " client" + (list.length > 1 ? "s" : "")), h("span", { class: "cl-mail" }, "Courriel"), h("span", { class: "cl-phone" }, "Téléphone"), h("span", { class: "cl-city" }, "Ville"), h("span", null, "Jobs"), h("span")),
+      list.map(c => clRow(c, nJobs(c.id), edit)))
       : emptyBox(q ? "Aucun client ne correspond à la recherche." : "Aucun client pour l'instant.", edit && !q ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opClEdit = "new"; render(false); } }, "+ Nouveau client") : null)];
 }
 function opClientFiche(id) {
@@ -5520,7 +5764,7 @@ function opClientFiche(id) {
     h("section", { class: "panel" },
       h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Jobs de ce client"), h("span", { class: "spacer" }),
         edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => { S.opJobEdit = "new"; S.opJobPreset = { clientId: c.id }; location.hash = "#operations/jobs"; } }, "+ Nouvelle job") : null),
-      jobs.length ? h("div", { class: "op-pllist" }, jobs.map(p => { const [sl, sc] = JOB_ST[p.status] || JOB_ST.actif;
+      jobs.length ? h("div", { class: "op-pllist" }, jobs.map(p => { const [sl, sc] = jobSt(p);
         return h("a", { class: "op-plrow", href: "#operations/jobs/" + p.id }, h("span", { class: "pill " + sc }, sl), h("b", null, jobTitle(p)), h("span", null, p.address || ""), h("small", null, p.startDate ? dMonth.format(parse(p.startDate)) : "")); }))
         : h("p", { class: "note" }, "Aucune job pour ce client.")),
     h("section", { class: "panel" },
