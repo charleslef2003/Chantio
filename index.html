@@ -1713,6 +1713,8 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"+ Quart": "+ Shift",
+"Copier sem. préc.": "Copy last week",
 "Note du bureau": "Office note",
 "Travaux à faire": "Work to do",
 "Sur la job": "On the job",
@@ -2239,6 +2241,55 @@ section.panel.flash{animation:panelFlash 1.2s ease}
 @keyframes panelFlash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 /* Horaire */
 .sh-wrap{margin:0}
+/* Horaire des gestionnaires sur téléphone : une journée à la fois */
+.sh-mob{display:none}
+.show-sm{display:none}
+@media (max-width:640px){
+  .sh-panel{display:none}
+  .sh-mob{display:grid;gap:12px;margin-bottom:14px}
+  .show-sm{display:inline}
+  .sh-head{flex-wrap:wrap;gap:8px}
+  .sh-head h2{flex:1 0 100%;margin:0 0 2px}
+  .sh-head .spacer{display:none}
+  .sh-head .btn{flex:1 1 0;min-height:44px;justify-content:center;white-space:nowrap;padding-left:10px;padding-right:10px}
+  .sh-mdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;position:sticky;top:0;z-index:4;padding:6px 0;background:var(--bg,#0b0d0c)}
+  .sh-mday{display:grid;justify-items:center;gap:1px;padding:7px 0 6px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .sh-mday span{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .sh-mday b{font-size:1.05rem;line-height:1.2}
+  .sh-mday i{font-style:normal;font-size:.62rem;font-weight:800;min-width:16px;padding:0 4px;border-radius:99px;color:var(--muted)}
+  .sh-mday i.has{background:rgba(132,213,31,.16);color:#a6e85a}
+  .sh-mday.today{border-color:rgba(132,213,31,.45)}
+  .sh-mday.on{background:var(--brand,#77bd23);border-color:transparent}
+  .sh-mday.on span,.sh-mday.on b{color:#0b0d0c}
+  .sh-mday.on i{background:rgba(0,0,0,.18);color:#0b0d0c}
+  .sh-mtitle{display:grid;gap:2px;padding:2px 2px 0}
+  .sh-mtitle b{font-size:1.1rem}
+  .sh-mtitle small{color:var(--muted);font-size:.82rem}
+  .sh-mlist{display:grid;gap:8px}
+  .sh-mrow{display:grid;gap:10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+  .sh-mrow.empty{opacity:.75;grid-template-columns:1fr auto;align-items:center}
+  .sh-mwho{display:flex;align-items:center;gap:10px;min-width:0;text-align:left}
+  .sh-mwho>div{justify-items:start}
+  .sh-mwho .avatar{flex:none}
+  .sh-mwho>div{display:grid;min-width:0}
+  .sh-mwho b{font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sh-mwho small{color:var(--muted);font-size:.76rem}
+  .sh-mshifts{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+  .sh-mrow.empty .sh-mshifts{justify-content:flex-end}
+  .sh-mpill{flex:1 1 100%;display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:0;border-left:4px solid var(--c,var(--brand,#77bd23));background:rgba(132,213,31,.08);color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+  .sh-mpill b{font-size:1rem}
+  .sh-mpill span{font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sh-mpill em{font-style:normal;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#ffb648}
+  .sh-mpill.draft{border-left-style:dashed;background:rgba(255,182,72,.07)}
+  .sh-mpill.stale{box-shadow:0 0 0 1px rgba(255,170,60,.6)}
+  .sh-mpill.cancel{opacity:.55}
+  .sh-mghost{flex:1 1 100%;display:grid;gap:2px;text-align:left;padding:9px 12px;border-radius:12px;border:1px dashed var(--c,rgba(255,255,255,.3));background:none;color:var(--ink);font:inherit;cursor:pointer}
+  .sh-mghost span{font-size:.78rem;color:var(--muted)}
+  .sh-madd{min-height:42px;padding:0 16px;border-radius:12px;border:1px dashed rgba(255,255,255,.22);background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+  .sh-madd.sm{flex:0 0 auto;min-height:30px;padding:0 12px;font-size:.78rem;margin-left:auto;border-color:rgba(255,255,255,.14)}
+  .sh-madd.sm::after{content:" autre quart"}
+  .sh-mshifts .sh-leave{flex:1 1 100%;padding:8px 12px;border-radius:12px}
+}
 table.sh-grid{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;table-layout:fixed}
 .sh-grid th,.sh-grid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px;vertical-align:top;text-align:left}
 .sh-grid thead th{font-size:.8rem;color:var(--muted);font-weight:600;background:var(--panel);position:sticky;top:0;z-index:1}
@@ -5760,9 +5811,44 @@ function vSchedule() {
     for (const s of prev) { const d = iso(addDays(parse(s.date), 7)); if (shiftsOf(s.employeeId, d).length) continue; D.shifts.push({ ...s, id: uid(), date: d, by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false, wasPub: false }); n++; }
     save(); toast(n ? n + " quart" + (n > 1 ? "s copiés" : " copié") + " de la semaine précédente." : "Rien à copier : ces journées ont déjà des quarts."); render(false);
   };
-  const head = h("div", { class: "row" }, h("h2", null, "Horaire"), h("span", { class: "spacer" }),
-    edit ? h("button", { class: "btn", type: "button", onclick: copyPrev, title: "Copie les quarts de la semaine précédente sur les journées encore vides" }, "Copier la semaine précédente") : null,
-    edit ? h("button", { class: "btn primary", type: "button", onclick: () => open(emps[0].id, keys.includes(TODAY) ? TODAY : keys[0]) }, "+ Ajouter un quart") : null);
+  const dSel = keys.includes(S.shDay) ? S.shDay : keys.includes(TODAY) ? TODAY : keys[0];
+  const head = h("div", { class: "row sh-head" }, h("h2", null, "Horaire"), h("span", { class: "spacer" }),
+    edit ? h("button", { class: "btn sh-copy", type: "button", onclick: copyPrev, title: "Copie les quarts de la semaine précédente sur les journées encore vides" }, h("span", { class: "hide-sm" }, "Copier la semaine précédente"), h("span", { class: "show-sm" }, "Copier sem. préc.")) : null,
+    edit ? h("button", { class: "btn primary", type: "button", onclick: () => open(emps[0].id, window.matchMedia("(max-width:640px)").matches ? dSel : keys.includes(TODAY) ? TODAY : keys[0]) }, "+ Ajouter un quart") : null);
+  /* ---------- Téléphone : une journée à la fois, une carte par employé ---------- */
+  const mob = (() => {
+    const dayH = k => emps.reduce((s, e) => s + workShifts(e.id, k).reduce((a, x) => a + shiftH(x), 0), 0);
+    const nOn = k => emps.filter(e => workShifts(e.id, k).length).length, nOff = emps.filter(e => leaveOn(e.id, dSel)).length;
+    const sorted = [...emps].sort((a, b) => (!shiftsOf(a.id, dSel).length) - (!shiftsOf(b.id, dSel).length) || (shiftsOf(a.id, dSel)[0]?.start || "").localeCompare(shiftsOf(b.id, dSel)[0]?.start || "") || a.name.localeCompare(b.name));
+    return h("section", { class: "sh-mob" },
+      h("div", { class: "sh-mdays", role: "tablist", "aria-label": "Jour" }, keys.map(k => { const d = parse(k), n = nOn(k);
+        return h("button", { type: "button", role: "tab", "aria-selected": String(k === dSel), class: "sh-mday" + (k === dSel ? " on" : "") + (k === TODAY ? " today" : ""), onclick: () => { S.shDay = k; render(false); } },
+          h("span", null, dWeekday.format(d).slice(0, 3).replace(".", "")), h("b", null, String(d.getDate())), h("i", { class: n ? "has" : "" }, n ? String(n) : "·")); })),
+      h("div", { class: "sh-mtitle" }, h("b", null, (dSel === TODAY ? "Aujourd'hui · " : "") + dLong.format(parse(dSel)).replace(/^./, c => c.toUpperCase())),
+        h("small", null, nOn(dSel) + " au travail" + (nOff ? " · " + nOff + " en congé" : "") + (dayH(dSel) ? " · " + fmtH(Math.round(dayH(dSel) * 100) / 100) : ""))),
+      h("div", { class: "sh-mlist" }, sorted.map(e => {
+        const k = dSel, sh = shiftsOf(e.id, k), lv = leaveOn(e.id, k), off = offDay(e.id, k), pend = !lv && leaveOn(e.id, k, "attente");
+        const wk = keys.reduce((s, x) => s + workShifts(e.id, x).reduce((a, y) => a + shiftH(y), 0), 0);
+        const pls = k >= TODAY && !off && !sh.length ? empPlansOn(e.id, k) : [];
+        return h("div", { class: "sh-mrow" + (sh.length || lv ? "" : " empty") },
+          h("div", { class: "sh-mwho" }, h("span", { class: "avatar" }, initials(e.name)),
+            h("div", null, h("b", null, noEx(e.name)), h("small", null, [e.trade, wk ? fmtH(Math.round(wk * 100) / 100) + " cette sem." : ""].filter(Boolean).join(" · ")))),
+          h("div", { class: "sh-mshifts" },
+            lv ? h("span", { class: "sh-leave" }, lvLabel(lv)) : null,
+            pend ? h("a", { class: "sh-leave pend", href: "#conges", onclick: () => { S.lvF = "attente"; } }, (LV_TYPES[pend.type] || "Congé") + " ?") : null,
+            sh.map(s => { const jp = s.planId && plan(s.planId), jj = jp && proj(jp.projectId), stale = shStale(s);
+              return h(edit ? "button" : "div", { class: "sh-mpill" + (off ? " cancel" : "") + (s.pub === false ? " draft" : "") + (stale && !off ? " stale" : ""), style: jp ? "--c:" + teamColor(jp.teamId) : null, type: edit ? "button" : null, onclick: edit ? () => open(e.id, k, s.id) : null },
+                h("b", null, shiftTxt(s)),
+                off ? h("span", null, "remplacé par le congé") : stale ? h("span", { class: "sh-stale" }, "⚠ Job à revoir") : jj ? h("span", null, (jj.code ? jj.code + " · " : "") + noEx(jj.name)) : null,
+                !off && s.note ? h("span", null, s.note) : null,
+                s.pub === false ? h("em", null, "brouillon") : null); }),
+            pls.map(p => { const j = proj(p.projectId);
+              return h(edit ? "button" : "div", { class: "sh-mghost", type: edit ? "button" : null, style: "--c:" + teamColor(p.teamId), onclick: edit ? () => open(e.id, k, null, p.id) : null },
+                h("b", null, (edit ? "+ " : "") + (j.code || noEx(j.name))), h("span", null, "au calendrier, pas de quart")); }),
+            edit && !off && !pls.length ? h("button", { class: "sh-madd" + (sh.length ? " sm" : ""), type: "button", "aria-label": "Ajouter un quart pour " + noEx(e.name), onclick: () => open(e.id, k) }, sh.length ? "+" : "+ Quart") : null,
+            !edit && !sh.length && !lv ? h("span", { class: "note" }, "—") : null));
+      })));
+  })();
   const table = h("div", { class: "tblwrap sh-wrap" }, h("table", { class: "sh-grid" },
     h("thead", null, h("tr", null, h("th", { class: "sh-emp" }, "Employé"),
       days.map(d => h("th", { class: iso(d) === TODAY ? "today" : null }, h("span", null, dWeekday.format(d).slice(0, 3).replace(/^./, c => c.toUpperCase()) + "."), h("small", null, dMD.format(d)))),
@@ -5798,7 +5884,7 @@ function vSchedule() {
     h("div", { class: "sh-pub-txt" }, h("b", null, up.n + " changement" + (up.n > 1 ? "s" : "") + " pas encore publié" + (up.n > 1 ? "s" : "")),
       h("small", null, up.eids.length + " employé" + (up.eids.length > 1 ? "s" : "") + " : " + up.eids.map(id => empName(id).replace(/^Exemple – /, "").split(" ")[0]).join(", ") + ". Les employés ne voient pas les brouillons avant la publication.")),
     h("button", { class: "btn primary", id: "shPublish", type: "button", onclick: publishSchedule }, svgIcon('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'), "Publier l'horaire")) : null;
-  return [head, nav, pubBar, calBar, shiftEditor(ws), h("section", { class: "panel sh-panel" }, table,
+  return [head, nav, pubBar, calBar, shiftEditor(ws), mob, h("section", { class: "panel sh-panel" }, table,
     h("p", { class: "note", style: "margin:10px 0 0" }, edit ? "Cliquez sur « + » dans une case pour ajouter un quart, ou sur un quart pour le modifier. Les employés voient leur horaire dans leur portail." : "Horaire en lecture seule. Seuls l'administrateur et le directeur opérations peuvent le modifier."))];
 }
 
