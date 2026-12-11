@@ -3737,6 +3737,17 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .op-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:.6rem;font-weight:800;letter-spacing:0;color:#0d1406;background:color-mix(in srgb,var(--c) 80%,#fff);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 18%,rgba(18,21,24,.95))}
 .op-chip-none{font-size:.72rem;font-weight:700;color:#f0b35a}
 .op-chip-warn{color:#ffaa3c;font-size:.9rem;margin-left:2px}
+/* Le texte reste DANS sa case : jamais de débordement sur les autres jours */
+.op-grid{table-layout:fixed}
+.op-grid td,.op-grid th{min-width:0}
+.op-cell{overflow:hidden;max-width:0}
+.op-chip{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
+.op-chip>*{min-width:0;max-width:100%}
+.op-chip b,.op-chip span{overflow-wrap:anywhere;word-break:break-word;hyphens:auto}
+.op-chip.full .op-chip-top{min-width:0}
+.op-chip.full .op-chip-code{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.op-chip.full .op-chip-time{flex:none}
+.op-chip.full .op-chip-crew{overflow:hidden}
 .op-cell .sh-add{width:100%;min-height:30px;border-radius:9px;border:1px dashed rgba(255,255,255,.14);background:none;color:var(--muted);opacity:.0;transition:opacity .15s,border-color .15s}
 .op-cell:hover .sh-add,.op-cell .sh-add:focus-visible{opacity:1}
 .op-cell .sh-add:hover{border-color:var(--chantio);color:var(--chantio)}
