@@ -1713,6 +1713,13 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"Note du bureau": "Office note",
+"Travaux à faire": "Work to do",
+"Sur la job": "On the job",
+"Note de fermeture ": "Closing note ",
+"Oui, fermer le bon de travail": "Yes, close the work order",
+"✓ Fermer le bon de travail": "✓ Close the work order",
+"Bon de travail": "Work order",
 "Note courte ": "Short note ",
 "(s'affiche dans le titre au calendrier)": "(shown in the calendar title)",
 "Créer les quarts": "Create shifts",
@@ -3748,6 +3755,57 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .emp-jdlg-h{padding:14px 16px;border-bottom:1px solid var(--line);margin:0;flex:none}
 .emp-jdlg-b{overflow:auto;padding:12px;display:grid;gap:12px;overscroll-behavior:contain}
 .emp-jdlg-b .panel{margin:0}
+/* Fenêtre « Ma job » (employé) : épurée et faite pour le téléphone */
+.emp-jdlg{background:#0e1113}
+.emp-jdlg-h{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;padding-top:max(10px,env(safe-area-inset-top));background:#0e1113;border-bottom:1px solid rgba(255,255,255,.07)}
+.emp-jdlg-h h3{margin:0;flex:1;font-size:1rem;color:var(--muted);font-weight:700;letter-spacing:.02em}
+.ej-x{width:46px;height:46px;flex:none;border-radius:99px;border:0;background:rgba(255,255,255,.09);color:#fff;font-size:1.7rem;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:6}
+.ej-x:active{background:rgba(255,255,255,.18)}
+.emp-jdlg-b{padding:6px 18px 18px;gap:0}
+.ej-foot{flex:none;padding:10px 18px;padding-bottom:max(10px,env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.07);background:#0e1113}
+.ej-foot-btn{width:100%;min-height:46px;justify-content:center}
+.ej-hero{padding:16px 0 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+.ej-tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ej-t{margin:12px 0 4px;font-size:1.6rem;line-height:1.2;letter-spacing:-.01em}
+.ej-sub{margin:0;color:var(--muted);font-size:1rem}
+.ej-hero .op-tagline{margin:14px 0 0}
+.ej-facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ej-fact{flex:1 1 120px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.045);border-left:4px solid var(--c);display:grid;gap:3px}
+.ej-fact span{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.ej-fact b{font-size:1.02rem}
+.ej-sec{padding:20px 0;border-bottom:1px solid rgba(255,255,255,.07);display:grid;gap:12px}
+.ej-h{margin:0;font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:800}
+.ej-p{margin:0;white-space:pre-wrap;line-height:1.6;font-size:1rem}
+.ej-p.muted{color:var(--muted);font-size:.92rem}
+.ej-big{margin:0;font-size:1.08rem;font-weight:700;line-height:1.4}
+.ej-sec .op-map{border-radius:14px;overflow:hidden}
+.ej-crew{display:flex;flex-wrap:wrap;gap:8px}
+.ej-mate{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;background:rgba(255,255,255,.05);font-weight:600}
+.ej-mate.me{background:rgba(132,213,31,.12)}
+.ej-mate small{font-size:.7rem;color:#ffd27a;font-weight:700}
+.ej-client{display:flex;align-items:center;gap:12px}
+.ej-client>div{display:grid;gap:2px}
+.ej-client b{font-size:1.15rem}
+.ej-client small{color:var(--muted)}
+.ej-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.ej-acts .btn{min-height:46px;justify-content:center}
+.ej-lines{display:grid;gap:2px;color:var(--muted);font-size:.92rem}
+.ej-sub2{display:grid;gap:8px}
+.ej-k{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.ej-wo{margin:20px 0 0;padding:18px;border:1px solid rgba(132,213,31,.3);border-radius:16px;background:rgba(132,213,31,.05)}
+.ej-wo-a{display:flex;gap:8px;flex-wrap:wrap}
+.ej-wo-btn{flex:1 1 220px;min-height:50px;justify-content:center;font-weight:800;background:var(--brand,#77bd23);color:#0b0d0c;border:0}
+.ej-wo-btn.armed{background:#ffb648}
+.ej-wo-done{display:grid;gap:2px}
+.ej-wo-done b{color:var(--brand,#84d51f);font-size:1.05rem}
+.ej-wo-done span{color:var(--muted);font-size:.9rem}
+.ej-log{padding-top:20px}
+.ej-log .panel{margin:0;padding:0;background:none;border:0;box-shadow:none}
+.emp-jdlg-b .op-pllist{margin:0}
+@media (max-width:640px){
+  .emp-jdlg-b{padding:4px 16px 16px}
+  .ej-t{font-size:1.4rem}
+}
 @media (max-width:640px){.emp-jdlg{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;margin:0}}
 .q-kebab{border:1px solid transparent;background:none;color:var(--muted);font:inherit;font-size:1.15rem;line-height:1;padding:2px 8px 6px;border-radius:8px;cursor:pointer;margin-left:4px}
 .q-kebab:hover,.q-kebab.pop-open{background:rgba(255,255,255,.08);color:var(--ink);border-color:var(--line)}
@@ -5788,7 +5846,12 @@ function openEmpJob(planId) {
     close: () => { if (EMPDLG === st) EMPDLG = null; dlg.close(); dlg.remove(); },
     refill: () => { const y = body.scrollTop; body.replaceChildren(...empJobBody(st.planId, me, true).flat().filter(Boolean)); body.scrollTop = y; },
     go: id => { st.planId = id; st.refill(); body.scrollTop = 0; } };
-  dlg.append(h("div", { class: "op-dlg-h emp-jdlg-h" }, h("h3", null, "Ma job"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: st.close }, "×")), body);
+  const xBtn = h("button", { type: "button", class: "ej-x", "aria-label": "Fermer" }, "×");
+  /* pointerup en plus du click : certains téléphones avalent le click dans une fenêtre qui défile */
+  xBtn.addEventListener("click", ev => { ev.preventDefault(); st.close(); });
+  xBtn.addEventListener("pointerup", ev => { if (ev.pointerType !== "mouse") { ev.preventDefault(); st.close(); } });
+  dlg.append(h("div", { class: "emp-jdlg-h" }, h("h3", null, "Ma job"), xBtn), body,
+    h("div", { class: "ej-foot" }, h("button", { type: "button", class: "btn ej-foot-btn", onclick: st.close }, "Fermer")));
   dlg.addEventListener("cancel", ev => { ev.preventDefault(); st.close(); });
   dlg.addEventListener("click", ev => { if (ev.target === dlg) st.close(); });
   document.body.append(dlg); EMPDLG = st; st.refill(); dlg.showModal();
@@ -5800,39 +5863,72 @@ function empJobBody(planId, me, inDlg) {
   const c = client(j.clientId), t = team(pl.teamId), crew = crewOf(pl), addr = jobAddr(j), [sl, sc] = jobSt(j);
   const all = (D.plans || []).filter(x => x.projectId === j.id).sort((a, b) => a.date.localeCompare(b.date)), idx = all.findIndex(x => x.id === pl.id);
   const mine = myPlans(me.id, "0000-01-01", "9999-12-31").filter(x => x.projectId === j.id);
-  const tel = (c?.phone || "").replace(/[^\d+]/g, ""), kv = (k, v) => v ? h("div", null, h("span", null, k), v) : null;
+  const tel = (c?.phone || "").replace(/[^\d+]/g, "");
   const cAddr = c?.address && c.address !== addr ? c.address : "";
+  const sec = (title, ...kids) => h("section", { class: "ej-sec" }, title ? h("h4", { class: "ej-h" }, title) : null, ...kids);
+  const fact = (k, v) => v ? h("div", { class: "ej-fact" }, h("span", null, k), h("b", null, v)) : null;
   return [
-    h("section", { class: "panel op-fiche" },
-      h("div", { class: "row" }, h("span", { class: "code" }, j.code || "—"), h("span", { class: "pill " + sc }, sl)),
-      h("h2", { class: "op-fiche-t" }, noEx(j.name)),
+    h("header", { class: "ej-hero", style: "--c:" + teamColor(pl.teamId) },
+      h("div", { class: "ej-tags" }, j.code ? h("span", { class: "code" }, j.code) : null, h("span", { class: "pill " + sc }, sl)),
+      h("h2", { class: "ej-t" }, noEx(j.name)),
+      jobClient(j) ? h("p", { class: "ej-sub" }, jobClient(j)) : null,
       pl.tag ? h("p", { class: "op-tagline" }, "📌 " + pl.tag) : null,
-      h("div", { class: "op-peek-day", style: "--c:" + teamColor(pl.teamId) },
-        h("b", null, (pl.date === TODAY ? "Aujourd'hui" : dLong.format(parse(pl.date))) + (pl.start ? " · " + fmtClock(pl.start) : "")),
-        h("span", null, (t?.name || "Équipe") + (crew.length ? " · " + crew.map(id => noEx(empName(id)).split(" ")[0]).join(", ") : "")),
-        all.length > 1 ? h("small", null, "Jour " + (idx + 1) + " de " + all.length) : null,
-        pl.note ? h("p", null, "📝 " + pl.note) : null),
-      h("div", { class: "op-addr" }, h("b", null, addr || "Aucune adresse"), itinBtns(j)),
-      j.lat != null ? opMap([{ lat: j.lat, lng: j.lng, color: "#84d51f", title: jobTitle(j) }], { label: "Emplacement de la job" }) : null,
-      j.desc ? h("div", { class: "op-txt" }, h("h4", null, "Travaux"), h("p", null, j.desc)) : null,
-      j.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes"), h("p", null, j.notes)) : null),
-    h("section", { class: "panel op-fiche" },
-      h("h3", { style: "margin:0 0 4px" }, "Client"),
-      c ? [
-        h("div", { class: "row" }, h("span", { class: "avatar big" }, initials(noEx(c.name))), h("b", { class: "op-fiche-t", style: "margin:0;font-size:1.1em" }, noEx(c.name))),
-        h("div", { class: "op-kv" },
-          kv("Contact", c.contact ? h("b", null, c.contact) : null),
-          kv("Téléphone", c.phone ? h("a", { href: "tel:" + tel }, c.phone) : null),
-          kv("Courriel", c.email ? h("a", { href: "mailto:" + c.email }, c.email) : null)),
-        tel || c.email ? h("div", { class: "row" }, tel ? h("a", { class: "btn sm", href: "tel:" + tel }, "Appeler") : null, tel ? h("a", { class: "btn sm", href: "sms:" + tel }, "Texto") : null, c.email ? h("a", { class: "btn sm", href: "mailto:" + c.email }, "Écrire") : null) : null,
-        cAddr ? h("div", { class: "op-addr" }, h("b", null, cAddr), itinBtns({ address: cAddr })) : null,
-        c.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes sur le client"), h("p", null, c.notes)) : null]
-      : h("p", { class: "note", style: "margin:0" }, jobClient(j) || "Aucune fiche client pour cette job.")),
-    mine.length > 1 ? h("section", { class: "panel" }, h("h3", { style: "margin:0 0 8px" }, "Mes journées sur cette job"),
+      h("div", { class: "ej-facts" },
+        fact("Quand", pl.date === TODAY ? "Aujourd'hui" : dLong.format(parse(pl.date))),
+        fact("Arrivée", pl.start ? fmtClock(pl.start) : ""),
+        all.length > 1 ? fact("Journée", (idx + 1) + " de " + all.length) : null)),
+    pl.note ? sec("Note du bureau", h("p", { class: "ej-p" }, pl.note)) : null,
+    sec("Adresse", h("p", { class: "ej-big" }, addr || "Aucune adresse"), itinBtns(j),
+      j.lat != null ? opMap([{ lat: j.lat, lng: j.lng, color: "#84d51f", title: jobTitle(j) }], { label: "Emplacement de la job" }) : null),
+    j.desc ? sec("Travaux à faire", h("p", { class: "ej-p" }, j.desc)) : null,
+    j.notes ? sec("Notes de la job", h("p", { class: "ej-p" }, j.notes)) : null,
+    crew.length ? sec("Sur la job", h("div", { class: "ej-crew" }, crew.map(id => h("span", { class: "ej-mate" + (id === me.id ? " me" : "") },
+      h("span", { class: "avatar" }, initials(empName(id))), noEx(empName(id)).split(" ")[0] + (id === me.id ? " (moi)" : ""), isChef(emp(id), pl) ? h("small", null, "chef") : null)))) : null,
+    sec("Client", c ? [
+        h("div", { class: "ej-client" }, h("span", { class: "avatar big" }, initials(noEx(c.name))),
+          h("div", null, h("b", null, noEx(c.name)), c.contact ? h("small", null, c.contact) : null)),
+        tel || c.email ? h("div", { class: "ej-acts" },
+          tel ? h("a", { class: "btn", href: "tel:" + tel }, "📞 Appeler") : null,
+          tel ? h("a", { class: "btn", href: "sms:" + tel }, "💬 Texto") : null,
+          c.email ? h("a", { class: "btn", href: "mailto:" + c.email }, "✉️ Courriel") : null) : null,
+        c.phone || c.email ? h("div", { class: "ej-lines" }, c.phone ? h("span", null, c.phone) : null, c.email ? h("span", null, c.email) : null) : null,
+        cAddr ? h("div", { class: "ej-sub2" }, h("p", { class: "ej-p" }, cAddr), itinBtns({ address: cAddr })) : null,
+        c.notes ? h("div", { class: "ej-sub2" }, h("span", { class: "ej-k" }, "Notes sur le client"), h("p", { class: "ej-p" }, c.notes)) : null]
+      : h("p", { class: "ej-p muted" }, jobClient(j) || "Aucune fiche client pour cette job.")),
+    (ME.role !== "employe" || isChef(me, pl)) ? empWorkOrder(j) : null,
+    mine.length > 1 ? h("section", { class: "ej-sec" }, h("h4", { class: "ej-h" }, "Mes journées sur cette job"),
       h("div", { class: "op-pllist" }, mine.map(x => h("a", { class: "op-plrow" + (x.date === TODAY ? " today" : "") + (x.id === pl.id ? " cur" : ""), href: "#horaire/job/" + encodeURIComponent(x.id), onclick: inDlg ? ev => { ev.preventDefault(); EMPDLG?.go(x.id); } : null },
         h("span", { class: "op-dot", style: "--c:" + teamColor(x.teamId) }), h("b", null, x.date === TODAY ? "Aujourd'hui" : dDay.format(parse(x.date))),
         h("span", null, (team(x.teamId)?.name || "") + (x.start ? " · " + fmtClock(x.start) : "")), h("small", null, x.date < TODAY ? "passée" : ""))))) : null,
-    jobLog(j, "emp")];
+    h("div", { class: "ej-log" }, jobLog(j, "emp"))];
+}
+/* Chef d'équipe : coché dans sa fiche employé, ou chef de l'équipe de cette journée (ou d'une équipe) */
+const isChef = (e, pl) => !!e && (e.chef === true || (pl && team(pl.teamId)?.leadId === e.id) || (D.teams || []).some(t => t.leadId === e.id));
+/* Bon de travail : le chef d'équipe (et le bureau) le ferme à la fin des travaux. Les employés ne le voient pas. */
+function empWorkOrder(j) {
+  const sec = (...kids) => h("section", { class: "ej-sec ej-wo" }, h("h4", { class: "ej-h" }, "Bon de travail"), ...kids);
+  if (j.status === "termine") return sec(
+    h("div", { class: "ej-wo-done" }, h("b", null, "✓ Bon de travail fermé"),
+      h("span", null, (j.completedAt ? dMonth.format(new Date(j.completedAt)) : "") + (j.completedBy ? " · par " + j.completedBy : ""))),
+    j.closeNote ? h("p", { class: "ej-p" }, j.closeNote) : null,
+    h("p", { class: "ej-p muted" }, "Pour le rouvrir, demandez au bureau."));
+  const ta = h("textarea", { rows: 3, maxlength: "1000", placeholder: "Ex. : travaux terminés, 2 couches posées, reste 1 seau chez le client" });
+  let armed = false;
+  const btn = h("button", { class: "btn ej-wo-btn", type: "button", onclick: async () => {
+    if (!armed) { armed = true; btn.textContent = "Oui, fermer le bon de travail"; btn.classList.add("armed"); cancel.hidden = false; return; }
+    btn.disabled = true; btn.textContent = "Fermeture…";
+    try { await closeWorkOrder(j, ta.value.trim()); toast("Bon de travail fermé. La job est complétée."); }
+    catch (e) { toast("Le bon de travail n'a pas pu être fermé : " + (EMP_LOG?.why ? EMP_LOG.why(e) : e?.message || "erreur")); }
+    render(false); EMPDLG?.refill();
+  } }, "✓ Fermer le bon de travail");
+  const cancel = h("button", { class: "btn ghost", type: "button", hidden: true, onclick: () => { armed = false; btn.textContent = "✓ Fermer le bon de travail"; btn.classList.remove("armed"); cancel.hidden = true; } }, "Annuler");
+  return sec(h("p", { class: "ej-p muted" }, "À faire à la fin des travaux. La job passe à « Complétée » et le bureau peut facturer."),
+    h("label", { class: "f" }, h("span", null, "Note de fermeture ", OPT()), ta),
+    h("div", { class: "ej-wo-a" }, btn, cancel));
+}
+async function closeWorkOrder(j, note) {
+  if (!can.manage() && EMP_LOG?.close) return EMP_LOG.close(j, note);
+  Object.assign(j, { prevStatus: j.status || "actif", status: "termine", completedAt: Date.now(), completedBy: ME.name || "", closeNote: note || "" }); save();
 }
 /* Employés placés sur plus d'une job la même journée */
 const doubleBooked = date => { const n = {}; plansOn(date).forEach(p => crewOf(p).forEach(id => n[id] = (n[id] || 0) + 1)); return Object.keys(n).filter(id => n[id] > 1); };
@@ -6373,7 +6469,7 @@ function opJobFiche(id) {
           ? h("button", { class: "btn sm", type: "button", onclick: () => { p.status = p.prevStatus && p.prevStatus !== "termine" ? p.prevStatus : "actif"; delete p.completedAt; delete p.completedBy; save(); toast("Job rouverte."); render(false); } }, "Rouvrir la job")
           : h("button", { class: "btn sm done", type: "button", onclick: () => { p.prevStatus = p.status || "actif"; p.status = "termine"; p.completedAt = Date.now(); p.completedBy = ME.name || ""; save(); toast("Job marquée complétée."); render(false); } }, "✓ Marquer complétée")) : null),
       h("h2", { class: "op-fiche-t" }, noEx(p.name)),
-      p.status === "termine" && p.completedAt ? h("div", { class: "info ok-info" }, "✓ Complétée le " + dMonth.format(new Date(p.completedAt)) + (p.completedBy ? " par " + p.completedBy : "") + ". Prête pour la facturation.") : null,
+      p.status === "termine" && p.completedAt ? h("div", { class: "info ok-info" }, "✓ Bon de travail fermé le " + dMonth.format(new Date(p.completedAt)) + (p.completedBy ? " par " + p.completedBy : "") + ". Prête pour la facturation.", p.closeNote ? h("div", { style: "margin-top:6px;white-space:pre-wrap" }, "Note de fermeture : " + p.closeNote) : null) : null,
       h("div", { class: "op-kv" },
         h("div", null, h("span", null, "Client"), c ? h("a", { href: "#operations/clients/" + c.id }, noEx(c.name)) : h("b", null, jobClient(p) || "—")),
         c?.phone ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + c.phone.replace(/[^\d+]/g, "") }, c.phone)) : null,
@@ -7704,7 +7800,7 @@ function vEmployees() {
   const form = h("form", { class: "grid", onsubmit: async ev => {
     ev.preventDefault(); const f = ev.target;
     const first =f.m_first.value.trim(), last = f.m_last.value.trim();
-    const data = { first, last, name: (first + " " + last).trim(), trade: f.m_trade.value.trim(), phone: f.m_phone.value.trim(), email: f.m_email.value.trim().toLowerCase(), active: f.m_active.checked, hired: f.m_hired.value };
+    const data = { first, last, name: (first + " " + last).trim(), trade: f.m_trade.value.trim(), phone: f.m_phone.value.trim(), email: f.m_email.value.trim().toLowerCase(), active: f.m_active.checked, hired: f.m_hired.value, chef: !!f.m_chef?.checked };
     if (data.hired && data.hired > iso(addDays(fromIso(TODAY), 365))) return toast("La date d'embauche semble trop loin dans le futur. Vérifiez l'année.");
     if (showPay) data.rate = Number(String(f.m_rate.value).replace(",", ".")) || 0;
     if (showSin) data.address = f.m_addr.value.trim();
@@ -7748,6 +7844,7 @@ function vEmployees() {
         h("select", { id: "m_role", name: "m_role", required: !self, value: lu ? roleVal(lu) : ed ? roleVal({ email: ed.email, role: "employe" }) : "", disabled: self },
           [["", "— Choisir le rôle —"], ["employe", "Employé : pointe ses heures, voit son portail"], ["contremaitre", "Directeur opérations : tout, sauf paramètres, factures à approuver et accès"], ["admin", "Administrateur : accès complet (paie, réglages)"], ...customRoles().map(r => ["c:" + r.id, r.name + " (rôle personnalisé)"])].map(([k, l]) => h("option", { value: k }, l)))) : null; })(),
     h("label", { class: "chk" }, h("input", { id: "m_active", name: "m_active", type: "checkbox", checked: ed ? ed.active !== false : true }), "Actif"),
+    h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_chef", name: "m_chef", type: "checkbox", checked: !!ed?.chef }), "Chef d'équipe : peut fermer le bon de travail à la fin des travaux"),
     canInvite ? h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_invite", name: "m_invite", type: "checkbox", checked: true }), "Créer son accès à l'app et lui envoyer l'invitation par courriel") : null,
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter l'employé"),
       ed ? h("button", { class: "btn", type: "button", onclick: () => { const id = ed.id; S.editEmp = null; S.empForm = false; if (!backToFiche(id)) render(false); } }, "Annuler") : null,
@@ -9203,7 +9300,9 @@ saveAccounts = function () { if (!ORG) return; const org = ORG, users = [...A.us
 EMP_LOG = {
   async add(p, ent) { const { data, error } = await sb.rpc("add_job_log", { p_project: String(p.id), p_entry: ent }); if (error) throw error; p.log = Array.isArray(data) ? data : []; SNAP.set("projects|" + p.id, JSON.stringify(p)); },
   async del(p, id) { const { data, error } = await sb.rpc("del_job_log", { p_project: String(p.id), p_entry: String(id) }); if (error) throw error; p.log = Array.isArray(data) ? data : []; SNAP.set("projects|" + p.id, JSON.stringify(p)); },
-  why: e => /add_job_log|del_job_log|PGRST202|does not exist/i.test((e?.message || "") + (e?.code || "")) ? "le serveur n'est pas à jour (lancez supabase-jobs-employes.sql)." : (e?.message || "erreur inconnue"),
+  async close(p, note) { const { data, error } = await sb.rpc("close_work_order", { p_project: String(p.id), p_note: note || "" }); if (error) throw error;
+    if (data && typeof data === "object") { Object.assign(p, data); SNAP.set("projects|" + p.id, JSON.stringify(p)); } },
+  why: e => /add_job_log|del_job_log|close_work_order|PGRST202|does not exist/i.test((e?.message || "") + (e?.code || "")) ? "le serveur n'est pas à jour (lancez supabase-jobs-employes.sql)." : (e?.message || "erreur inconnue"),
 };
 /* ---------- Fichiers : stockage Supabase ---------- */
 const fpath = k => k.replace(":", "/");
