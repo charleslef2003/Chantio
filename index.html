@@ -3828,6 +3828,16 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .op-chip.full .op-chip-code{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .op-chip.full .op-chip-time{flex:none}
 .op-chip.full .op-chip-crew{overflow:hidden}
+/* Fenêtres (fiche de job, planifier, placer des gars…) sur téléphone : plein écran, en-tête toujours visible sous l'encoche, X facile à toucher */
+.op-dlg .more-x{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+/* La page derrière ne bouge plus quand une fenêtre est ouverte */
+html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavior:none}
+@media (max-width:640px){
+  .op-dlg:not(.emp-jdlg){width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;border:0;overscroll-behavior:contain}
+  .op-dlg:not(.emp-jdlg) .op-dlg-f{padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+  .op-dlg:not(.emp-jdlg) .op-dlg-h{position:sticky;top:0;z-index:6;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 16px;background:#101316;border-bottom:1px solid rgba(255,255,255,.07)}
+  .op-dlg:not(.emp-jdlg) .more-x{width:46px;height:46px;font-size:1.7rem;background:rgba(255,255,255,.09);color:#fff}
+}
 /* ====== Tour complet : rien de caché sur téléphone / iPad ====== */
 /* Tableau des présences : la colonne Statut (boutons) reste toujours visible à droite */
 .pres-tblwrap th:last-child,.pres-tblwrap td:last-child{position:sticky;right:0;z-index:2;background:#121619;box-shadow:-10px 0 14px -10px rgba(0,0,0,.8)}
@@ -3921,6 +3931,8 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .ej-mate{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;background:rgba(255,255,255,.05);font-weight:600}
 .ej-mate.me{background:rgba(132,213,31,.12)}
 .ej-mate small{font-size:.7rem;color:#ffd27a;font-weight:700}
+.ej-mate-n{display:grid;line-height:1.2}
+.ej-mate-n .ej-mate-h{color:var(--muted);font-weight:600;font-size:.72rem}
 .ej-client{display:flex;align-items:center;gap:12px}
 .ej-client>div{display:grid;gap:2px}
 .ej-client b{font-size:1.15rem}
@@ -4264,7 +4276,9 @@ const dMonth = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short",
 const dMD = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short" });
 const emp = id => D.employees.find(e => e.id === id);
 const proj = id => D.projects.find(p => p.id === id);
-const empName = id => emp(id)?.name || "Employé supprimé";
+/* Collègues sur les jobs de l'employé (fournis par le serveur : prénom/nom seulement, jamais le reste de leur fiche) */
+let CREW_N = {}, CREW_P = {}, CREW_CHEF = new Set();
+const empName = id => emp(id)?.name || CREW_N[id] || "Employé supprimé";
 const projLabel = id => { if (!id || id === "null") return "Sans chantier"; const p = proj(id); return p ? (p.code ? p.code + " · " : "") + p.name : "Chantier supprimé"; };
 const initials = n => (n || "?").replace(/^Exemple\s+–\s+/, "").split(/\s+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -5998,7 +6012,10 @@ const city = a => { const parts = String(a || "").split(",").map(s => s.trim()).
 const gmapsUrl = (addr, lat, lng) => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(lat != null ? lat + "," + lng : addr);
 const wazeUrl = (addr, lat, lng) => lat != null ? "https://waze.com/ul?ll=" + lat + "," + lng + "&navigate=yes" : "https://waze.com/ul?q=" + encodeURIComponent(addr) + "&navigate=yes";
 const teamColor = id => team(id)?.color || "#9aa5b1";
-const crewOf = pl => { const t = team(pl.teamId), off = pl.off || []; return [...new Set([...(t ? t.members.filter(id => !off.includes(id)) : []), ...(pl.extra || [])])].filter(id => emp(id)); };
+const crewOf = pl => { const t = team(pl.teamId), off = pl.off || []; return [...new Set([...(t ? t.members.filter(id => !off.includes(id)) : []), ...(pl.extra || [])])].filter(id => emp(id) || CREW_N[id]); };
+/* Tous ceux qui sont sur cette journée de job : calendrier (équipe / ajoutés) + quarts publiés de l'Horaire liés à la job + liste du serveur */
+const jobCrew = pl => [...new Set([...crewOf(pl), ...(D.shifts || []).filter(s => s.planId === pl.id && s.pub !== false && (emp(s.employeeId) || CREW_N[s.employeeId])).map(s => s.employeeId), ...(CREW_P[pl.id] || [])])]
+  .sort((a, b) => (shiftsOf(a, pl.date)[0]?.start || "99").localeCompare(shiftsOf(b, pl.date)[0]?.start || "99") || noEx(empName(a)).localeCompare(noEx(empName(b))));
 const plansOn = date => (D.plans || []).filter(p => p.date === date);
 /* Journées de job d'un employé (par son équipe ou ajouté à la journée), en ordre */
 /* L'employé est sur cette journée de job : par l'équipe / ajouté au calendrier, OU par un quart publié de l'Horaire lié à cette job */
@@ -6028,12 +6045,13 @@ function openEmpJob(planId) {
   dlg.addEventListener("cancel", ev => { ev.preventDefault(); st.close(); });
   dlg.addEventListener("click", ev => { if (ev.target === dlg) st.close(); });
   document.body.append(dlg); EMPDLG = st; st.refill(); dlg.showModal();
+  if (EMP_LOG?.crew && !can.manage()) EMP_LOG.crew().then(() => { if (EMPDLG === st) st.refill(); }).catch(() => {});
 }
 const empJobLink = (pl, attrs, ...kids) => h("a", { ...attrs, href: "#horaire/job/" + encodeURIComponent(pl.id), onclick: ev => { ev.preventDefault(); ev.stopPropagation(); openEmpJob(pl.id); } }, ...kids);
 function empJobBody(planId, me, inDlg) {
   const pl = (D.plans || []).find(x => x.id === planId), j = pl && proj(pl.projectId);
   if (!pl || !j || !onPlan(pl, me.id)) return [emptyBox("Cette job n'est plus à votre horaire.")];
-  const c = client(j.clientId), t = team(pl.teamId), crew = crewOf(pl), addr = jobAddr(j), [sl, sc] = jobSt(j);
+  const c = client(j.clientId), t = team(pl.teamId), crew = jobCrew(pl), addr = jobAddr(j), [sl, sc] = jobSt(j);
   const all = (D.plans || []).filter(x => x.projectId === j.id).sort((a, b) => a.date.localeCompare(b.date)), idx = all.findIndex(x => x.id === pl.id);
   const mine = myPlans(me.id, "0000-01-01", "9999-12-31").filter(x => x.projectId === j.id);
   const tel = (c?.phone || "").replace(/[^\d+]/g, "");
@@ -6055,8 +6073,10 @@ function empJobBody(planId, me, inDlg) {
       j.lat != null ? opMap([{ lat: j.lat, lng: j.lng, color: "#84d51f", title: jobTitle(j) }], { label: "Emplacement de la job" }) : null),
     j.desc ? sec("Travaux à faire", h("p", { class: "ej-p" }, j.desc)) : null,
     j.notes ? sec("Notes de la job", h("p", { class: "ej-p" }, j.notes)) : null,
-    crew.length ? sec("Sur la job", h("div", { class: "ej-crew" }, crew.map(id => h("span", { class: "ej-mate" + (id === me.id ? " me" : "") },
-      h("span", { class: "avatar" }, initials(empName(id))), noEx(empName(id)).split(" ")[0] + (id === me.id ? " (moi)" : ""), isChef(emp(id), pl) ? h("small", null, "chef") : null)))) : null,
+    sec("Sur la job" + (crew.length ? " · " + crew.length : ""), crew.length ? h("div", { class: "ej-crew" }, crew.map(id => { const s = shiftsOf(id, pl.date).find(x => x.pub !== false);
+      return h("span", { class: "ej-mate" + (id === me.id ? " me" : "") },
+        h("span", { class: "avatar" }, initials(empName(id))), h("span", { class: "ej-mate-n" }, noEx(empName(id)) + (id === me.id ? " (moi)" : ""), s ? h("small", { class: "ej-mate-h" }, shiftTxt(s)) : null),
+        isChef(emp(id), pl) || CREW_CHEF.has(id) ? h("small", null, "chef") : null); })) : h("p", { class: "ej-p muted" }, "Personne d'autre pour l'instant.")),
     sec("Client", c ? [
         h("div", { class: "ej-client" }, h("span", { class: "avatar big" }, initials(noEx(c.name))),
           h("div", null, h("b", null, noEx(c.name)), c.contact ? h("small", null, c.contact) : null)),
@@ -6282,7 +6302,7 @@ function openJobPeek(planId) {
   const pl = D.plans.find(x => x.id === planId); if (!pl) return;
   const j = proj(pl.projectId), edit = can.manage();
   if (!j) return edit ? openPlan({ id: planId }) : null;
-  const c = client(j.clientId), t = team(pl.teamId), crew = crewOf(pl), addr = jobAddr(j), [sl, sc] = jobSt(j);
+  const c = client(j.clientId), t = team(pl.teamId), crew = jobCrew(pl), addr = jobAddr(j), [sl, sc] = jobSt(j);
   const tel = (c?.phone || "").replace(/[^\d+]/g, "");
   const all = D.plans.filter(x => x.projectId === j.id).sort((a, b) => a.date.localeCompare(b.date)), idx = all.findIndex(x => x.id === pl.id);
   const dlg = h("dialog", { class: "op-dlg op-peek", "aria-label": jobTitle(j) });
@@ -9501,6 +9521,10 @@ EMP_LOG = {
   async del(p, id) { const { data, error } = await sb.rpc("del_job_log", { p_project: String(p.id), p_entry: String(id) }); if (error) throw error; p.log = Array.isArray(data) ? data : []; SNAP.set("projects|" + p.id, JSON.stringify(p)); },
   async close(p, note) { const { data, error } = await sb.rpc("close_work_order", { p_project: String(p.id), p_note: note || "" }); if (error) throw error;
     if (data && typeof data === "object") { Object.assign(p, data); SNAP.set("projects|" + p.id, JSON.stringify(p)); } },
+  /* Collègues placés sur mes jobs (nom seulement) */
+  async crew() { const { data, error } = await sb.rpc("my_job_crew"); if (error) throw error;
+    const P = {}, Nm = {}, C = new Set(); (data || []).forEach(r => { (P[r.plan_id] ||= []).push(r.emp_id); Nm[r.emp_id] = r.name; if (r.chef) C.add(r.emp_id); });
+    CREW_P = P; CREW_N = Nm; CREW_CHEF = C; },
   why: e => /add_job_log|del_job_log|close_work_order|PGRST202|does not exist/i.test((e?.message || "") + (e?.code || "")) ? "le serveur n'est pas à jour (lancez supabase-jobs-employes.sql)." : (e?.message || "erreur inconnue"),
 };
 /* ---------- Fichiers : stockage Supabase ---------- */
