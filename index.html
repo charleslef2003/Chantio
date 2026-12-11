@@ -2244,7 +2244,8 @@ section.panel.flash{animation:panelFlash 1.2s ease}
 /* Horaire des gestionnaires sur téléphone : une journée à la fois */
 .sh-mob{display:none}
 .show-sm{display:none}
-@media (max-width:640px){
+@media (max-width:900px){
+  .sh-copy .hide-sm{display:none!important}
   .sh-panel{display:none}
   .sh-mob{display:grid;gap:12px;margin-bottom:14px}
   .show-sm{display:inline}
@@ -2265,7 +2266,7 @@ section.panel.flash{animation:panelFlash 1.2s ease}
   .sh-mtitle{display:grid;gap:2px;padding:2px 2px 0}
   .sh-mtitle b{font-size:1.1rem}
   .sh-mtitle small{color:var(--muted);font-size:.82rem}
-  .sh-mlist{display:grid;gap:8px}
+  .sh-mlist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));align-items:start}
   .sh-mrow{display:grid;gap:10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
   .sh-mrow.empty{opacity:.75;grid-template-columns:1fr auto;align-items:center}
   .sh-mwho{display:flex;align-items:center;gap:10px;min-width:0;text-align:left}
@@ -3543,11 +3544,13 @@ button.mail-card:disabled{opacity:.55;cursor:default}
 .q-amt{display:block;padding:10px 0;font-size:1.15rem;color:var(--chantio);text-align:right;white-space:nowrap}
 .q-add{margin-top:4px;border-style:dashed!important;color:var(--muted)}
 .q-items{display:grid;gap:8px;margin-bottom:8px}
-.q-item{display:grid;grid-template-columns:minmax(160px,1fr) 90px 100px 110px 110px auto;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+.q-item{display:grid;grid-template-columns:minmax(120px,1fr) minmax(60px,90px) minmax(80px,100px) minmax(76px,110px) minmax(84px,110px) auto;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
 .q-mini{display:flex;align-items:center;gap:6px}
 .q-mini span{font-size:.72rem;font-weight:700;color:var(--muted)}
 .q-mini input{text-align:right;min-width:0}
 .q-item .q-amt{padding:0}
+.q-item>*{min-width:0}
+.q-item input,.q-item select{min-width:0;width:100%}
 .q-totals{display:grid;grid-template-columns:1fr minmax(260px,360px);gap:18px;align-items:start}
 .q-tin{display:grid;gap:12px;max-width:260px}
 .q-tlist{display:grid;gap:6px}
@@ -3799,6 +3802,53 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .op-chip.full .op-chip-code{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .op-chip.full .op-chip-time{flex:none}
 .op-chip.full .op-chip-crew{overflow:hidden}
+/* ====== Tour complet : rien de caché sur téléphone / iPad ====== */
+/* Tableau des présences : la colonne Statut (boutons) reste toujours visible à droite */
+.pres-tblwrap th:last-child,.pres-tblwrap td:last-child{position:sticky;right:0;z-index:2;background:#121619;box-shadow:-10px 0 14px -10px rgba(0,0,0,.8)}
+/* iPad couché : le calendrier des jobs tient dans l'écran */
+@media (min-width:901px) and (max-width:1180px){
+  .op-grid{min-width:0}
+  .op-team{width:130px!important}
+  .op-grid th.we{width:64px!important}
+  .op-cell{padding:6px!important}
+}
+.op-seg{max-width:100%;min-width:0}
+.op-filt>*{min-width:0}
+.op-head{min-width:0;flex-wrap:wrap}
+@media (max-width:900px){
+  /* Onglets Chantio : tous visibles, sur 2 lignes au besoin */
+  .op-tabs{flex-wrap:wrap;overflow:visible}
+  .op-tab{flex:1 1 auto}
+  /* Filtres de statut : vont à la ligne au lieu de défiler hors de l'écran */
+  .op-seg{flex-wrap:wrap;overflow:visible}
+  .op-seg button{flex:1 1 auto;justify-content:center}
+  .op-filt .op-q{flex:1 1 100%;min-width:0}
+  .op-filt>.btn{flex:1 1 auto;justify-content:center;min-height:42px}
+  /* Mon compte : toutes les sections visibles */
+  .subnav{grid-auto-flow:row!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible!important}
+  .subnav button[aria-current="true"]{box-shadow:inset 0 0 0 1px var(--accent)}
+}
+@media (max-width:640px){
+  .op-tab{flex:1 1 30%;padding:9px 6px}
+  .q-tiles{grid-template-columns:1fr 1fr}
+  .q-tiles>div{padding:12px}
+  .q-tiles b{font-size:1.15rem}
+  /* Barre d'actions de la soumission : tous les boutons visibles */
+  .q-actions{flex-wrap:wrap!important;overflow:visible!important}
+  .q-actions .btn{flex:1 1 auto!important;justify-content:center;min-height:40px}
+  .subnav{grid-template-columns:1fr 1fr}
+  .subnav button{padding:10px;font-size:.88rem}
+  /* Heures à approuver : une carte par employé, bouton Approuver toujours visible */
+  table.tsl thead{display:none}
+  table.tsl,table.tsl tbody{display:block;width:100%;min-width:0}
+  table.tsl tr{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px 14px;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.07)}
+  table.tsl td{display:block;padding:0;border:0;text-align:left;width:auto!important;max-width:none!important;min-width:0!important;overflow:visible!important}
+  table.tsl td:first-child{grid-column:1/-1}
+  table.tsl td:nth-child(2)::before{content:"Entrées ";color:var(--muted);font-size:.8rem}
+  table.tsl td:nth-child(3)::before{content:"Heures ";color:var(--muted);font-size:.8rem}
+  table.tsl td:last-child{justify-self:end}
+  table.tsl td:last-child .btn{min-height:38px;padding:0 16px}
+}
 .op-cell .sh-add{width:100%;min-height:30px;border-radius:9px;border:1px dashed rgba(255,255,255,.14);background:none;color:var(--muted);opacity:.0;transition:opacity .15s,border-color .15s}
 .op-cell:hover .sh-add,.op-cell .sh-add:focus-visible{opacity:1}
 .op-cell .sh-add:hover{border-color:var(--chantio);color:var(--chantio)}
@@ -5814,7 +5864,7 @@ function vSchedule() {
   const dSel = keys.includes(S.shDay) ? S.shDay : keys.includes(TODAY) ? TODAY : keys[0];
   const head = h("div", { class: "row sh-head" }, h("h2", null, "Horaire"), h("span", { class: "spacer" }),
     edit ? h("button", { class: "btn sh-copy", type: "button", onclick: copyPrev, title: "Copie les quarts de la semaine précédente sur les journées encore vides" }, h("span", { class: "hide-sm" }, "Copier la semaine précédente"), h("span", { class: "show-sm" }, "Copier sem. préc.")) : null,
-    edit ? h("button", { class: "btn primary", type: "button", onclick: () => open(emps[0].id, window.matchMedia("(max-width:640px)").matches ? dSel : keys.includes(TODAY) ? TODAY : keys[0]) }, "+ Ajouter un quart") : null);
+    edit ? h("button", { class: "btn primary", type: "button", onclick: () => open(emps[0].id, window.matchMedia("(max-width:900px)").matches ? dSel : keys.includes(TODAY) ? TODAY : keys[0]) }, "+ Ajouter un quart") : null);
   /* ---------- Téléphone : une journée à la fois, une carte par employé ---------- */
   const mob = (() => {
     const dayH = k => emps.reduce((s, e) => s + workShifts(e.id, k).reduce((a, x) => a + shiftH(x), 0), 0);
