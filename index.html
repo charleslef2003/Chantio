@@ -1713,6 +1713,8 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"N": "o",
+"R": "i",
 "+ Quart": "+ Shift",
 "Copier sem. préc.": "Copy last week",
 "Note du bureau": "Office note",
@@ -2241,12 +2243,36 @@ section.panel.flash{animation:panelFlash 1.2s ease}
 @keyframes panelFlash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 /* Horaire */
 .sh-wrap{margin:0}
+/* Calendrier des jobs sur téléphone : une journée à la fois */
+.op-mob{display:none}
+@media (max-width:640px){
+  .op-mob{display:grid;gap:12px}
+  .op-mob+.op-wrap{display:none}
+  .op-mob~.note{display:none}
+  .op-mob .sh-mdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .op-mlist{display:grid;gap:10px}
+  .op-mcard{position:relative;display:grid;gap:6px;text-align:left;width:100%;padding:14px 34px 14px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.08);border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 9%,#121619);color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
+  .op-mcard.warn{box-shadow:0 0 0 2px rgba(255,170,60,.5)}
+  .op-mcard-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem}
+  .op-mcard-time{padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.1);font-size:.82rem}
+  .op-mcard-team{color:var(--muted);margin-left:auto;font-weight:600}
+  .op-mcard-t{font-size:1.08rem;line-height:1.25;overflow-wrap:anywhere}
+  .op-mcard-tag{color:#ffd27a;font-weight:700;font-size:.86rem;overflow-wrap:anywhere}
+  .op-mcard-sub{color:var(--muted);font-size:.86rem;overflow-wrap:anywhere}
+  .op-mcard-crew{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .op-mcard-mate{display:inline-flex;align-items:center;gap:5px;font-size:.82rem;font-weight:600}
+  .op-mcard-go{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:1.5rem;color:var(--muted)}
+  .op-mag{display:grid;gap:6px}
+  .op-mempty{margin:6px 0;text-align:center;padding:18px;border:1px dashed rgba(255,255,255,.14);border-radius:14px}
+  .op-madd{width:100%;min-height:46px;justify-content:center}
+  main>.op-pool{order:10}
+}
 /* Horaire des gestionnaires sur téléphone : une journée à la fois */
 .sh-mob{display:none}
 .show-sm{display:none}
 @media (max-width:900px){
   .sh-copy .hide-sm{display:none!important}
-  .sh-panel{display:none}
+  .sh-panel.sh-week{display:none}
   .sh-mob{display:grid;gap:12px;margin-bottom:14px}
   .show-sm{display:inline}
   .sh-head{flex-wrap:wrap;gap:8px}
@@ -5934,7 +5960,7 @@ function vSchedule() {
     h("div", { class: "sh-pub-txt" }, h("b", null, up.n + " changement" + (up.n > 1 ? "s" : "") + " pas encore publié" + (up.n > 1 ? "s" : "")),
       h("small", null, up.eids.length + " employé" + (up.eids.length > 1 ? "s" : "") + " : " + up.eids.map(id => empName(id).replace(/^Exemple – /, "").split(" ")[0]).join(", ") + ". Les employés ne voient pas les brouillons avant la publication.")),
     h("button", { class: "btn primary", id: "shPublish", type: "button", onclick: publishSchedule }, svgIcon('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'), "Publier l'horaire")) : null;
-  return [head, nav, pubBar, calBar, shiftEditor(ws), mob, h("section", { class: "panel sh-panel" }, table,
+  return [head, nav, pubBar, calBar, shiftEditor(ws), mob, h("section", { class: "panel sh-panel sh-week" }, table,
     h("p", { class: "note", style: "margin:10px 0 0" }, edit ? "Cliquez sur « + » dans une case pour ajouter un quart, ou sur un quart pour le modifier. Les employés voient leur horaire dans leur portail." : "Horaire en lecture seule. Seuls l'administrateur et le directeur opérations peuvent le modifier."))];
 }
 
@@ -6524,7 +6550,33 @@ function opPlan() {
   const nF = weekPlans.length, fbar = F ? h("div", { class: "op-fbar", role: "status" },
     h("span", null, "Affiché : ", h("b", null, fName), " · " + (nF ? nF + " journée" + (nF > 1 ? "s" : "") + " de job" : "aucune job") + (mode === "mois" ? " ce mois-ci" : " cette semaine")),
     h("button", { class: "btn sm ghost", type: "button", onclick: () => setF([]) }, "× Tout voir")) : null;
-  const body = h("section", { class: "panel sh-panel" }, fbar, teamsKey, mgrid || grid, D.teams.length || !edit ? legend : null, calHint);
+  /* Téléphone : une journée à la fois, une carte par job */
+  const mob = mode === "mois" ? null : (() => {
+    const dSel = keys.includes(S.opDay) ? S.opDay : hasToday ? TODAY : keys[0];
+    const nJobs = k => new Set(plansOn(k).filter(fOk).map(p => p.projectId)).size;
+    const ps = plansOn(dSel).filter(fOk).sort((a, b) => (a.start || "99").localeCompare(b.start || "99") || (team(a.teamId)?.name || "~").localeCompare(team(b.teamId)?.name || "~"));
+    const ag = agRow ? agOn(dSel) : [];
+    const card = p => { const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id));
+      return h("button", { type: "button", class: "op-mcard" + (warn ? " warn" : ""), style: "--c:" + teamColor(p.teamId), onclick: () => openJobPeek(p.id) },
+        h("span", { class: "op-mcard-top" }, p.start ? h("b", { class: "op-mcard-time" }, fmtClock(p.start)) : null, j?.code ? h("span", { class: "op-chip-code" }, j.code) : null,
+          h("span", { class: "op-mcard-team" }, team(p.teamId)?.name || "Sans équipe")),
+        h("b", { class: "op-mcard-t" }, j ? noEx(j.name) : "Job supprimée"),
+        p.tag ? h("span", { class: "op-mcard-tag" }, "📌 " + p.tag) : null,
+        (jobClient(j) || city(jobAddr(j))) ? h("span", { class: "op-mcard-sub" }, [noEx(jobClient(j)), city(jobAddr(j))].filter(Boolean).join(" · ")) : null,
+        h("span", { class: "op-mcard-crew" }, crew.length ? crew.map(id => h("span", { class: "op-mcard-mate" }, h("span", { class: "op-av" }, initials(empName(id))), noEx(empName(id)).split(" ")[0]))
+          : h("span", { class: "op-chip-none" }, "Gars à placer à l'horaire"), warn ? h("span", { class: "op-chip-warn" }, "⚠ un gars sur deux jobs") : null),
+        h("span", { class: "op-mcard-go", "aria-hidden": "true" }, "›")); };
+    return h("div", { class: "op-mob" },
+      h("div", { class: "sh-mdays", role: "tablist", "aria-label": "Jour" }, keys.map(k => { const d = parse(k), n = nJobs(k);
+        return h("button", { type: "button", role: "tab", "aria-selected": String(k === dSel), class: "sh-mday" + (k === dSel ? " on" : "") + (k === TODAY ? " today" : ""), onclick: () => { S.opDay = k; render(false); } },
+          h("span", null, dWeekday.format(d).slice(0, 3).replace(".", "")), h("b", null, String(d.getDate())), h("i", { class: n ? "has" : "" }, n ? String(n) : "·")); })),
+      h("div", { class: "sh-mtitle" }, h("b", null, (dSel === TODAY ? "Aujourd'hui · " : "") + dLong.format(parse(dSel)).replace(/^./, c => c.toUpperCase())),
+        h("small", null, (nJobs(dSel) ? nJobs(dSel) + " job" + (nJobs(dSel) > 1 ? "s" : "") : "Aucune job") + (dbl[dSel]?.length ? " · ⚠ " + dbl[dSel].length + " gars en double" : ""))),
+      ag.length ? h("div", { class: "op-mag" }, ag.map(e => agChip(e))) : null,
+      ps.length ? h("div", { class: "op-mlist" }, ps.map(card)) : h("p", { class: "note op-mempty" }, "Rien de planifié ce jour-là."),
+      edit ? h("button", { class: "btn primary op-madd", type: "button", onclick: () => openPlan({ date: dSel }) }, "+ Planifier une job le " + dDay.format(parse(dSel)).replace(/\.$/, "")) : null);
+  })();
+  const body = h("section", { class: "panel sh-panel" }, fbar, teamsKey, mgrid || [mob, grid], D.teams.length || !edit ? legend : null, calHint);
   if (!D.teams.length && edit) return [head, h("section", { class: "panel op-empty" }, h("b", null, "Commencez par créer vos équipes"), h("p", { class: "note" }, "Ex. : Équipe 1 (un chef et deux gars). Vous assignerez ensuite les jobs aux équipes."), h("a", { class: "btn primary", href: "#operations/equipes" }, "Créer une équipe")), pool, mapSec, body];
   return [head, pool, mapSec, body];
 }
