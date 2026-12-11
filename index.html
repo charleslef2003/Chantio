@@ -1713,6 +1713,11 @@ Object.assign(EN, {
 "Le dirigeant de l'entreprise": "The company's head",
 "journées planifiées": "days scheduled",
 "Appeler": "Call",
+"Créer les quarts": "Create shifts",
+"Équipe et gars ": "Team and crew ",
+"Jobs planifiées": "Scheduled jobs",
+"Gars à placer à l'horaire": "Crew to schedule",
+"Placer des gars": "Assign crew",
 "Ma job": "My job",
 "Acceptée le ": "Accepted on ",
 "Statut / Supprimer ▾": "Status / Delete ▾",
@@ -3684,6 +3689,53 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .sh-leave.pend{background:transparent;border-style:dashed;color:var(--muted);border-color:rgba(255,255,255,.2)}
 .sh-cell.is-off{background:repeating-linear-gradient(-45deg,rgba(240,176,74,.05) 0 8px,transparent 8px 16px)}
 .sh-pill.cancel{background:rgba(255,255,255,.04);opacity:.6}
+.op-crewbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
+.op-crewbox>summary{cursor:pointer;list-style:none;display:grid;gap:2px}
+.op-crewbox>summary::-webkit-details-marker{display:none}
+.op-crewbox>summary>b::before{content:"▸ ";color:var(--muted)}
+.op-crewbox[open]>summary>b::before{content:"▾ "}
+.op-crewbox>summary small{color:var(--muted);font-size:.78rem}
+.op-chip-none{color:var(--muted)!important;font-weight:600!important;font-style:italic}
+/* ---------- Calendrier des jobs : version aérée ---------- */
+.op-grid{min-width:1040px}
+.op-grid th,.op-grid td{padding:10px 8px;border-bottom-color:rgba(255,255,255,.07);border-right-color:rgba(255,255,255,.05)}
+.op-grid thead th{padding:12px 6px 10px;background:rgba(255,255,255,.02)}
+.op-grid thead th.op-team{vertical-align:bottom;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.op-grid thead th .op-dw{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.op-grid thead th .op-dn{display:inline-grid;place-items:center;min-width:34px;height:34px;margin:3px auto 1px;border-radius:99px;font-size:1.25rem;font-weight:800;color:var(--ink)}
+.op-grid thead th small{display:block;font-size:.7rem}
+.op-grid thead th.today .op-dw{color:var(--chantio)}
+.op-grid thead th.today .op-dn{background:var(--chantio);color:var(--chantio-ink,#0d1406)}
+.op-grid thead th.we{width:118px}
+.op-grid th.we,.op-grid td.we{background:rgba(255,255,255,.018)}
+.op-grid thead th.we .op-dn{color:var(--muted);font-weight:700}
+.op-team{width:190px}
+.op-grid tbody th.op-team{padding:14px 12px;font-size:.95rem}
+.op-grid tbody th.op-team small{font-size:.76rem;margin-top:2px}
+.op-cell{min-height:110px;padding:8px!important}
+.op-cell.today{background:color-mix(in srgb,var(--chantio) 6%,transparent)}
+.op-chip.full{gap:5px;margin:0 0 8px;padding:10px 11px 10px 12px;border-radius:12px;border-left-width:4px;box-shadow:0 2px 10px -6px rgba(0,0,0,.6)}
+.op-chip.full:last-of-type{margin-bottom:6px}
+.op-chip.full .op-chip-top{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--muted);white-space:nowrap;overflow:hidden}
+.op-chip.full .op-chip-code{font-weight:800;letter-spacing:.04em;color:color-mix(in srgb,var(--c) 75%,#fff)}
+.op-chip.full .op-chip-time{margin-left:auto;font-weight:700;color:var(--ink);background:rgba(255,255,255,.08);padding:1px 7px;border-radius:99px}
+.op-chip.full b{font-size:.88rem;line-height:1.25;-webkit-line-clamp:3}
+.op-chip.full .op-chip-sub{font-size:.74rem;color:var(--muted);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.op-chip.full .op-chip-crew{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:2px;overflow:visible;white-space:normal}
+.op-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:.6rem;font-weight:800;letter-spacing:0;color:#0d1406;background:color-mix(in srgb,var(--c) 80%,#fff);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 18%,rgba(18,21,24,.95))}
+.op-chip-none{font-size:.72rem;font-weight:700;color:#f0b35a}
+.op-chip-warn{color:#ffaa3c;font-size:.9rem;margin-left:2px}
+.op-cell .sh-add{width:100%;min-height:30px;border-radius:9px;border:1px dashed rgba(255,255,255,.14);background:none;color:var(--muted);opacity:.0;transition:opacity .15s,border-color .15s}
+.op-cell:hover .sh-add,.op-cell .sh-add:focus-visible{opacity:1}
+.op-cell .sh-add:hover{border-color:var(--chantio);color:var(--chantio)}
+@media (hover:none){.op-cell .sh-add{opacity:.55}}
+.op-grid tfoot td,.op-grid tfoot th{padding:10px 8px;font-size:.8rem;color:var(--muted)}
+@media (max-width:640px){.op-team{width:104px}.op-grid{min-width:900px}.op-grid tbody th.op-team{position:sticky;left:0;z-index:2;background:var(--panel,#16191c);padding:12px 8px;font-size:.85rem}.op-grid thead th.op-team,.op-grid tfoot th.op-team{position:sticky;left:0;z-index:3;background:var(--panel,#16191c)}.op-grid thead th.we{width:96px}}
+/* Mois : un peu plus d'air */
+.op-md{min-height:122px;padding:7px;gap:5px}
+.op-md-h{font-size:.85rem;min-height:24px}
+.op-chip.mini{padding:5px 7px 5px 8px;border-radius:8px}
+.op-chip.mini b{font-size:.75rem}
 .sh-day.has-job{cursor:pointer;transition:background .12s}
 .sh-day.has-job:hover{background:color-mix(in srgb,var(--chantio) 7%,transparent)}
 .emp-jdlg{width:min(760px,calc(100vw - 16px));max-height:calc(100dvh - 24px);padding:0;display:none;flex-direction:column}
@@ -5528,7 +5580,50 @@ function shCalBar(keys, emps, open) {
     doubles.length || stale.length || nobody.length ? h("ul", { class: "sh-cal-list" },
       doubles.map(x => row("warn", who(x.e) + " — " + dd(x.k) + " : placé sur " + x.pls.length + " jobs (" + x.pls.map(p => proj(p.projectId)?.code || noEx(proj(p.projectId)?.name)).join(", ") + ")", "Choisir la job", () => open(x.e.id, x.k, shiftsOf(x.e.id, x.k)[0]?.id))),
       stale.map(x => row("warn", who(x.e) + " — " + dd(x.k) + " : la job de son quart a changé au calendrier", "Revoir", () => open(x.e.id, x.k, x.s.id))),
-      nobody.map(p => row("", jobTitle(proj(p.projectId)) + " — " + dd(p.date) + " : personne d'assigné", "Assigner au calendrier", () => openPlan({ id: p.id })))) : null);
+      nobody.map(p => row("", jobTitle(proj(p.projectId)) + " — " + dd(p.date) + " : aucun gars à l'horaire", "Placer des gars", () => openStaffJob(p.id)))) : null);
+}
+/* Placer plusieurs gars d'un coup sur une journée de job : crée leurs quarts (brouillon) reliés à la job */
+function openStaffJob(planId) {
+  const p = plan(planId), j = p && proj(p.projectId); if (!p || !j) return;
+  const emps = D.employees.filter(e => e.active !== false).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
+  const last = S.shLast || { start: "07:00", end: "15:30" }, pick = new Set();
+  const dlg = h("dialog", { class: "op-dlg", "aria-label": "Placer des gars" }); const close = () => { dlg.close(); dlg.remove(); };
+  const info = id => { const lv = offDay(id, p.date) ? "congé" : "", other = empPlansOn(id, p.date).filter(x => x.id !== p.id).map(x => proj(x.projectId)?.code || noEx(proj(x.projectId)?.name)), has = shiftsOf(id, p.date).length;
+    return [lv, other.length ? "sur " + other.join(", ") + " (sera déplacé ici)" : "", has && !other.length ? "a déjà un quart (sera relié ici)" : ""].filter(Boolean).join(" · "); };
+  const sIn = h("input", { type: "time", step: "900", value: p.start || last.start }), eIn = h("input", { type: "time", step: "900", value: last.end });
+  dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => {
+      ev.preventDefault(); const start = sIn.value, end = eIn.value;
+      if (!pick.size) return toast("Cochez au moins un gars.");
+      if (!start || !end || start === end) return toast("Entrez l'heure de début et de fin.");
+      let n = 0, moved = 0, skip = []; D.shifts ||= [];
+      for (const eid of pick) {
+        const overlap = shiftsOf(eid, p.date).filter(s => { const a = toMin(s.start), b = a + shiftH(s) * 60, c = toMin(start), e2 = c + shiftH({ start, end }) * 60; return c < b && a < e2; });
+        if (overlap.length > 1) { skip.push(noEx(empName(eid)).split(" ")[0]); continue; }
+        planAddEmp(p, eid);
+        empPlansOn(eid, p.date).filter(x => x.id !== p.id).forEach(x => { if ((x.extra || []).includes(eid)) x.extra = x.extra.filter(y => y !== eid); else x.off = [...new Set([...(x.off || []), eid])]; });
+        if (overlap.length === 1) {
+          /* Il a déjà son quart ce jour-là : on le relie à cette job (ses heures restent les mêmes) */
+          const s = overlap[0]; if (s.planId === p.id) continue;
+          if (s.pub !== false) s.wasPub = true;
+          Object.assign(s, { planId: p.id, updatedAt: Date.now(), by: ME.id, pub: false }); moved++; continue;
+        }
+        D.shifts.push({ id: uid(), employeeId: eid, date: p.date, start, end, note: "", planId: p.id, by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false });
+        n++;
+      }
+      S.shLast = { start, end }; save(); close(); render(false);
+      toast(([n ? n + " quart" + (n > 1 ? "s" : "") + " ajouté" + (n > 1 ? "s" : "") : "", moved ? moved + " quart" + (moved > 1 ? "s" : "") + " relié" + (moved > 1 ? "s" : "") + " à la job" : ""].filter(Boolean).join(" · ") || "Rien à changer")
+        + (n || moved ? " sur " + jobTitle(j) + " (brouillon). Publiez l'horaire pour l'envoyer aux gars." : ".") + (skip.length ? " Plusieurs quarts ce jour-là, à faire à la main : " + skip.join(", ") + "." : ""));
+    } },
+    h("div", { class: "op-dlg-h" }, h("h3", null, "Placer des gars"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+    h("div", { class: "op-peek-day", style: "--c:" + teamColor(p.teamId) }, h("b", null, jobTitle(j)), h("span", null, dLong.format(parse(p.date)) + (jobAddr(j) ? " · " + city(jobAddr(j)) : ""))),
+    h("div", { class: "op-crew" }, emps.map(e => { const w = info(e.id);
+      return h("label", { class: "op-mem" + (w ? " busy" : "") }, h("input", { type: "checkbox", onchange: ev => ev.target.checked ? pick.add(e.id) : pick.delete(e.id) }),
+        h("span", { class: "avatar" }, initials(e.name)), noEx(e.name), w ? h("small", { class: "op-warn" }, w) : null); })),
+    h("div", { class: "grid op-dlg-g" }, h("label", { class: "f" }, "Début", sIn), h("label", { class: "f" }, "Fin", eIn)),
+    h("p", { class: "note", style: "margin:0" }, "Les quarts sont créés en brouillon. Les gars voient la job et la fiche du client dès que l'horaire est publié."),
+    h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit" }, "Créer les quarts"), h("button", { class: "btn", type: "button", onclick: close }, "Annuler"))));
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  document.body.append(dlg); dlg.showModal();
 }
 function vSchedule() {
   D.shifts ||= [];
@@ -5844,8 +5939,10 @@ async function locateJob(p, quiet) {
 function openPlan(preset = {}) {
   opData();
   const ex = preset.id ? D.plans.find(p => p.id === preset.id) : null;
-  const st = { projectId: ex?.projectId || preset.projectId || "", teamId: ex ? ex.teamId || "" : preset.teamId ?? (D.teams[0]?.id || ""), date: ex?.date || preset.date || TODAY, to: "", weekend: false,
+  const st = { projectId: ex?.projectId || preset.projectId || "", teamId: ex ? ex.teamId || "" : preset.teamId || "", date: ex?.date || preset.date || TODAY, to: "", weekend: false,
     start: ex?.start || "07:00", note: ex?.note || "", off: [...(ex?.off || [])], extra: [...(ex?.extra || [])] };
+  /* Les gars se placent normalement en faisant l'horaire : la section « équipe et gars » est repliée sauf si elle sert déjà */
+  let crewOpen = !!(st.teamId || st.extra.length);
   const jobs = D.projects.filter(p => p.status !== "termine" || p.id === st.projectId).sort((a, b) => jobTitle(a).localeCompare(jobTitle(b)));
   const emps = D.employees.filter(e => e.active !== false).sort((a, b) => a.name.localeCompare(b.name));
   const dlg = h("dialog", { class: "op-dlg", "aria-label": ex ? "Modifier la planification" : "Planifier une job" });
@@ -5862,21 +5959,24 @@ function openPlan(preset = {}) {
         h("option", { value: "", disabled: true, selected: !st.projectId }, "Choisir une job…"), jobs.map(j => h("option", { value: j.id, selected: j.id === st.projectId }, jobTitle(j) + (jobClient(j) ? " — " + jobClient(j) : ""))))),
       p && jobAddr(p) ? h("p", { class: "note op-dlg-addr" }, "📍 " + jobAddr(p)) : null,
       h("div", { class: "grid op-dlg-g" },
-        h("label", { class: "f" }, h("span", null, "Équipe"), h("select", { id: "pl_team", onchange: ev => { st.teamId = ev.target.value; st.off = []; paint(); } },
-          h("option", { value: "", selected: !st.teamId }, "Aucune équipe (à assigner)"), D.teams.map(x => h("option", { value: x.id, selected: x.id === st.teamId }, x.name)))),
         h("label", { class: "f" }, h("span", null, "Arrivée sur place"), h("input", { id: "pl_start", type: "time", value: st.start, onchange: ev => st.start = ev.target.value })),
         h("label", { class: "f" }, h("span", null, ex ? "Date " : "Du ", REQ()), h("input", { id: "pl_date", type: "date", required: true, value: st.date, onchange: ev => { st.date = ev.target.value; paint(); } })),
         ex ? null : h("label", { class: "f" }, h("span", null, "Jusqu'au ", h("span", { class: "hint" }, "(job de plusieurs jours)")), h("input", { id: "pl_to", type: "date", min: st.date, value: st.to, onchange: ev => { st.to = ev.target.value; paint(); } }))),
       !ex && st.to && st.to > st.date ? h("label", { class: "chk" }, h("input", { type: "checkbox", checked: st.weekend, onchange: ev => { st.weekend = ev.target.checked; } }), "Inclure les samedis et dimanches") : null,
+      h("details", { class: "op-crewbox", open: crewOpen, ontoggle: ev => { crewOpen = ev.target.open; } },
+        h("summary", null, h("b", null, "Équipe et gars "), h("span", { class: "hint" }, crew.length ? "(" + crew.length + " gars)" : "(facultatif)"),
+          h("small", null, "Pas besoin maintenant : les gars sont placés sur la job quand tu fais l'horaire.")),
+        h("label", { class: "f" }, h("span", null, "Équipe"), h("select", { id: "pl_team", onchange: ev => { st.teamId = ev.target.value; st.off = []; paint(); } },
+          h("option", { value: "", selected: !st.teamId }, "Aucune équipe"), D.teams.map(x => h("option", { value: x.id, selected: x.id === st.teamId }, x.name)))),
       h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Gars sur la job" + (st.to && st.to > st.date ? " (chaque jour)" : "") + " · " + crew.length),
         base.length || st.extra.length ? h("div", { class: "op-crew" },
           base.map(id => h("label", { class: "op-mem" + (busy.has(id) ? " busy" : "") }, h("input", { type: "checkbox", checked: !st.off.includes(id), onchange: ev => { st.off = ev.target.checked ? st.off.filter(x => x !== id) : [...st.off, id]; paint(); } }),
             h("span", { class: "avatar" }, initials(empName(id))), noEx(empName(id)), id === t?.leadId ? h("small", null, "chef") : null, busy.has(id) ? h("small", { class: "op-warn" }, "déjà sur une autre job ce jour") : null)),
           st.extra.map(id => h("label", { class: "op-mem extra" + (busy.has(id) ? " busy" : "") }, h("input", { type: "checkbox", checked: true, onchange: () => { st.extra = st.extra.filter(x => x !== id); paint(); } }),
             h("span", { class: "avatar" }, initials(empName(id))), noEx(empName(id)), h("small", null, "ajouté"), busy.has(id) ? h("small", { class: "op-warn" }, "déjà sur une autre job ce jour") : null)))
-          : h("p", { class: "note", style: "margin:0" }, t ? "Cette équipe n'a pas encore de membres." : "Aucune équipe : ajoutez des gars un par un ci-dessous."),
+          : h("p", { class: "note", style: "margin:0" }, t ? "Cette équipe n'a pas encore de membres." : "Aucun gars pour l'instant."),
         h("select", { "aria-label": "Ajouter un employé pour cette journée", onchange: ev => { const v = ev.target.value; if (v && !crew.includes(v)) { st.extra.push(v); st.off = st.off.filter(x => x !== v); } paint(); } },
-          h("option", { value: "" }, "+ Ajouter un gars pour cette job…"), emps.filter(e => !crew.includes(e.id)).map(e => h("option", { value: e.id }, noEx(e.name) + (busy.has(e.id) ? " (occupé)" : ""))))),
+          h("option", { value: "" }, "+ Ajouter un gars pour cette job…"), emps.filter(e => !crew.includes(e.id)).map(e => h("option", { value: e.id }, noEx(e.name) + (busy.has(e.id) ? " (occupé)" : "")))))),
       h("label", { class: "f" }, "Notes pour l'équipe", h("textarea", { id: "pl_note", rows: 2, maxlength: "300", placeholder: "Ex. : apporter la meuleuse, clé chez le voisin", onchange: ev => st.note = ev.target.value }, st.note)),
       h("div", { class: "row op-dlg-a" },
         h("button", { class: "btn primary", type: "submit" }, ex ? "Enregistrer" : "Planifier"),
@@ -6041,7 +6141,7 @@ function opPlan() {
   S.opCalF = S.opCalF.filter(k => k === "t:" || (k.startsWith("t:") && team(k.slice(2))) || (k.startsWith("e:") && emp(k.slice(2))));
   const Fs = S.opCalF, F = Fs.length > 0;
   const fOk = p => !F || Fs.some(k => k[0] === "t" ? (p.teamId || null) === (k.slice(2) || null) : crewOf(p).includes(k.slice(2)));
-  const keyName = k => k[0] === "t" ? (k.slice(2) ? team(k.slice(2)).name : "Jobs à assigner") : noEx(empName(k.slice(2)));
+  const keyName = k => k[0] === "t" ? (k.slice(2) ? team(k.slice(2)).name : "Jobs sans équipe") : noEx(empName(k.slice(2)));
   const fName = Fs.length <= 3 ? Fs.map(keyName).join(", ") : Fs.length + " calendriers";
   const setF = v => { S.opCalF = v; try { localStorage.setItem("chantio-calf-" + (ME?.id || ""), JSON.stringify(v)); } catch (e) {} render(false); };
   const weekAll = D.plans.filter(p => p.date >= r0 && p.date <= r1), weekPlans = weekAll.filter(fOk);
@@ -6053,7 +6153,7 @@ function opPlan() {
       return [h("button", { type: "button", class: "cpop-all" + (S.opCalF.length ? "" : " on"), onclick: () => { setF([]); fill(); } }, S.opCalF.length ? "Tout voir" : "✓ Tout voir"),
         D.teams.length ? h("div", { class: "cpop-h" }, "Équipes") : null,
         ...D.teams.map(t => item("t:" + t.id, t.name, t.color || "#9aa5b1", t.members.filter(id => emp(id)).map(id => noEx(empName(id)).split(" ")[0]).join(", "))),
-        item("t:", "À assigner", "#6b7280", "jobs sans équipe"),
+        item("t:", "Sans équipe", "#6b7280", "jobs sans équipe"),
         h("div", { class: "cpop-h" }, "Employés"),
         ...D.employees.filter(e => e.active !== false).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name))).map(e => item("e:" + e.id, noEx(e.name), null, e.trade || ""))];
     };
@@ -6064,14 +6164,17 @@ function opPlan() {
 
   const chip = (p, mini) => {
     const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id));
-    return h("button", { class: "op-chip" + (mini ? " mini" : "") + (warn ? " warn" : "") + (edit ? " dragok" : ""), type: "button", style: "--c:" + teamColor(p.teamId),
+    return h("button", { class: "op-chip" + (mini ? " mini" : " full") + (warn ? " warn" : "") + (edit ? " dragok" : ""), type: "button", style: "--c:" + teamColor(p.teamId),
       title: jobTitle(j) + "\n" + (team(p.teamId)?.name || "À assigner") + (p.start ? " · " + fmtClock(p.start) : "") + (jobAddr(j) ? "\n" + jobAddr(j) : "") + (crew.length ? "\n" + crew.map(id => noEx(empName(id))).join(", ") : "") + (warn ? "\n⚠ un gars est sur deux jobs ce jour" : ""),
       onpointerdown: edit ? ev => opDragDown(ev, "plan", p.id) : null,
       onclick: () => { if (!opDragJustEnded()) openJobPeek(p.id); } },
-      h("b", null, j ? noEx(j.name) : "Job supprimée"),
-      mini ? h("span", null, [team(p.teamId)?.name || "À assigner", p.start ? fmtClock(p.start) : ""].filter(Boolean).join(" · "), warn ? " ⚠" : "")
-        : [h("span", null, [p.start ? fmtClock(p.start) : "", city(jobAddr(j)) || jobClient(j)].filter(Boolean).join(" · ")),
-          h("span", { class: "op-chip-crew" }, crew.length ? crew.map(id => initials(empName(id))).join(" ") : "personne", warn ? " ⚠" : "")]);
+      mini ? [h("b", null, j ? noEx(j.name) : "Job supprimée"),
+          h("span", null, [team(p.teamId)?.name || "À assigner", p.start ? fmtClock(p.start) : ""].filter(Boolean).join(" · "), warn ? " ⚠" : "")]
+        : [h("span", { class: "op-chip-top" }, h("span", { class: "op-chip-code" }, j?.code || ""), p.start ? h("span", { class: "op-chip-time" }, fmtClock(p.start)) : null),
+          h("b", null, j ? noEx(j.name) : "Job supprimée"),
+          (jobClient(j) || city(jobAddr(j))) ? h("span", { class: "op-chip-sub" }, [noEx(jobClient(j)), city(jobAddr(j))].filter(Boolean).join(" · ")) : null,
+          h("span", { class: "op-chip-crew" }, crew.length ? crew.map(id => h("span", { class: "op-av", title: noEx(empName(id)) }, initials(empName(id)))) : h("span", { class: "op-chip-none" }, "Gars à placer à l'horaire"),
+            warn ? h("span", { class: "op-chip-warn", title: "Un gars est sur deux jobs ce jour" }, "⚠") : null)]);
   };
   /* Mon agenda : rendez-vous de soumission + événements de l'agenda Google/Outlook connecté */
   const calOn = edit && !!MAIL_ST?.cal, agenda = calOn ? calFetch(r0, r1) : null;
@@ -6126,7 +6229,8 @@ function opPlan() {
     }));
   const grid = mode === "mois" ? null : h("div", { class: "tblwrap op-wrap" }, h("table", { class: "op-grid" },
     h("thead", null, h("tr", null, h("th", { class: "op-team" }, "Équipe"),
-      days.map(d => h("th", { class: iso(d) === TODAY ? "today" : null }, h("span", null, dWeekday.format(d).slice(0, 3).replace(/^./, c => c.toUpperCase()) + "."), h("small", null, dMD.format(d)))))),
+      days.map(d => h("th", { class: [iso(d) === TODAY ? "today" : "", d.getDay() % 6 === 0 ? "we" : ""].join(" ").trim() || null },
+        h("span", { class: "op-dw" }, dWeekday.format(d).slice(0, 3).replace(/^./, c => c.toUpperCase())), h("span", { class: "op-dn" }, String(d.getDate())), h("small", null, dMonth.format(d).replace(/^\d+\s*/, "").replace(/\s*\d{4}$/, "")))))),
     h("tbody", null, agRow ? h("tr", { class: "op-agrow" },
       h("th", { class: "op-team", scope: "row" }, h("span", { class: "op-dot", style: "--c:#9aa5b1" }),
         h("span", null, "Mon agenda", h("small", null, !calOn ? "rendez-vous de soumission" : agenda === null ? "chargement…" : CAL.err ? "lecture impossible" : MAIL_ST.email))),
@@ -6136,14 +6240,14 @@ function opPlan() {
       if (r.id === null && !has && !edit) return null;
       return h("tr", { class: r.id ? null : "op-unassigned" },
         h("th", { class: "op-team", scope: "row" }, h("span", { class: "op-dot", style: "--c:" + r.color }),
-          h("span", null, r.name, r.t ? h("small", null, r.t.members.filter(id => emp(id)).map(id => noEx(empName(id)).split(" ")[0]).join(", ") || "aucun membre") : h("small", null, "jobs sans équipe"))),
-        keys.map(k => h("td", { class: "op-cell" + (k === TODAY ? " today" : ""),
+          h("span", null, r.t ? r.name : "Jobs planifiées", r.t ? h("small", null, r.t.members.filter(id => emp(id)).map(id => noEx(empName(id)).split(" ")[0]).join(", ") || "aucun membre") : h("small", null, "sans équipe · gars placés à l'horaire"))),
+        keys.map(k => h("td", { class: "op-cell" + (k === TODAY ? " today" : "") + (parse(k).getDay() % 6 === 0 ? " we" : ""),
           "data-drop": edit ? "1" : null, "data-date": k, "data-team": r.id || "" },
           weekPlans.filter(p => p.date === k && (p.teamId || null) === r.id).sort((a, b) => (a.start || "").localeCompare(b.start || "")).map(chip),
           edit ? h("button", { class: "sh-add", type: "button", "aria-label": "Planifier une job pour " + r.name + " le " + dMonth.format(parse(k)), onclick: () => openPlan({ teamId: r.id || "", date: k }) }, "+") : null)));
     })),
     h("tfoot", null, h("tr", null, h("th", { class: "op-team" }, "Jobs"), keys.map(k => { const n = new Set(plansOn(k).filter(fOk).map(p => p.projectId)).size, w = dbl[k].length;
-      return h("td", { class: "sh-count" }, n ? n + " job" + (n > 1 ? "s" : "") : "—", w ? h("small", { class: "op-warn", title: dbl[k].map(id => noEx(empName(id))).join(", ") }, "⚠ " + w + " en double") : null); })))));
+      return h("td", { class: "sh-count" + (parse(k).getDay() % 6 === 0 ? " we" : "") }, n ? n + " job" + (n > 1 ? "s" : "") : "—", w ? h("small", { class: "op-warn", title: dbl[k].map(id => noEx(empName(id))).join(", ") }, "⚠ " + w + " en double") : null); })))));
   let mapSec = null;
   if (S.opMap) {
     const day = S.opMapDay >= r0 && S.opMapDay <= r1 ? S.opMapDay : defDay;
