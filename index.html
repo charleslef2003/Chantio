@@ -6587,7 +6587,8 @@ function opPlan() {
       : h("span", { class: cls, title: tip }, mini && !e.allDay ? when + " " : null, kids);
   };
   const agRow = (calOn || rdvs.length) && !F;
-  const toPlan = D.projects.filter(p => p.status === "actif" && !weekAll.some(x => x.projectId === p.id));
+  /* « À planifier » = job active qui n'a encore AUCUNE journée au calendrier (peu importe la semaine affichée) */
+  const toPlan = D.projects.filter(p => p.status === "actif" && !D.plans.some(x => x.projectId === p.id));
   const label = mode === "mois" ? MONTH_FMT.format(m0).replace(/^./, c => c.toUpperCase()) : dMD.format(days[0]) + " – " + dMonth.format(days[6]);
   const head = h("div", { class: "row op-bar" },
     h("div", { class: "op-seg", role: "group", "aria-label": "Affichage" }, [["semaine", "Semaine"], ["mois", "Mois"]].map(([k, l]) =>
@@ -6605,7 +6606,7 @@ function opPlan() {
       svgIcon('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'), h("span", null, !F ? "Tous les calendriers" : Fs.length === 1 ? keyName(Fs[0]) : Fs.length + " calendriers"), h("span", { class: "csel-chev", "aria-hidden": "true" })),
     h("button", { class: "btn sm" + (S.opMap ? " on" : ""), type: "button", "aria-pressed": String(!!S.opMap), onclick: () => { S.opMap = !S.opMap; S.opMapDay ||= defDay; render(false); } }, svgIcon('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'), "Carte"),
     edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => openPlan({ date: defDay }) }, "+ Planifier") : null);
-  const pool = edit && toPlan.length ? h("section", { class: "op-pool", "aria-label": "Jobs actives pas encore planifiées " + (mode === "mois" ? "ce mois-ci" : "cette semaine") },
+  const pool = edit && toPlan.length ? h("section", { class: "op-pool", "aria-label": "Jobs actives pas encore planifiées" },
     h("span", { class: "op-pool-t" }, "À planifier"),
     toPlan.map(p => h("button", { class: "op-pool-j dragok", type: "button", "aria-label": "Planifier " + jobTitle(p), title: "Glissez dans une case, ou cliquez pour planifier",
       onpointerdown: ev => opDragDown(ev, "job", p.id),
