@@ -6244,6 +6244,14 @@ async function locateJob(p, quiet) {
 }
 
 /* ---------- Fenêtre « Planifier une job » ---------- */
+/* Les journées qui se suivent d'une même job (une fin de semaine entre deux journées ne coupe pas la suite) */
+function planRun(pl) {
+  const ps = D.plans.filter(p => p.projectId === pl.projectId).sort((a, b) => a.date.localeCompare(b.date)), gap = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+  let i = ps.indexOf(pl); if (i < 0) return [pl]; let a = i, b = i;
+  while (a > 0 && ps[a - 1].date !== ps[a].date && gap(ps[a - 1].date, ps[a].date) <= 3) a--;
+  while (b < ps.length - 1 && ps[b + 1].date !== ps[b].date && gap(ps[b].date, ps[b + 1].date) <= 3) b++;
+  return ps.slice(a, b + 1);
+}
 function openPlan(preset = {}) {
   opData();
   const ex = preset.id ? D.plans.find(p => p.id === preset.id) : null;
@@ -6254,6 +6262,11 @@ function openPlan(preset = {}) {
   st.newJob = !ex && !st.projectId && !jobsAct.length; st.nj = { name: "", clientId: preset.clientId || "", cname: "", phone: "", addr: "", desc: "" };
   /* Les gars se placent normalement en faisant l'horaire : la section « équipe et gars » est repliée sauf si elle sert déjà */
   let crewOpen = !!(st.teamId || st.extra.length);
+  /* Modifier : on peut changer la période (du … au …) de toute la job, ou seulement cette journée */
+  const run = ex ? planRun(ex) : [], isWe = d => parse(d).getDay() % 6 === 0;
+  st.only = false;
+  if (ex) { st.date = run[0].date; st.to = run.length > 1 ? run[run.length - 1].date : ""; st.weekend = run.some(p => isWe(p.date)); }
+  const ranged = () => !ex || !st.only;
   const jobs = D.projects.filter(p => p.status !== "termine" || p.id === st.projectId).sort((a, b) => jobTitle(a).localeCompare(jobTitle(b)));
   const emps = D.employees.filter(e => e.active !== false).sort((a, b) => a.name.localeCompare(b.name));
   const dlg = h("dialog", { class: "op-dlg", "aria-label": ex ? "Modifier la planification" : "Planifier une job" });
@@ -6274,9 +6287,12 @@ function openPlan(preset = {}) {
         h("input", { id: "pl_tag", maxlength: "60", autocomplete: "off", value: st.tag, placeholder: "Ex. : apporter la clé · client absent le matin · 2e couche", oninput: ev => { st.tag = ev.target.value; } })),
       h("div", { class: "grid op-dlg-g" },
         h("label", { class: "f" }, h("span", null, "Arrivée sur place"), h("input", { id: "pl_start", type: "time", value: st.start, onchange: ev => st.start = ev.target.value })),
-        h("label", { class: "f" }, h("span", null, ex ? "Date " : "Du ", REQ()), h("input", { id: "pl_date", type: "date", required: true, value: st.date, onchange: ev => { st.date = ev.target.value; paint(); } })),
-        ex ? null : h("label", { class: "f" }, h("span", null, "Jusqu'au ", h("span", { class: "hint" }, "(job de plusieurs jours)")), h("input", { id: "pl_to", type: "date", min: st.date, value: st.to, onchange: ev => { st.to = ev.target.value; paint(); } }))),
-      !ex && st.to && st.to > st.date ? h("label", { class: "chk" }, h("input", { type: "checkbox", checked: st.weekend, onchange: ev => { st.weekend = ev.target.checked; } }), "Inclure les samedis et dimanches") : null,
+        h("label", { class: "f" }, h("span", null, ranged() ? "Du " : "Date ", REQ()), h("input", { id: "pl_date", type: "date", required: true, value: st.date, onchange: ev => { st.date = ev.target.value; paint(); } })),
+        !ranged() ? null : h("label", { class: "f" }, h("span", null, "Jusqu'au ", h("span", { class: "hint" }, "(job de plusieurs jours)")), h("input", { id: "pl_to", type: "date", min: st.date, value: st.to, onchange: ev => { st.to = ev.target.value; paint(); } }))),
+      ex && run.length > 1 ? h("label", { class: "chk" }, h("input", { type: "checkbox", checked: st.only, onchange: ev => { st.only = ev.target.checked;
+          if (st.only) { st.date = ex.date; st.to = ""; } else { st.date = run[0].date; st.to = run[run.length - 1].date; } paint(); } }),
+        "Modifier seulement la journée du " + dMonth.format(parse(ex.date)) + " (sinon toute la job, " + run.length + " jours)") : null,
+      ranged() && st.to && st.to > st.date ? h("label", { class: "chk" }, h("input", { type: "checkbox", checked: st.weekend, onchange: ev => { st.weekend = ev.target.checked; } }), "Inclure les samedis et dimanches") : null,
       h("details", { class: "op-crewbox", open: crewOpen, ontoggle: ev => { crewOpen = ev.target.open; } },
         h("summary", null, h("b", null, "Équipe et gars "), h("span", { class: "hint" }, crew.length ? "(" + crew.length + " gars)" : "(facultatif)"),
           h("small", null, "Pas besoin maintenant : les gars sont placés sur la job quand tu fais l'horaire.")),
@@ -6296,7 +6312,9 @@ function openPlan(preset = {}) {
         h("button", { class: "btn primary", type: "submit" }, ex ? "Enregistrer" : "Planifier"),
         p ? h("a", { class: "btn", href: "#operations/jobs/" + p.id, onclick: close }, "Voir la job") : null,
         h("span", { class: "spacer" }),
-        ex ? h("button", { class: "btn danger", type: "button", onclick: () => { D.plans = D.plans.filter(x => x.id !== ex.id); save(); close(); toast("Retiré du calendrier."); render(false); } }, "Retirer") : null)));
+        ex ? h("button", { class: "btn danger", type: "button", onclick: () => { D.plans = D.plans.filter(x => x.id !== ex.id); save(); close(); toast("Retiré du calendrier."); render(false); } }, run.length > 1 ? "Retirer cette journée" : "Retirer") : null,
+        ex && run.length > 1 ? h("button", { class: "btn danger", type: "button", onclick: ev => { const b = ev.currentTarget; if (!b.dataset.ok) { b.dataset.ok = "1"; b.textContent = "Confirmer : retirer les " + run.length + " jours"; return; }
+          const ids = new Set(run.map(p => p.id)); D.plans = D.plans.filter(x => !ids.has(x.id)); (D.shifts || []).forEach(s => { if (ids.has(s.planId)) s.planId = null; }); save(); close(); toast("Job retirée du calendrier (" + run.length + " jours)."); render(false); } }, "Retirer toute la job") : null)));
   };
   const newJobBox = () => { const nj = st.nj, cls = [...D.clients].sort((a, b) => noEx(a.name).localeCompare(noEx(b.name))), newCl = nj.clientId === "__new";
     return h("div", { class: "op-newjob" },
@@ -6326,10 +6344,23 @@ function openPlan(preset = {}) {
     if (!st.projectId) return toast("Choisissez la job.");
     if (!st.date) return toast("Choisissez la date.");
     const base = { projectId: st.projectId, teamId: st.teamId || null, start: st.start || "", tag: (st.tag || "").trim().slice(0, 60), note: (document.getElementById("pl_note")?.value || st.note).trim(), off: st.off, extra: st.extra, updatedAt: Date.now(), by: ME.id };
-    if (ex) { Object.assign(ex, base, { date: st.date }); save(); close(); toast("Planification mise à jour."); return render(false); }
+    if (ex && st.only) { Object.assign(ex, base, { date: st.date }); save(); close(); toast("Journée mise à jour."); return render(false); }
     const days = []; const end = st.to && st.to > st.date ? st.to : st.date;
     for (let d = parse(st.date); iso(d) <= end && days.length < 62; d = addDays(d, 1)) { const wd = d.getDay(); if (st.weekend || end === st.date || (wd !== 0 && wd !== 6)) days.push(iso(d)); }
     if (!days.length) return toast("Aucune journée de semaine dans cette période. Cochez « Inclure les samedis et dimanches ».");
+    if (ex) {
+      /* Toute la job : les journées gardées restent (quarts liés conservés), les nouvelles sont ajoutées, celles hors période sont retirées */
+      const shared = { projectId: base.projectId, teamId: base.teamId, start: base.start, tag: base.tag, note: base.note, updatedAt: base.updatedAt, by: base.by };
+      const byDate = {}; run.forEach(p => { if (!byDate[p.date] || p === ex) byDate[p.date] = p; });
+      const kept = new Set(), teamChanged = (ex.teamId || null) !== (base.teamId || null);
+      days.forEach(d => { const p = byDate[d];
+        if (p) { Object.assign(p, shared, { date: d }, p === ex || teamChanged ? { off: [...st.off], extra: [...st.extra] } : {}); kept.add(p); }
+        else D.plans.push({ id: uid(), ...base, off: [...st.off], extra: [...st.extra], date: d, createdAt: Date.now() }); });
+      const gone = new Set(run.filter(p => !kept.has(p)).map(p => p.id));
+      if (gone.size) { D.plans = D.plans.filter(p => !gone.has(p.id)); (D.shifts || []).forEach(s => { if (gone.has(s.planId)) s.planId = null; }); }
+      const j = proj(base.projectId); if (j && D.plans.filter(p => p.projectId === j.id).length === days.length) { j.startDate = days[0]; j.endDate = days[days.length - 1]; }
+      save(); close(); toast(days.length > 1 ? "Job mise à jour : " + days.length + " jours, du " + dMonth.format(parse(days[0])) + " au " + dMonth.format(parse(days[days.length - 1])) + "." : "Planification mise à jour."); return render(false);
+    }
     days.forEach(d => D.plans.push({ id: uid(), ...base, date: d, createdAt: Date.now() }));
     const j = proj(st.projectId); if (j && j.status === "soumission") j.status = "actif";
     save(); close(); toast((made ? "Job " + jobTitle(made) + " créée et " : "Job ") + (days.length > 1 ? "planifiée sur " + days.length + " jours." : "planifiée.")); render(false);
