@@ -3782,6 +3782,8 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .op-chip.mini .op-chip-tag{font-size:.66rem;-webkit-line-clamp:1}
 .op-tagline{margin:4px 0 8px;padding:7px 10px;border-radius:9px;background:rgba(255,200,90,.1);border:1px solid rgba(255,200,90,.28);color:#ffd27a;font-weight:700;font-size:.9rem}
 .op-crewbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
+.op-newjob{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(132,204,22,.35);background:rgba(132,204,22,.06)}
+.op-newjob-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.op-newjob-h small{color:var(--muted)}
 .op-crewbox>summary{cursor:pointer;list-style:none;display:grid;gap:2px}
 .op-crewbox>summary::-webkit-details-marker{display:none}
 .op-crewbox>summary>b::before{content:"▸ ";color:var(--muted)}
@@ -6236,6 +6238,9 @@ function openPlan(preset = {}) {
   const ex = preset.id ? D.plans.find(p => p.id === preset.id) : null;
   const st = { projectId: ex?.projectId || preset.projectId || "", teamId: ex ? ex.teamId || "" : preset.teamId || "", date: ex?.date || preset.date || TODAY, to: "", weekend: false,
     start: ex?.start || "07:00", note: ex?.note || "", tag: ex?.tag || preset.tag || "", off: [...(ex?.off || [])], extra: [...(ex?.extra || [])] };
+  /* Nouvelle job créée directement ici (une seule entrée de données) */
+  const jobsAct = D.projects.filter(p => p.status !== "termine");
+  st.newJob = !ex && !st.projectId && !jobsAct.length; st.nj = { name: "", clientId: preset.clientId || "", cname: "", phone: "", addr: "", desc: "" };
   /* Les gars se placent normalement en faisant l'horaire : la section « équipe et gars » est repliée sauf si elle sert déjà */
   let crewOpen = !!(st.teamId || st.extra.length);
   const jobs = D.projects.filter(p => p.status !== "termine" || p.id === st.projectId).sort((a, b) => jobTitle(a).localeCompare(jobTitle(b)));
@@ -6249,10 +6254,11 @@ function openPlan(preset = {}) {
     const p = proj(st.projectId);
     dlg.replaceChildren(h("form", { method: "dialog", class: "op-dlg-f", onsubmit: ev => { ev.preventDefault(); saveIt(); } },
       h("div", { class: "op-dlg-h" }, h("h3", null, ex ? "Modifier la planification" : "Planifier une job"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
-      jobs.length ? null : h("p", { class: "lv-notice" }, "Aucune job active. Créez d'abord une job dans l'onglet Jobs."),
-      h("label", { class: "f" }, h("span", null, "Job ", REQ()), h("select", { id: "pl_job", required: true, onchange: ev => { st.projectId = ev.target.value; paint(); } },
-        h("option", { value: "", disabled: true, selected: !st.projectId }, "Choisir une job…"), jobs.map(j => h("option", { value: j.id, selected: j.id === st.projectId }, jobTitle(j) + (jobClient(j) ? " — " + jobClient(j) : ""))))),
+      h("label", { class: "f" }, h("span", null, "Job ", REQ()), h("select", { id: "pl_job", required: !st.newJob, onchange: ev => { const v = ev.target.value; st.newJob = v === "__new"; st.projectId = st.newJob ? "" : v; paint(); if (st.newJob) document.getElementById("nj_name")?.focus(); } },
+        h("option", { value: "", disabled: true, selected: !st.projectId && !st.newJob }, "Choisir une job…"),
+        ex ? null : h("option", { value: "__new", selected: st.newJob }, "+ Nouvelle job (la créer ici)"), jobs.map(j => h("option", { value: j.id, selected: j.id === st.projectId }, jobTitle(j) + (jobClient(j) ? " — " + jobClient(j) : ""))))),
       p && jobAddr(p) ? h("p", { class: "note op-dlg-addr" }, "📍 " + jobAddr(p)) : null,
+      st.newJob ? newJobBox() : null,
       h("label", { class: "f" }, h("span", null, "Note courte ", h("span", { class: "hint" }, "(s'affiche dans le titre au calendrier)")),
         h("input", { id: "pl_tag", maxlength: "60", autocomplete: "off", value: st.tag, placeholder: "Ex. : apporter la clé · client absent le matin · 2e couche", oninput: ev => { st.tag = ev.target.value; } })),
       h("div", { class: "grid op-dlg-g" },
@@ -6281,7 +6287,31 @@ function openPlan(preset = {}) {
         h("span", { class: "spacer" }),
         ex ? h("button", { class: "btn danger", type: "button", onclick: () => { D.plans = D.plans.filter(x => x.id !== ex.id); save(); close(); toast("Retiré du calendrier."); render(false); } }, "Retirer") : null)));
   };
+  const newJobBox = () => { const nj = st.nj, cls = [...D.clients].sort((a, b) => noEx(a.name).localeCompare(noEx(b.name))), newCl = nj.clientId === "__new";
+    return h("div", { class: "op-newjob" },
+      h("div", { class: "op-newjob-h" }, h("b", null, "Nouvelle job"), h("small", null, nextJobCode() ? "Numéro " + nextJobCode() + " · " : "", "créée et planifiée en même temps")),
+      h("label", { class: "f" }, h("span", null, "Nom de la job ", REQ()), h("input", { id: "nj_name", required: true, maxlength: "120", autocomplete: "off", value: nj.name, placeholder: "Ex. : Époxy garage – flocons", oninput: ev => { nj.name = ev.target.value; } })),
+      h("label", { class: "f" }, "Client", h("select", { id: "nj_client", onchange: ev => { nj.clientId = ev.target.value; const c = client(nj.clientId); if (c?.address && !nj.addr) nj.addr = c.address; paint(); if (nj.clientId === "__new") document.getElementById("nj_cname")?.focus(); } },
+        h("option", { value: "" }, "— Aucun —"), h("option", { value: "__new", selected: newCl }, "+ Nouveau client…"), cls.map(c => h("option", { value: c.id, selected: c.id === nj.clientId }, noEx(c.name))))),
+      newCl ? h("div", { class: "grid op-dlg-g" },
+        h("label", { class: "f" }, h("span", null, "Nom du client ", REQ()), h("input", { id: "nj_cname", required: true, autocomplete: "off", value: nj.cname, placeholder: "Famille Roy / Garage XYZ", oninput: ev => { nj.cname = ev.target.value; } })),
+        h("label", { class: "f" }, "Téléphone", h("input", { id: "nj_phone", type: "tel", autocomplete: "off", value: nj.phone, placeholder: "418 555-0123", oninput: ev => { nj.phone = ev.target.value; } }))) : null,
+      h("label", { class: "f" }, "Adresse des travaux", h("input", { id: "nj_addr", autocomplete: "off", value: nj.addr, placeholder: "123 rue Principale, Lévis", oninput: ev => { nj.addr = ev.target.value; } })),
+      h("label", { class: "f" }, h("span", null, "Travaux à faire ", h("span", { class: "hint" }, "(facultatif)")), h("textarea", { id: "nj_desc", rows: 2, maxlength: "2000", placeholder: "Ex. : époxy 2 couches + flocons, 450 pi²", oninput: ev => { nj.desc = ev.target.value; } }, nj.desc)));
+  };
+  const makeJob = () => { const nj = st.nj, name = nj.name.trim();
+    if (!name) { toast("Entrez le nom de la nouvelle job."); document.getElementById("nj_name")?.focus(); return null; }
+    let clientId = nj.clientId;
+    if (clientId === "__new") { const n = nj.cname.trim(); if (!n) { toast("Entrez le nom du nouveau client."); document.getElementById("nj_cname")?.focus(); return null; }
+      const c = { id: uid(), name: n, contact: "", phone: nj.phone.trim(), email: "", address: nj.addr.trim(), notes: "", createdAt: Date.now() }; D.clients.push(c); clientId = c.id; }
+    const end = !ex && st.to && st.to > st.date ? st.to : st.date;
+    const j = { id: uid(), code: nextJobCode() || "", name, clientId: clientId || null, client: client(clientId)?.name || "", address: nj.addr.trim(), status: "actif",
+      startDate: st.date, endDate: end, desc: nj.desc.trim(), notes: "", budget: 0, createdAt: Date.now() };
+    D.projects.push(j); return j;
+  };
   const saveIt = () => {
+    if (!st.date) return toast("Choisissez la date.");
+    let made = null; if (st.newJob) { made = makeJob(); if (!made) return; st.projectId = made.id; st.newJob = false; }
     if (!st.projectId) return toast("Choisissez la job.");
     if (!st.date) return toast("Choisissez la date.");
     const base = { projectId: st.projectId, teamId: st.teamId || null, start: st.start || "", tag: (st.tag || "").trim().slice(0, 60), note: (document.getElementById("pl_note")?.value || st.note).trim(), off: st.off, extra: st.extra, updatedAt: Date.now(), by: ME.id };
@@ -6291,7 +6321,8 @@ function openPlan(preset = {}) {
     if (!days.length) return toast("Aucune journée de semaine dans cette période. Cochez « Inclure les samedis et dimanches ».");
     days.forEach(d => D.plans.push({ id: uid(), ...base, date: d, createdAt: Date.now() }));
     const j = proj(st.projectId); if (j && j.status === "soumission") j.status = "actif";
-    save(); close(); toast(days.length > 1 ? "Job planifiée sur " + days.length + " jours." : "Job planifiée."); render(false);
+    save(); close(); toast((made ? "Job " + jobTitle(made) + " créée et " : "Job ") + (days.length > 1 ? "planifiée sur " + days.length + " jours." : "planifiée.")); render(false);
+    if (made && jobAddr(made)) locateJob(made, true);
   };
   paint(); document.body.append(dlg); dlg.showModal();
   dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
