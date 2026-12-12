@@ -3823,6 +3823,17 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .op-grid{table-layout:fixed}
 .op-grid td,.op-grid th{min-width:0}
 .op-cell{overflow:hidden;max-width:0}
+/* Job sur plusieurs jours : bande continue d'une journée à l'autre */
+.op-cell{--cpad:8px}.op-md{--cpad:7px}
+.op-chip-day{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:1px 7px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.02em;white-space:nowrap;color:#fff;background:color-mix(in srgb,var(--c) 55%,transparent)}
+.op-chip.mini .op-chip-day{margin:0 0 2px;font-size:.6rem;padding:0 5px}
+.op-chip.jl{--xl:var(--cpad);border-left:0;border-top-left-radius:0!important;border-bottom-left-radius:0!important;padding-left:calc(var(--cpad) + 6px)}
+.op-chip.jr{--xr:var(--cpad);border-right:0;border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+.op-chip.jl,.op-chip.jr{max-width:none;width:calc(100% + var(--xl,0px) + var(--xr,0px));margin-left:calc(-1 * var(--xl,0px))}
+.op-chip.cont{background:color-mix(in srgb,var(--c) 10%,rgba(18,21,24,.9))}
+.op-chip.jl:hover,.op-chip.jr:hover{transform:none}
+.op-chip.op-lane-gap{visibility:hidden;pointer-events:none}
+.op-mcard .op-chip-day{margin-left:0}
 .op-chip{min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
 .op-chip>*{min-width:0;max-width:100%}
 .op-chip b,.op-chip span{overflow-wrap:anywhere;word-break:break-word;hyphens:auto}
@@ -3848,7 +3859,7 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
   .op-grid{min-width:0}
   .op-team{width:130px!important}
   .op-grid th.we{width:64px!important}
-  .op-cell{padding:6px!important}
+  .op-cell{padding:6px!important;--cpad:6px}
 }
 .op-seg{max-width:100%;min-width:0}
 .op-filt>*{min-width:0}
@@ -6491,16 +6502,39 @@ function opPlan() {
   };
   const dbl = Object.fromEntries(vis.map(k => [k, doubleBooked(k)]));
 
+  /* Job sur plusieurs jours : « Jour 2/5 » et les journées qui se suivent sont reliées en une seule bande */
+  const RUN = (() => { const by = {}, out = {}, gap = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+    (D.plans || []).forEach(p => (by[p.projectId] ||= []).push(p));
+    Object.values(by).forEach(ps => { ps.sort((a, b) => a.date.localeCompare(b.date)); let run = [];
+      const flush = () => run.forEach((p, i) => out[p.id] = { i: i + 1, n: run.length, s: run[0].date, prev: run[i - 1] || null, next: run[i + 1] || null });
+      ps.forEach(p => { const last = run[run.length - 1]; if (last && (p.date === last.date || gap(last.date, p.date) > 3)) { flush(); run = []; } run.push(p); }); flush(); });
+    return out; })();
+  const joins = (a, b) => !!b && fOk(b) && (a.teamId || null) === (b.teamId || null) && Math.abs(Math.round((parse(b.date) - parse(a.date)) / 864e5)) === 1;
+  /* Les jobs déjà commencées passent en premier : une job sur plusieurs jours garde sa place d'une journée à l'autre */
+  const runSort = (a, b) => (RUN[a.id]?.s || a.date).localeCompare(RUN[b.id]?.s || b.date) || (a.start || "99").localeCompare(b.start || "99") || String(a.projectId).localeCompare(String(b.projectId));
+  /* Mois : chaque job garde la même rangée dans la semaine (cases vides réservées) */
+  const LANE = {}, LREP = {};
+  if (mode === "mois") for (let w = 0; w < mDays.length; w += 7) {
+    const wk = mDays.slice(w, w + 7).map(iso), rep = LREP[wk[0]] = [];
+    wk.forEach(k => { const used = new Set();
+      plansOn(k).filter(fOk).sort(runSort).forEach(p => { const ru = RUN[p.id], pv = ru?.prev;
+        let L = pv && wk.includes(pv.date) && LANE[pv.id] != null && joins(p, pv) && !used.has(LANE[pv.id]) ? LANE[pv.id] : -1;
+        if (L < 0) { L = 0; while (used.has(L)) L++; }
+        LANE[p.id] = L; used.add(L); rep[L] ||= p; }); });
+  }
   const chip = (p, mini) => {
     const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id));
-    return h("button", { class: "op-chip" + (mini ? " mini" : " full") + (warn ? " warn" : "") + (edit ? " dragok" : ""), type: "button", style: "--c:" + teamColor(p.teamId),
+    const ru = RUN[p.id], multi = ru && ru.n > 1, wd = parse(p.date).getDay();
+    const jl = multi && wd !== 1 && joins(p, ru.prev), jr = multi && wd !== 0 && joins(p, ru.next);
+    const dayTag = multi ? h("span", { class: "op-chip-day", title: "Journée " + ru.i + " de " + ru.n + " de la même job" }, (ru.i > 1 ? "↳ " : "") + "Jour " + ru.i + "/" + ru.n) : null;
+    return h("button", { class: "op-chip" + (mini ? " mini" : " full") + (warn ? " warn" : "") + (edit ? " dragok" : "") + (multi ? " multi" : "") + (jl ? " jl" : "") + (jr ? " jr" : "") + (multi && ru.i > 1 ? " cont" : ""), type: "button", style: "--c:" + teamColor(p.teamId),
       title: jobTitle(j) + (p.tag ? "\n📌 " + p.tag : "") + "\n" + (team(p.teamId)?.name || "Sans équipe") + (p.start ? " · " + fmtClock(p.start) : "") + (jobAddr(j) ? "\n" + jobAddr(j) : "") + (crew.length ? "\n" + crew.map(id => noEx(empName(id))).join(", ") : "") + (warn ? "\n⚠ un gars est sur deux jobs ce jour" : ""),
       onpointerdown: edit ? ev => opDragDown(ev, "plan", p.id) : null,
       onclick: () => { if (!opDragJustEnded()) openJobPeek(p.id); } },
-      mini ? [h("b", null, j ? noEx(j.name) : "Job supprimée"), p.tag ? h("span", { class: "op-chip-tag" }, "📌 " + p.tag) : null,
+      mini ? [dayTag, h("b", null, j ? noEx(j.name) : "Job supprimée"), p.tag ? h("span", { class: "op-chip-tag" }, "📌 " + p.tag) : null,
           h("span", null, [team(p.teamId)?.name || "À assigner", p.start ? fmtClock(p.start) : ""].filter(Boolean).join(" · "), warn ? " ⚠" : "")]
         : [h("span", { class: "op-chip-top" }, h("span", { class: "op-chip-code" }, j?.code || ""), p.start ? h("span", { class: "op-chip-time" }, fmtClock(p.start)) : null),
-          h("b", null, j ? noEx(j.name) : "Job supprimée"),
+          dayTag, h("b", null, j ? noEx(j.name) : "Job supprimée"),
           p.tag ? h("span", { class: "op-chip-tag" }, "📌 " + p.tag) : null,
           (jobClient(j) || city(jobAddr(j))) ? h("span", { class: "op-chip-sub" }, [noEx(jobClient(j)), city(jobAddr(j))].filter(Boolean).join(" · ")) : null,
           h("span", { class: "op-chip-crew" }, crew.length ? crew.map(id => h("span", { class: "op-av", title: noEx(empName(id)) }, initials(empName(id)))) : h("span", { class: "op-chip-none" }, "Gars à placer à l'horaire"),
@@ -6554,7 +6588,10 @@ function opPlan() {
         h("div", { class: "op-md-h" }, h("span", null, d.getDate()),
           dbl[k].length ? h("small", { class: "op-warn", title: dbl[k].map(id => noEx(empName(id))).join(", ") + " : sur deux jobs" }, "⚠") : null,
           edit ? h("button", { class: "op-md-add", type: "button", "aria-label": "Planifier une job le " + dMonth.format(d), onclick: () => openPlan({ date: k }) }, "+") : null),
-        ps.map(p => chip(p, true)),
+        (() => { const rep = LREP[iso(mDays[Math.floor(mDays.findIndex(x => iso(x) === k) / 7) * 7])] || [], by = {}; ps.forEach(p => by[LANE[p.id] ?? 0] = p);
+          const top = ps.length ? Math.max(...ps.map(p => LANE[p.id] ?? 0)) : -1, out = [];
+          for (let L = 0; L <= top; L++) { if (by[L]) out.push(chip(by[L], true)); else if (rep[L]) { const g = chip(rep[L], true); g.className += " op-lane-gap"; g.tabIndex = -1; g.setAttribute("aria-hidden", "true"); g.onclick = null; g.onpointerdown = null; out.push(g); } }
+          return out; })(),
         (() => { const ag = agRow ? agOn(k) : []; return ag.length ? [ag.slice(0, 3).map(e => agChip(e, true)), ag.length > 3 ? h("small", { class: "op-ag-more", title: ag.slice(3).map(e => e.title).join("\n") }, "+ " + (ag.length - 3) + " autre(s)") : null] : null; })());
     }));
   const grid = mode === "mois" ? null : h("div", { class: "tblwrap op-wrap" }, h("table", { class: "op-grid" },
@@ -6573,7 +6610,7 @@ function opPlan() {
           h("span", null, r.t ? r.name : "Jobs planifiées", r.t ? h("small", null, r.t.members.filter(id => emp(id)).map(id => noEx(empName(id)).split(" ")[0]).join(", ") || "aucun membre") : h("small", null, "sans équipe · gars placés à l'horaire"))),
         keys.map(k => h("td", { class: "op-cell" + (k === TODAY ? " today" : "") + (parse(k).getDay() % 6 === 0 ? " we" : ""),
           "data-drop": edit ? "1" : null, "data-date": k, "data-team": r.id || "" },
-          weekPlans.filter(p => p.date === k && (p.teamId || null) === r.id).sort((a, b) => (a.start || "").localeCompare(b.start || "")).map(chip),
+          weekPlans.filter(p => p.date === k && (p.teamId || null) === r.id).sort(runSort).map(p => chip(p)),
           edit ? h("button", { class: "sh-add", type: "button", "aria-label": "Planifier une job pour " + r.name + " le " + dMonth.format(parse(k)), onclick: () => openPlan({ teamId: r.id || "", date: k }) }, "+") : null)));
     })),
     h("tfoot", null, h("tr", null, h("th", { class: "op-team" }, "Jobs"), keys.map(k => { const n = new Set(plansOn(k).filter(fOk).map(p => p.projectId)).size, w = dbl[k].length;
@@ -6607,10 +6644,10 @@ function opPlan() {
     const nJobs = k => new Set(plansOn(k).filter(fOk).map(p => p.projectId)).size;
     const ps = plansOn(dSel).filter(fOk).sort((a, b) => (a.start || "99").localeCompare(b.start || "99") || (team(a.teamId)?.name || "~").localeCompare(team(b.teamId)?.name || "~"));
     const ag = agRow ? agOn(dSel) : [];
-    const card = p => { const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id));
+    const card = p => { const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id)), ru = RUN[p.id];
       return h("button", { type: "button", class: "op-mcard" + (warn ? " warn" : ""), style: "--c:" + teamColor(p.teamId), onclick: () => openJobPeek(p.id) },
         h("span", { class: "op-mcard-top" }, p.start ? h("b", { class: "op-mcard-time" }, fmtClock(p.start)) : null, j?.code ? h("span", { class: "op-chip-code" }, j.code) : null,
-          h("span", { class: "op-mcard-team" }, team(p.teamId)?.name || "Sans équipe")),
+          h("span", { class: "op-mcard-team" }, team(p.teamId)?.name || "Sans équipe"), ru && ru.n > 1 ? h("span", { class: "op-chip-day" }, "Jour " + ru.i + " de " + ru.n) : null),
         h("b", { class: "op-mcard-t" }, j ? noEx(j.name) : "Job supprimée"),
         p.tag ? h("span", { class: "op-mcard-tag" }, "📌 " + p.tag) : null,
         (jobClient(j) || city(jobAddr(j))) ? h("span", { class: "op-mcard-sub" }, [noEx(jobClient(j)), city(jobAddr(j))].filter(Boolean).join(" · ")) : null,
