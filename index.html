@@ -6526,7 +6526,7 @@ function opPlan() {
     const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id));
     const ru = RUN[p.id], multi = ru && ru.n > 1, wd = parse(p.date).getDay();
     const jl = multi && wd !== 1 && joins(p, ru.prev), jr = multi && wd !== 0 && joins(p, ru.next);
-    const dayTag = multi ? h("span", { class: "op-chip-day", title: "Journée " + ru.i + " de " + ru.n + " de la même job" }, (ru.i > 1 ? "↳ " : "") + "Jour " + ru.i + "/" + ru.n) : null;
+    const dayTag = null;
     return h("button", { class: "op-chip" + (mini ? " mini" : " full") + (warn ? " warn" : "") + (edit ? " dragok" : "") + (multi ? " multi" : "") + (jl ? " jl" : "") + (jr ? " jr" : "") + (multi && ru.i > 1 ? " cont" : ""), type: "button", style: "--c:" + teamColor(p.teamId),
       title: jobTitle(j) + (p.tag ? "\n📌 " + p.tag : "") + "\n" + (team(p.teamId)?.name || "Sans équipe") + (p.start ? " · " + fmtClock(p.start) : "") + (jobAddr(j) ? "\n" + jobAddr(j) : "") + (crew.length ? "\n" + crew.map(id => noEx(empName(id))).join(", ") : "") + (warn ? "\n⚠ un gars est sur deux jobs ce jour" : ""),
       onpointerdown: edit ? ev => opDragDown(ev, "plan", p.id) : null,
@@ -6647,7 +6647,7 @@ function opPlan() {
     const card = p => { const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id)), ru = RUN[p.id];
       return h("button", { type: "button", class: "op-mcard" + (warn ? " warn" : ""), style: "--c:" + teamColor(p.teamId), onclick: () => openJobPeek(p.id) },
         h("span", { class: "op-mcard-top" }, p.start ? h("b", { class: "op-mcard-time" }, fmtClock(p.start)) : null, j?.code ? h("span", { class: "op-chip-code" }, j.code) : null,
-          h("span", { class: "op-mcard-team" }, team(p.teamId)?.name || "Sans équipe"), ru && ru.n > 1 ? h("span", { class: "op-chip-day" }, "Jour " + ru.i + " de " + ru.n) : null),
+          h("span", { class: "op-mcard-team" }, team(p.teamId)?.name || "Sans équipe")),
         h("b", { class: "op-mcard-t" }, j ? noEx(j.name) : "Job supprimée"),
         p.tag ? h("span", { class: "op-mcard-tag" }, "📌 " + p.tag) : null,
         (jobClient(j) || city(jobAddr(j))) ? h("span", { class: "op-mcard-sub" }, [noEx(jobClient(j)), city(jobAddr(j))].filter(Boolean).join(" · ")) : null,
