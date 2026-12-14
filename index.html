@@ -7215,7 +7215,7 @@ function quoteDoc(q, s = SET()) {
         h("div", null, L("Numéro"), q.num),
         h("div", null, L("Date"), qDate(q.date)),
         q.validUntil ? h("div", null, L("Valide jusqu'au"), qDate(q.validUntil)) : null,
-        q.kind === "facture" && q.dueDate ? h("div", null, L("Échéance"), qDate(q.dueDate)) : null)),
+        q.kind === "facture" ? h("div", null, L("Échéance"), q.dueDate ? qDate(q.dueDate) : "Payable sur réception") : null)),
     h("section", { class: "qdoc-to" },
       h("div", null, L("Client"), h("b", null, noEx(q.clientName) || "—"), q.phone ? h("div", null, q.phone) : null, q.email ? h("div", null, q.email) : null),
       h("div", null, L("Adresse des travaux"), h("b", null, q.address || "—"))),
@@ -7360,7 +7360,7 @@ function newInvoice(src = {}) {
   const c = client(src.clientId);
   return { id: uid(), kind: "facture", num: nextInvNum(), quoteId: src.quoteId || null, quoteNum: src.quoteNum || "", jobId: src.jobId || null,
     clientId: c?.id || src.clientId || null, clientName: src.clientName || c?.name || "", email: src.email || c?.email || "", phone: src.phone || c?.phone || "", address: src.address || c?.address || "",
-    date: TODAY, dueDate: iso(addDays(parse(TODAY), invDays())), status: "brouillon", taxes: src.taxes ?? true, discount: src.discount || 0, discType: src.discType || "$", discPct: src.discPct || 0,
+    date: TODAY, dueDate: invDays() ? iso(addDays(parse(TODAY), invDays())) : "", status: "brouillon", taxes: src.taxes ?? true, discount: src.discount || 0, discType: src.discType || "$", discPct: src.discPct || 0,
     sections: JSON.parse(JSON.stringify(src.sections || [])), items: JSON.parse(JSON.stringify(src.items || [])), notes: "", payments: [], createdAt: Date.now(), updatedAt: Date.now() };
 }
 /* Appelé quand la soumission est acceptée (sur place ou en ligne) : une seule facture par soumission */
@@ -7380,7 +7380,7 @@ function invSuivi(f) {
   return k === "brouillon" ? "Créée le " + qDate(f.date) + (dd ? " · dépôt de " + money.format(dd) + " à demander" : " · à vérifier et envoyer")
     : k === "annulee" ? "Annulée"
     : k === "payee" ? "Payée" + (last ? " le " + qDate(last.date) : "")
-    : (dd ? "Dépôt de " + money.format(dd) + " à recevoir · " : "") + (f.sentAt ? "Envoyée le " + dMonth.format(new Date(f.sentAt)) + " · " : "") + (k === "retard" ? "échue depuis le " : "échéance ") + qDate(f.dueDate) + (paid ? " · reçu " + money.format(paid) : "");
+    : (dd ? "Dépôt de " + money.format(dd) + " à recevoir · " : "") + (f.sentAt ? "Envoyée le " + dMonth.format(new Date(f.sentAt)) + " · " : "") + (f.dueDate ? (k === "retard" ? "échue depuis le " : "échéance ") + qDate(f.dueDate) : "payable sur réception") + (paid ? " · reçu " + money.format(paid) : "");
 }
 
 /* ---------- Liste ---------- */
@@ -7437,7 +7437,7 @@ function invRow(x, edit) {
         edit ? h("button", { class: "btn sm ghost", type: "button", "aria-haspopup": "true", onclick: ev => invMenu(x, ev.currentTarget) }, "Statut / Supprimer ▾") : null),
       h("div", { class: "cl-info" },
         h("div", null, h("span", null, "Suivi"), h("b", null, invSuivi(x))),
-        h("div", null, h("span", null, "Échéance"), h("b", null, qDate(x.dueDate) || "—")),
+        h("div", null, h("span", null, "Échéance"), h("b", null, qDate(x.dueDate) || "Sur réception")),
         tel ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + tel }, x.phone || c?.phone)) : null,
         x.email ? h("div", null, h("span", null, "Courriel"), h("a", { href: "mailto:" + x.email }, x.email)) : null,
         x.address ? h("div", { class: "wide" }, h("span", null, "Adresse des travaux"), h("b", null, x.address)) : null),
@@ -7548,7 +7548,7 @@ function opInvoiceEdit(id) {
       h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse des travaux", h("input", { id: "i_addr", value: st.address || "", onchange: upd(st, "address") })),
       h("label", { class: "f" }, "Numéro", h("input", { id: "i_num", value: st.num, maxlength: "20", onchange: upd(st, "num") })),
       h("label", { class: "f" }, "Date de la facture", h("input", { id: "i_date", type: "date", value: st.date, onchange: ev => { st.date = ev.target.value || TODAY; st._dirty = true; re(); } })),
-      h("label", { class: "f" }, "Échéance (payable avant le)", h("input", { id: "i_due", type: "date", value: st.dueDate || "", onchange: upd(st, "dueDate") }))));
+      h("label", { class: "f" }, h("span", null, "Échéance ", h("span", { class: "hint" }, "(vide = payable sur réception)")), h("input", { id: "i_due", type: "date", value: st.dueDate || "", onchange: upd(st, "dueDate") }))));
   const secRow = (x, i) => h("div", { class: "i-line" },
     h("div", { class: "i-l-main" }, h("input", { "data-f": "s" + i + "t", "aria-label": "Service", placeholder: "Service (ex. Époxy flocons – garage)", value: x.title || "", onchange: upd(x, "title") }),
       h("textarea", { "data-f": "s" + i + "d", "aria-label": "Description", rows: 2, placeholder: "Description (facultatif)", onchange: upd(x, "desc") }, x.desc || "")),
@@ -7664,7 +7664,7 @@ function invText(f) {
     (invDepDue(f) ? "► DÉPÔT À PAYER MAINTENANT : " + money.format(invDepDue(f)) + " (" + nf.format(f.deposit.pct) + " % du total)\n\n" : "") +
     (f.sections || []).map(x => x.title + " – " + nf.format(qNum(x.area)) + " pi² × " + money.format(qNum(x.rate)) + " = " + money.format(secAmt(x))).concat((f.items || []).map(x => x.name + " – " + nf.format(qNum(x.qty)) + " " + (x.unit || "") + " = " + money.format(itemAmt(x)))).join("\n") +
     "\n\nSous-total : " + money.format(t.sub) + (t.disc ? "\n" + t.discLbl + " : − " + money.format(t.disc) : "") + (f.taxes ? "\nTPS : " + money.format(t.tps) + "\nTVQ : " + money.format(t.tvq) : "") +
-    "\nTOTAL : " + money.format(t.total) + (qNum(f.deposit?.amount) > 0 ? "\nDépôt demandé (" + nf.format(f.deposit.pct) + " %) : " + money.format(f.deposit.amount) + (invDepDue(f) ? " – à payer maintenant" : " – reçu") : "") + (paid ? "\nPaiements reçus : − " + money.format(paid) + "\nSOLDE À PAYER : " + money.format(invBal(f)) : "") + (f.dueDate ? "\nÉchéance : " + qDate(f.dueDate) : "");
+    "\nTOTAL : " + money.format(t.total) + (qNum(f.deposit?.amount) > 0 ? "\nDépôt demandé (" + nf.format(f.deposit.pct) + " %) : " + money.format(f.deposit.amount) + (invDepDue(f) ? " – à payer maintenant" : " – reçu") : "") + (paid ? "\nPaiements reçus : − " + money.format(paid) + "\nSOLDE À PAYER : " + money.format(invBal(f)) : "") + (f.dueDate ? "\nÉchéance : " + qDate(f.dueDate) : "\nPayable sur réception");
 }
 async function invoiceSend(f, m) { sendEmail({ to: f.email, subject: m.subject, body: m.body + (m.link ? "\n\n👉 Voir votre facture à jour : " + m.link : "") + "\n\n————————————\n" + invText(f), kind: "facture" }); return ""; }
 function openInvoiceSend(f) {
@@ -7704,7 +7704,7 @@ function invSettingsSection() {
   return section("Réglages des factures", "Numérotation, délai de paiement et façon de vous payer. Ces infos paraissent sur chaque facture.",
     h("form", { class: "grid", onsubmit: ev => {
       ev.preventDefault(); const f = ev.target;
-      const pre = f.is_pre.value.trim().toUpperCase(), start = Number(f.is_start.value), days = Number(f.is_days.value);
+      const pre = f.is_pre.value.trim().toUpperCase(), start = Number(f.is_start.value), days = f.is_days.value === "autre" ? Number(f.is_days2.value) : Number(f.is_days.value);
       if (pre && !/^[A-Z0-9][A-Z0-9-]{0,7}$/.test(pre)) return toast("L'abréviation : lettres, chiffres et tirets seulement, 8 au maximum (ex. F-).");
       if (!(Number.isInteger(start) && start >= 0 && start <= 999999)) return toast("Le premier numéro doit être un nombre entier (ex. 1).");
       if (!(days >= 0 && days <= 365)) return toast("Le délai de paiement doit être entre 0 et 365 jours.");
@@ -7713,7 +7713,12 @@ function invSettingsSection() {
     } },
       h("label", { class: "f" }, "Abréviation des factures", h("input", { id: "is_pre", name: "is_pre", maxlength: "8", value: invPre(s) })),
       h("label", { class: "f" }, "Premier numéro", h("input", { id: "is_start", name: "is_start", inputmode: "numeric", value: s.invStart ?? 1 })),
-      h("label", { class: "f" }, "Délai de paiement (jours)", h("input", { id: "is_days", name: "is_days", inputmode: "numeric", value: invDays() })),
+      (() => { const cur = invDays(), opts = [0, 7, 15, 30, 45, 60, 90], other = !opts.includes(cur);
+        const box = h("input", { id: "is_days2", name: "is_days2", inputmode: "numeric", placeholder: "Nombre de jours", value: other ? cur : "", hidden: !other, style: "margin-top:6px" });
+        return h("label", { class: "f" }, "Délai de paiement",
+          h("select", { id: "is_days", name: "is_days", onchange: ev => { box.hidden = ev.target.value !== "autre"; if (!box.hidden) box.focus(); } },
+            opts.map(n => h("option", { value: String(n), selected: !other && n === cur }, n ? n + " jours" : "Payable sur réception")),
+            h("option", { value: "autre", selected: other }, "Autre délai…")), box); })(),
       h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Comment vous payer ", h("span", { class: "hint" }, "(paraît sur la facture et dans le courriel)")),
         h("textarea", { id: "is_pay", name: "is_pay", rows: 3, placeholder: "Ex. : Virement Interac à paiement@monentreprise.ca (réponse : numéro de facture) ou chèque à l'ordre de Mon Entreprise inc." }, s.invPayInfo || "")),
       h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Conditions de la facture ", h("span", { class: "hint" }, "(facultatif)")),
@@ -10643,7 +10648,9 @@ quoteSend = async function (q, m) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
       return /not found|404|Failed to send/i.test(msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
     }
-    return data?.ok ? "" : "réponse inattendue";
+    /* Réponse 2xx = courriel parti (une ancienne version de send-quote ne renvoie pas toujours « ok ») */
+    if (data?.error && !data?.ok) return data.message || data.error;
+    return "";
   } catch (e) { return String(e.message || e); }
 };
 invoiceSend = async function (f, m) {
@@ -10655,7 +10662,9 @@ invoiceSend = async function (f, m) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
       return /not found|404|Failed to send/i.test(msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
     }
-    return data?.ok ? "" : "réponse inattendue";
+    /* Réponse 2xx = courriel parti (une ancienne version de send-quote ne renvoie pas toujours « ok ») */
+    if (data?.error && !data?.ok) return data.message || data.error;
+    return "";
   } catch (e) { return String(e.message || e); }
 };
 /* ---------- Mon courriel : connexion Gmail / Outlook (fonction Supabase « mail-oauth ») ---------- */
