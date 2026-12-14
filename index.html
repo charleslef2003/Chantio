@@ -3819,6 +3819,9 @@ html.pubq-on,html.pubq-on body{background:#eceeea!important;color:#161314}
 .pubq .btn.primary{background:#77bd23;color:#111;border-color:#77bd23;font-weight:800}
 .pubq .btn.danger{background:#c0392b;color:#fff;border-color:#c0392b}
 .pubq-go{min-height:50px;padding:0 26px;font-size:1.05rem}
+.pubq-here{display:grid;justify-items:center;gap:8px;margin-top:22px;padding:18px 12px;border:2px dashed #77bd23;border-radius:14px;background:#f5fbef;text-align:center}
+.pubq-here small{color:#4b524b}.pubq-here .btn.ghost{color:#7a807a;border:none}
+@media print{.pubq-here{display:none}}
 .pubq-decl{display:grid;gap:8px;padding-top:6px;border-top:1px solid #e4e7e1}
 .pubq-after{justify-content:center}
 .pubq-foot{text-align:center;color:#7a807a;font-size:.8rem;margin:6px 0 0}
@@ -7279,13 +7282,13 @@ let PUBQ_API = {
   keep(f) { lsSet(dataKey(f.o.id), JSON.stringify(f.d)); },
   async get(t) {
     const f = this.find(t); if (!f) return null; const { o, q } = f;
-    if (q.status === "envoye") { q.viewedAt = Date.now(); q.views = (q.views || 0) + 1; q.firstViewedAt ||= q.viewedAt; this.keep(f); }
+    if (["envoye", "brouillon"].includes(q.status)) { q.viewedAt = Date.now(); q.views = (q.views || 0) + 1; q.firstViewedAt ||= q.viewedAt; this.keep(f); }
     const { shareToken, by, clientId, jobId, views, viewedAt, firstViewedAt, declineSeen, signSeen, needsJob, ...pq } = q;
     return { quote: JSON.parse(JSON.stringify(pq)), org: { name: o.name, logo: o.logo, brand: o.brand, phone: o.phone, address: o.address, neq: o.neq, settings: o.settings || {} } };
   },
   async sign(t, name, img, ver) {
     const f = this.find(t); if (!f) return "introuvable"; const q = f.q;
-    if (q.status === "accepte") return "deja"; if (q.status !== "envoye") return "indisponible";
+    if (q.status === "accepte") return "deja"; if (!["envoye", "brouillon"].includes(q.status)) return "indisponible";
     if (q.validUntil && q.validUntil < TODAY) return "expiree";
     if ((q.updatedAt || 0) !== (ver || 0)) return "modifiee";
     const now = Date.now();
@@ -7295,7 +7298,7 @@ let PUBQ_API = {
   },
   async decline(t, reason) {
     const f = this.find(t); if (!f) return "introuvable"; const q = f.q;
-    if (q.status !== "envoye") return "indisponible";
+    if (!["envoye", "brouillon"].includes(q.status)) return "indisponible";
     Object.assign(q, { status: "refuse", declinedAt: Date.now(), declinedBy: "client", declineReason: String(reason || "").trim().slice(0, 500), declineSeen: false });
     this.keep(f); return "ok";
   }
@@ -7304,7 +7307,7 @@ async function pubQuotePage(token) {
   document.getElementById("auth").hidden = true; document.getElementById("app").hidden = true;
   document.documentElement.classList.add("pubq-on");
   const root = h("main", { id: "pubq", class: "pubq" }); document.body.append(root);
-  let res, err = "", busy = false, pad = null, declining = false;
+  let res, err = "", busy = false, pad = null, declining = false, opened = false;
   const MSG = {
     changed: ["warn", "La soumission vient d'être mise à jour par l'entreprise. Relisez-la, puis signez la nouvelle version."],
     signed: ["ok", "Merci! Votre signature est enregistrée. Une copie signée vous sera envoyée par courriel."],
@@ -7323,15 +7326,15 @@ async function pubQuotePage(token) {
     const o = res.org || {}, q = res.quote || {};
     ORG = { ...o, settings: Object.assign(defaultSettings(), o.settings || {}) };
     document.title = "Soumission " + q.num + " – " + (o.name || "");
-    const t = qTotals(q), expired = q.status === "envoye" && q.validUntil && q.validUntil < TODAY, canSign = q.status === "envoye" && !expired;
+    const t = qTotals(q), open = ["envoye", "brouillon"].includes(q.status), expired = open && q.validUntil && q.validUntil < TODAY, canSign = open && !expired;
     const tel = (o.phone || "").replace(/[^\d+]/g, ""), mail = ORG.settings.coEmail;
     const contact = [o.phone ? h("a", { href: "tel:" + tel }, o.phone) : null, mail ? h("a", { href: "mailto:" + mail }, mail) : null].filter(Boolean);
     const state = q.status === "accepte" && q.signature
         ? box("ok", h("b", null, "✔ Soumission acceptée"), h("span", null, "Signée par " + q.signature.name + " le " + qWhen(q.signature.at) + "."))
       : q.status === "refuse" ? box("off", h("b", null, "Soumission refusée"), h("span", null, "Pour en discuter, communiquez avec " + (o.name || "l'entreprise") + "."), contact.length ? h("span", { class: "pubq-ct" }, contact) : null)
-      : q.status !== "envoye" ? box("off", h("b", null, "Soumission en cours de révision"), h("span", null, (o.name || "L'entreprise") + " est en train de la mettre à jour. Revenez un peu plus tard."))
+      : !open ? box("off", h("b", null, "Soumission en cours de révision"), h("span", null, (o.name || "L'entreprise") + " est en train de la mettre à jour. Revenez un peu plus tard."))
       : expired ? box("warn", h("b", null, "Cette soumission est expirée depuis le " + qDate(q.validUntil) + "."), h("span", null, "Communiquez avec " + (o.name || "l'entreprise") + " pour obtenir une soumission à jour."), contact.length ? h("span", { class: "pubq-ct" }, contact) : null)
-      : box("info", h("b", null, "Lisez la soumission, puis signez en bas de la page pour l'accepter."), q.updatedAt ? h("span", null, "Version du " + qWhen(q.updatedAt) + (q.validUntil ? " · valide jusqu'au " + qDate(q.validUntil) : "")) : null);
+      : box("info", h("b", null, "Lisez la soumission, puis cliquez sur « Signer et accepter la soumission » en bas de la page."), q.updatedAt ? h("span", null, "Version du " + qWhen(q.updatedAt) + (q.validUntil ? " · valide jusqu'au " + qDate(q.validUntil) : "")) : null);
     const n = note && MSG[note];
     let sign = null;
     if (canSign) {
@@ -7346,14 +7349,14 @@ async function pubQuotePage(token) {
           if (r === "ok") return load("declined");
           toast(r === "reseau" ? "Connexion impossible. Réessayez." : "Cette soumission ne peut plus être refusée en ligne."); load(); } }, "Confirmer le refus"),
           h("button", { class: "btn", type: "button", onclick: () => { decl.hidden = true; } }, "Annuler")));
-      sign = h("section", { class: "pubq-sign", "aria-labelledby": "pq_h" },
+      sign = h("section", { class: "pubq-sign", id: "pq_sign", "aria-labelledby": "pq_h", hidden: !opened },
         h("h2", { id: "pq_h" }, "Accepter et signer"),
         h("div", { class: "qsign-sum" }, h("span", null, "Soumission " + q.num + " · " + (noEx(q.clientName) || "Client")), h("b", null, money.format(t.total) + (q.taxes ? " taxes incluses" : "")),
           t.deposit ? h("small", null, "Dépôt à la signature : " + money.format(t.deposit)) : null),
         h("label", { class: "f" }, h("span", null, "Votre nom complet ", REQ()), name),
         h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Signez dans le cadre avec le doigt ou la souris"), pad.el,
           h("button", { type: "button", class: "btn sm ghost", style: "justify-self:start", onclick: () => pad.clear() }, "Effacer la signature")),
-        h("label", { class: "chk" }, ok, "J'ai lu cette soumission et j'accepte son prix et ses conditions."),
+        h("label", { class: "chk" }, ok, "J'ai lu cette soumission et j'accepte son prix, ses termes et ses conditions."),
         h("div", { class: "row" },
           h("button", { class: "btn primary pubq-go", type: "button", onclick: async ev => {
             if (busy) return;
@@ -7373,6 +7376,15 @@ async function pubQuotePage(token) {
           h("button", { class: "btn ghost", type: "button", onclick: () => { decl.hidden = false; reason.focus(); } }, "Refuser")),
         decl);
     }
+    const paper = h("div", { class: "qview-paper pubq-paper" }, quoteDoc(q));
+    if (sign) {
+      const show = decline => { opened = true; sign.hidden = false; sign.querySelector(".pubq-decl").hidden = !decline; sign.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => document.getElementById(decline ? "pq_reason" : "pq_name")?.focus({ preventScroll: true }), 450); };
+      const here = h("div", { class: "pubq-here" },
+        h("button", { class: "btn primary pubq-go", type: "button", onclick: () => show(false) }, "✍ Signer et accepter la soumission"),
+        h("small", null, "En signant, vous acceptez le prix, les termes et les conditions de cette soumission."),
+        h("button", { class: "btn ghost sm", type: "button", onclick: () => show(true) }, "Refuser la soumission"));
+      const line = paper.querySelector(".qdoc-sign"); line ? line.after(here) : paper.append(here);
+    }
     root.replaceChildren(h("div", { class: "pubq-wrap" },
       h("header", { class: "pubq-top" },
         o.logo ? h("img", { src: o.logo, alt: o.name || "" }) : h("b", { class: "pubq-org" }, o.name || ""),
@@ -7380,7 +7392,7 @@ async function pubQuotePage(token) {
         contact.length ? h("span", { class: "pubq-ct" }, contact) : null),
       n ? box(n[0] + " pubq-note", h("b", null, n[1])) : null,
       state,
-      h("div", { class: "qview-paper pubq-paper" }, quoteDoc(q)),
+      paper,
       q.status === "accepte" ? h("div", { class: "row pubq-after" }, h("button", { class: "btn", type: "button", onclick: () => printQuote(q) }, "Imprimer / enregistrer en PDF")) : null,
       sign,
       h("p", { class: "pubq-foot" }, "Document sécurisé transmis par " + (o.name || "l'entreprise") + " · " + PRODUCT)));
