@@ -3458,7 +3458,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .op-seg button small{font-size:.7rem;opacity:.75}
 .op-seg button.on{background:rgba(255,255,255,.1);color:var(--ink)}
 .cl-list{border:1px solid rgba(255,255,255,.08);border-radius:var(--r);background:rgba(18,21,24,.65);overflow:hidden}
-.cl-head,.cl-row{display:grid;grid-template-columns:32px minmax(0,2fr) minmax(0,1.7fr) minmax(0,1.1fr) minmax(0,.9fr) 88px 22px;align-items:center;gap:12px}
+.cl-head,.cl-row{display:grid;grid-template-columns:32px minmax(0,2fr) minmax(0,1.7fr) minmax(0,1.1fr) minmax(0,.9fr) 88px 34px;align-items:center;gap:12px}
 .cl-head{padding:9px 14px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:1px solid rgba(255,255,255,.06)}
 .cl-item+.cl-item{border-top:1px solid rgba(255,255,255,.06)}
 .cl-row{width:100%;padding:10px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -3469,7 +3469,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .cl-main b,.cl-main small,.cl-mail,.cl-phone,.cl-city{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-main small,.cl-mail,.cl-phone,.cl-city{color:var(--muted);font-size:.85rem}.cl-jobs{display:flex;gap:4px;font-size:.8rem;color:var(--muted)}
 .cl-jobs .pill{min-width:26px;text-align:center}
-.cl-chev{display:flex;color:var(--muted);transition:transform .15s}
+.cl-chev{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--chantio);color:#111;box-shadow:0 2px 8px -2px color-mix(in srgb,var(--chantio) 70%,transparent);transition:transform .15s,filter .15s}
+.cl-chev svg{width:20px;height:20px;stroke-width:2.6}
+.cl-row:hover .cl-chev{filter:brightness(1.12)}
+.cl-item.open .cl-chev{background:var(--chantio);color:#111}
 .cl-item.open .cl-chev{transform:rotate(180deg)}
 .cl-item.open{background:rgba(255,255,255,.03)}
 .cl-body{display:grid;gap:12px;padding:4px 14px 16px 58px}
@@ -3484,11 +3487,22 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .cl-links a{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.9rem}
 .cl-links a:hover{background:rgba(255,255,255,.05)}
 .cl-links small{margin-left:auto;color:var(--muted)}
+.q-list .cl-head,.q-list .cl-row{grid-template-columns:64px minmax(0,2fr) minmax(0,.9fr) 92px minmax(0,1.5fr) 104px 34px}
+.q-list .code{font-weight:800;font-size:.85rem}
+.q-c-tot{text-align:right;white-space:nowrap}.q-m-st{display:none}
+.q-list .cl-body{padding-left:90px}
+.q-ln{display:flex;align-items:baseline;gap:10px;padding:6px 8px;font-size:.9rem;border-radius:8px}
+.q-ln small{margin-left:auto;color:var(--ink);white-space:nowrap}.q-ln .note{white-space:nowrap}
+.q-ln-t{border-top:1px solid rgba(255,255,255,.08);margin-top:2px;padding-top:8px}.q-ln-t small{font-weight:800;font-size:1rem}
 @media (max-width:700px){
   .cl-head{display:none}
-  .cl-row{grid-template-columns:32px minmax(0,1fr) auto 22px}
+  .cl-row{grid-template-columns:32px minmax(0,1fr) auto 34px}
   .cl-mail,.cl-phone,.cl-city{display:none}
-  .cl-body{padding-left:14px}
+  .cl-body,.q-list .cl-body{padding-left:14px}
+  .q-list .cl-row{grid-template-columns:auto minmax(0,1fr) auto 34px}
+  .q-list .cl-row>span:nth-child(4){display:none}
+  .q-m-st{display:inline-block;justify-self:start;margin-top:4px}
+  .q-ln{flex-wrap:wrap}.q-ln .note{white-space:normal}
 }
 .op-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 .op-card{display:grid;gap:6px;align-content:start;padding:14px 15px;border-radius:var(--r);border:1px solid rgba(255,255,255,.08);background:rgba(18,21,24,.65);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
@@ -4759,6 +4773,7 @@ function render(keepForm = true) {
 }
 function route() {
   if (!ME) return;
+  S.opQOpen = S.opClOpen = null; /* en arrivant sur une liste, tout est replié */
   const [v, sub] = location.hash.slice(1).split("/"), home = (can.manage() ? ["accueil", "semaine", "employes", "conges", "factures", "documents", "pointage"] : ["pointage", "semaine", "conges", "factures", "documents"]).find(x => can.view(x)) || "compte";
   S.view = VIEW_NAMES[v] && can.view(v) ? v : home; S.tsEmp = S.view === "employes" && sub ? sub : null;
   if (S.view === "operations") { const [, t, id] = location.hash.slice(1).split("/"); S.opTab = OP_TABS.some(([k]) => k === t) ? t : (S.opTab || "plan"); S.opJob = t === "jobs" && id ? id : null; S.opClient = t === "clients" && id ? id : null; S.opQuote = t === "devis" && id ? decodeURIComponent(id) : null; if (id) scrollTo(0, 0); }
@@ -7656,19 +7671,57 @@ function opQuotes() {
     h("input", { id: "opQQ", type: "search", class: "op-q", placeholder: "Rechercher un numéro, un client, un service…", value: S.opQQ || "", oninput: ev => { S.opQQ = ev.target.value; render(); } }),
     edit ? h("a", { class: "btn", href: "#compte", onclick: () => { S.acct = "soumissions"; } }, "Réglages et modèles") : null,
     edit ? h("a", { class: "btn primary", href: "#operations/devis/nouveau" }, "+ Nouvelle soumission") : null);
-  const cards = list.length ? h("div", { class: "op-cards" }, list.map(x => { const [sl, sc] = Q_ST[x.status] || Q_ST.brouillon, t = qTotals(x);
-    return h("a", { class: "op-card q-card", href: "#operations/devis/" + x.id },
-      h("div", { class: "row" }, h("span", { class: "code" }, x.num), h("span", { class: "spacer" }), h("span", { class: "pill " + sc }, sl), edit ? quoteMenuBtn(x, "q-kebab", "⋯") : null),
-      h("b", { class: "op-card-t" }, noEx(x.clientName) || "Client à préciser"),
-      h("span", { class: "op-card-l" }, qTitle(x)),
-      x.address ? h("span", { class: "op-card-l" }, svgIcon('<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'), x.address) : null,
-      h("div", { class: "q-card-f" }, h("b", null, money.format(t.total)),
-        h("small", null, x.status === "accepte" && x.acceptedAt ? (x.signature ? (x.signature.by === "client" ? "Signée en ligne le " : "Signée le ") : "Acceptée le ") + dMonth.format(new Date(x.acceptedAt)) : x.status === "refuse" && x.declinedBy === "client" ? "Refusée par le client" : x.sentAt ? "Envoyée le " + dMonth.format(new Date(x.sentAt)) + (x.status === "envoye" ? (x.views ? " · 👁 vue" + (x.views > 1 ? " " + x.views + " fois" : "") : " · pas encore ouverte") : "") : "Créée le " + qDate(x.date))));
-  })) : emptyBox(s ? "Aucune soumission ne correspond à la recherche." : "Aucune soumission ici.", edit && !s ? h("a", { class: "btn primary", href: "#operations/devis/nouveau" }, "+ Nouvelle soumission") : null);
+  const cards = list.length ? h("div", { class: "cl-list q-list", role: "list" },
+    h("div", { class: "cl-head", "aria-hidden": "true" }, h("span", null, "N°"), h("span", null, list.length + " soumission" + (list.length > 1 ? "s" : "")), h("span", { class: "q-c-city" }, "Ville"), h("span", null, "Statut"), h("span", { class: "q-c-info" }, "Suivi"), h("span", { class: "q-c-tot" }, "Total"), h("span")),
+    list.map(x => qRow(x, edit)))
+    : emptyBox(s ? "Aucune soumission ne correspond à la recherche." : "Aucune soumission ici.", edit && !s ? h("a", { class: "btn primary", href: "#operations/devis/nouveau" }, "+ Nouvelle soumission") : null);
   const hint = edit && !D.qtemplates.length ? h("p", { class: "lv-notice" }, "Astuce : créez d'abord vos modèles de service (ex. « Époxy flocons – garage ») dans ", h("a", { href: "#compte", onclick: () => { S.acct = "catalogue"; } }, "Mon compte › Produits et services"), ". Ensuite, une soumission se monte en une minute.") : null;
   return [tiles, bar, hint, cards];
 }
 
+/* Une ligne de la liste des soumissions : se déroule au clic (comme la liste des clients) */
+function qSuivi(x) {
+  return x.status === "accepte" && x.acceptedAt ? (x.signature ? (x.signature.by === "client" ? "Signée en ligne le " : "Signée le ") : "Acceptée le ") + dMonth.format(new Date(x.acceptedAt))
+    : x.status === "refuse" ? (x.declinedBy === "client" ? "Refusée par le client" : "Refusée")
+    : x.sentAt ? "Envoyée le " + dMonth.format(new Date(x.sentAt)) + (x.status === "envoye" ? (x.views ? " · 👁 vue" + (x.views > 1 ? " " + x.views + " fois" : "") : " · pas encore ouverte") : "")
+    : "Créée le " + qDate(x.date);
+}
+function qRow(x, edit) {
+  const open = S.opQOpen === x.id, [sl, sc] = Q_ST[x.status] || Q_ST.brouillon, t = qTotals(x), c = client(x.clientId);
+  const tel = (x.phone || c?.phone || "").replace(/[^\d+]/g, "");
+  const head = h("button", { class: "cl-row", type: "button", "aria-expanded": String(open), onclick: () => { S.opQOpen = open ? null : x.id; render(); } },
+    h("span", { class: "code" }, x.num),
+    h("span", { class: "cl-main" }, h("b", null, noEx(x.clientName) || "Client à préciser"), h("small", null, qTitle(x)), h("span", { class: "pill " + sc + " q-m-st" }, sl)),
+    h("span", { class: "cl-city q-c-city" }, cityOf(x.address || "") || "—"),
+    h("span", null, h("span", { class: "pill " + sc }, sl)),
+    h("span", { class: "cl-city q-c-info" }, qSuivi(x)),
+    h("b", { class: "q-c-tot" }, money.format(t.total)),
+    h("span", { class: "cl-chev", "aria-hidden": "true" }, svgIcon('<path d="m6 9 6 6 6-6"/>')));
+  if (!open) return h("div", { class: "cl-item", role: "listitem" }, head);
+  const link = x.shareToken ? quoteLink(x) : "";
+  return h("div", { class: "cl-item open", role: "listitem" }, head,
+    h("div", { class: "cl-body" },
+      h("div", { class: "cl-acts" },
+        h("a", { class: "btn sm primary", href: "#operations/devis/" + x.id }, x.status === "accepte" || !edit ? "Ouvrir" : "Ouvrir / modifier"),
+        edit && !["accepte", "refuse"].includes(x.status) ? h("button", { class: "btn sm", type: "button", onclick: () => openQuoteSend(x) }, x.sentAt ? "Renvoyer par courriel" : "Envoyer par courriel") : null,
+        link ? h("a", { class: "btn sm", href: link, target: "_blank", rel: "noopener" }, "Voir comme le client") : null,
+        link ? h("button", { class: "btn sm", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(link); toast("Lien copié."); } catch (e) { prompt("Lien de la soumission :", link); } } }, "Copier le lien") : null,
+        h("button", { class: "btn sm", type: "button", onclick: () => printQuote(x) }, "PDF / imprimer"),
+        h("span", { class: "spacer" }),
+        edit ? quoteMenuBtn(x, "btn sm ghost") : null),
+      h("div", { class: "cl-info" },
+        h("div", null, h("span", null, "Suivi"), h("b", null, qSuivi(x))),
+        x.validUntil ? h("div", null, h("span", null, "Valide jusqu'au"), h("b", null, qDate(x.validUntil))) : null,
+        tel ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + tel }, x.phone || c?.phone)) : null,
+        x.email ? h("div", null, h("span", null, "Courriel"), h("a", { href: "mailto:" + x.email }, x.email)) : null,
+        x.address ? h("div", { class: "wide" }, h("span", null, "Adresse des travaux"), h("b", null, x.address), itinBtns({ address: x.address })) : null,
+        x.declineReason ? h("div", { class: "wide" }, h("span", null, "Raison du refus"), h("p", null, x.declineReason)) : null),
+      h("div", { class: "cl-links" },
+        (x.sections || []).map(y => h("div", { class: "q-ln" }, h("b", null, y.title || "Service"), h("span", { class: "note" }, nf.format(qNum(y.area)) + " pi² × " + money.format(qNum(y.rate))), h("small", null, money.format(qNum(y.area) * qNum(y.rate))))),
+        (x.items || []).map(y => h("div", { class: "q-ln" }, h("b", null, y.name), h("span", { class: "note" }, nf.format(qNum(y.qty)) + " " + (y.unit || "") + " × " + money.format(qNum(y.price))), h("small", null, money.format(qNum(y.qty) * qNum(y.price))))),
+        h("div", { class: "q-ln q-ln-t" }, h("b", null, "Total" + (x.taxes ? " (taxes incluses)" : "")), h("small", null, money.format(t.total)))),
+      x.jobId && proj(x.jobId) ? h("a", { class: "btn sm ghost", style: "justify-self:start", href: "#operations/jobs/" + x.jobId }, "Voir le projet " + jobTitle(proj(x.jobId)) + " ›") : null));
+}
 /* ---------- Monter une soumission ---------- */
 function opQuoteEdit(id) {
   opData();
