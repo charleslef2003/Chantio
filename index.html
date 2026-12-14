@@ -3499,6 +3499,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .i-l-amt{text-align:right;padding-bottom:10px;white-space:nowrap}
 .q-dep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.q-dep-pct{display:inline-flex;align-items:center;gap:6px;font-weight:700}.q-dep-pct input{width:72px}
 .i-pay-list{display:grid;margin-top:10px;border-top:1px solid var(--line)}
+.i-rem{display:grid;gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.i-rem-err{color:var(--danger,#c0392b)}
 .i-bill{border-left:4px solid #e0a800}
 .i-bill-list{display:grid;margin-top:8px}
 .i-bill-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -7400,7 +7402,44 @@ function invSuivi(f) {
   return k === "brouillon" ? "Créée le " + qDate(f.date) + (dd ? " · dépôt de " + money.format(dd) + " à demander" : " · à vérifier et envoyer")
     : k === "annulee" ? "Annulée"
     : k === "payee" ? "Payée" + (last ? " le " + qDate(last.date) : "")
-    : (dd ? "Dépôt de " + money.format(dd) + " à recevoir · " : "") + (f.sentAt ? "Envoyée le " + dMonth.format(new Date(f.sentAt)) + " · " : "") + (f.dueDate ? (k === "retard" ? "échue depuis le " : "échéance ") + qDate(f.dueDate) : "payable sur réception") + (paid ? " · reçu " + money.format(paid) : "");
+    : (dd ? "Dépôt de " + money.format(dd) + " à recevoir · " : "") + (f.sentAt ? "Envoyée le " + dMonth.format(new Date(f.sentAt)) + " · " : "") + (f.dueDate ? (k === "retard" ? "échue depuis le " : "échéance ") + qDate(f.dueDate) : "payable sur réception") + (paid ? " · reçu " + money.format(paid) : "") +
+    ((f.reminders || []).length ? " · " + f.reminders.length + " rappel" + (f.reminders.length > 1 ? "s" : "") : "") + (f.remErr ? " · ⚠ rappel non envoyé" : "");
+}
+
+/* ---------- Rappels de paiement automatiques ----------
+   Réglages : SET().invAuto = { on, first, every, max, tpl, url }. Sur la facture : reminders [{ at, n, to }], noAuto, remErr.
+   MÊME RÈGLE que le serveur (send-quote, appelé chaque matin par pg_cron) : garder les deux pareilles. */
+const invAuto = () => ({ on: false, first: 3, every: 7, max: 3, tpl: "rappel", ...(SET().invAuto || {}) });
+const tsDay = ms => iso(new Date(ms));
+function invNextRem(f, a = invAuto()) {
+  if (!a.on || f.noAuto || !f.sentAt || !validEmail(f.email || "") || !["envoyee", "partielle", "retard"].includes(invKey(f)) || invBal(f) <= 0.005) return null;
+  const j = f.jobId && proj(f.jobId);
+  if (!invDepDue(f) && qNum(f.deposit?.amount) > 0 && j && j.status !== "termine") return null; /* dépôt payé : le solde est payable à la fin des travaux */
+  const rs = f.reminders || []; if (rs.length >= a.max) return null;
+  const base = [f.dueDate || "", tsDay(f.sentAt)].sort().pop(); /* échéance, ou date d'envoi si plus tard (payable sur réception, solde envoyé après coup) */
+  return rs.length ? iso(addDays(new Date(rs[rs.length - 1].at), a.every)) : iso(addDays(parse(base), a.first));
+}
+function invRemNote(f) {
+  const a = invAuto(), nx = invNextRem(f, a), n = (f.reminders || []).length;
+  if (!a.on) return "Les rappels automatiques sont désactivés (Mon compte › Modèles › Rappels de paiement automatiques).";
+  if (f.noAuto) return "Aucun rappel automatique pour cette facture.";
+  if (nx) return nx <= TODAY ? "Prochain rappel : au prochain envoi du matin." : "Prochain rappel le " + qDate(nx) + ".";
+  if (invBal(f) <= 0.005) return "Facture payée : plus de rappel.";
+  if (n >= a.max) return "Nombre maximum de rappels atteint (" + a.max + ").";
+  if (!f.sentAt) return "Les rappels commencent une fois la facture envoyée.";
+  return "Pas de rappel pour l'instant : le solde est payable à la fin des travaux.";
+}
+/* Envoie les rappels dus aujourd'hui. Démo : ici même. En ligne : remplacé (c'est le serveur qui envoie). */
+async function runReminders() {
+  const a = invAuto(), l = iMails(), tp = l.find(x => x.id === a.tpl) || l.find(x => x.id === "rappel") || l[0]; let sent = 0, failed = 0;
+  for (const f of D.invoices || []) {
+    const nx = invNextRem(f, a); if (!nx || nx > TODAY || (f.reminders || []).some(r => tsDay(r.at) === TODAY)) continue;
+    const link = invShare(f), m = fillInvMail(f, tp, { lien: link });
+    const why = await invoiceSend(f, { subject: m.subject, body: m.body, link });
+    if (why) { f.remErr = { at: Date.now(), msg: why }; failed++; continue; }
+    (f.reminders ||= []).push({ at: Date.now(), n: f.reminders.length + 1, to: f.email }); delete f.remErr; sent++;
+  }
+  save(); return { sent, failed };
 }
 
 /* ---------- À facturer : projets complétés pas encore facturés au complet (évite les oublis) ---------- */
@@ -7592,7 +7631,7 @@ function opInvoiceEdit(id) {
       edit ? h("button", { class: "btn sm ghost danger", type: "button", onclick: () => deleteInvoice(saved) }, "Supprimer la facture") : null),
     h("div", { class: "qview-paper", style: "margin-top:10px" }, quoteDoc(saved)))];
   if (!S.invEdit || S.invEdit.id !== (saved?.id || S.invEdit.id) || (!saved && !S.invEdit._new)) S.invEdit = saved ? JSON.parse(JSON.stringify(saved)) : { ...newInvoice(), _new: true };
-  if (saved) Object.assign(S.invEdit, JSON.parse(JSON.stringify({ payments: saved.payments || [], status: saved.status, sentAt: saved.sentAt ?? null, sentTo: saved.sentTo ?? null, shareToken: saved.shareToken ?? null })));
+  if (saved) Object.assign(S.invEdit, JSON.parse(JSON.stringify({ payments: saved.payments || [], status: saved.status, sentAt: saved.sentAt ?? null, sentTo: saved.sentTo ?? null, shareToken: saved.shareToken ?? null, reminders: saved.reminders || [], remErr: saved.remErr ?? null, noAuto: !!saved.noAuto })));
   const st = S.invEdit;
   /* Redessine après que le curseur a changé de champ, puis le remet au même endroit */
   const re = () => setTimeout(() => { const a = document.activeElement, key = a?.dataset?.f || a?.id; render(false); if (key) (document.querySelector('[data-f="' + key + '"]') || document.getElementById(key))?.focus(); }, 0);
@@ -7607,7 +7646,7 @@ function opInvoiceEdit(id) {
     if (st.discType === "pct") { st.discPct = Math.min(100, Math.max(0, qNum(st.discPct))); st.discount = qTotals(st).disc; }
     const { _dirty, _new, ...data } = st; data.updatedAt = Date.now();
     let rec = invFind(st.id);
-    if (rec) { data.payments = rec.payments; data.status = rec.status; data.sentAt = rec.sentAt; data.sentTo = rec.sentTo; data.shareToken = rec.shareToken; Object.assign(rec, data); } else D.invoices.push(rec = { ...data, createdAt: Date.now(), by: ME.id });
+    if (rec) { data.payments = rec.payments; data.status = rec.status; data.sentAt = rec.sentAt; data.sentTo = rec.sentTo; data.shareToken = rec.shareToken; data.reminders = rec.reminders; data.remErr = rec.remErr; data.noAuto = rec.noAuto; Object.assign(rec, data); } else D.invoices.push(rec = { ...data, createdAt: Date.now(), by: ME.id });
     save(); S.invEdit = JSON.parse(JSON.stringify(rec));
     if (location.hash !== "#operations/factures/" + rec.id) history.replaceState(null, "", "#operations/factures/" + rec.id), S.opInv = rec.id;
     return rec;
@@ -7690,7 +7729,12 @@ function opInvoiceEdit(id) {
     h("div", { class: "i-pay-sum" },
       h("div", null, h("span", null, "Total"), h("b", null, money.format(t.total))),
       h("div", null, h("span", null, "Payé"), h("b", null, money.format(paid))),
-      h("div", { class: bal ? "due" : "done" }, h("span", null, bal ? (dd ? "Dépôt à recevoir" : "Solde à payer") : "Payée au complet"), h("b", null, bal ? money.format(dd || bal) : "✔")))) : null;
+      h("div", { class: bal ? "due" : "done" }, h("span", null, bal ? (dd ? "Dépôt à recevoir" : "Solde à payer") : "Payée au complet"), h("b", null, bal ? money.format(dd || bal) : "✔"))),
+    k !== "brouillon" && k !== "annulee" ? h("div", { class: "i-rem" },
+      h("label", { class: "chk" }, h("input", { type: "checkbox", id: "i_auto", checked: !st.noAuto, onchange: ev => { const rec = invFind(st.id); if (!rec) return; if (ev.target.checked) delete rec.noAuto; else rec.noAuto = true; rec.updatedAt = Date.now(); save(); render(false); } }), "Rappels de paiement automatiques"),
+      h("small", { class: "note" }, invRemNote(st)),
+      (st.reminders || []).length ? h("small", { class: "note" }, "Envoyés : " + st.reminders.map(r => "rappel " + r.n + " le " + dMonth.format(new Date(r.at))).join(" · ")) : null,
+      st.remErr ? h("small", { class: "i-rem-err" }, "⚠ Dernier rappel non envoyé (" + dMonth.format(new Date(st.remErr.at)) + ") : " + st.remErr.msg) : null) : null) : null;
   return [back, head, lines, payPanel, totals, actions];
 }
 function openInvoiceView(f) {
@@ -7804,6 +7848,29 @@ function invSettingsSection() {
       h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Conditions de la facture ", h("span", { class: "hint" }, "(facultatif)")),
         h("textarea", { id: "is_terms", name: "is_terms", rows: 2, placeholder: "Ex. : Des frais de 2 % par mois s'appliquent aux comptes en souffrance." }, s.invTerms || "")),
       h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer les réglages des factures"))));
+}
+/* Mon compte › Modèles : rappels de paiement automatiques */
+function invAutoSection() {
+  const a = invAuto(), tpl = iMails().filter(x => x.id !== "recu");
+  const due = (D.invoices || []).filter(f => { const nx = invNextRem(f, a); return nx && nx <= TODAY && !(f.reminders || []).some(r => tsDay(r.at) === TODAY); });
+  const opt = (v, cur, l) => h("option", { value: String(v), selected: Number(cur) === v }, l);
+  return section("Rappels de paiement automatiques", "Chantio envoie lui-même un rappel par courriel aux clients dont la facture n'est pas payée, chaque matin (vers 9 h), avec le modèle choisi, la facture et le solde à jour.",
+    h("form", { class: "grid", onsubmit: ev => {
+      ev.preventDefault(); const f = ev.target;
+      ORG.settings = { ...SET(), invAuto: { on: f.ia_on.checked, first: Number(f.ia_first.value), every: Number(f.ia_every.value), max: Number(f.ia_max.value), tpl: f.ia_tpl.value, url: appLink() } };
+      saveAccounts(); toast(f.ia_on.checked ? "Rappels automatiques activés." : "Rappels automatiques désactivés."); render(false);
+    } },
+      h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { type: "checkbox", id: "ia_on", name: "ia_on", checked: !!a.on }), h("b", null, "Envoyer les rappels de paiement automatiquement")),
+      h("label", { class: "f" }, "Premier rappel", h("select", { id: "ia_first", name: "ia_first" }, opt(0, a.first, "Le jour de l'échéance"), [1, 3, 7, 14, 30].map(n => opt(n, a.first, n + " jour" + (n > 1 ? "s" : "") + " après l'échéance")))),
+      h("label", { class: "f" }, "Ensuite", h("select", { id: "ia_every", name: "ia_every" }, [3, 7, 14, 30].map(n => opt(n, a.every, "Un rappel aux " + n + " jours")))),
+      h("label", { class: "f" }, "Maximum par facture", h("select", { id: "ia_max", name: "ia_max" }, [1, 2, 3, 5, 10].map(n => opt(n, a.max, n + " rappel" + (n > 1 ? "s" : ""))))),
+      h("label", { class: "f" }, "Modèle de courriel", h("select", { id: "ia_tpl", name: "ia_tpl" }, tpl.map(x => h("option", { value: x.id, selected: x.id === a.tpl }, x.name)))),
+      h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, "Aucun rappel pour : les brouillons, les factures payées ou annulées, un solde payable à la fin des travaux pas encore terminés, ni une facture où « Rappels de paiement automatiques » est décoché. Facture payable sur réception : le délai compte à partir de l'envoi. Arrêt automatique dès que la facture est payée."),
+      h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer les rappels"),
+        a.on ? h("button", { class: "btn", type: "button", onclick: async ev => { const b = ev.currentTarget; b.disabled = true; toast("Envoi des rappels dus…");
+          const r = await runReminders(); b.disabled = false;
+          toast(r.error ? "Rappels non envoyés : " + r.error : (r.sent ? r.sent + " rappel" + (r.sent > 1 ? "s" : "") + " envoyé" + (r.sent > 1 ? "s" : "") + "." : "Aucun rappel dû aujourd'hui.") + (r.failed ? " " + r.failed + " en erreur (voir la facture)." : "")); render(false); } },
+          "Envoyer les rappels dus maintenant" + (due.length ? " (" + due.length + ")" : "")) : null)));
 }
 /* Mon compte › Soumissions : modèles de courriel des factures (dépôt, fin des travaux, rappel, reçu…) */
 function invMailSection() {
@@ -10102,7 +10169,7 @@ function aQuoteSettings() {
     h("label", { class: "f" }, h("span", null, "Numéro de licence RBQ ", h("span", { class: "hint" }, "(facultatif)")), h("input", { id: "qs_rbq", name: "qs_rbq", autocomplete: "off", placeholder: "1234-5678-90", value: s.rbqNo || "" })),
     h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer les réglages")));
   return [section("Réglages des soumissions", "S'applique à toutes les nouvelles soumissions. Les soumissions déjà créées gardent leur numéro et leur date de validité.", form),
-    invSettingsSection(), invMailSection(), quoteTplSection(), quoteMailSection()];
+    invSettingsSection(), invAutoSection(), invMailSection(), quoteTplSection(), quoteMailSection()];
 }
 
 /* Loi 25 : pages légales, responsable de la protection des renseignements personnels, NAS facultatif */
@@ -10746,6 +10813,14 @@ invoiceSend = async function (f, m) {
     if (data?.error && !data?.ok) return data.message || data.error;
     return "";
   } catch (e) { return String(e.message || e); }
+};
+runReminders = async function () {
+  try {
+    save(); await busy;
+    const { data, error } = await sb.functions.invoke("send-quote", { body: { cron: "reminders" } });
+    if (error) { let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {} return { error: /not found|404|Failed to send/i.test(msg) ? "redéployez la fonction « send-quote » dans Supabase" : msg }; }
+    scheduleReload(300); return data || { sent: 0 };
+  } catch (e) { return { error: String(e.message || e) }; }
 };
 /* ---------- Mon courriel : connexion Gmail / Outlook (fonction Supabase « mail-oauth ») ---------- */
 const mailCall = async body => {
