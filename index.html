@@ -3499,6 +3499,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .i-l-amt{text-align:right;padding-bottom:10px;white-space:nowrap}
 .q-dep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.q-dep-pct{display:inline-flex;align-items:center;gap:6px;font-weight:700}.q-dep-pct input{width:72px}
 .i-pay-list{display:grid;margin-top:10px;border-top:1px solid var(--line)}
+.i-bill{border-left:4px solid #e0a800}
+.i-bill-list{display:grid;margin-top:8px}
+.i-bill-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.i-bill-row:last-child{border-bottom:0}
+.i-bill-main{display:grid;min-width:0}.i-bill-main small{color:var(--muted)}
+.i-bill-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:640px){.i-bill-row{grid-template-columns:minmax(0,1fr) auto}.i-bill-act{grid-column:1/-1;justify-content:flex-start}}
 .i-pay-row{display:grid;grid-template-columns:minmax(0,1fr) auto 26px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .i-pay-row span{display:grid}.i-pay-row small{color:var(--muted)}.i-pay-amt{color:var(--ok);white-space:nowrap}
 .i-pay-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
@@ -3581,6 +3588,7 @@ button.op-plrow:disabled{cursor:default;opacity:1}
 .op-past{margin-top:10px}
 .op-past summary{cursor:pointer;color:var(--muted);font-weight:700;font-size:.86rem}
 .op-empty{display:grid;gap:8px;justify-items:start}
+.op-tip{position:relative;padding-right:44px}.op-tip-x{position:absolute;top:8px;right:8px}
 .op-newcl{gap:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.03)}
 .op-newcl[hidden]{display:none}
 .op-autocode{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;border:1px dashed rgba(255,255,255,.15);background:rgba(255,255,255,.03)}
@@ -6803,7 +6811,13 @@ function opPlan() {
       edit ? h("button", { class: "btn primary op-madd", type: "button", onclick: () => openPlan({ date: dSel }) }, "+ Planifier un projet le " + dDay.format(parse(dSel)).replace(/\.$/, "")) : null);
   })();
   const body = h("section", { class: "panel sh-panel" }, fbar, teamsKey, mgrid || [mob, grid], D.teams.length || !edit ? legend : null, calHint);
-  if (!D.teams.length && edit) return [head, h("section", { class: "panel op-empty" }, h("b", null, "Commencez par créer vos équipes"), h("p", { class: "note" }, "Ex. : Équipe 1 (un chef et deux employés). Vous assignerez ensuite les projets aux équipes."), h("a", { class: "btn primary", href: "#operations/equipes" }, "Créer une équipe")), pool, mapSec, body];
+  /* Suggestion « créer vos équipes » : facultative, on peut la fermer (retenu sur l'appareil) */
+  const tipKey = "chantio-noTeamTip-" + (ORG?.id || "demo");
+  let tipOff = false; try { tipOff = !!localStorage.getItem(tipKey); } catch (e) {}
+  if (!D.teams.length && edit && !tipOff) return [head, h("section", { class: "panel op-empty op-tip" },
+    h("button", { class: "more-x op-tip-x", type: "button", "aria-label": "Fermer cette suggestion", title: "Fermer", onclick: () => { try { localStorage.setItem(tipKey, "1"); } catch (e) {} render(false); } }, "×"),
+    h("b", null, "Astuce : créez des équipes (facultatif)"), h("p", { class: "note" }, "Ex. : Équipe 1 (un chef et deux employés). Vous pourrez ensuite assigner les projets aux équipes."),
+    h("a", { class: "btn sm", href: "#operations/equipes" }, "Créer une équipe")), pool, mapSec, body];
   return [head, pool, mapSec, body];
 }
 
@@ -6894,7 +6908,13 @@ function opJobFiche(id) {
           ? h("button", { class: "btn sm", type: "button", onclick: () => { p.status = p.prevStatus && p.prevStatus !== "termine" ? p.prevStatus : "actif"; delete p.completedAt; delete p.completedBy; save(); toast("Projet rouvert."); render(false); } }, "Rouvrir le projet")
           : h("button", { class: "btn sm done", type: "button", onclick: () => { p.prevStatus = p.status || "actif"; p.status = "termine"; p.completedAt = Date.now(); p.completedBy = ME.name || ""; save(); toast("Projet marqué comme complété."); render(false); } }, "✓ Marquer complété")) : null),
       h("h2", { class: "op-fiche-t" }, noEx(p.name)),
-      p.status === "termine" && p.completedAt ? h("div", { class: "info ok-info" }, "✓ Bon de travail fermé le " + dMonth.format(new Date(p.completedAt)) + (p.completedBy ? " par " + p.completedBy : "") + ". Prêt pour la facturation.", p.closeNote ? h("div", { style: "margin-top:6px;white-space:pre-wrap" }, "Note de fermeture : " + p.closeNote) : null) : null,
+      p.status === "termine" && p.completedAt ? h("div", { class: "info ok-info" }, "✓ Bon de travail fermé le " + dMonth.format(new Date(p.completedAt)) + (p.completedBy ? " par " + p.completedBy : "") + ". Prêt pour la facturation.",
+        can.manage() ? (() => { const fs = projInvoices(p), f = fs.find(x => invKey(x) !== "payee") || fs[0];
+          return h("div", { class: "row", style: "margin-top:8px;gap:8px" },
+            f ? h("a", { class: "btn sm", href: "#operations/factures/" + f.id }, "Voir la facture " + f.num + (invKey(f) === "payee" ? " (payée)" : invKey(f) === "brouillon" ? " (brouillon, à envoyer)" : " · solde " + money.format(invBal(f))) + " ›")
+              : h("button", { class: "btn sm primary", type: "button", onclick: () => invFromProject(p) }, "Créer la facture"),
+            p.noBill ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { delete p.noBill; save(); toast("Projet remis dans « À facturer »."); render(false); } }, "Remettre dans « À facturer »") : null); })() : null,
+        p.closeNote ? h("div", { style: "margin-top:6px;white-space:pre-wrap" }, "Note de fermeture : " + p.closeNote) : null) : null,
       h("div", { class: "op-kv" },
         h("div", null, h("span", null, "Client"), c ? h("a", { href: "#operations/clients/" + c.id }, noEx(c.name)) : h("b", null, jobClient(p) || "—")),
         c?.phone ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + c.phone.replace(/[^\d+]/g, "") }, c.phone)) : null,
@@ -7383,6 +7403,46 @@ function invSuivi(f) {
     : (dd ? "Dépôt de " + money.format(dd) + " à recevoir · " : "") + (f.sentAt ? "Envoyée le " + dMonth.format(new Date(f.sentAt)) + " · " : "") + (f.dueDate ? (k === "retard" ? "échue depuis le " : "échéance ") + qDate(f.dueDate) : "payable sur réception") + (paid ? " · reçu " + money.format(paid) : "");
 }
 
+/* ---------- À facturer : projets complétés pas encore facturés au complet (évite les oublis) ---------- */
+const projInvoices = p => (D.invoices || []).filter(f => f.status !== "annulee" && (f.jobId === p.id || (p.quoteId && f.quoteId === p.quoteId)));
+function invToBill() {
+  return D.projects.filter(p => p.status === "termine" && !p.noBill && !p.sample).flatMap(p => {
+    const fs = projInvoices(p);
+    if (!fs.length) return [{ p, f: null, why: "none" }];
+    const f = fs.find(x => invKey(x) === "brouillon") || fs.find(x => invBal(x) > 0.005 && !(x.sentAt && x.sentAt >= (p.completedAt || 0)));
+    return f ? [{ p, f, why: invKey(f) === "brouillon" ? "draft" : "balance" }] : [];
+  }).sort((a, b) => (a.p.completedAt || 0) - (b.p.completedAt || 0));
+}
+function invFromProject(p) {
+  const q = p.quoteId && (D.quotes || []).find(x => x.id === p.quoteId);
+  const ex = q && invFind(q.invoiceId);
+  if (ex?.status === "annulee") q.invoiceId = null; /* facture annulée : on en refait une à partir de la soumission */
+  let f = q ? quoteMakeInvoice(q) || invFind(q.invoiceId) : null;
+  if (!f || f.status === "annulee") {
+    f = newInvoice({ clientId: p.clientId, clientName: p.client, address: p.address, jobId: p.id, quoteId: q?.id, quoteNum: q?.num,
+      items: [{ id: uid(), name: jobTitle(p), qty: 1, unit: "", price: "" }] });
+    D.invoices.push(f); if (q) q.invoiceId = f.id;
+  }
+  f.jobId ||= p.id; save(); location.hash = "#operations/factures/" + f.id;
+}
+function invBillPanel(edit) {
+  const L = invToBill(); if (!L.length) return null;
+  const why = { none: ["Aucune facture", "late"], draft: ["Facture en brouillon", "st-plan"], balance: ["Solde à réclamer", "st-venir"] };
+  return h("section", { class: "panel i-bill" },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "À facturer"), h("span", { class: "pill late" }, L.length), h("span", { class: "spacer" }),
+      h("small", { class: "note" }, "Projets complétés (bon de travail fermé) qui ne sont pas encore facturés au complet.")),
+    h("div", { class: "i-bill-list" }, L.map(({ p, f, why: w }) => h("div", { class: "i-bill-row" },
+      h("span", { class: "i-bill-main" }, h("b", null, jobTitle(p)),
+        h("small", null, [noEx(p.client || client(p.clientId)?.name), p.completedAt ? "complété le " + dMonth.format(new Date(p.completedAt)) : "", f ? f.num + " · " + (w === "balance" ? "reste " + money.format(invBal(f)) : money.format(qTotals(f).total)) : ""].filter(Boolean).join(" · "))),
+      h("span", { class: "pill " + why[w][1] }, why[w][0]),
+      edit ? h("span", { class: "i-bill-act" },
+        w === "none" ? h("button", { class: "btn sm primary", type: "button", onclick: () => invFromProject(p) }, "Créer la facture") : null,
+        w === "draft" ? h("a", { class: "btn sm primary", href: "#operations/factures/" + f.id }, "Vérifier et envoyer") : null,
+        w === "balance" ? h("button", { class: "btn sm primary", type: "button", onclick: () => openInvoiceSend(f) }, "Envoyer le solde") : null,
+        w === "balance" ? h("a", { class: "btn sm", href: "#operations/factures/" + f.id }, "Ouvrir") : null,
+        h("button", { class: "btn sm ghost", type: "button", title: "Retirer ce projet de la liste « À facturer »", onclick: () => { p.noBill = true; save(); toast("« " + jobTitle(p) + " » retiré de la liste À facturer. Pour le remettre : ouvrez le projet."); render(false); } }, "Pas à facturer")) : null))));
+}
+
 /* ---------- Liste ---------- */
 function opInvoices() {
   opData(); S.invEdit = null;
@@ -7410,7 +7470,7 @@ function opInvoices() {
     list.map(x => invRow(x, edit)))
     : emptyBox(s ? "Aucune facture ne correspond à la recherche." : f === "brouillon" ? "Aucune facture à envoyer. Quand une soumission est acceptée, sa facture apparaît ici en brouillon." : "Aucune facture ici.",
       edit && !s ? h("a", { class: "btn primary", href: "#operations/factures/nouvelle" }, "+ Nouvelle facture") : null);
-  return [tiles, bar, rows];
+  return [invBillPanel(edit), tiles, bar, rows];
 }
 function invRow(x, edit) {
   const open = S.opIOpen === x.id, k = invKey(x), [sl, sc] = I_ST[k], t = qTotals(x), bal = invBal(x), c = client(x.clientId);
