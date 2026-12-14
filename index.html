@@ -3796,7 +3796,44 @@ dialog.push-ask p{margin:0 0 18px;color:var(--muted,#b7beb2);font-size:.92rem;li
 .op-chip.mini .op-chip-tag{font-size:.66rem;-webkit-line-clamp:1}
 .op-tagline{margin:4px 0 8px;padding:7px 10px;border-radius:9px;background:rgba(255,200,90,.1);border:1px solid rgba(255,200,90,.28);color:#ffd27a;font-weight:700;font-size:.9rem}
 .op-crewbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
-.op-newjob{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(132,204,22,.35);background:rgba(132,204,22,.06)}
+/* Soumission en ligne (page du client) */
+html.pubq-on,html.pubq-on body{background:#eceeea!important;color:#161314}
+.pubq{min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 12px calc(30px + env(safe-area-inset-bottom))}
+.pubq-wrap{max-width:860px;margin:0 auto;display:grid;gap:14px}
+.pubq-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2px}
+.pubq-top img{max-height:56px;max-width:220px;object-fit:contain}
+.pubq-org{font-size:1.25rem}
+.pubq-ct{display:flex;gap:14px;flex-wrap:wrap;font-weight:600}.pubq-ct a{color:#2d5d0f}
+.pubq-box{display:grid;gap:4px;padding:14px 16px;border-radius:14px;background:#fff;border:1px solid #dfe3dc;box-shadow:0 2px 10px -6px rgba(0,0,0,.25)}
+.pubq-box b{font-size:1.02rem;color:#161314}.pubq .qsign-sum b{color:#161314}.pubq-box span{color:#4b524b}
+.pubq-box.ok{background:#eaf7df;border-color:#b6de95}.pubq-box.warn{background:#fff6dd;border-color:#f0d58a}.pubq-box.off{background:#f4f4f2}.pubq-box.info{border-left:5px solid #77bd23}
+.pubq-box .btn{justify-self:start;margin-top:6px}
+.pubq-paper{margin:0!important}
+.pubq-sign{background:#fff;border:1px solid #dfe3dc;border-radius:16px;padding:18px;display:grid;gap:12px;box-shadow:0 2px 14px -8px rgba(0,0,0,.3)}
+.pubq-sign h2{margin:0;font-size:1.25rem}
+.pubq .f,.pubq .lbl-t,.pubq .chk{color:#161314}
+.pubq input:not([type=checkbox]),.pubq textarea{background:#fff!important;color:#161314!important;border:1px solid #c9cec6!important;border-radius:10px;padding:11px 12px;font-size:1rem;width:100%;box-sizing:border-box}
+.pubq .qsign-pad{background:#fff;border:2px dashed #b9bfb6;border-radius:12px;width:100%;height:auto;aspect-ratio:3/1;touch-action:none}
+.pubq .qsign-sum{background:#f4f6f1;color:#161314}
+.pubq .btn{background:#fff;color:#161314;border:1px solid #c9cec6}.pubq .btn.ghost{background:none}
+.pubq .btn.primary{background:#77bd23;color:#111;border-color:#77bd23;font-weight:800}
+.pubq .btn.danger{background:#c0392b;color:#fff;border-color:#c0392b}
+.pubq-go{min-height:50px;padding:0 26px;font-size:1.05rem}
+.pubq-decl{display:grid;gap:8px;padding-top:6px;border-top:1px solid #e4e7e1}
+.pubq-after{justify-content:center}
+.pubq-foot{text-align:center;color:#7a807a;font-size:.8rem;margin:6px 0 0}
+@media print{html.pubq-on .pubq{display:none}}
+/* Envoi par courriel : choix du modèle */
+.q-send{width:min(640px,96vw)}
+.q-send-btn{display:flex;justify-content:center;padding:4px 0}.q-send-btn span{background:var(--brand);color:#111;font-weight:800;padding:11px 22px;border-radius:10px;opacity:.85}
+.q-seen{color:var(--muted)}.q-seen.on{color:var(--chantio,#77bd23);font-weight:700}
+.q-decl{margin:8px 0 0;color:#f0a35e}
+.qm-list{display:grid;gap:8px}
+.qm-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.qm-item.on{border-color:var(--brand)}
+.qm-t{display:grid;gap:2px;flex:1;min-width:0}.qm-t small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qm-form{display:grid;gap:10px;margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.03)}
+.qm-vars{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.qm-vars .chip{font-family:ui-monospace,monospace;font-size:.78rem}.op-newjob{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(132,204,22,.35);background:rgba(132,204,22,.06)}
 .op-newjob-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.op-newjob-h small{color:var(--muted)}
 .op-crewbox>summary{cursor:pointer;list-style:none;display:grid;gap:2px}
 .op-crewbox>summary::-webkit-details-marker{display:none}
@@ -4701,6 +4738,7 @@ const view = document.getElementById("view");
 const VIEW_NAMES = { accueil: "Accueil", operations: "Chantio", horaire: "Horaire", conges: "Congés", pointage: "Pointage", semaine: "Présences", chantiers: "Chantiers", employes: "Talents & Cultures", rapports: "Rapports", factures: "Factures", documents: "Librairie", compte: "Mon compte" };
 function render(keepForm = true) {
   if (!ME) return;
+  quoteInbox();
   const keep = {}; const fid = document.activeElement?.id;
   if (keepForm) view.querySelectorAll("input[id],select[id],textarea[id]").forEach(e => { if (e.type !== "file" && e.type !== "password") keep[e.id] = e.type === "checkbox" ? e.checked : e.value; });
   document.querySelectorAll("#tabs a, #bottomnav a").forEach(a => a.dataset.view === S.view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -7171,29 +7209,22 @@ function openSign(q) {
   if (!t.total) return toast("La soumission est vide : ajoutez au moins un service ou un produit.");
   const dlg = h("dialog", { class: "op-dlg qsign", "aria-label": "Signature du client" });
   const close = () => { dlg.close(); dlg.remove(); };
-  const cv = h("canvas", { class: "qsign-pad", width: "900", height: "300", role: "img", "aria-label": "Zone de signature : signez avec le doigt ou la souris" });
-  const ctx = cv.getContext("2d"); let drawn = false, last = null;
-  const pen = () => { ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = ctx.fillStyle = "#111"; };
-  const pt = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * cv.width / r.width, (ev.clientY - r.top) * cv.height / r.height]; };
-  cv.addEventListener("pointerdown", ev => { ev.preventDefault(); cv.setPointerCapture(ev.pointerId); pen(); last = pt(ev); ctx.beginPath(); ctx.arc(last[0], last[1], 2.5, 0, 7); ctx.fill(); drawn = true; });
-  cv.addEventListener("pointermove", ev => { if (!last) return; ev.preventDefault(); const p = pt(ev); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(e => cv.addEventListener(e, () => last = null));
+  const pad = makeSigPad(), cv = pad.el;
   const name = h("input", { id: "qs_name", required: true, autocomplete: "off", value: noEx(client(q.clientId)?.contact || q.clientName || "") });
   const ok = h("input", { type: "checkbox", id: "qs_ok" });
   dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => {
       ev.preventDefault();
       if (!name.value.trim()) return toast("Entrez le nom de la personne qui signe.");
-      if (!drawn) return toast("Le client doit signer dans le cadre blanc.");
+      if (!pad.drawn()) return toast("Le client doit signer dans le cadre blanc.");
       if (!ok.checked) return toast("Cochez la case d'acceptation.");
-      const out = document.createElement("canvas"); out.width = 450; out.height = 150; out.getContext("2d").drawImage(cv, 0, 0, 450, 150);
-      close(); acceptQuote(q, { name: name.value.trim(), img: out.toDataURL("image/png"), at: Date.now() });
+      close(); acceptQuote(q, { name: name.value.trim(), img: pad.png(), at: Date.now(), by: "bureau" });
     } },
     h("div", { class: "op-dlg-h" }, h("h3", null, "Signature du client"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
     h("div", { class: "qsign-sum" }, h("span", null, "Soumission " + q.num + " · " + (noEx(q.clientName) || "Client")), h("b", null, money.format(t.total) + (q.taxes ? " taxes incluses" : "")),
       t.deposit ? h("small", null, "Dépôt à la signature : " + money.format(t.deposit)) : null),
     h("label", { class: "f" }, h("span", null, "Nom de la personne qui signe ", REQ()), name),
     h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Signez dans le cadre"), cv,
-      h("button", { type: "button", class: "btn sm ghost", style: "justify-self:start", onclick: () => { ctx.clearRect(0, 0, cv.width, cv.height); drawn = false; } }, "Effacer la signature")),
+      h("button", { type: "button", class: "btn sm ghost", style: "justify-self:start", onclick: () => pad.clear() }, "Effacer la signature")),
     h("label", { class: "chk" }, ok, "J'accepte cette soumission, son prix et ses conditions."),
     h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit" }, "Signer et accepter"), h("button", { class: "btn", type: "button", onclick: close }, "Annuler"))));
   dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
@@ -7203,6 +7234,14 @@ function openSign(q) {
 function acceptQuote(q, sig) {
   opData();
   Object.assign(q, { signature: sig || null, status: "accepte", acceptedAt: sig?.at || Date.now(), updatedAt: Date.now() });
+  const j = quoteMakeJob(q);
+  S.qEdit = null; save(); render(false);
+  toast("Soumission acceptée ✔ Le projet " + jobTitle(j) + " est créé.");
+  if (sig && q.email && validEmail(q.email)) setTimeout(() => quoteSendFlow(q, true), 900);
+}
+/* Le projet créé à partir d'une soumission acceptée (une seule fois) */
+function quoteMakeJob(q) {
+  opData();
   let j = q.jobId && proj(q.jobId);
   if (!j) {
     const extras = (q.items || []).map(x => x.name + " (" + nf.format(qNum(x.qty)) + " " + (x.unit || "") + ")").join(", ");
@@ -7210,12 +7249,258 @@ function acceptQuote(q, sig) {
       desc: (q.sections || []).map(x => x.title + " – " + nf.format(qNum(x.area)) + " pi²" + (x.desc ? "\n" + x.desc : "")).join("\n\n") + (extras ? "\n\nExtras : " + extras : ""),
       notes: "", startDate: "", endDate: "", budget: 0, quoteId: q.id, amount: qTotals(q).total, createdAt: Date.now() };
     D.projects.push(j); q.jobId = j.id;
+    if (jobAddr(j)) setTimeout(() => locateJob(j, true), 0);
   }
-  S.qEdit = null; save(); render(false);
-  toast("Soumission acceptée ✔ Le projet " + jobTitle(j) + " est créé.");
-  if (jobAddr(j)) locateJob(j, true);
-  if (sig && q.email && validEmail(q.email)) setTimeout(() => quoteSendFlow(q, true), 900);
+  return j;
 }
+
+/* ---------- Cadre de signature (doigt ou souris) : signature sur place ET signature à distance ---------- */
+function makeSigPad() {
+  const cv = h("canvas", { class: "qsign-pad", width: "900", height: "300", role: "img", "aria-label": "Zone de signature : signez avec le doigt ou la souris" });
+  const ctx = cv.getContext("2d"); let drawn = false, last = null;
+  const pen = () => { ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = ctx.fillStyle = "#111"; };
+  const pt = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * cv.width / r.width, (ev.clientY - r.top) * cv.height / r.height]; };
+  cv.addEventListener("pointerdown", ev => { ev.preventDefault(); cv.setPointerCapture(ev.pointerId); pen(); last = pt(ev); ctx.beginPath(); ctx.arc(last[0], last[1], 2.5, 0, 7); ctx.fill(); drawn = true; });
+  cv.addEventListener("pointermove", ev => { if (!last) return; ev.preventDefault(); const p = pt(ev); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); last = p; });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(e => cv.addEventListener(e, () => last = null));
+  return { el: cv, drawn: () => drawn, clear: () => { ctx.clearRect(0, 0, cv.width, cv.height); drawn = false; },
+    png: () => { const out = document.createElement("canvas"); out.width = 450; out.height = 150; out.getContext("2d").drawImage(cv, 0, 0, 450, 150); return out.toDataURL("image/png"); } };
+}
+
+/* ---------- Soumission en ligne : lien secret envoyé au client ----------
+   Le client ouvre app.chantio.ca/?s=CODE : il voit TOUJOURS la version à jour, il peut la signer ou la refuser.
+   Une fois signée, elle est verrouillée (copie exacte gardée dans signedCopy). */
+function newShareToken() { const c = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", a = new Uint32Array(32); crypto.getRandomValues(a); return [...a].map(n => c[n % c.length]).join(""); }
+const quoteLink = q => location.origin + location.pathname + (/[?&]demo\b/.test(location.search) ? "?demo&s=" : "?s=") + q.shareToken;
+const PUBQ_TOKEN = ((new URLSearchParams(location.search).get("s") || "").match(/^[A-Za-z0-9]{24,64}$/) || [""])[0];
+/* Mode test : la soumission est lue dans ce navigateur. En ligne : remplacé par les fonctions Supabase (supabase-signature.sql). */
+let PUBQ_API = {
+  find(t) { for (const o of A.orgs) { const d = loadData(o.id), q = (d.quotes || []).find(x => x.shareToken === t); if (q) return { o, d, q }; } return null; },
+  keep(f) { lsSet(dataKey(f.o.id), JSON.stringify(f.d)); },
+  async get(t) {
+    const f = this.find(t); if (!f) return null; const { o, q } = f;
+    if (q.status === "envoye") { q.viewedAt = Date.now(); q.views = (q.views || 0) + 1; q.firstViewedAt ||= q.viewedAt; this.keep(f); }
+    const { shareToken, by, clientId, jobId, views, viewedAt, firstViewedAt, declineSeen, signSeen, needsJob, ...pq } = q;
+    return { quote: JSON.parse(JSON.stringify(pq)), org: { name: o.name, logo: o.logo, brand: o.brand, phone: o.phone, address: o.address, neq: o.neq, settings: o.settings || {} } };
+  },
+  async sign(t, name, img, ver) {
+    const f = this.find(t); if (!f) return "introuvable"; const q = f.q;
+    if (q.status === "accepte") return "deja"; if (q.status !== "envoye") return "indisponible";
+    if (q.validUntil && q.validUntil < TODAY) return "expiree";
+    if ((q.updatedAt || 0) !== (ver || 0)) return "modifiee";
+    const now = Date.now();
+    Object.assign(q, { status: "accepte", acceptedAt: now, needsJob: true, signSeen: false, signature: { name: name.trim(), img, at: now, by: "client", ip: "", ua: navigator.userAgent.slice(0, 200) },
+      signedCopy: JSON.parse(JSON.stringify({ num: q.num, date: q.date, validUntil: q.validUntil, clientName: q.clientName, address: q.address, sections: q.sections, items: q.items, discount: q.discount, taxes: q.taxes, notes: q.notes, version: q.updatedAt })) });
+    this.keep(f); return "ok";
+  },
+  async decline(t, reason) {
+    const f = this.find(t); if (!f) return "introuvable"; const q = f.q;
+    if (q.status !== "envoye") return "indisponible";
+    Object.assign(q, { status: "refuse", declinedAt: Date.now(), declinedBy: "client", declineReason: String(reason || "").trim().slice(0, 500), declineSeen: false });
+    this.keep(f); return "ok";
+  }
+};
+async function pubQuotePage(token) {
+  document.getElementById("auth").hidden = true; document.getElementById("app").hidden = true;
+  document.documentElement.classList.add("pubq-on");
+  const root = h("main", { id: "pubq", class: "pubq" }); document.body.append(root);
+  let res, err = "", busy = false, pad = null, declining = false;
+  const MSG = {
+    changed: ["warn", "La soumission vient d'être mise à jour par l'entreprise. Relisez-la, puis signez la nouvelle version."],
+    signed: ["ok", "Merci! Votre signature est enregistrée. Une copie signée vous sera envoyée par courriel."],
+    declined: ["off", "Votre réponse a été transmise à l'entreprise. Merci!"]
+  };
+  const load = async note => {
+    try { res = await PUBQ_API.get(token); err = ""; }
+    catch (e) { res = undefined; err = /function|PGRST202|404|schema cache/i.test(String(e?.message || e) + " " + (e?.code || "")) ? "La signature en ligne n'est pas encore activée par l'entreprise." : "Connexion impossible. Vérifiez votre connexion Internet, puis réessayez."; }
+    paint(note);
+  };
+  const box = (cls, ...kids) => h("div", { class: "pubq-box " + cls }, ...kids);
+  const paint = note => {
+    pad = null; declining = false;
+    if (res === undefined) return root.replaceChildren(h("div", { class: "pubq-wrap" }, box("off", h("b", null, err), h("button", { class: "btn", type: "button", onclick: () => load() }, "Réessayer"))));
+    if (!res) return root.replaceChildren(h("div", { class: "pubq-wrap" }, box("off", h("b", null, "Ce lien n'est plus valide."), h("span", null, "La soumission a peut-être été retirée. Communiquez avec l'entreprise qui vous l'a envoyée."))));
+    const o = res.org || {}, q = res.quote || {};
+    ORG = { ...o, settings: Object.assign(defaultSettings(), o.settings || {}) };
+    document.title = "Soumission " + q.num + " – " + (o.name || "");
+    const t = qTotals(q), expired = q.status === "envoye" && q.validUntil && q.validUntil < TODAY, canSign = q.status === "envoye" && !expired;
+    const tel = (o.phone || "").replace(/[^\d+]/g, ""), mail = ORG.settings.coEmail;
+    const contact = [o.phone ? h("a", { href: "tel:" + tel }, o.phone) : null, mail ? h("a", { href: "mailto:" + mail }, mail) : null].filter(Boolean);
+    const state = q.status === "accepte" && q.signature
+        ? box("ok", h("b", null, "✔ Soumission acceptée"), h("span", null, "Signée par " + q.signature.name + " le " + qWhen(q.signature.at) + "."))
+      : q.status === "refuse" ? box("off", h("b", null, "Soumission refusée"), h("span", null, "Pour en discuter, communiquez avec " + (o.name || "l'entreprise") + "."), contact.length ? h("span", { class: "pubq-ct" }, contact) : null)
+      : q.status !== "envoye" ? box("off", h("b", null, "Soumission en cours de révision"), h("span", null, (o.name || "L'entreprise") + " est en train de la mettre à jour. Revenez un peu plus tard."))
+      : expired ? box("warn", h("b", null, "Cette soumission est expirée depuis le " + qDate(q.validUntil) + "."), h("span", null, "Communiquez avec " + (o.name || "l'entreprise") + " pour obtenir une soumission à jour."), contact.length ? h("span", { class: "pubq-ct" }, contact) : null)
+      : box("info", h("b", null, "Lisez la soumission, puis signez en bas de la page pour l'accepter."), q.updatedAt ? h("span", null, "Version du " + qWhen(q.updatedAt) + (q.validUntil ? " · valide jusqu'au " + qDate(q.validUntil) : "")) : null);
+    const n = note && MSG[note];
+    let sign = null;
+    if (canSign) {
+      pad = makeSigPad();
+      const name = h("input", { id: "pq_name", autocomplete: "name", maxlength: "80", value: noEx(q.clientName || "") });
+      const ok = h("input", { type: "checkbox", id: "pq_ok" });
+      const reason = h("textarea", { id: "pq_reason", rows: 3, maxlength: "500", placeholder: "Facultatif : dites-nous pourquoi (prix, délai, autre choix…)" });
+      const decl = h("div", { class: "pubq-decl", hidden: true }, h("label", { class: "f" }, "Refuser la soumission", reason),
+        h("div", { class: "row" }, h("button", { class: "btn danger", type: "button", onclick: async ev => {
+          if (busy) return; busy = true; ev.currentTarget.disabled = true;
+          let r; try { r = await PUBQ_API.decline(token, reason.value); } catch (e) { r = "reseau"; } busy = false;
+          if (r === "ok") return load("declined");
+          toast(r === "reseau" ? "Connexion impossible. Réessayez." : "Cette soumission ne peut plus être refusée en ligne."); load(); } }, "Confirmer le refus"),
+          h("button", { class: "btn", type: "button", onclick: () => { decl.hidden = true; } }, "Annuler")));
+      sign = h("section", { class: "pubq-sign", "aria-labelledby": "pq_h" },
+        h("h2", { id: "pq_h" }, "Accepter et signer"),
+        h("div", { class: "qsign-sum" }, h("span", null, "Soumission " + q.num + " · " + (noEx(q.clientName) || "Client")), h("b", null, money.format(t.total) + (q.taxes ? " taxes incluses" : "")),
+          t.deposit ? h("small", null, "Dépôt à la signature : " + money.format(t.deposit)) : null),
+        h("label", { class: "f" }, h("span", null, "Votre nom complet ", REQ()), name),
+        h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Signez dans le cadre avec le doigt ou la souris"), pad.el,
+          h("button", { type: "button", class: "btn sm ghost", style: "justify-self:start", onclick: () => pad.clear() }, "Effacer la signature")),
+        h("label", { class: "chk" }, ok, "J'ai lu cette soumission et j'accepte son prix et ses conditions."),
+        h("div", { class: "row" },
+          h("button", { class: "btn primary pubq-go", type: "button", onclick: async ev => {
+            if (busy) return;
+            if (name.value.trim().length < 2) { name.focus(); return toast("Entrez votre nom complet."); }
+            if (!pad.drawn()) return toast("Signez dans le cadre blanc.");
+            if (!ok.checked) return toast("Cochez la case d'acceptation.");
+            busy = true; const b = ev.currentTarget; b.disabled = true; b.textContent = "Envoi de la signature…";
+            let r; try { r = await PUBQ_API.sign(token, name.value.trim(), pad.png(), q.updatedAt || 0); } catch (e) { r = "reseau"; }
+            busy = false;
+            if (r === "ok") { load("signed"); return scrollTo(0, 0); }
+            if (r === "modifiee") { load("changed"); return scrollTo(0, 0); }
+            b.disabled = false; b.textContent = "Signer et accepter";
+            toast({ expiree: "Cette soumission est expirée.", deja: "Cette soumission est déjà signée.", indisponible: "Cette soumission n'est plus disponible pour la signature.", nom: "Entrez votre nom complet.", signature: "La signature n'a pas pu être lue. Effacez et signez de nouveau.", reseau: "Connexion impossible. Vérifiez votre connexion Internet, puis réessayez." }[r] || "La signature n'a pas pu être enregistrée.");
+            if (r !== "nom" && r !== "signature" && r !== "reseau") load();
+          } }, "Signer et accepter"),
+          h("span", { class: "spacer" }),
+          h("button", { class: "btn ghost", type: "button", onclick: () => { decl.hidden = false; reason.focus(); } }, "Refuser")),
+        decl);
+    }
+    root.replaceChildren(h("div", { class: "pubq-wrap" },
+      h("header", { class: "pubq-top" },
+        o.logo ? h("img", { src: o.logo, alt: o.name || "" }) : h("b", { class: "pubq-org" }, o.name || ""),
+        h("span", { class: "spacer" }),
+        contact.length ? h("span", { class: "pubq-ct" }, contact) : null),
+      n ? box(n[0] + " pubq-note", h("b", null, n[1])) : null,
+      state,
+      h("div", { class: "qview-paper pubq-paper" }, quoteDoc(q)),
+      q.status === "accepte" ? h("div", { class: "row pubq-after" }, h("button", { class: "btn", type: "button", onclick: () => printQuote(q) }, "Imprimer / enregistrer en PDF")) : null,
+      sign,
+      h("p", { class: "pubq-foot" }, "Document sécurisé transmis par " + (o.name || "l'entreprise") + " · " + PRODUCT)));
+  };
+  /* Revenir sur la page (autre onglet, téléphone déverrouillé) : on relit la version à jour, sauf si le client est en train de signer */
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || busy || (pad && pad.drawn()) || ["pq_name", "pq_reason"].includes(document.activeElement?.id)) return;
+    load();
+  });
+  root.append(h("div", { class: "pubq-wrap" }, h("p", { class: "pubq-foot" }, "Chargement de la soumission…")));
+  load();
+}
+
+/* ---------- Modèles de courriel des soumissions (Mon compte › Soumissions) ----------
+   Champs automatiques : {client} {numero} {total} {adresse} {validite} {entreprise} {lien} {signature}
+   Le bouton « Voir et signer la soumission » est toujours ajouté sous le message. */
+const QMAIL_VARS = [["client", "Nom du client"], ["numero", "Numéro de la soumission"], ["total", "Total"], ["adresse", "Adresse des travaux"], ["validite", "Date de validité"], ["entreprise", "Votre entreprise"], ["lien", "Lien de la soumission"], ["signature", "Votre nom et vos coordonnées"]];
+const QMAIL_DEF = () => [
+  { id: "envoi", name: "Envoi de la soumission", subject: "Votre soumission {numero} – {entreprise}",
+    body: "Bonjour {client},\n\nMerci de nous avoir consultés! Voici votre soumission {numero} pour les travaux au {adresse}.\n\nTotal : {total}\n\nCliquez sur le bouton ci-dessous pour la consulter et la signer en ligne. Elle est valide jusqu'au {validite}.\n\nN'hésitez pas à me contacter si vous avez des questions.\n\n{signature}" },
+  { id: "relance", name: "Relance", subject: "Suivi de votre soumission {numero}",
+    body: "Bonjour {client},\n\nJe fais un petit suivi concernant la soumission {numero} que nous vous avons envoyée. Avez-vous eu la chance d'y jeter un coup d'œil?\n\nVous pouvez la consulter et la signer en ligne en tout temps avec le bouton ci-dessous (valide jusqu'au {validite}).\n\nAu plaisir,\n\n{signature}" },
+  { id: "revision", name: "Soumission révisée", subject: "Soumission {numero} mise à jour – {entreprise}",
+    body: "Bonjour {client},\n\nComme discuté, nous avons mis à jour votre soumission {numero}. Le nouveau total est de {total}.\n\nLa version à jour est accessible avec le bouton ci-dessous : vous pouvez la signer directement en ligne.\n\nMerci!\n\n{signature}" }];
+const QMAIL_SIGNED = { id: "signee", name: "Copie signée", subject: "Votre soumission signée {numero} – {entreprise}",
+  body: "Bonjour {client},\n\nMerci pour votre confiance! Votre soumission {numero} a bien été acceptée et signée.\n\nVous pouvez consulter votre copie signée en tout temps avec le bouton ci-dessous.\n\nNous communiquerons avec vous sous peu pour planifier les travaux.\n\n{signature}" };
+const qMails = () => { const m = SET().qMails; return Array.isArray(m) && m.length ? m : QMAIL_DEF(); };
+function fillMail(tp, q) {
+  const c = client(q.clientId), t = qTotals(q);
+  const v = { client: noEx(c?.contact || q.clientName || "").trim() || "Madame, Monsieur", numero: q.num, total: money.format(t.total) + (q.taxes ? " (taxes incluses)" : ""),
+    adresse: q.address || "—", validite: q.validUntil ? qDate(q.validUntil) : "—", entreprise: ORG.name, lien: q.shareToken ? quoteLink(q) : "(lien ajouté à l'envoi)",
+    signature: [ME?.name, ORG.name, ORG.phone].filter(Boolean).join("\n") };
+  const f = s => String(s || "").replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
+  return { subject: f(tp.subject), body: f(tp.body) };
+}
+/* Fenêtre « Envoyer la soumission » : choisir le modèle, retoucher le texte, envoyer */
+function openQuoteSend(q) {
+  if (!q.email || !validEmail(q.email)) return toast("Ajoutez un courriel valide pour le client.");
+  if (!qTotals(q).total) return toast("La soumission est vide : ajoutez au moins un service.");
+  if (!q.shareToken) { q.shareToken = newShareToken(); save(); }
+  const list = qMails(), def = q.sentAt ? (q.updatedAt > q.sentAt ? list.find(x => x.id === "revision") : list.find(x => x.id === "relance")) : null;
+  let tp = def || list[0];
+  const dlg = h("dialog", { class: "op-dlg q-send", "aria-label": "Envoyer la soumission " + q.num }); const close = () => { dlg.close(); dlg.remove(); };
+  const subj = h("input", { id: "qm_subj", maxlength: "200", autocomplete: "off" }), body = h("textarea", { id: "qm_body", rows: 12, maxlength: "5000" });
+  const fill = () => { const m = fillMail(tp, q); subj.value = m.subject; body.value = m.body; };
+  fill();
+  dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => {
+      ev.preventDefault();
+      if (!subj.value.trim()) return toast("Entrez l'objet du courriel.");
+      if (!body.value.trim()) return toast("Entrez le message.");
+      close(); quoteSendFlow(q, false, { subject: subj.value.trim(), body: body.value.trim() });
+    } },
+    h("div", { class: "op-dlg-h" }, h("h3", null, "Envoyer la soumission " + q.num), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+    h("p", { class: "note", style: "margin:0" }, "À : ", h("b", null, q.email), " · " + money.format(qTotals(q).total)),
+    h("label", { class: "f" }, "Modèle de courriel", h("select", { id: "qm_tpl", onchange: ev => { tp = list.find(x => x.id === ev.target.value) || list[0]; fill(); } },
+      list.map(x => h("option", { value: x.id, selected: x === tp }, x.name)))),
+    h("label", { class: "f" }, "Objet", subj),
+    h("label", { class: "f" }, "Message", body),
+    h("div", { class: "q-send-btn", "aria-hidden": "true" }, h("span", null, "Voir et signer la soumission")),
+    h("p", { class: "note", style: "margin:0" }, "Ce bouton est ajouté sous votre message. Le client y voit toujours la version à jour de la soumission et peut la signer en ligne. ",
+      h("a", { href: "#compte", onclick: () => { S.acct = "soumissions"; close(); } }, "Gérer mes modèles")),
+    h("div", { class: "row op-dlg-a" },
+      h("button", { class: "btn primary", type: "submit" }, "Envoyer"),
+      h("button", { class: "btn", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(quoteLink(q)); toast("Lien copié : collez-le dans un texto ou un message."); } catch (e) { prompt("Lien de la soumission :", quoteLink(q)); } } }, "Copier le lien"),
+      h("span", { class: "spacer" }),
+      h("button", { class: "btn ghost", type: "button", onclick: close }, "Annuler"))));
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  document.body.append(dlg); dlg.showModal();
+}
+/* Le client a signé ou refusé en ligne : le bureau est avisé une fois, le projet est créé et la copie signée part par courriel */
+function quoteInbox() {
+  if (!ME || !can.manage() || !Array.isArray(D.quotes)) return;
+  let ch = false;
+  for (const q of D.quotes) {
+    if (q.status === "accepte" && q.signature?.by === "client" && q.signSeen === false) {
+      q.signSeen = true; ch = true;
+      const j = q.needsJob ? quoteMakeJob(q) : null; q.needsJob = false;
+      setTimeout(() => toast("✍ " + (noEx(q.clientName) || "Le client") + " a signé la soumission " + q.num + " en ligne !" + (j ? " Le projet " + jobTitle(j) + " est créé." : "")), 300);
+      if (q.email && validEmail(q.email)) setTimeout(() => quoteSendFlow(q, true), 1500);
+    }
+    if (q.status === "refuse" && q.declinedBy === "client" && q.declineSeen === false) {
+      q.declineSeen = true; ch = true;
+      setTimeout(() => toast("Soumission " + q.num + " refusée par le client" + (q.declineReason ? " : « " + q.declineReason + " »" : ".")), 300);
+    }
+  }
+  if (ch) save();
+}
+/* Mon compte › Soumissions : gérer les modèles de courriel */
+function quoteMailSection() {
+  const list = qMails().map(x => ({ ...x })), ed = S.qmEdit != null ? list.find(x => x.id === S.qmEdit) || (S.qmEdit === "new" ? { id: "new", name: "", subject: "", body: "" } : null) : null;
+  const store = l => { ORG.settings = { ...SET(), qMails: l }; saveAccounts(); };
+  let form = null;
+  if (ed) {
+    const body = h("textarea", { id: "qm_e_body", rows: 12, maxlength: "5000" }, ed.body);
+    const ins = k => { const s = body.selectionStart ?? body.value.length, e = body.selectionEnd ?? s; body.setRangeText("{" + k + "}", s, e, "end"); body.focus(); };
+    form = h("form", { class: "qm-form", onsubmit: ev => {
+        ev.preventDefault(); const f = ev.target;
+        const x = { id: ed.id === "new" ? uid() : ed.id, name: f.qm_e_name.value.trim(), subject: f.qm_e_subj.value.trim(), body: body.value.trim() };
+        if (!x.name || !x.subject || !x.body) return toast("Remplissez le nom, l'objet et le message.");
+        const i = list.findIndex(y => y.id === x.id); if (i < 0) list.push(x); else list[i] = x;
+        store(list); S.qmEdit = null; toast("Modèle « " + x.name + " » enregistré."); render(false);
+      } },
+      h("label", { class: "f" }, "Nom du modèle", h("input", { id: "qm_e_name", name: "qm_e_name", maxlength: "60", value: ed.name, placeholder: "Ex. : Relance après 1 semaine" })),
+      h("label", { class: "f" }, "Objet du courriel", h("input", { id: "qm_e_subj", name: "qm_e_subj", maxlength: "200", value: ed.subject })),
+      h("label", { class: "f" }, "Message", body),
+      h("div", { class: "qm-vars" }, h("span", { class: "note" }, "Insérer : "), QMAIL_VARS.map(([k, l]) => h("button", { type: "button", class: "chip", title: l, onclick: () => ins(k) }, "{" + k + "}"))),
+      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer le modèle"),
+        h("button", { class: "btn", type: "button", onclick: () => { S.qmEdit = null; render(false); } }, "Annuler")));
+  }
+  return section("Modèles de courriel", "Le texte envoyé avec la soumission. À l'envoi, vous choisissez le modèle et pouvez retoucher le texte. Un bouton « Voir et signer la soumission » est toujours ajouté : le client voit la version à jour et signe en ligne.",
+    h("div", { class: "qm-list" }, list.map(x => h("div", { class: "qm-item" + (S.qmEdit === x.id ? " on" : "") },
+      h("div", { class: "qm-t" }, h("b", null, x.name), h("small", null, x.subject)),
+      h("button", { class: "btn sm", type: "button", onclick: () => { S.qmEdit = x.id; render(false); } }, "Modifier"),
+      list.length > 1 ? h("button", { class: "btn sm ghost danger", type: "button", "aria-label": "Supprimer le modèle " + x.name, onclick: () => { store(list.filter(y => y !== x)); if (S.qmEdit === x.id) S.qmEdit = null; toast("Modèle supprimé."); render(false); } }, "Supprimer") : null))),
+    form,
+    ed ? null : h("div", { class: "row", style: "margin-top:10px" },
+      h("button", { class: "btn", type: "button", onclick: () => { S.qmEdit = "new"; render(false); } }, "+ Nouveau modèle"),
+      SET().qMails ? h("button", { class: "btn ghost", type: "button", onclick: () => { const s = { ...SET() }; delete s.qMails; ORG.settings = s; saveAccounts(); toast("Modèles par défaut remis."); render(false); } }, "Remettre les modèles par défaut") : null));
+}
+
 
 /* ---------- Gérer une soumission : changer le statut ou la supprimer ---------- */
 function qDlg(title, body, okLabel, danger, onOk) {
@@ -7292,13 +7577,15 @@ function quoteText(q) {
     (q.signature ? "\n\nAcceptée et signée par " + q.signature.name + " le " + qWhen(q.signature.at) + "." : "") + "\n\n" + ME.name + "\n" + ORG.name + (ORG.phone ? "\n" + ORG.phone : "");
 }
 /* Mode démo : simulation (le courriel s'affiche à l'écran). En ligne : remplacé par la fonction Supabase « send-quote ». */
-async function quoteSend(q) { sendEmail({ to: q.email, subject: quoteSubject(q), body: quoteText(q), kind: "devis" }); return ""; }
-async function quoteSendFlow(q, signed) {
+async function quoteSend(q, m) { sendEmail({ to: q.email, subject: m.subject, body: m.body + "\n\n" + (m.signed ? "👉 Voir votre copie signée : " : "👉 Voir et signer la soumission : ") + m.link, kind: "devis" }); return ""; }
+async function quoteSendFlow(q, signed, mail) {
   if (!q.email || !validEmail(q.email)) { toast("Ajoutez un courriel valide pour le client."); return false; }
+  if (!q.shareToken) { q.shareToken = newShareToken(); save(); }
+  mail ||= fillMail(signed ? QMAIL_SIGNED : qMails()[0], q);
   toast("Envoi à " + q.email + "…");
-  const why = await quoteSend(q);
+  const why = await quoteSend(q, { subject: mail.subject, body: mail.body, link: quoteLink(q), signed: !!signed });
   if (why) { toast("La soumission n'a pas pu partir : " + why); return false; }
-  Object.assign(q, { sentAt: Date.now(), sentTo: q.email, updatedAt: Date.now() }); if (q.status === "brouillon") q.status = "envoye";
+  Object.assign(q, { sentAt: Date.now(), sentTo: q.email }); if (q.status === "brouillon") q.status = "envoye";
   save(); render(false); toast((signed ? "Copie signée envoyée à " : "Soumission envoyée à ") + q.email + "."); return true;
 }
 
@@ -7328,7 +7615,7 @@ function opQuotes() {
       h("span", { class: "op-card-l" }, qTitle(x)),
       x.address ? h("span", { class: "op-card-l" }, svgIcon('<path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'), x.address) : null,
       h("div", { class: "q-card-f" }, h("b", null, money.format(t.total)),
-        h("small", null, x.status === "accepte" && x.acceptedAt ? (x.signature ? "Signée le " : "Acceptée le ") + dMonth.format(new Date(x.acceptedAt)) : x.sentAt ? "Envoyée le " + dMonth.format(new Date(x.sentAt)) : "Créée le " + qDate(x.date))));
+        h("small", null, x.status === "accepte" && x.acceptedAt ? (x.signature ? (x.signature.by === "client" ? "Signée en ligne le " : "Signée le ") : "Acceptée le ") + dMonth.format(new Date(x.acceptedAt)) : x.status === "refuse" && x.declinedBy === "client" ? "Refusée par le client" : x.sentAt ? "Envoyée le " + dMonth.format(new Date(x.sentAt)) + (x.status === "envoye" ? (x.views ? " · 👁 vue" + (x.views > 1 ? " " + x.views + " fois" : "") : " · pas encore ouverte") : "") : "Créée le " + qDate(x.date))));
   })) : emptyBox(s ? "Aucune soumission ne correspond à la recherche." : "Aucune soumission ici.", edit && !s ? h("a", { class: "btn primary", href: "#operations/devis/nouveau" }, "+ Nouvelle soumission") : null);
   const hint = edit && !D.qtemplates.length ? h("p", { class: "lv-notice" }, "Astuce : créez d'abord vos modèles de service (ex. « Époxy flocons – garage ») dans ", h("a", { href: "#compte", onclick: () => { S.acct = "catalogue"; } }, "Mon compte › Produits et services"), ". Ensuite, une soumission se monte en une minute.") : null;
   return [tiles, bar, hint, cards];
@@ -7363,8 +7650,10 @@ function opQuoteEdit(id) {
     if (!c && st.clientName.trim()) { c = { id: uid(), name: st.clientName.trim(), contact: "", phone: st.phone || "", email: st.email, address: st.address || "", notes: "", createdAt: Date.now() }; D.clients.push(c); st.clientId = c.id; }
     if (c) { st.clientName = c.name; if (!c.email && st.email) c.email = st.email; if (!c.phone && st.phone) c.phone = st.phone; if (!c.address && st.address) c.address = st.address; }
     st.sections.forEach(x => { x.area = qNum(x.area); x.rate = qNum(x.rate); }); st.items.forEach(x => { x.qty = qNum(x.qty); x.price = qNum(x.price); }); st.discount = qNum(st.discount);
-    const { _dirty, _new, ...data } = st; data.updatedAt = Date.now();
     let rec = D.quotes.find(x => x.id === st.id);
+    if (rec && ["accepte", "refuse"].includes(rec.status) && rec.status !== st.status) { toast("Le client vient de " + (rec.status === "accepte" ? "signer" : "refuser") + " cette soumission : vos changements n'ont pas été enregistrés."); S.qEdit = null; render(false); return null; }
+    const { _dirty, _new, ...data } = st; data.updatedAt = _dirty || !rec ? Date.now() : rec.updatedAt || Date.now();
+    if (rec) ["shareToken", "views", "viewedAt", "firstViewedAt", "sentAt", "sentTo"].forEach(k => { if (rec[k] != null) data[k] = rec[k]; });
     if (rec) Object.assign(rec, data); else { D.quotes.push(rec = { ...data, createdAt: Date.now(), by: ME.id }); }
     save(); S.qDraft = null; S.qPreset = null; S.qEdit = JSON.parse(JSON.stringify(rec));
     if (S.opQuote !== rec.id) history.replaceState(null, "", "#operations/devis/" + rec.id), S.opQuote = rec.id;
@@ -7385,7 +7674,10 @@ function opQuoteEdit(id) {
   const [sl, sc] = Q_ST[st.status] || Q_ST.brouillon;
   const head = h("section", { class: "panel q-head" },
     h("div", { class: "row" }, h("span", { class: "code" }, st.num), h("span", { class: "pill " + sc }, saved ? sl : "Nouvelle"),
-      st.sentAt ? h("small", { class: "note" }, "Envoyée à " + st.sentTo + " le " + dMonth.format(new Date(st.sentAt))) : null),
+      st.sentAt ? h("small", { class: "note" }, "Envoyée à " + st.sentTo + " le " + dMonth.format(new Date(st.sentAt))) : null,
+      saved?.status === "envoye" && saved.sentAt ? h("small", { class: "note q-seen" + (saved.views ? " on" : "") }, saved.views ? "👁 Ouverte par le client " + (saved.views > 1 ? saved.views + " fois, " : "") + "la dernière fois le " + qWhen(saved.viewedAt) : "Pas encore ouverte par le client") : null),
+    saved?.declinedBy === "client" && saved.status === "refuse" ? h("p", { class: "note q-decl" }, "Refusée par le client le " + qWhen(saved.declinedAt) + (saved.declineReason ? " : « " + saved.declineReason + " »" : ".")) : null,
+    saved?.status === "envoye" && saved.shareToken ? h("p", { class: "note", style: "margin:6px 0 0" }, "Le client voit toujours cette version à jour avec son lien. Si vous changez la soumission, renvoyez-la avec le modèle « Soumission révisée » pour l'aviser.") : null,
     h("div", { class: "grid q-grid" },
       h("label", { class: "f" }, "Client", h("select", { id: "q_client", onchange: pickClient },
         h("option", { value: "__new", selected: !st.clientId }, "+ Nouveau client"), cls.map(c => h("option", { value: c.id, selected: c.id === st.clientId }, noEx(c.name))))),
@@ -7436,7 +7728,7 @@ function opQuoteEdit(id) {
     h("button", { class: "btn primary", type: "button", onclick: act(() => { toast("Soumission enregistrée."); render(false); }) }, "Enregistrer"),
     h("button", { class: "btn", type: "button", onclick: act(r => { render(false); openQuoteView(r); }) }, "Montrer au client"),
     h("button", { class: "btn", type: "button", onclick: act(r => { render(false); openSign(r); }) }, "Faire signer"),
-    h("button", { class: "btn", type: "button", onclick: act(r => quoteSendFlow(r)) }, st.sentAt ? "Renvoyer par courriel" : "Envoyer par courriel"),
+    h("button", { class: "btn", type: "button", onclick: act(r => { render(false); openQuoteSend(r); }) }, st.sentAt ? "Renvoyer par courriel" : "Envoyer par courriel"),
     h("span", { class: "spacer" }),
     saved ? h("button", { id: "q_manage", class: "btn ghost", type: "button", "aria-haspopup": "true", onclick: ev => { let b = ev.currentTarget; if (st._dirty) { const r = commit(); if (!r) return; render(false); b = document.getElementById("q_manage"); if (!b) return; } quoteMenu(saved, b); } }, "Statut / Supprimer ▾") : null,
     !saved ? h("button", { class: "btn ghost danger", type: "button", onclick: () => { S.qDraft = null; S.qEdit = null; S.qPreset = null; location.hash = "#operations/devis"; } }, "Annuler") : null);
@@ -7452,7 +7744,7 @@ function opQuoteRead(q, back) {
         h("button", { class: "btn sm", type: "button", onclick: () => printQuote(q) }, "Imprimer / PDF"),
         can.manage() && q.email ? h("button", { class: "btn sm", type: "button", onclick: () => quoteSendFlow(q, q.status === "accepte") }, "Renvoyer par courriel") : null,
         can.manage() ? quoteMenuBtn(q) : null),
-      q.signature ? h("p", { class: "note", style: "margin:8px 0 0" }, "Signée par " + q.signature.name + " le " + qWhen(q.signature.at) + (q.sentAt ? " · copie envoyée à " + q.sentTo : "")) : null,
+      q.signature ? h("p", { class: "note", style: "margin:8px 0 0" }, (q.signature.by === "client" ? "✍ Signée en ligne par " : "Signée par ") + q.signature.name + " le " + qWhen(q.signature.at) + (q.signature.ip ? " (adresse IP " + q.signature.ip + ")" : "") + (q.sentAt ? " · copie envoyée à " + q.sentTo : "")) : null,
       j ? h("p", { style: "margin:8px 0 0" }, "Projet créé : ", h("a", { href: "#operations/jobs/" + j.id }, jobTitle(j)), " — ", h("a", { href: "#operations/plan" }, "la mettre au calendrier")) : null),
     h("div", { class: "qview-paper inline" }, quoteDoc(q))];
 }
@@ -9086,7 +9378,7 @@ function aQuoteSettings() {
     h("label", { class: "f" }, h("span", null, "Numéro de licence RBQ ", h("span", { class: "hint" }, "(facultatif)")), h("input", { id: "qs_rbq", name: "qs_rbq", autocomplete: "off", placeholder: "1234-5678-90", value: s.rbqNo || "" })),
     h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer les réglages")));
   return [section("Réglages des soumissions", "S'applique à toutes les nouvelles soumissions. Les soumissions déjà créées gardent leur numéro et leur date de validité.", form),
-    quoteTplSection()];
+    quoteTplSection(), quoteMailSection()];
 }
 
 /* Loi 25 : pages légales, responsable de la protection des renseignements personnels, NAS facultatif */
@@ -9426,7 +9718,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) idle
 addEventListener("pageshow", idleCheck);
 setInterval(idleCheck, 60e3);
 
-if (!window.CHANTIO_CLOUD?.on) boot();
+if (!window.CHANTIO_CLOUD?.on) { if (PUBQ_TOKEN) pubQuotePage(PUBQ_TOKEN); else boot(); }
 </script>
 
 <script>
@@ -9702,11 +9994,11 @@ giveAccess = async function (u, kind) {
 };
 /* ---------- Soumissions : envoi par courriel (fonction Supabase « send-quote ») ----------
    Le serveur relit la soumission enregistrée et bâtit lui-même le courriel : on enregistre donc d'abord. */
-quoteSend = async function (q) {
+quoteSend = async function (q, m) {
   try {
     save(); await busy;
     if (SNAP.get("quotes|" + q.id) == null) return "la soumission n'est pas encore enregistrée sur le serveur (lancez supabase-soumissions.sql)";
-    const { data, error } = await sb.functions.invoke("send-quote", { body: { quoteId: String(q.id) } });
+    const { data, error } = await sb.functions.invoke("send-quote", { body: { quoteId: String(q.id), subject: m.subject, body: m.body, link: m.link, signed: !!m.signed } });
     if (error) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
       return /not found|404|Failed to send/i.test(msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
@@ -9987,7 +10279,12 @@ addEventListener("online", () => { if (ORG) { save(); scheduleReload(300); } });
 sb.auth.onAuthStateChange(ev => {
   if (ev === "PASSWORD_RECOVERY") { recovering = true; S.auth = { mode: "recover" }; ME = ORG = null; loading(false); showAuth(); }
 });
-cloudBoot();
+/* Lien de soumission envoyé au client (?s=CODE) : page publique, sans connexion */
+if (PUBQ_TOKEN) {
+  const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
+  PUBQ_API = { get: t => rpc("quote_public", { p_token: t }), sign: (t, n, img, v) => rpc("quote_sign", { p_token: t, p_name: n, p_img: img, p_ver: v }), decline: (t, r) => rpc("quote_decline", { p_token: t, p_reason: r || "" }) };
+  pubQuotePage(PUBQ_TOKEN);
+} else cloudBoot();
 })();
 </script>
 </body>
