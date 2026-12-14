@@ -3505,7 +3505,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 .i-bill-row:last-child{border-bottom:0}
 .i-bill-main{display:grid;min-width:0}.i-bill-main small{color:var(--muted)}
 .i-bill-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:640px){.i-bill-row{grid-template-columns:minmax(0,1fr) auto}.i-bill-act{grid-column:1/-1;justify-content:flex-start}}
+@media (max-width:1200px){.i-bill-row{grid-template-columns:minmax(0,1fr) auto}.i-bill-act{grid-column:1/-1;justify-content:flex-start}}
 .i-pay-row{display:grid;grid-template-columns:minmax(0,1fr) auto 26px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .i-pay-row span{display:grid}.i-pay-row small{color:var(--muted)}.i-pay-amt{color:var(--ok);white-space:nowrap}
 .i-pay-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
@@ -7406,11 +7406,11 @@ function invSuivi(f) {
 /* ---------- À facturer : projets complétés pas encore facturés au complet (évite les oublis) ---------- */
 const projInvoices = p => (D.invoices || []).filter(f => f.status !== "annulee" && (f.jobId === p.id || (p.quoteId && f.quoteId === p.quoteId)));
 function invToBill() {
-  return D.projects.filter(p => p.status === "termine" && !p.noBill && !p.sample).flatMap(p => {
+  return D.projects.filter(p => p.status === "termine" && !p.noBill).flatMap(p => {
     const fs = projInvoices(p);
     if (!fs.length) return [{ p, f: null, why: "none" }];
-    const f = fs.find(x => invKey(x) === "brouillon") || fs.find(x => invBal(x) > 0.005 && !(x.sentAt && x.sentAt >= (p.completedAt || 0)));
-    return f ? [{ p, f, why: invKey(f) === "brouillon" ? "draft" : "balance" }] : [];
+    return fs.filter(f => invKey(f) === "brouillon" || invBal(f) > 0.005).map(f => ({ p, f,
+      why: invKey(f) === "brouillon" ? "draft" : f.sentAt && f.sentAt >= (p.completedAt || 0) ? "wait" : invPaid(f) > 0 ? "deponly" : "balance" }));
   }).sort((a, b) => (a.p.completedAt || 0) - (b.p.completedAt || 0));
 }
 function invFromProject(p) {
@@ -7427,19 +7427,23 @@ function invFromProject(p) {
 }
 function invBillPanel(edit) {
   const L = invToBill(); if (!L.length) return null;
-  const why = { none: ["Aucune facture", "late"], draft: ["Facture en brouillon", "st-plan"], balance: ["Solde à réclamer", "st-venir"] };
+  const why = { none: ["Aucune facture", "late"], draft: ["Facture en brouillon", "st-plan"], balance: ["Rien de payé · à réclamer", "late"], deponly: ["Dépôt seulement · solde à réclamer", "st-venir"], wait: ["Solde envoyé · en attente", "st-cours"] };
+  const due = L.reduce((a, x) => a + (x.f ? invBal(x.f) : 0), 0);
   return h("section", { class: "panel i-bill" },
-    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "À facturer"), h("span", { class: "pill late" }, L.length), h("span", { class: "spacer" }),
-      h("small", { class: "note" }, "Projets complétés (bon de travail fermé) qui ne sont pas encore facturés au complet.")),
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "À facturer au complet"), h("span", { class: "pill late" }, L.length), h("span", { class: "spacer" }),
+      due ? h("b", null, money.format(due) + " à recevoir") : null),
+    h("small", { class: "note" }, "Bons de travail fermés (projets complétés) dont la facture n'est pas payée au complet : rien de payé, dépôt seulement ou aucune facture. Ils restent ici jusqu'au paiement final."),
     h("div", { class: "i-bill-list" }, L.map(({ p, f, why: w }) => h("div", { class: "i-bill-row" },
       h("span", { class: "i-bill-main" }, h("b", null, jobTitle(p)),
-        h("small", null, [noEx(p.client || client(p.clientId)?.name), p.completedAt ? "complété le " + dMonth.format(new Date(p.completedAt)) : "", f ? f.num + " · " + (w === "balance" ? "reste " + money.format(invBal(f)) : money.format(qTotals(f).total)) : ""].filter(Boolean).join(" · "))),
+        h("small", null, [noEx(p.client || client(p.clientId)?.name), p.completedAt ? "complété le " + dMonth.format(new Date(p.completedAt)) : "", f ? f.num + " · " + (w === "draft" ? money.format(qTotals(f).total) : "reste " + money.format(invBal(f)) + (invPaid(f) ? " (reçu " + money.format(invPaid(f)) + ")" : "")) : ""].filter(Boolean).join(" · "))),
       h("span", { class: "pill " + why[w][1] }, why[w][0]),
       edit ? h("span", { class: "i-bill-act" },
         w === "none" ? h("button", { class: "btn sm primary", type: "button", onclick: () => invFromProject(p) }, "Créer la facture") : null,
         w === "draft" ? h("a", { class: "btn sm primary", href: "#operations/factures/" + f.id }, "Vérifier et envoyer") : null,
-        w === "balance" ? h("button", { class: "btn sm primary", type: "button", onclick: () => openInvoiceSend(f) }, "Envoyer le solde") : null,
-        w === "balance" ? h("a", { class: "btn sm", href: "#operations/factures/" + f.id }, "Ouvrir") : null,
+        w === "balance" || w === "deponly" ? h("button", { class: "btn sm primary", type: "button", onclick: () => openInvoiceSend(f) }, "Envoyer le solde") : null,
+        w === "wait" ? h("button", { class: "btn sm", type: "button", onclick: () => openInvoiceSend(f) }, "Relancer") : null,
+        f && w !== "draft" ? h("button", { class: "btn sm" + (w === "wait" ? " primary" : ""), type: "button", onclick: () => openPayment(f) }, "Encaisser") : null,
+        f && w !== "draft" ? h("a", { class: "btn sm", href: "#operations/factures/" + f.id }, "Ouvrir") : null,
         h("button", { class: "btn sm ghost", type: "button", title: "Retirer ce projet de la liste « À facturer »", onclick: () => { p.noBill = true; save(); toast("« " + jobTitle(p) + " » retiré de la liste À facturer. Pour le remettre : ouvrez le projet."); render(false); } }, "Pas à facturer")) : null))));
 }
 
@@ -7447,8 +7451,9 @@ function invBillPanel(edit) {
 function opInvoices() {
   opData(); S.invEdit = null;
   const edit = can.manage(), f = S.opIF || "impayees", s = (S.opIQ || "").toLowerCase(), all = D.invoices;
-  const F = [["brouillon", "À envoyer"], ["impayees", "Impayées"], ["payee", "Payées"], ["toutes", "Toutes"]];
-  const ok = (x, k) => { const st = invKey(x); return k === "toutes" || (k === "impayees" ? ["envoyee", "partielle", "retard"].includes(st) : st === k); };
+  const tb = new Set(invToBill().filter(x => x.f).map(x => x.f.id));
+  const F = [["brouillon", "À envoyer"], ["impayees", "Impayées"], ["afacturer", "À facturer au complet"], ["payee", "Payées"], ["toutes", "Toutes"]];
+  const ok = (x, k) => { const st = invKey(x); return k === "toutes" || (k === "afacturer" ? tb.has(x.id) : k === "impayees" ? ["envoyee", "partielle", "retard"].includes(st) : st === k); };
   const list = all.filter(x => ok(x, f) && (!s || [x.num, noEx(x.clientName), x.address, x.quoteNum, ...(x.sections || []).map(y => y.title)].join(" ").toLowerCase().includes(s)))
     .sort((a, b) => (invKey(a) === "retard") - (invKey(b) === "retard") ? (invKey(b) === "retard") - (invKey(a) === "retard") : (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
   const drafts = all.filter(x => invKey(x) === "brouillon"), open = all.filter(x => ["envoyee", "partielle", "retard"].includes(invKey(x))), late = all.filter(x => invKey(x) === "retard");
@@ -7468,7 +7473,7 @@ function opInvoices() {
   const rows = list.length ? h("div", { class: "cl-list q-list i-list", role: "list" },
     h("div", { class: "cl-head", "aria-hidden": "true" }, h("span", null, "N°"), h("span", null, list.length + " facture" + (list.length > 1 ? "s" : "")), h("span", null, "Statut"), h("span", { class: "q-c-info" }, "Suivi"), h("span", { class: "q-c-tot" }, "Total"), h("span", { class: "q-c-tot" }, "Solde"), h("span")),
     list.map(x => invRow(x, edit)))
-    : emptyBox(s ? "Aucune facture ne correspond à la recherche." : f === "brouillon" ? "Aucune facture à envoyer. Quand une soumission est acceptée, sa facture apparaît ici en brouillon." : "Aucune facture ici.",
+    : emptyBox(s ? "Aucune facture ne correspond à la recherche." : f === "afacturer" ? "Aucune facture en attente sur un projet complété. Les projets complétés sans facture sont listés en haut (« Créer la facture »)." : f === "brouillon" ? "Aucune facture à envoyer. Quand une soumission est acceptée, sa facture apparaît ici en brouillon." : "Aucune facture ici.",
       edit && !s ? h("a", { class: "btn primary", href: "#operations/factures/nouvelle" }, "+ Nouvelle facture") : null);
   return [invBillPanel(edit), tiles, bar, rows];
 }
