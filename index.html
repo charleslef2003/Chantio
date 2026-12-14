@@ -3503,7 +3503,10 @@ select.i-cat{width:auto;max-width:260px}
 .i-menu{position:fixed;z-index:60;display:grid;min-width:230px;padding:6px;border-radius:12px;background:var(--panel,#1b1f23);border:1px solid var(--line);box-shadow:0 12px 30px -10px rgba(0,0,0,.6)}
 .i-menu-it{background:none;border:0;color:var(--ink);text-align:left;padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer}
 .i-menu-it:hover{background:rgba(255,255,255,.06)}.i-menu-it.danger{color:#ff8a9a}
-.qdoc-paid{justify-self:end;margin:6px 0;padding:6px 18px;border:3px solid #2e9a3c;color:#2e9a3c;font-weight:900;font-size:1.4rem;letter-spacing:.12em;border-radius:8px;transform:rotate(-4deg)}
+.qdoc-due{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;padding:14px 18px;border:2px solid #e0a800;background:#fff7e0;border-radius:10px;color:#1d1b1c}
+.qdoc-due span{font-weight:800;font-size:1.05rem}.qdoc-due small{display:block;font-weight:500;font-size:.78rem;color:#5c5c5c;margin-top:3px}.qdoc-due b{font-size:1.5rem;white-space:nowrap}
+.qdoc-due.bal{border-color:#3b82c4;background:#eaf3fc}.qdoc-due.paid{border-color:#2e9a3c;background:#eaf7ec;color:#1d5a26}.qdoc-due.off{border-color:#bbb;background:#f3f3f3;color:#555}
+.qdoc-tot tr.pay td{color:#2e7d38;font-size:.88rem}.qdoc-tot tr.pay small{color:#777}.qdoc-tot tr.bal td{border-top:2px solid #111}
 .q-list .cl-head,.q-list .cl-row{grid-template-columns:64px minmax(0,2fr) minmax(0,.9fr) 92px minmax(0,1.5fr) 104px 34px}
 .q-list .code{font-weight:800;font-size:.85rem}
 .q-c-tot{text-align:right;white-space:nowrap}.q-m-st{display:none}
@@ -6107,7 +6110,9 @@ function nextJobCode() {
   (D.projects || []).forEach(p => { const m = re.exec(String(p.code || "").trim()); if (m) max = Math.max(max, Number(m[1])); });
   return pre + "-" + jobPad(max + 1);
 }
-const opData = () => { D.invoices ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= []; };
+const opData = () => { D.invoices ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
+  /* Factures créées avant le dépôt sur facture : reprendre le dépôt de leur soumission */
+  D.invoices.forEach(f => { if (f.deposit !== undefined || !f.quoteId) return; const q = D.quotes.find(y => y.id === f.quoteId), t = q && qTotals(q); f.deposit = t?.deposit > 0 ? { pct: t.depPct, amount: t.deposit } : null; }); };
 const client = id => (D.clients || []).find(c => c.id === id);
 const team = id => (D.teams || []).find(t => t.id === id);
 const noEx = s => String(s || "").replace(/^Exemple – /, "");
@@ -7205,6 +7210,7 @@ function quoteDoc(q, s = SET()) {
       h("div", null, L("Client"), h("b", null, noEx(q.clientName) || "—"), q.phone ? h("div", null, q.phone) : null, q.email ? h("div", null, q.email) : null),
       h("div", null, L("Adresse des travaux"), h("b", null, q.address || "—"))),
     s.qtIntro && q.kind !== "facture" ? h("p", { class: "qdoc-intro" }, s.qtIntro) : null,
+    q.kind === "facture" ? invDueBox(q) : null,
     h("table", { class: "qdoc-lines" },
       h("thead", null, h("tr", null, h("th", null, "Produits et services"), cols ? h("th", { class: "n" }, "Quantité") : null, cols ? h("th", { class: "n pr" }, "Prix") : null, h("th", { class: "n" }, "Montant"))),
       h("tbody", null, rows.length ? rows : h("tr", null, h("td", { colspan: cols ? 4 : 2, style: "color:#8b9197" }, "Aucun service pour l'instant.")))),
@@ -7216,12 +7222,13 @@ function quoteDoc(q, s = SET()) {
       h("tr", { class: "gap" }, h("td"), h("td")),
       h("tr", { class: "big" }, h("td", null, "Total"), h("td", { class: "n" }, money.format(t.total))),
       t.deposit && q.kind !== "facture" ? h("tr", { class: "dep" }, h("td", null, "Dépôt à la signature (" + nf.format(t.depPct) + " %)"), h("td", { class: "n" }, money.format(t.deposit))) : null,
-      q.kind === "facture" && invDep(q) ? h("tr", null, h("td", null, "Dépôt (facture " + q.lessDeposit.num + ")"), h("td", { class: "n" }, "− " + money.format(invDep(q)))) : null,
-      q.kind === "facture" && (invPaid(q) || invDep(q)) ? [invPaid(q) ? h("tr", null, h("td", null, "Paiements reçus"), h("td", { class: "n" }, "− " + money.format(invPaid(q)))) : null,
-        h("tr", { class: "big" }, h("td", null, "Solde à payer"), h("td", { class: "n" }, money.format(invBal(q))))] : null)),
+      q.kind === "facture" && (q.payments || []).length ? [
+        ...(q.payments || []).slice().sort((a, b) => (a.date || "").localeCompare(b.date || "")).map(p => h("tr", { class: "pay" },
+          h("td", null, "Paiement reçu le " + qDate(p.date), p.method ? h("small", null, " · " + p.method) : null), h("td", { class: "n" }, "− " + money.format(qNum(p.amount))))),
+        h("tr", { class: "big bal" }, h("td", null, "Solde à payer"), h("td", { class: "n" }, money.format(invBal(q))))] : null)),
     q.kind === "facture" ? (q.notes || s.invPayInfo || s.invTerms ? h("section", { class: "qdoc-terms" }, h("h3", null, "Paiement"), s.invPayInfo ? h("p", null, s.invPayInfo) : null, q.notes ? h("p", null, q.notes) : null, s.invTerms ? h("p", null, s.invTerms) : null) : null)
     : q.notes || s.quoteTerms ? h("section", { class: "qdoc-terms" }, h("h3", null, s.qtTermsTitle || "Conditions"), q.notes ? h("p", null, q.notes) : null, s.quoteTerms ? h("p", null, s.quoteTerms) : null) : null,
-    q.kind === "facture" ? (invKey(q) === "payee" ? h("div", { class: "qdoc-paid" }, "PAYÉE") : null) : h("section", { class: "qdoc-sign" }, q.signature
+    q.kind === "facture" ? null : h("section", { class: "qdoc-sign" }, q.signature
       ? [h("img", { src: q.signature.img, alt: "Signature de " + q.signature.name }), h("div", null, "Acceptée et signée par ", h("b", null, q.signature.name), " le " + qWhen(q.signature.at))]
       : [h("div", { class: "qdoc-line" }, s.qtSignLabel || "Signature du client"), h("div", { class: "qdoc-line" }, "Date")]),
     s.qtFooter ? h("footer", { class: "qdoc-foot" }, s.qtFooter) : null);
@@ -7316,8 +7323,19 @@ function nextInvNum() {
 }
 const invDays = () => { const n = Number(SET().invDays ?? 30); return n >= 0 && n <= 365 ? n : 30; };
 const invPaid = f => r2((f.payments || []).reduce((a, p) => a + qNum(p.amount), 0));
-const invDep = f => r2(qNum(f.lessDeposit?.amount));
-const invBal = f => Math.max(0, r2(qTotals(f).total - invDep(f) - invPaid(f)));
+/* Dépôt demandé : inscrit sur la facture ; il est payé par le premier paiement reçu */
+const invDepDue = f => qNum(f.deposit?.amount) > 0 ? Math.max(0, r2(qNum(f.deposit.amount) - invPaid(f))) : 0;
+const invBal = f => Math.max(0, r2(qTotals(f).total - invPaid(f)));
+/* L'encadré en haut de la facture : ce que le client doit payer MAINTENANT (dépôt, puis solde), ou « payée » */
+function invDueBox(f) {
+  const t = qTotals(f).total, paid = invPaid(f), bal = invBal(f), dd = invDepDue(f);
+  const B = (cls, title, sub, amt) => h("div", { class: "qdoc-due " + cls }, h("span", null, title, sub ? h("small", null, sub) : null), amt != null ? h("b", null, money.format(amt)) : null);
+  if (f.status === "annulee") return B("off", "Facture annulée", "Cette facture n'est plus payable.", null);
+  if (!(t > 0)) return null;
+  if (bal <= 0.005) return B("paid", "✔ Facture payée au complet", "Merci! " + money.format(t) + " reçu.", null);
+  if (dd) return B("dep", "Dépôt à payer maintenant", nf.format(f.deposit.pct) + " % du total de " + money.format(t) + " · le solde sera payable à la fin des travaux", dd);
+  return B("bal", paid ? "Solde à payer" : "Montant à payer", [paid ? money.format(paid) + " déjà reçu sur " + money.format(t) : "", f.dueDate ? "à payer avant le " + qDate(f.dueDate) : ""].filter(Boolean).join(" · "), bal);
+}
 const invFind = id => (D.invoices || []).find(f => f.id === id);
 function invKey(f) {
   if (f.status === "annulee" || f.status === "brouillon") return f.status;
@@ -7326,7 +7344,7 @@ function invKey(f) {
   if (f.dueDate && f.dueDate < TODAY) return "retard";
   return paid > 0 ? "partielle" : "envoyee";
 }
-const invTitle = f => f.isDeposit ? "Dépôt – soumission " + (f.quoteNum || "") : (f.sections || []).map(x => x.title).filter(Boolean).concat((f.items || []).slice(0, 1).map(x => x.name)).filter(Boolean).slice(0, 2).join(" + ") || "Facture " + f.num;
+const invTitle = f => (f.sections || []).map(x => x.title).filter(Boolean).concat((f.items || []).slice(0, 1).map(x => x.name)).filter(Boolean).slice(0, 2).join(" + ") || "Facture " + f.num;
 function newInvoice(src = {}) {
   const c = client(src.clientId);
   return { id: uid(), kind: "facture", num: nextInvNum(), quoteId: src.quoteId || null, quoteNum: src.quoteNum || "", jobId: src.jobId || null,
@@ -7338,25 +7356,19 @@ function newInvoice(src = {}) {
 function quoteMakeInvoice(q) {
   D.invoices ||= [];
   if (q.invoiceId && invFind(q.invoiceId)) return null;
-  const t = qTotals(q); let dep = null;
-  if (t.deposit > 0 && !(q.depositInvId && invFind(q.depositInvId))) {
-    dep = newInvoice({ clientId: q.clientId, clientName: q.clientName, email: q.email, phone: q.phone, address: q.address, quoteId: q.id, quoteNum: q.num, jobId: q.jobId, taxes: false, discount: 0,
-      items: [{ name: "Dépôt de " + nf.format(t.depPct) + " % à la signature – soumission " + q.num + " (" + qTitle(q) + "), taxes incluses", qty: 1, unit: "forfait", price: t.deposit }] });
-    Object.assign(dep, { isDeposit: true, dueDate: TODAY });
-    D.invoices.push(dep); q.depositInvId = dep.id;
-  }
+  const t = qTotals(q);
   const f = newInvoice({ ...q, quoteId: q.id, quoteNum: q.num, jobId: q.jobId });
-  const d0 = dep || (q.depositInvId && invFind(q.depositInvId));
-  if (d0) f.lessDeposit = { invId: d0.id, num: d0.num, amount: qTotals(d0).total };
+  if (t.deposit > 0) f.deposit = { pct: t.depPct, amount: t.deposit };
   D.invoices.push(f); q.invoiceId = f.id;
   return f;
 }
 function invSuivi(f) {
   const k = invKey(f), paid = invPaid(f), last = (f.payments || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
-  return k === "brouillon" ? "Créée le " + qDate(f.date) + " · à vérifier et envoyer"
+  const dd = invDepDue(f);
+  return k === "brouillon" ? "Créée le " + qDate(f.date) + (dd ? " · dépôt de " + money.format(dd) + " à demander" : " · à vérifier et envoyer")
     : k === "annulee" ? "Annulée"
     : k === "payee" ? "Payée" + (last ? " le " + qDate(last.date) : "")
-    : (f.sentAt ? "Envoyée le " + dMonth.format(new Date(f.sentAt)) + " · " : "") + (k === "retard" ? "échue depuis le " : "échéance ") + qDate(f.dueDate) + (paid ? " · reçu " + money.format(paid) : "");
+    : (dd ? "Dépôt de " + money.format(dd) + " à recevoir · " : "") + (f.sentAt ? "Envoyée le " + dMonth.format(new Date(f.sentAt)) + " · " : "") + (k === "retard" ? "échue depuis le " : "échéance ") + qDate(f.dueDate) + (paid ? " · reçu " + money.format(paid) : "");
 }
 
 /* ---------- Liste ---------- */
@@ -7407,6 +7419,8 @@ function invRow(x, edit) {
         edit && k !== "annulee" && k !== "payee" ? h("button", { class: "btn sm", type: "button", onclick: () => openInvoiceSend(x) }, x.sentAt ? "Renvoyer par courriel" : "Envoyer par courriel") : null,
         edit && k !== "annulee" && k !== "brouillon" && bal > 0 ? h("button", { class: "btn sm", type: "button", onclick: () => openPayment(x) }, "+ Paiement reçu") : null,
         h("button", { class: "btn sm", type: "button", onclick: () => printQuote(x) }, "PDF / imprimer"),
+        k !== "brouillon" ? h("button", { class: "btn sm", type: "button", onclick: () => window.open(invShare(x), "_blank", "noopener") }, "Voir comme le client") : null,
+        k !== "brouillon" ? h("button", { class: "btn sm", type: "button", onclick: () => { const u = invShare(x); navigator.clipboard?.writeText(u).then(() => toast("Lien de la facture copié. Le client y voit toujours le solde à jour."), () => toast(u)); } }, "Copier le lien client") : null,
         h("span", { class: "spacer" }),
         edit ? h("button", { class: "btn sm ghost", type: "button", "aria-haspopup": "true", onclick: ev => invMenu(x, ev.currentTarget) }, "Statut / Supprimer ▾") : null),
       h("div", { class: "cl-info" },
@@ -7421,8 +7435,8 @@ function invRow(x, edit) {
         h("div", { class: "q-ln q-ln-t" }, h("b", null, "Total" + (x.taxes ? " (taxes incluses)" : "")), h("small", null, money.format(t.total))),
         (x.payments || []).map(p => h("div", { class: "q-ln i-pay" }, h("b", null, "✔ Paiement " + (p.method || "").toLowerCase()), h("span", { class: "note" }, qDate(p.date) + (p.note ? " · " + p.note : "")), h("small", null, "− " + money.format(qNum(p.amount))),
           edit ? h("button", { class: "qm-file-x", type: "button", "aria-label": "Effacer ce paiement", onclick: () => { x.payments = x.payments.filter(y => y !== p); x.updatedAt = Date.now(); save(); toast("Paiement effacé."); render(false); } }, "×") : null)),
-        invDep(x) ? h("div", { class: "q-ln i-pay" }, h("b", null, "Dépôt facturé à part"), h("span", { class: "note" }, "facture " + x.lessDeposit.num), h("small", null, "− " + money.format(invDep(x)))) : null,
-        (x.payments || []).length || invDep(x) ? h("div", { class: "q-ln q-ln-t" }, h("b", null, "Solde à payer"), h("small", null, money.format(bal))) : null),
+        qNum(x.deposit?.amount) > 0 ? h("div", { class: "q-ln" }, h("b", null, "Dépôt demandé (" + nf.format(x.deposit.pct) + " %)"), h("span", { class: "note" }, invDepDue(x) ? "à recevoir : " + money.format(invDepDue(x)) : "reçu ✔"), h("small", null, money.format(x.deposit.amount))) : null,
+        (x.payments || []).length ? h("div", { class: "q-ln q-ln-t" }, h("b", null, "Solde à payer"), h("small", null, money.format(bal))) : null),
       h("div", { class: "cl-acts" },
         q ? h("a", { class: "btn sm ghost", href: "#operations/devis/" + q.id }, "Soumission " + q.num + " ›") : null,
         j ? h("a", { class: "btn sm ghost", href: "#operations/jobs/" + j.id }, "Projet " + jobTitle(j) + " ›") : null)));
@@ -7436,9 +7450,9 @@ function invMenu(x, btn) {
     k !== "brouillon" && k !== "annulee" ? it("Remettre en brouillon", () => set({ status: "brouillon" }, "Facture " + x.num + " remise en brouillon.")) : null,
     k === "brouillon" ? it("Marquer comme envoyée (sans courriel)", () => set({ status: "envoyee", sentAt: x.sentAt || Date.now() }, "Facture " + x.num + " marquée envoyée.")) : null,
     k !== "annulee" && k !== "payee" && invBal(x) > 0 && k !== "brouillon" ? it("Marquer payée au complet", () => { close(); openPayment(x, true); }) : null,
-    k !== "annulee" ? it("Annuler la facture", () => { D.invoices.forEach(y => { if (y.lessDeposit?.invId === x.id) delete y.lessDeposit; }); set({ status: "annulee" }, "Facture " + x.num + " annulée." + (x.isDeposit ? " La facture finale ne déduit plus ce dépôt." : "")); }) : it("Réactiver la facture", () => set({ status: x.sentAt ? "envoyee" : "brouillon" }, "Facture " + x.num + " réactivée.")),
+    k !== "annulee" ? it("Annuler la facture", () => set({ status: "annulee" }, "Facture " + x.num + " annulée.")) : it("Réactiver la facture", () => set({ status: x.sentAt ? "envoyee" : "brouillon" }, "Facture " + x.num + " réactivée.")),
     !(x.payments || []).length ? it("Supprimer la facture", () => { if (!m.dataset.sure) { m.dataset.sure = 1; m.lastChild.textContent = "Confirmer la suppression"; return; } close();
-      D.invoices = D.invoices.filter(y => y !== x); (D.quotes || []).forEach(q => { if (q.invoiceId === x.id) q.invoiceId = null; if (q.depositInvId === x.id) q.depositInvId = null; }); D.invoices.forEach(y => { if (y.lessDeposit?.invId === x.id) delete y.lessDeposit; }); save(); toast("Facture " + x.num + " supprimée."); location.hash = "#operations/factures"; render(false); }, "danger") : null);
+      D.invoices = D.invoices.filter(y => y !== x); (D.quotes || []).forEach(q => { if (q.invoiceId === x.id) q.invoiceId = null; }); save(); toast("Facture " + x.num + " supprimée."); location.hash = "#operations/factures"; render(false); }, "danger") : null);
   const out = ev => { if (!m.contains(ev.target) && ev.target !== btn) close(); };
   document.body.append(m); const r = btn.getBoundingClientRect();
   m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6) + "px"; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + "px";
@@ -7457,14 +7471,24 @@ function openPayment(x, full) {
       if (x.status === "brouillon") x.status = "envoyee";
       x.updatedAt = Date.now(); save(); close();
       toast(invBal(x) ? "Paiement de " + money.format(amt) + " inscrit. Solde : " + money.format(invBal(x)) + "." : "✔ Facture " + x.num + " payée au complet."); render(false);
+      if (f.p_rc?.checked) {
+        const c = client(x.clientId), nb = invBal(x), dd = invDepDue(x);
+        const m = { link: invShare(x), subject: "Paiement reçu – facture " + x.num + " – " + ORG.name,
+          body: "Bonjour " + (noEx(c?.contact || x.clientName || "").trim() || "Madame, Monsieur") + ",\n\nNous avons bien reçu votre paiement de " + money.format(amt) + " le " + qDate(f.p_date.value) + " (" + f.p_meth.value.toLowerCase() + "). Merci!\n\n" +
+            (nb ? (dd ? "Dépôt restant à payer : " + money.format(dd) + "\n" : "") + "Solde restant sur la facture " + x.num + " : " + money.format(nb) + (x.dueDate && !dd ? " (avant le " + qDate(x.dueDate) + ")" : "") : "Votre facture " + x.num + " est maintenant payée au complet.") +
+            "\n\n" + [ME?.name, ORG.name, ORG.phone].filter(Boolean).join("\n") };
+        invoiceSend(x, m).then(why => { if (!why) { x.sentAt ||= Date.now(); save(); } toast(why ? "Le reçu n'a pas pu partir : " + why : "Reçu envoyé à " + x.email + "."); });
+      }
     } },
     h("div", { class: "op-dlg-h" }, h("h3", null, "Paiement reçu · " + x.num), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
     h("p", { class: "note", style: "margin:0" }, noEx(x.clientName) + " · solde " + money.format(bal)),
     h("label", { class: "f" }, h("span", null, "Montant reçu ", REQ()), h("input", { id: "p_amt", name: "p_amt", inputmode: "decimal", autocomplete: "off", value: full ? String(bal).replace(".", ",") : "" })),
     h("label", { class: "f" }, h("span", null, "Date ", REQ()), h("input", { id: "p_date", name: "p_date", type: "date", value: TODAY, max: TODAY })),
     h("label", { class: "f" }, "Mode de paiement", h("select", { id: "p_meth", name: "p_meth" }, PAY_METHODS.map(m => h("option", null, m)))),
-    h("label", { class: "f" }, h("span", null, "Note ", h("span", { class: "hint" }, "(facultatif : n° de chèque, référence…)")), h("input", { id: "p_note", name: "p_note", maxlength: "120" })),
+    h("label", { class: "f" }, h("span", null, "Note interne ", h("span", { class: "hint" }, "(facultatif : n° de chèque, référence… le client ne la voit pas)")), h("input", { id: "p_note", name: "p_note", maxlength: "120" })),
+    x.email && validEmail(x.email) ? h("label", { class: "chk" }, h("input", { type: "checkbox", id: "p_rc", name: "p_rc", checked: true }), "Envoyer un reçu au client avec le solde à jour (" + x.email + ")") : null,
     h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit" }, "Inscrire le paiement"),
+      invDepDue(x) ? h("button", { class: "btn", type: "button", onclick: () => { document.getElementById("p_amt").value = String(invDepDue(x)).replace(".", ","); document.getElementById("p_note").value ||= "Dépôt"; } }, "Dépôt (" + money.format(invDepDue(x)) + ")") : null,
       h("button", { class: "btn", type: "button", onclick: () => { document.getElementById("p_amt").value = String(bal).replace(".", ","); } }, "Solde au complet"),
       h("span", { class: "spacer" }), h("button", { class: "btn ghost", type: "button", onclick: close }, "Annuler"))));
   dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
@@ -7493,7 +7517,7 @@ function opInvoiceEdit(id) {
     st.email = (st.email || "").trim().toLowerCase();
     const { _dirty, _new, ...data } = st; data.updatedAt = Date.now();
     let rec = invFind(st.id);
-    if (rec) { data.payments = rec.payments; data.sentAt = rec.sentAt; data.sentTo = rec.sentTo; data.lessDeposit = rec.lessDeposit; Object.assign(rec, data); } else D.invoices.push(rec = { ...data, createdAt: Date.now(), by: ME.id });
+    if (rec) { data.payments = rec.payments; data.sentAt = rec.sentAt; data.sentTo = rec.sentTo; Object.assign(rec, data); } else D.invoices.push(rec = { ...data, createdAt: Date.now(), by: ME.id });
     save(); S.invEdit = JSON.parse(JSON.stringify(rec));
     if (location.hash !== "#operations/factures/" + rec.id) history.replaceState(null, "", "#operations/factures/" + rec.id), S.opInv = rec.id;
     return rec;
@@ -7539,6 +7563,8 @@ function opInvoiceEdit(id) {
   const totals = h("section", { class: "panel" },
     h("div", { class: "grid" },
       h("label", { class: "f" }, "Rabais ($)", h("input", { id: "i_disc", inputmode: "decimal", value: st.discount || "", onchange: upd(st, "discount", true) })),
+      h("label", { class: "f" }, h("span", null, "Dépôt demandé ($) ", h("span", { class: "hint" }, "(vide = aucun dépôt)")), h("input", { id: "i_dep", inputmode: "decimal", value: qNum(st.deposit?.amount) ? String(st.deposit.amount).replace(".", ",") : "",
+        onchange: ev => { const v = Math.min(r2(qNum(ev.target.value)), t.total); st.deposit = v > 0 ? { pct: t.total ? r2(v / t.total * 100) : 0, amount: v } : null; st._dirty = true; re(); } })),
       h("label", { class: "chk", style: "align-self:end" }, h("input", { type: "checkbox", checked: !!st.taxes, onchange: ev => { st.taxes = ev.target.checked; st._dirty = true; re(); } }), "Ajouter la TPS et la TVQ")),
     h("table", { class: "qdoc-tot i-tot" }, h("tbody", null,
       h("tr", null, h("td", null, "Sous-total"), h("td", { class: "n" }, money.format(t.sub))),
@@ -7546,9 +7572,9 @@ function opInvoiceEdit(id) {
       st.taxes ? h("tr", null, h("td", null, "TPS 5 %"), h("td", { class: "n" }, money.format(t.tps))) : null,
       st.taxes ? h("tr", null, h("td", null, "TVQ 9,975 %"), h("td", { class: "n" }, money.format(t.tvq))) : null,
       h("tr", { class: "big" }, h("td", null, "Total"), h("td", { class: "n" }, money.format(t.total))),
-      invDep(st) ? h("tr", null, h("td", null, "Dépôt (facture " + st.lessDeposit.num + ")"), h("td", { class: "n" }, "− " + money.format(invDep(st)))) : null,
+      qNum(st.deposit?.amount) > 0 ? h("tr", null, h("td", null, "Dépôt demandé (" + nf.format(st.deposit.pct) + " %)" + (invDepDue(st) ? "" : " ✔ reçu")), h("td", { class: "n" }, money.format(st.deposit.amount))) : null,
       paid ? h("tr", null, h("td", null, "Paiements reçus"), h("td", { class: "n" }, "− " + money.format(paid))) : null,
-      paid || invDep(st) ? h("tr", { class: "big" }, h("td", null, "Solde à payer"), h("td", { class: "n" }, money.format(invBal(st)))) : null)),
+      paid ? h("tr", { class: "big" }, h("td", null, "Solde à payer"), h("td", { class: "n" }, money.format(invBal(st)))) : null)),
     h("label", { class: "f", style: "margin-top:12px" }, h("span", null, "Note sur la facture ", h("span", { class: "hint" }, "(facultatif)")), h("textarea", { id: "i_notes", rows: 3, onchange: upd(st, "notes") }, st.notes || "")));
   const actions = h("div", { class: "q-actions" },
     h("button", { class: "btn primary", type: "button", onclick: act(() => { toast("Facture enregistrée."); re(); }) }, "Enregistrer"),
@@ -7572,22 +7598,23 @@ function openInvoiceView(f) {
 
 /* ---------- Envoyer la facture par courriel ---------- */
 const IMAIL_DEF = { subject: "Facture {numero} – {entreprise}",
-  body: "Bonjour {client},\n\nMerci d'avoir fait affaire avec nous! Voici la facture {numero} pour les travaux au {adresse}.\n\nMontant à payer : {solde}\nÉchéance : {echeance}\n\n{paiement}\n\nN'hésitez pas à me contacter si vous avez des questions.\n\n{signature}" };
+  body: "Bonjour {client},\n\nMerci d'avoir fait affaire avec nous! Voici la facture {numero} pour les travaux au {adresse}.\n\nMontant total : {solde}\n{depot}\nÉchéance : {echeance}\n\n{paiement}\n\nN'hésitez pas à me contacter si vous avez des questions.\n\n{signature}" };
 function fillInvMail(f) {
   const c = client(f.clientId), s = SET();
   const v = { client: noEx(c?.contact || f.clientName || "").trim() || "Madame, Monsieur", numero: f.num, total: money.format(qTotals(f).total), solde: money.format(invBal(f)),
-    echeance: qDate(f.dueDate) || "sur réception", adresse: f.address || "—", entreprise: ORG.name, paiement: s.invPayInfo || "", signature: [ME?.name, ORG.name, ORG.phone].filter(Boolean).join("\n") };
+    echeance: qDate(f.dueDate) || "sur réception", adresse: f.address || "—", entreprise: ORG.name, depot: invDepDue(f) ? "Dépôt à payer maintenant : " + money.format(invDepDue(f)) : "", paiement: s.invPayInfo || "", signature: [ME?.name, ORG.name, ORG.phone].filter(Boolean).join("\n") };
   const fx = x => String(x || "").replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m).replace(/\n{3,}/g, "\n\n");
   return { subject: fx(s.invMailSubject || IMAIL_DEF.subject), body: fx(s.invMailBody || IMAIL_DEF.body) };
 }
 function invText(f) {
   const t = qTotals(f), paid = invPaid(f);
   return "FACTURE " + f.num + " · " + qDate(f.date) + "\n" + noEx(f.clientName) + (f.address ? " · " + f.address : "") + "\n\n" +
+    (invDepDue(f) ? "► DÉPÔT À PAYER MAINTENANT : " + money.format(invDepDue(f)) + " (" + nf.format(f.deposit.pct) + " % du total)\n\n" : "") +
     (f.sections || []).map(x => x.title + " – " + nf.format(qNum(x.area)) + " pi² × " + money.format(qNum(x.rate)) + " = " + money.format(secAmt(x))).concat((f.items || []).map(x => x.name + " – " + nf.format(qNum(x.qty)) + " " + (x.unit || "") + " = " + money.format(itemAmt(x)))).join("\n") +
     "\n\nSous-total : " + money.format(t.sub) + (t.disc ? "\nRabais : − " + money.format(t.disc) : "") + (f.taxes ? "\nTPS : " + money.format(t.tps) + "\nTVQ : " + money.format(t.tvq) : "") +
-    "\nTOTAL : " + money.format(t.total) + (invDep(f) ? "\nDépôt (facture " + f.lessDeposit.num + ") : − " + money.format(invDep(f)) : "") + (paid || invDep(f) ? "\nPaiements reçus : − " + money.format(paid) + "\nSOLDE À PAYER : " + money.format(invBal(f)) : "") + (f.dueDate ? "\nÉchéance : " + qDate(f.dueDate) : "");
+    "\nTOTAL : " + money.format(t.total) + (qNum(f.deposit?.amount) > 0 ? "\nDépôt demandé (" + nf.format(f.deposit.pct) + " %) : " + money.format(f.deposit.amount) + (invDepDue(f) ? " – à payer maintenant" : " – reçu") : "") + (paid ? "\nPaiements reçus : − " + money.format(paid) + "\nSOLDE À PAYER : " + money.format(invBal(f)) : "") + (f.dueDate ? "\nÉchéance : " + qDate(f.dueDate) : "");
 }
-async function invoiceSend(f, m) { sendEmail({ to: f.email, subject: m.subject, body: m.body + "\n\n————————————\n" + invText(f), kind: "facture" }); return ""; }
+async function invoiceSend(f, m) { sendEmail({ to: f.email, subject: m.subject, body: m.body + (m.link ? "\n\n👉 Voir votre facture à jour : " + m.link : "") + "\n\n————————————\n" + invText(f), kind: "facture" }); return ""; }
 function openInvoiceSend(f) {
   if (!f.email || !validEmail(f.email)) return toast("Ajoutez un courriel valide pour le client (bouton « Ouvrir / modifier »).");
   if (!qTotals(f).total) return toast("La facture est vide : ajoutez au moins une ligne.");
@@ -7598,7 +7625,7 @@ function openInvoiceSend(f) {
       ev.preventDefault();
       if (!subj.value.trim() || !body.value.trim()) return toast("Entrez l'objet et le message.");
       close(); toast("Envoi à " + f.email + "…");
-      const why = await invoiceSend(f, { subject: subj.value.trim(), body: body.value.trim() });
+      const why = await invoiceSend(f, { subject: subj.value.trim(), body: body.value.trim(), link: invShare(f) });
       if (why) return toast("La facture n'a pas pu partir : " + why);
       Object.assign(f, { sentAt: Date.now(), sentTo: f.email }); if (f.status === "brouillon") f.status = "envoyee";
       save(); render(false); toast("Facture " + f.num + " envoyée à " + f.email + ".");
@@ -7607,7 +7634,7 @@ function openInvoiceSend(f) {
     h("p", { class: "note", style: "margin:0" }, "À : ", h("b", null, f.email), " · solde " + money.format(invBal(f))),
     h("label", { class: "f" }, "Objet", subj),
     h("label", { class: "f" }, "Message", body),
-    h("p", { class: "note", style: "margin:0" }, "La facture complète (lignes, taxes, total, solde) est ajoutée sous votre message. ",
+    h("p", { class: "note", style: "margin:0" }, "La facture complète est ajoutée sous votre message, avec un bouton « Voir ma facture » : le client y voit toujours le solde à jour après chaque paiement. ",
       h("a", { href: "#compte", onclick: () => { S.acct = "soumissions"; close(); } }, "Modifier le texte par défaut")),
     h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit" }, "Envoyer"),
       h("button", { class: "btn", type: "button", onclick: () => printQuote(f) }, "PDF / imprimer"),
@@ -7637,7 +7664,7 @@ function invSettingsSection() {
       h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Conditions de la facture ", h("span", { class: "hint" }, "(facultatif)")),
         h("textarea", { id: "is_terms", name: "is_terms", rows: 2, placeholder: "Ex. : Des frais de 2 % par mois s'appliquent aux comptes en souffrance." }, s.invTerms || "")),
       h("label", { class: "f", style: "grid-column:1/-1" }, "Objet du courriel", h("input", { id: "is_msubj", name: "is_msubj", maxlength: "200", value: s.invMailSubject || IMAIL_DEF.subject })),
-      h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Message du courriel ", h("span", { class: "hint" }, "{client} {numero} {total} {solde} {echeance} {adresse} {paiement} {entreprise} {signature}")),
+      h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Message du courriel ", h("span", { class: "hint" }, "{client} {numero} {total} {solde} {depot} {echeance} {adresse} {paiement} {entreprise} {signature}")),
         h("textarea", { id: "is_mbody", name: "is_mbody", rows: 9 }, s.invMailBody || IMAIL_DEF.body)),
       h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer les réglages des factures"))));
 }
@@ -7662,6 +7689,9 @@ function makeSigPad() {
 function newShareToken() { const c = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", a = new Uint32Array(32); crypto.getRandomValues(a); return [...a].map(n => c[n % c.length]).join(""); }
 const quoteLink = q => location.origin + location.pathname + (/[?&]demo\b/.test(location.search) ? "?demo&s=" : "?s=") + q.shareToken;
 const PUBQ_TOKEN = ((new URLSearchParams(location.search).get("s") || "").match(/^[A-Za-z0-9]{24,64}$/) || [""])[0];
+const PUBF_TOKEN = ((new URLSearchParams(location.search).get("f") || "").match(/^[A-Za-z0-9]{24,64}$/) || [""])[0];
+const invoiceLink = f => location.origin + location.pathname + (/[?&]demo\b/.test(location.search) ? "?demo&f=" : "?f=") + f.shareToken;
+const invShare = f => { if (!f.shareToken) { f.shareToken = newShareToken(); f.updatedAt = Date.now(); save(); } return invoiceLink(f); };
 /* Mode test : la soumission est lue dans ce navigateur. En ligne : remplacé par les fonctions Supabase (supabase-signature.sql). */
 let PUBQ_API = {
   find(t) { for (const o of A.orgs) { const d = loadData(o.id), q = (d.quotes || []).find(x => x.shareToken === t); if (q) return { o, d, q }; } return null; },
@@ -7789,6 +7819,46 @@ async function pubQuotePage(token) {
     load();
   });
   root.append(h("div", { class: "pubq-wrap" }, h("p", { class: "pubq-foot" }, "Chargement de la soumission…")));
+  load();
+}
+
+/* ---------- Facture en ligne (?f=CODE) : le client voit TOUJOURS le solde à jour, sans compte ----------
+   Mode test : lue dans ce navigateur. En ligne : fonction Supabase invoice_public (supabase-factures.sql). */
+let PUBF_API = {
+  async get(t) {
+    for (const o of A.orgs) {
+      const f = (loadData(o.id).invoices || []).find(x => x.shareToken === t); if (!f) continue;
+      const { shareToken, by, clientId, jobId, quoteId, ...pf } = JSON.parse(JSON.stringify(f));
+      pf.payments = (f.payments || []).map(p => ({ date: p.date, amount: p.amount, method: p.method }));
+      return { invoice: pf, org: { name: o.name, logo: o.logo, brand: o.brand, phone: o.phone, address: o.address, neq: o.neq, settings: o.settings || {} } };
+    }
+    return null;
+  }
+};
+async function pubInvoicePage(token) {
+  document.getElementById("auth").hidden = true; document.getElementById("app").hidden = true;
+  document.documentElement.classList.add("pubq-on");
+  const root = h("main", { id: "pubq", class: "pubq" }); document.body.append(root);
+  const box = (cls, ...kids) => h("div", { class: "pubq-box " + cls }, ...kids), wrap = (...k) => root.replaceChildren(h("div", { class: "pubq-wrap" }, ...k));
+  const load = async () => {
+    let res, err = "";
+    try { res = await PUBF_API.get(token); }
+    catch (e) { res = undefined; err = /function|PGRST202|404|schema cache/i.test(String(e?.message || e) + " " + (e?.code || "")) ? "La facture en ligne n'est pas encore activée par l'entreprise." : "Connexion impossible. Vérifiez votre connexion Internet, puis réessayez."; }
+    if (res === undefined) return wrap(box("off", h("b", null, err), h("button", { class: "btn", type: "button", onclick: () => load() }, "Réessayer")));
+    if (!res?.invoice) return wrap(box("off", h("b", null, "Ce lien n'est plus valide."), h("span", null, "La facture a peut-être été retirée. Communiquez avec l'entreprise qui vous l'a envoyée.")));
+    const o = res.org || {}, f = res.invoice;
+    ORG = { ...o, settings: Object.assign(defaultSettings(), o.settings || {}) };
+    document.title = "Facture " + f.num + " – " + (o.name || "");
+    const tel = (o.phone || "").replace(/[^\d+]/g, ""), mail = ORG.settings.coEmail;
+    const contact = [o.phone ? h("a", { href: "tel:" + tel }, o.phone) : null, mail ? h("a", { href: "mailto:" + mail }, mail) : null].filter(Boolean);
+    const hold = f.status === "brouillon";
+    wrap(h("header", { class: "pubq-top" }, o.logo ? h("img", { src: o.logo, alt: o.name || "" }) : h("b", { class: "pubq-org" }, o.name || ""), h("span", { class: "spacer" }), contact.length ? h("span", { class: "pubq-ct" }, contact) : null),
+      hold ? box("off", h("b", null, "Facture en cours de mise à jour"), h("span", null, (o.name || "L'entreprise") + " est en train de la modifier. Revenez un peu plus tard.")) : h("div", { class: "qview-paper pubq-paper" }, quoteDoc(f)),
+      hold ? null : h("div", { class: "row pubq-after" }, h("button", { class: "btn", type: "button", onclick: () => printQuote(f) }, "Imprimer / enregistrer en PDF")),
+      h("p", { class: "pubq-foot" }, "Facture à jour au " + qWhen(Date.now()) + " · transmise par " + (o.name || "l'entreprise") + " · " + PRODUCT));
+  };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load(); });
+  root.append(h("div", { class: "pubq-wrap" }, h("p", { class: "pubq-foot" }, "Chargement de la facture…")));
   load();
 }
 
@@ -8121,7 +8191,7 @@ function opQuoteEdit(id) {
     let rec = D.quotes.find(x => x.id === st.id);
     if (rec && ["accepte", "refuse"].includes(rec.status) && rec.status !== st.status) { toast("Le client vient de " + (rec.status === "accepte" ? "signer" : "refuser") + " cette soumission : vos changements n'ont pas été enregistrés."); S.qEdit = null; render(false); return null; }
     const { _dirty, _new, ...data } = st; data.updatedAt = _dirty || !rec ? Date.now() : rec.updatedAt || Date.now();
-    if (rec) ["invoiceId", "depositInvId", "status", "shareToken", "views", "viewedAt", "firstViewedAt", "sentAt", "sentTo", "acceptedAt", "declinedAt", "declinedBy", "declineReason", "signature", "signedCopy", "jobId"].forEach(k => { if (rec[k] != null) data[k] = rec[k]; });
+    if (rec) ["invoiceId", "status", "shareToken", "views", "viewedAt", "firstViewedAt", "sentAt", "sentTo", "acceptedAt", "declinedAt", "declinedBy", "declineReason", "signature", "signedCopy", "jobId"].forEach(k => { if (rec[k] != null) data[k] = rec[k]; });
     if (rec) Object.assign(rec, data); else { D.quotes.push(rec = { ...data, createdAt: Date.now(), by: ME.id }); }
     save(); S.qDraft = null; S.qPreset = null; S.qEdit = JSON.parse(JSON.stringify(rec));
     if (S.opQuote !== rec.id) history.replaceState(null, "", "#operations/devis/" + rec.id), S.opQuote = rec.id;
@@ -10190,7 +10260,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) idle
 addEventListener("pageshow", idleCheck);
 setInterval(idleCheck, 60e3);
 
-if (!window.CHANTIO_CLOUD?.on) { if (PUBQ_TOKEN) pubQuotePage(PUBQ_TOKEN); else boot(); }
+if (!window.CHANTIO_CLOUD?.on) { if (PUBQ_TOKEN) pubQuotePage(PUBQ_TOKEN); else if (PUBF_TOKEN) pubInvoicePage(PUBF_TOKEN); else boot(); }
 </script>
 
 <script>
@@ -10483,7 +10553,7 @@ invoiceSend = async function (f, m) {
   try {
     save(); await busy;
     if (SNAP.get("invoices|" + f.id) == null) return "la facture n'est pas encore enregistrée sur le serveur (lancez supabase-factures.sql)";
-    const { data, error } = await sb.functions.invoke("send-quote", { body: { invoiceId: String(f.id), subject: m.subject, body: m.body } });
+    const { data, error } = await sb.functions.invoke("send-quote", { body: { invoiceId: String(f.id), subject: m.subject, body: m.body, link: m.link } });
     if (error) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
       return /not found|404|Failed to send/i.test(msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
@@ -10769,6 +10839,9 @@ if (PUBQ_TOKEN) {
   const rpc = async (fn, args) => { const { data, error } = await sb.rpc(fn, args); if (error) throw error; return data; };
   PUBQ_API = { get: t => rpc("quote_public", { p_token: t }), sign: (t, n, img, v) => rpc("quote_sign", { p_token: t, p_name: n, p_img: img, p_ver: v }), decline: (t, r) => rpc("quote_decline", { p_token: t, p_reason: r || "" }) };
   pubQuotePage(PUBQ_TOKEN);
+} else if (PUBF_TOKEN) {
+  PUBF_API = { get: async t => { const { data, error } = await sb.rpc("invoice_public", { p_token: t }); if (error) throw error; return data; } };
+  pubInvoicePage(PUBF_TOKEN);
 } else cloudBoot();
 })();
 </script>
