@@ -3836,6 +3836,10 @@ html.pubq-on,html.pubq-on body{background:#eceeea!important;color:#161314}
 .qm-item.on{border-color:var(--brand)}
 .qm-t{display:grid;gap:2px;flex:1;min-width:0}.qm-t small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qm-form{display:grid;gap:10px;margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.03)}
+.qm-files{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qm-file{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;max-width:100%}
+.qm-file small{color:var(--muted)}.qm-file-x{background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer;width:26px;height:26px;border-radius:50%}
+.qm-file-x:hover{background:rgba(255,255,255,.08);color:inherit}
 .qm-vars{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.qm-vars .chip{font-family:ui-monospace,monospace;font-size:.78rem}.op-newjob{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(132,204,22,.35);background:rgba(132,204,22,.06)}
 .op-newjob-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.op-newjob-h small{color:var(--muted)}
 .op-crewbox>summary{cursor:pointer;list-style:none;display:grid;gap:2px}
@@ -7428,6 +7432,29 @@ function fillMail(tp, q) {
   const f = s => String(s || "").replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m);
   return { subject: f(tp.subject), body: f(tp.body) };
 }
+/* Pièces jointes des courriels de soumission (gardées avec les fichiers de l'entreprise, clé « qm-… ») */
+const QM_MAX = 3 * 1024 * 1024, qmKey = id => fileKey("qm-" + id), qmDel = ids => ids.forEach(id => idb.del(qmKey(id)).catch(() => {}));
+function qmFilesBox(files, added) {
+  const wrap = h("div", { class: "qm-files" });
+  const inp = h("input", { type: "file", multiple: true, hidden: true, onchange: async ev => {
+    const pick = [...ev.target.files]; ev.target.value = "";
+    for (const f of pick) {
+      let blob = f, name = f.name, type = f.type || "application/octet-stream";
+      if (/^image\/(jpeg|png|webp|heic)$/.test(f.type)) { try { blob = await shrinkImage(f, 1800, .82); name = f.name.replace(/\.[^.]+$/, "") + ".jpg"; type = "image/jpeg"; } catch (e) {} }
+      if (files.reduce((a, x) => a + (x.size || 0), 0) + blob.size > QM_MAX) { toast("« " + f.name + " » est trop lourd : maximum 3 Mo de pièces jointes par courriel."); continue; }
+      const x = { id: uid(), name, type, size: blob.size };
+      try { await idb.put(qmKey(x.id), blob); } catch (e) { toast("Impossible de joindre « " + f.name + " »."); continue; }
+      files.push(x); added.push(x.id);
+    }
+    paint();
+  } });
+  const paint = () => wrap.replaceChildren(
+    ...files.map(x => h("span", { class: "qm-file" }, "📎 " + x.name, h("small", null, fmtSize(x.size || 0)),
+      h("button", { type: "button", class: "qm-file-x", "aria-label": "Retirer " + x.name, onclick: () => { files.splice(files.indexOf(x), 1); paint(); } }, "×"))),
+    h("button", { type: "button", class: "btn sm", onclick: () => inp.click() }, "📎 Joindre un fichier"), inp,
+    h("small", { class: "note" }, "PDF, photos, fiche technique… · 3 Mo maximum au total"));
+  paint(); return wrap;
+}
 /* Fenêtre « Envoyer la soumission » : choisir le modèle, retoucher le texte, envoyer */
 function openQuoteSend(q) {
   if (!q.email || !validEmail(q.email)) return toast("Ajoutez un courriel valide pour le client.");
@@ -7437,20 +7464,25 @@ function openQuoteSend(q) {
   let tp = def || list[0];
   const dlg = h("dialog", { class: "op-dlg q-send", "aria-label": "Envoyer la soumission " + q.num }); const close = () => { dlg.close(); dlg.remove(); };
   const subj = h("input", { id: "qm_subj", maxlength: "200", autocomplete: "off" }), body = h("textarea", { id: "qm_body", rows: 12, maxlength: "5000" });
-  const fill = () => { const m = fillMail(tp, q); subj.value = m.subject; body.value = m.body; };
+  const added = [], att = [], attBox = h("div");
+  const fill = () => { const m = fillMail(tp, q); subj.value = m.subject; body.value = m.body;
+    const mine = att.filter(x => added.includes(x.id)); att.splice(0, att.length, ...(tp.files || []).map(x => ({ ...x })), ...mine); attBox.replaceChildren(qmFilesBox(att, added)); };
+  const cancel = () => { qmDel(added); close(); };
   fill();
   dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => {
       ev.preventDefault();
       if (!subj.value.trim()) return toast("Entrez l'objet du courriel.");
       if (!body.value.trim()) return toast("Entrez le message.");
-      close(); quoteSendFlow(q, false, { subject: subj.value.trim(), body: body.value.trim() });
+      close(); const once = added.filter(id => !(tp.files || []).some(x => x.id === id));
+      quoteSendFlow(q, false, { subject: subj.value.trim(), body: body.value.trim(), files: att.slice() }).finally(() => qmDel(once));
     } },
-    h("div", { class: "op-dlg-h" }, h("h3", null, "Envoyer la soumission " + q.num), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+    h("div", { class: "op-dlg-h" }, h("h3", null, "Envoyer la soumission " + q.num), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: cancel }, "×")),
     h("p", { class: "note", style: "margin:0" }, "À : ", h("b", null, q.email), " · " + money.format(qTotals(q).total)),
     h("label", { class: "f" }, "Modèle de courriel", h("select", { id: "qm_tpl", onchange: ev => { tp = list.find(x => x.id === ev.target.value) || list[0]; fill(); } },
       list.map(x => h("option", { value: x.id, selected: x === tp }, x.name)))),
     h("label", { class: "f" }, "Objet", subj),
     h("label", { class: "f" }, "Message", body),
+    h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Pièces jointes"), attBox),
     h("div", { class: "q-send-btn", "aria-hidden": "true" }, h("span", null, "Voir et signer la soumission")),
     h("p", { class: "note", style: "margin:0" }, "Ce bouton est ajouté sous votre message. Le client y voit toujours la version à jour de la soumission et peut la signer en ligne. ",
       h("a", { href: "#compte", onclick: () => { S.acct = "soumissions"; close(); } }, "Gérer mes modèles")),
@@ -7458,8 +7490,8 @@ function openQuoteSend(q) {
       h("button", { class: "btn primary", type: "submit" }, "Envoyer"),
       h("button", { class: "btn", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(quoteLink(q)); toast("Lien copié : collez-le dans un texto ou un message."); } catch (e) { prompt("Lien de la soumission :", quoteLink(q)); } } }, "Copier le lien"),
       h("span", { class: "spacer" }),
-      h("button", { class: "btn ghost", type: "button", onclick: close }, "Annuler"))));
-  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+      h("button", { class: "btn ghost", type: "button", onclick: cancel }, "Annuler"))));
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); cancel(); });
   document.body.append(dlg); dlg.showModal();
 }
 /* Le client a signé ou refusé en ligne : le bureau est avisé une fois, le projet est créé et la copie signée part par courriel */
@@ -7485,13 +7517,16 @@ function quoteMailSection() {
   const list = qMails().map(x => ({ ...x })), ed = S.qmEdit != null ? list.find(x => x.id === S.qmEdit) || (S.qmEdit === "new" ? { id: "new", name: "", subject: "", body: "" } : null) : null;
   const store = l => { ORG.settings = { ...SET(), qMails: l }; saveAccounts(); };
   let form = null;
+  if (!ed) { if (S.qmAdded?.length) qmDel(S.qmAdded); S.qmFiles = S.qmAdded = null; }
   if (ed) {
+    S.qmFiles ||= (ed.files || []).map(x => ({ ...x })); S.qmAdded ||= [];
     const body = h("textarea", { id: "qm_e_body", rows: 12, maxlength: "5000" }, ed.body);
     const ins = k => { const s = body.selectionStart ?? body.value.length, e = body.selectionEnd ?? s; body.setRangeText("{" + k + "}", s, e, "end"); body.focus(); };
     form = h("form", { class: "qm-form", onsubmit: ev => {
         ev.preventDefault(); const f = ev.target;
-        const x = { id: ed.id === "new" ? uid() : ed.id, name: f.qm_e_name.value.trim(), subject: f.qm_e_subj.value.trim(), body: body.value.trim() };
+        const x = { id: ed.id === "new" ? uid() : ed.id, name: f.qm_e_name.value.trim(), subject: f.qm_e_subj.value.trim(), body: body.value.trim(), files: S.qmFiles.slice() };
         if (!x.name || !x.subject || !x.body) return toast("Remplissez le nom, l'objet et le message.");
+        qmDel([...(ed.files || []).map(y => y.id), ...S.qmAdded].filter(id => !x.files.some(z => z.id === id))); S.qmAdded = [];
         const i = list.findIndex(y => y.id === x.id); if (i < 0) list.push(x); else list[i] = x;
         store(list); S.qmEdit = null; toast("Modèle « " + x.name + " » enregistré."); render(false);
       } },
@@ -7499,18 +7534,19 @@ function quoteMailSection() {
       h("label", { class: "f" }, "Objet du courriel", h("input", { id: "qm_e_subj", name: "qm_e_subj", maxlength: "200", value: ed.subject })),
       h("label", { class: "f" }, "Message", body),
       h("div", { class: "qm-vars" }, h("span", { class: "note" }, "Insérer : "), QMAIL_VARS.map(([k, l]) => h("button", { type: "button", class: "chip", title: l, onclick: () => ins(k) }, "{" + k + "}"))),
+      h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Pièces jointes envoyées avec ce modèle"), qmFilesBox(S.qmFiles, S.qmAdded)),
       h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer le modèle"),
         h("button", { class: "btn", type: "button", onclick: () => { S.qmEdit = null; render(false); } }, "Annuler")));
   }
   return section("Modèles de courriel", "Le texte envoyé avec la soumission. À l'envoi, vous choisissez le modèle et pouvez retoucher le texte. Un bouton « Voir et signer la soumission » est toujours ajouté : le client voit la version à jour et signe en ligne.",
     h("div", { class: "qm-list" }, list.map(x => h("div", { class: "qm-item" + (S.qmEdit === x.id ? " on" : "") },
-      h("div", { class: "qm-t" }, h("b", null, x.name), h("small", null, x.subject)),
-      h("button", { class: "btn sm", type: "button", onclick: () => { S.qmEdit = x.id; render(false); } }, "Modifier"),
-      list.length > 1 ? h("button", { class: "btn sm ghost danger", type: "button", "aria-label": "Supprimer le modèle " + x.name, onclick: () => { store(list.filter(y => y !== x)); if (S.qmEdit === x.id) S.qmEdit = null; toast("Modèle supprimé."); render(false); } }, "Supprimer") : null))),
+      h("div", { class: "qm-t" }, h("b", null, x.name), h("small", null, x.subject + (x.files?.length ? " · 📎 " + x.files.length + " pièce" + (x.files.length > 1 ? "s" : "") + " jointe" + (x.files.length > 1 ? "s" : "") : ""))),
+      h("button", { class: "btn sm", type: "button", onclick: () => { if (S.qmAdded?.length) qmDel(S.qmAdded); S.qmFiles = S.qmAdded = null; S.qmEdit = x.id; render(false); } }, "Modifier"),
+      list.length > 1 ? h("button", { class: "btn sm ghost danger", type: "button", "aria-label": "Supprimer le modèle " + x.name, onclick: () => { qmDel((x.files || []).map(y => y.id)); store(list.filter(y => y !== x)); if (S.qmEdit === x.id) S.qmEdit = null; toast("Modèle supprimé."); render(false); } }, "Supprimer") : null))),
     form,
     ed ? null : h("div", { class: "row", style: "margin-top:10px" },
       h("button", { class: "btn", type: "button", onclick: () => { S.qmEdit = "new"; render(false); } }, "+ Nouveau modèle"),
-      SET().qMails ? h("button", { class: "btn ghost", type: "button", onclick: () => { const s = { ...SET() }; delete s.qMails; ORG.settings = s; saveAccounts(); toast("Modèles par défaut remis."); render(false); } }, "Remettre les modèles par défaut") : null));
+      SET().qMails ? h("button", { class: "btn ghost", type: "button", onclick: () => { qmDel(list.flatMap(y => (y.files || []).map(z => z.id))); const s = { ...SET() }; delete s.qMails; ORG.settings = s; saveAccounts(); toast("Modèles par défaut remis."); render(false); } }, "Remettre les modèles par défaut") : null));
 }
 
 
@@ -7589,13 +7625,13 @@ function quoteText(q) {
     (q.signature ? "\n\nAcceptée et signée par " + q.signature.name + " le " + qWhen(q.signature.at) + "." : "") + "\n\n" + ME.name + "\n" + ORG.name + (ORG.phone ? "\n" + ORG.phone : "");
 }
 /* Mode démo : simulation (le courriel s'affiche à l'écran). En ligne : remplacé par la fonction Supabase « send-quote ». */
-async function quoteSend(q, m) { sendEmail({ to: q.email, subject: m.subject, body: m.body + "\n\n" + (m.signed ? "👉 Voir votre copie signée : " : "👉 Voir et signer la soumission : ") + m.link, kind: "devis" }); return ""; }
+async function quoteSend(q, m) { sendEmail({ to: q.email, subject: m.subject, body: m.body + "\n\n" + (m.signed ? "👉 Voir votre copie signée : " : "👉 Voir et signer la soumission : ") + m.link + (m.files?.length ? "\n\n📎 Pièces jointes : " + m.files.map(x => x.name).join(", ") : ""), kind: "devis" }); return ""; }
 async function quoteSendFlow(q, signed, mail) {
   if (!q.email || !validEmail(q.email)) { toast("Ajoutez un courriel valide pour le client."); return false; }
   if (!q.shareToken) { q.shareToken = newShareToken(); save(); }
   mail ||= fillMail(signed ? QMAIL_SIGNED : qMails()[0], q);
   toast("Envoi à " + q.email + "…");
-  const why = await quoteSend(q, { subject: mail.subject, body: mail.body, link: quoteLink(q), signed: !!signed });
+  const why = await quoteSend(q, { subject: mail.subject, body: mail.body, link: quoteLink(q), signed: !!signed, files: mail.files || [] });
   if (why) { toast("La soumission n'a pas pu partir : " + why); return false; }
   Object.assign(q, { sentAt: Date.now(), sentTo: q.email }); if (q.status === "brouillon") q.status = "envoye";
   save(); render(false); toast((signed ? "Copie signée envoyée à " : "Soumission envoyée à ") + q.email + "."); return true;
@@ -10010,7 +10046,7 @@ quoteSend = async function (q, m) {
   try {
     save(); await busy;
     if (SNAP.get("quotes|" + q.id) == null) return "la soumission n'est pas encore enregistrée sur le serveur (lancez supabase-soumissions.sql)";
-    const { data, error } = await sb.functions.invoke("send-quote", { body: { quoteId: String(q.id), subject: m.subject, body: m.body, link: m.link, signed: !!m.signed } });
+    const { data, error } = await sb.functions.invoke("send-quote", { body: { quoteId: String(q.id), subject: m.subject, body: m.body, link: m.link, signed: !!m.signed, files: (m.files || []).map(x => ({ id: x.id, name: x.name })) } });
     if (error) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
       return /not found|404|Failed to send/i.test(msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
