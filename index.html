@@ -7395,16 +7395,16 @@ async function pubQuotePage(token) {
 }
 
 /* ---------- Modèles de courriel des soumissions (Mon compte › Soumissions) ----------
-   Champs automatiques : {client} {numero} {total} {adresse} {validite} {entreprise} {lien} {signature}
+   Champs automatiques : {client} {numero} {adresse} {validite} {entreprise} {lien} {signature}
    Le bouton « Voir et signer la soumission » est toujours ajouté sous le message. */
-const QMAIL_VARS = [["client", "Nom du client"], ["numero", "Numéro de la soumission"], ["total", "Total"], ["adresse", "Adresse des travaux"], ["validite", "Date de validité"], ["entreprise", "Votre entreprise"], ["lien", "Lien de la soumission"], ["signature", "Votre nom et vos coordonnées"]];
+const QMAIL_VARS = [["client", "Nom du client"], ["numero", "Numéro de la soumission"], ["adresse", "Adresse des travaux"], ["validite", "Date de validité"], ["entreprise", "Votre entreprise"], ["lien", "Lien de la soumission"], ["signature", "Votre nom et vos coordonnées"]];
 const QMAIL_DEF = () => [
   { id: "envoi", name: "Envoi de la soumission", subject: "Votre soumission {numero} – {entreprise}",
-    body: "Bonjour {client},\n\nMerci de nous avoir consultés! Voici votre soumission {numero} pour les travaux au {adresse}.\n\nTotal : {total}\n\nCliquez sur le bouton ci-dessous pour la consulter et la signer en ligne. Elle est valide jusqu'au {validite}.\n\nN'hésitez pas à me contacter si vous avez des questions.\n\n{signature}" },
+    body: "Bonjour {client},\n\nMerci de nous avoir consultés! Voici votre soumission {numero} pour les travaux au {adresse}.\n\nCliquez sur le bouton ci-dessous pour la consulter et la signer en ligne. Elle est valide jusqu'au {validite}.\n\nN'hésitez pas à me contacter si vous avez des questions.\n\n{signature}" },
   { id: "relance", name: "Relance", subject: "Suivi de votre soumission {numero}",
     body: "Bonjour {client},\n\nJe fais un petit suivi concernant la soumission {numero} que nous vous avons envoyée. Avez-vous eu la chance d'y jeter un coup d'œil?\n\nVous pouvez la consulter et la signer en ligne en tout temps avec le bouton ci-dessous (valide jusqu'au {validite}).\n\nAu plaisir,\n\n{signature}" },
   { id: "revision", name: "Soumission révisée", subject: "Soumission {numero} mise à jour – {entreprise}",
-    body: "Bonjour {client},\n\nComme discuté, nous avons mis à jour votre soumission {numero}. Le nouveau total est de {total}.\n\nLa version à jour est accessible avec le bouton ci-dessous : vous pouvez la signer directement en ligne.\n\nMerci!\n\n{signature}" }];
+    body: "Bonjour {client},\n\nComme discuté, nous avons mis à jour votre soumission {numero}.\n\nLa version à jour est accessible avec le bouton ci-dessous : vous pouvez la signer directement en ligne.\n\nMerci!\n\n{signature}" }];
 const QMAIL_SIGNED = { id: "signee", name: "Copie signée", subject: "Votre soumission signée {numero} – {entreprise}",
   body: "Bonjour {client},\n\nMerci pour votre confiance! Votre soumission {numero} a bien été acceptée et signée.\n\nVous pouvez consulter votre copie signée en tout temps avec le bouton ci-dessous.\n\nNous communiquerons avec vous sous peu pour planifier les travaux.\n\n{signature}" };
 const qMails = () => { const m = SET().qMails; return Array.isArray(m) && m.length ? m : QMAIL_DEF(); };
@@ -7653,7 +7653,7 @@ function opQuoteEdit(id) {
     let rec = D.quotes.find(x => x.id === st.id);
     if (rec && ["accepte", "refuse"].includes(rec.status) && rec.status !== st.status) { toast("Le client vient de " + (rec.status === "accepte" ? "signer" : "refuser") + " cette soumission : vos changements n'ont pas été enregistrés."); S.qEdit = null; render(false); return null; }
     const { _dirty, _new, ...data } = st; data.updatedAt = _dirty || !rec ? Date.now() : rec.updatedAt || Date.now();
-    if (rec) ["shareToken", "views", "viewedAt", "firstViewedAt", "sentAt", "sentTo"].forEach(k => { if (rec[k] != null) data[k] = rec[k]; });
+    if (rec) ["status", "shareToken", "views", "viewedAt", "firstViewedAt", "sentAt", "sentTo", "acceptedAt", "declinedAt", "declinedBy", "declineReason", "signature", "signedCopy", "jobId"].forEach(k => { if (rec[k] != null) data[k] = rec[k]; });
     if (rec) Object.assign(rec, data); else { D.quotes.push(rec = { ...data, createdAt: Date.now(), by: ME.id }); }
     save(); S.qDraft = null; S.qPreset = null; S.qEdit = JSON.parse(JSON.stringify(rec));
     if (S.opQuote !== rec.id) history.replaceState(null, "", "#operations/devis/" + rec.id), S.opQuote = rec.id;
