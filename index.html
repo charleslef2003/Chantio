@@ -7305,7 +7305,8 @@ function acceptQuote(q, sig) {
 /* Le projet créé à partir d'une soumission acceptée (une seule fois) */
 function quoteMakeJob(q) {
   opData();
-  let j = q.jobId && proj(q.jobId);
+  let j = (q.jobId && proj(q.jobId)) || D.projects.find(p => p.quoteId === q.id);
+  if (j) q.jobId = j.id;
   if (!j) {
     const extras = (q.items || []).map(x => x.name + " (" + nf.format(qNum(x.qty)) + " " + (x.unit || "") + ")").join(", ");
     j = { id: uid(), code: nextJobCode(), name: qTitle(q), clientId: q.clientId || null, client: q.clientName || "", address: q.address || "", status: "actif",
@@ -7366,6 +7367,7 @@ function newInvoice(src = {}) {
 function quoteMakeInvoice(q) {
   D.invoices ||= [];
   if (q.invoiceId && invFind(q.invoiceId)) return null;
+  const had = D.invoices.find(f => f.quoteId === q.id && f.status !== "annulee"); if (had) { q.invoiceId = had.id; return null; }
   const t = qTotals(q);
   const f = newInvoice({ ...q, quoteId: q.id, quoteNum: q.num, jobId: q.jobId });
   if (t.deposit > 0) f.deposit = { pct: t.depPct, amount: t.deposit };
@@ -8095,17 +8097,22 @@ function qDlg(title, body, okLabel, danger, onOk) {
   document.body.append(dlg); dlg.showModal();
 }
 /* Choix pour la job créée par la soumission : la garder ou la supprimer (avec ses journées au calendrier) */
-function qJobChoice(j, verb) {
-  const n = D.plans.filter(x => x.projectId === j.id).length;
+/* Projets créés par la soumission : celui lié + un éventuel double (signature ouverte sur deux appareils) */
+const qJobs = q => D.projects.filter(p => p.id === q.jobId || (p.quoteId && p.quoteId === q.id));
+function qJobChoice(j, verb, q) {
+  const all = q ? qJobs(q) : [j], ids = all.map(x => x.id), n = D.plans.filter(x => ids.includes(x.projectId)).length;
   return h("div", { class: "q-jobch" },
     h("p", { class: "note" }, "Cette soumission a créé le projet ", h("b", null, jobTitle(j)), n ? " (" + n + " journée" + (n > 1 ? "s" : "") + " au calendrier)." : "."),
     h("label", { class: "chk" }, h("input", { type: "radio", name: "qjob", value: "keep", checked: true }), "Garder le projet"),
-    h("label", { class: "chk" }, h("input", { type: "radio", name: "qjob", value: "del" }), "Supprimer aussi le projet" + (n ? " et ses journées au calendrier" : "")));
+    h("label", { class: "chk" }, h("input", { type: "radio", name: "qjob", value: "del" }), "Supprimer aussi le projet" + (all.length > 1 ? " (et son double, " + all.length + " projets)" : "") + (n ? " et ses journées au calendrier" : "")));
 }
 function qDropJob(q) {
-  const j = q.jobId && proj(q.jobId); if (!j) return "";
-  D.plans = D.plans.filter(x => x.projectId !== j.id); D.projects = D.projects.filter(x => x.id !== j.id); q.jobId = null;
-  return " Le projet " + jobTitle(j) + " est supprimé.";
+  const all = qJobs(q); if (!all.length) return "";
+  const ids = all.map(x => x.id);
+  all.forEach(p => (p.log || []).forEach(e => (e.files || []).forEach(f => idb.del(jlKey(f.id)).catch(() => {}))));
+  D.plans = D.plans.filter(x => !ids.includes(x.projectId)); D.projects = D.projects.filter(x => !ids.includes(x.id)); q.jobId = null;
+  (D.invoices || []).forEach(f => { if (ids.includes(f.jobId)) f.jobId = null; });
+  return all.length > 1 ? " Les " + all.length + " projets « " + jobTitle(all[0]) + " » sont supprimés." : " Le projet " + jobTitle(all[0]) + " est supprimé.";
 }
 function setQuoteStatus(q, st) {
   if (q.status === st) return;
@@ -8121,14 +8128,15 @@ function setQuoteStatus(q, st) {
     S.qEdit = null; save(); render(false);
     toast("Soumission " + q.num + " : " + Q_ST[st][0].toLowerCase() + "." + msg);
   };
-  const j = q.status === "accepte" && q.jobId && proj(q.jobId);
-  if (q.status === "accepte") return qDlg("Retirer de « Acceptée »", [h("p", { class: "note" }, "La soumission " + q.num + " redevient « " + Q_ST[st][0] + " ». La signature enregistrée sera retirée."), j ? qJobChoice(j) : null].filter(Boolean),
+  const j = q.status === "accepte" && qJobs(q)[0];
+  if (q.status === "accepte") return qDlg("Retirer de « Acceptée »", [h("p", { class: "note" }, "La soumission " + q.num + " redevient « " + Q_ST[st][0] + " ». La signature enregistrée sera retirée."), j ? qJobChoice(j, null, q) : null].filter(Boolean),
     "Confirmer", false, dlg => apply(dlg.querySelector('input[name=qjob]:checked')?.value === "del"));
   apply(false);
 }
 function deleteQuote(q) {
-  const j = q.jobId && proj(q.jobId);
-  qDlg("Supprimer la soumission", [h("p", { class: "note" }, "La soumission " + q.num + " (" + (noEx(q.clientName) || "client") + ", " + money.format(qTotals(q).total) + ") sera supprimée pour de bon."), j ? qJobChoice(j) : null].filter(Boolean),
+  q = D.quotes.find(x => x.id === q.id) || q; /* la vraie fiche, pas une copie de l'écran */
+  const j = qJobs(q)[0];
+  qDlg("Supprimer la soumission", [h("p", { class: "note" }, "La soumission " + q.num + " (" + (noEx(q.clientName) || "client") + ", " + money.format(qTotals(q).total) + ") sera supprimée pour de bon."), j ? qJobChoice(j, null, q) : null].filter(Boolean),
     "Supprimer", true, dlg => {
       const msg = dlg.querySelector('input[name=qjob]:checked')?.value === "del" ? qDropJob(q) : "";
       D.quotes = D.quotes.filter(x => x.id !== q.id); S.qEdit = null; S.qDraft = null; save();
