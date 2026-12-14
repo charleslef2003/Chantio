@@ -7680,7 +7680,8 @@ function openInvoiceSend(f) {
       close(); toast("Envoi à " + f.email + "…");
       const why = await invoiceSend(f, { subject: subj.value.trim(), body: body.value.trim(), link: invShare(f) });
       if (why) return toast("La facture n'a pas pu partir : " + why);
-      Object.assign(f, { sentAt: Date.now(), sentTo: f.email }); if (f.status === "brouillon") f.status = "envoyee";
+      const sent = { sentAt: Date.now(), sentTo: f.email };
+      for (const o of new Set([f, invFind(f.id)].filter(Boolean))) { Object.assign(o, sent); if (o.status === "brouillon") o.status = "envoyee"; }
       save(); render(false); toast("Facture " + f.num + " envoyée à " + f.email + ".");
     } },
     h("div", { class: "op-dlg-h" }, h("h3", null, "Envoyer la facture " + f.num), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
@@ -8175,7 +8176,9 @@ async function quoteSendFlow(q, signed, mail) {
   toast("Envoi à " + q.email + "…");
   const why = await quoteSend(q, { subject: mail.subject, body: mail.body, link: quoteLink(q), signed: !!signed, files: mail.files || [] });
   if (why) { toast("La soumission n'a pas pu partir : " + why); return false; }
-  Object.assign(q, { sentAt: Date.now(), sentTo: q.email }); if (q.status === "brouillon") q.status = "envoye";
+  /* Pendant l'envoi, la mise à jour en direct peut avoir rechargé les données : on marque la fiche ACTUELLE (sinon le statut se perd) */
+  const sent = { sentAt: Date.now(), sentTo: q.email };
+  for (const o of new Set([q, D.quotes.find(x => x.id === q.id), S.qEdit?.id === q.id ? S.qEdit : null].filter(Boolean))) { Object.assign(o, sent); if (o.status === "brouillon") o.status = "envoye"; }
   save(); render(false); toast((signed ? "Copie signée envoyée à " : "Soumission envoyée à ") + q.email + "."); return true;
 }
 
