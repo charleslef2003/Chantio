@@ -3721,8 +3721,16 @@ button.mail-card:disabled{opacity:.55;cursor:default}
 .qview{width:min(900px,100%);max-width:100%;height:100dvh;max-height:100dvh;margin:0 auto;padding:0;border:0;background:#2a2d31;color:var(--ink,#eef2ea);display:flex;flex-direction:column}
 .qview:not([open]){display:none}
 .qview::backdrop{background:rgba(0,0,0,.75)}
-.qview-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#101316;border-bottom:1px solid rgba(255,255,255,.08)}
-.qview-paper{flex:1;overflow:auto;padding:18px}
+.qview-bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) 10px calc(16px + env(safe-area-inset-left,0px));background:#101316;border-bottom:1px solid rgba(255,255,255,.1);flex:none}
+.qview-bar b{font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qview-bar .btn{min-height:44px;padding:9px 16px;font-size:.92rem;white-space:nowrap}
+.qview-bar .btn:not(.primary){background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff}
+.qview-bar .more-x{width:44px;height:44px;font-size:1.7rem;background:rgba(255,255,255,.14);color:#fff;touch-action:manipulation}
+.qview-bar .more-x:hover{background:rgba(255,255,255,.22)}
+/* Tablette / téléphone : le X de toutes les fenêtres est gros et bien visible */
+@media (pointer:coarse){.more-x{width:44px;height:44px;font-size:1.6rem;background:rgba(255,255,255,.12);color:#fff;touch-action:manipulation}}
+@media (max-width:520px){.qview-bar{flex-wrap:wrap}.qview-bar .spacer{display:none}.qview-bar b{flex:1 1 calc(100% - 60px);order:-2}.qview-bar .btn{flex:1 1 0;padding:9px 8px}.qview-bar .more-x{order:-1;margin-left:auto}}
+.qview-paper{flex:1;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
 .qview-paper.inline{padding:0;border-radius:8px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
 .qsign{width:min(720px,calc(100% - 16px))}
 .qsign-pad{width:100%;height:auto;aspect-ratio:3/1;background:#fff;border-radius:12px;touch-action:none;cursor:crosshair;border:2px solid var(--chantio)}
