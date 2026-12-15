@@ -6996,7 +6996,6 @@ function vOps() {
   /* Pastilles : seulement ce qui demande une action */
   const badge = k => {
     if (k === "retours") { const n = (D.callbacks || []).filter(c => c.status !== "regle").length; return n ? [n, n + " retour" + (n > 1 ? "s" : "") + " client à traiter"] : null; }
-    if (k === "devis") { const n = (D.quotes || []).filter(q => q.status === "envoye").length; return n ? [n, n + " soumission" + (n > 1 ? "s" : "") + " en attente de réponse"] : null; }
     if (k === "factures") { const n = (D.invoices || []).filter(f => ["brouillon", "retard"].includes(invKey(f))).length; return n ? [n, n + " facture" + (n > 1 ? "s" : "") + " à envoyer ou en retard"] : null; }
     return null;
   };
