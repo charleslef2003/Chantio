@@ -3376,8 +3376,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 /* ===== Opérations ===== */
 .tabs a .ic .ic-leaf{fill:var(--chantio);stroke:none}
 .tabs a.active .ic .ic-leaf,.tabs a[aria-current] .ic .ic-leaf{fill:currentColor}
-.op-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line-2,rgba(255,255,255,.08));overflow-x:auto;scrollbar-width:none;margin-bottom:4px}
-.op-tab{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;font-weight:700;font-size:.9rem;color:var(--muted);text-decoration:none;white-space:nowrap}
+.op-tabs{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,3fr) minmax(0,3fr);gap:6px;padding:6px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line-2,rgba(255,255,255,.08));margin-bottom:4px}
+.op-tgrp{display:grid;gap:4px;min-width:0}
+.op-tgrp+.op-tgrp{border-left:1px solid var(--line-2,rgba(255,255,255,.08));padding-left:6px}
+.op-tgrp-h{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.8;padding:2px 8px 0}
+.op-tgrp-b{display:flex;gap:4px;min-width:0}
+.op-tab .ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.op-tab>span{overflow:hidden;text-overflow:ellipsis}
+.op-tab{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 10px;border-radius:10px;font-weight:700;font-size:.9rem;color:var(--muted);text-decoration:none;white-space:nowrap}
 .op-tab small{font-size:.72rem;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.08);color:inherit}
 .op-tab:hover{color:var(--ink);background:rgba(255,255,255,.04)}
 .op-tab.on{background:var(--chantio);color:var(--chantio-ink);box-shadow:0 8px 20px -10px var(--glow)}
@@ -3784,7 +3790,7 @@ button.mail-card:disabled{opacity:.55;cursor:default}
   .op-md-add{display:none}
   .op-plrow{grid-template-columns:auto 1fr;}
   .op-plrow>span:not(.op-dot):not(.pill),.op-plrow small{grid-column:2}
-  .op-tab{padding:8px 10px;font-size:.85rem}
+  .op-tab{padding:8px 8px;font-size:.85rem}
   .op-map.tall{height:300px}
   .op-wk{min-width:0;flex:1;white-space:nowrap;font-size:.92rem}
   .op-bar .spacer{flex-basis:100%;height:0}
@@ -3976,10 +3982,21 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
 .op-seg{max-width:100%;min-width:0}
 .op-filt>*{min-width:0}
 .op-head{min-width:0;flex-wrap:wrap}
+@media (max-width:1180px){
+  /* Onglets Chantio : Vue d'ensemble sur sa ligne, Travaux et Ventes côte à côte */
+  .op-tabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .op-tgrp-1{grid-column:1/-1}
+  .op-tgrp-1 .op-tgrp-h{display:none}
+  .op-tgrp+.op-tgrp{border-left:0;padding-left:0}
+  .op-tgrp-1+.op-tgrp{border-top:1px solid var(--line-2,rgba(255,255,255,.08));padding-top:4px}
+  .op-tgrp-1+.op-tgrp+.op-tgrp{border-left:1px solid var(--line-2,rgba(255,255,255,.08));padding-left:6px;border-top:1px solid var(--line-2,rgba(255,255,255,.08));padding-top:4px}
+  .op-tab{flex-direction:column;gap:3px;padding:8px 4px;font-size:.8rem}
+  .op-tgrp-1 .op-tab{flex-direction:row;gap:7px;font-size:.88rem}
+  .op-tab small{position:absolute;top:3px;right:6px;font-size:.66rem;padding:0 6px}
+  .op-tab{position:relative}
+  .op-tgrp-1 .op-tab small{position:static}
+}
 @media (max-width:900px){
-  /* Onglets Chantio : tous visibles, sur 2 lignes au besoin */
-  .op-tabs{flex-wrap:wrap;overflow:visible}
-  .op-tab{flex:1 1 auto}
   /* Filtres de statut : vont à la ligne au lieu de défiler hors de l'écran */
   .op-seg{flex-wrap:wrap;overflow:visible}
   .op-seg button{flex:1 1 auto;justify-content:center}
@@ -3990,7 +4007,10 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
   .subnav button[aria-current="true"]{box-shadow:inset 0 0 0 1px var(--accent)}
 }
 @media (max-width:640px){
-  .op-tab{flex:1 1 30%;padding:9px 6px}
+  .op-tabs{grid-template-columns:minmax(0,1fr)}
+  .op-filt>.btn.primary{order:-1;flex-basis:100%}
+  .op-tgrp-1+.op-tgrp+.op-tgrp{border-left:0;padding-left:0}
+  .op-tgrp-h{display:none}
   .q-tiles{grid-template-columns:1fr 1fr}
   .q-tiles>div{padding:12px}
   .q-tiles b{font-size:1.15rem}
@@ -6176,7 +6196,7 @@ function vSchedule() {
    La planification ne touche pas l'horaire des employés (fait à la main, synchro plus tard).
    Données : D.clients, D.projects (les jobs), D.teams, D.plans = [{ id, projectId, teamId, date, start, extra[], off[], note }]
    ===================================================================== */
-const OP_TABS = [["plan", "Calendrier"], ["bord", "Tableau de bord"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
+const OP_TABS = [["bord", "Tableau de bord"], ["plan", "Calendrier"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
 const OP_COLORS = ["#84d51f", "#3fa7ff", "#ff9f43", "#b57bff", "#ff5d73", "#2ed3b7", "#ffd23f", "#9aa5b1"];
 const JOB_ST = { actif: ["Actif (en cours ou à planifier)", "st-cours"], soumission: ["Soumission", "off"], pause: ["En pause", "off"], termine: ["Complété", "st-done"] };
 /* État affiché : En cours (au calendrier aujourd'hui), À venir (journées planifiées plus tard), À planifier (rien de prévu), Complétée */
@@ -6823,12 +6843,25 @@ function openCallback({ id, projectId } = {}) {
 }
 
 /* ---------- Vue principale ---------- */
+const OP_GROUPS = [["Vue d'ensemble", ["bord"]], ["Travaux", ["plan", "jobs", "equipes"]], ["Ventes", ["clients", "devis", "factures"]]];
+const OP_ICON = { bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation" };
 function vOps() {
   opData();
   const tab = S.opTab || "plan", edit = can.manage();
-  const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_TABS.filter(([k]) => !["factures", "bord"].includes(k) || edit).map(([k, l]) => {
-    const n = k === "bord" ? (D.callbacks || []).filter(c => c.status !== "regle").length : k === "devis" ? (D.quotes || []).filter(q => q.status === "envoye").length : k === "factures" ? (D.invoices || []).filter(f => ["brouillon", "retard"].includes(invKey(f))).length : k === "jobs" ? D.projects.filter(p => p.status === "actif").length : k === "clients" ? D.clients.length : k === "equipes" ? D.teams.length : 0;
-    return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null }, l, n ? h("small", null, n) : null);
+  const lbl = Object.fromEntries(OP_TABS);
+  /* Pastilles : seulement ce qui demande une action */
+  const badge = k => {
+    if (k === "bord") { const n = (D.callbacks || []).filter(c => c.status !== "regle").length; return n ? [n, n + " retour" + (n > 1 ? "s" : "") + " client à traiter"] : null; }
+    if (k === "devis") { const n = (D.quotes || []).filter(q => q.status === "envoye").length; return n ? [n, n + " soumission" + (n > 1 ? "s" : "") + " en attente de réponse"] : null; }
+    if (k === "factures") { const n = (D.invoices || []).filter(f => ["brouillon", "retard"].includes(invKey(f))).length; return n ? [n, n + " facture" + (n > 1 ? "s" : "") + " à envoyer ou en retard"] : null; }
+    return null;
+  };
+  const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_GROUPS.map(([g, ks]) => {
+    const shown = ks.filter(k => !["factures", "bord"].includes(k) || edit); if (!shown.length) return null;
+    return h("div", { class: "op-tgrp op-tgrp-" + shown.length }, h("span", { class: "op-tgrp-h" }, g),
+      h("div", { class: "op-tgrp-b" }, shown.map(k => { const b = badge(k);
+        return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null, title: b ? b[1] : null },
+          icon(OP_ICON[k]), h("span", null, lbl[k]), b ? h("small", { "aria-label": b[1] }, b[0]) : null); })));
   }));
   const body = tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
   return [h("div", { class: "row op-head" }, h("h2", null, "Chantio")), tabs, ...[].concat(body)];
@@ -10094,6 +10127,9 @@ const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", 
   ["entreprise", "Entreprise", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["parametres", "Heures et paie", can.admin], ["librairie", "Librairie", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()],
   ["soumissions", "Soumissions", can.admin], ["facturation", "Facturation", can.admin], ["catalogue", "Produits et services", can.admin], ["jobs", "Projets", can.admin]];
 const ACCT_GROUPS = [["Mon compte", ["profil", "securite", "courriel", "tickets"]], ["Entreprise", ["entreprise", "utilisateurs", "parametres", "librairie", "abonnement"]], ["Ventes", ["soumissions", "facturation", "catalogue", "jobs"]]];
+ICONS.opBord = '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
+ICONS.opPlan = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h3M14 14h3"/>';
+ICONS.opTeam = '<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c.7-3.4 3.2-5.3 6.5-5.3s5.8 1.9 6.5 5.3M15.5 14.8c2.9-.4 5.2 1.3 6 4.6"/>';
 ICONS.facturation = '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>';
 function icon(name) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ic"); s.setAttribute("aria-hidden", "true"); s.innerHTML = ICONS[name]; return s; }
 function vAccount() {
