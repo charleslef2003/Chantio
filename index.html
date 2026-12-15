@@ -4242,6 +4242,26 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
   .qt-prev .qdoc-lines th{white-space:normal;letter-spacing:.02em}
   .qt-prev .qdoc-lines .pr{display:none}
 }
+/* Tableau de bord */
+.db-bar{align-items:center}
+.db-nav{gap:6px;align-items:center;flex-wrap:nowrap}
+.db-lbl{min-width:150px;text-align:center;font-size:.95rem}
+.db-dates{gap:6px;align-items:center}.db-dates input{width:auto}
+.q-tiles.db-tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:12px 0}
+.db-tiles b{font-size:1.3rem}
+.db-d{font-size:.74rem;font-weight:700}.db-d.up{color:var(--ok,#5cc46a)}.db-d.down{color:#ff8a9a}
+.db-tbl td,.db-tbl th{white-space:nowrap}
+.db-prod{position:relative;min-width:150px}
+.db-bar-v{position:absolute;left:6px;top:50%;height:22px;transform:translateY(-50%);border-radius:6px;background:var(--c);opacity:.18;max-width:calc(100% - 12px)}
+.db-prod b{position:relative}
+.db-bad{color:#ff8a9a;font-weight:700}
+.cb-list{display:grid;gap:8px}
+.cb-row{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;cursor:pointer;font:inherit}
+.cb-row:hover{border-color:var(--line-2)}
+.cb-row .pill{flex:none;margin-top:1px}
+.cb-main{display:grid;gap:2px;min-width:0}.cb-main small{color:var(--muted)}
+.cb-desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.db-nav{width:100%}.db-lbl{flex:1;min-width:0}.q-tiles.db-tiles{grid-template-columns:1fr 1fr}.q-tiles.db-tiles>div:last-child{grid-column:1/-1}}
 /* Cellulaire : barre d'actions (soumission / facture) compacte, 3 boutons par rangée */
 @media (max-width:640px){
   .q-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px}
@@ -4361,7 +4381,7 @@ const PRODUCT = "Chantio";
 /* La démo est générique : aucun logo d'entreprise intégré au code. */
 const DEMO_LOGO = "", DEMO_LOGO_URL = "-";
 const ACC_KEY = "ops-saas-accounts-v1", SES_KEY = "ops-saas-session", OLD_KEY = "ops-chantier-v1";
-const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [] });
+const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [], callbacks: [] });
 /* Fichiers des documents : gardés dans IndexedDB (plus d'espace que localStorage) */
 const idb = (() => {
   let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("ops-saas-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -6156,7 +6176,7 @@ function vSchedule() {
    La planification ne touche pas l'horaire des employés (fait à la main, synchro plus tard).
    Données : D.clients, D.projects (les jobs), D.teams, D.plans = [{ id, projectId, teamId, date, start, extra[], off[], note }]
    ===================================================================== */
-const OP_TABS = [["plan", "Calendrier"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
+const OP_TABS = [["plan", "Calendrier"], ["bord", "Tableau de bord"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
 const OP_COLORS = ["#84d51f", "#3fa7ff", "#ff9f43", "#b57bff", "#ff5d73", "#2ed3b7", "#ffd23f", "#9aa5b1"];
 const JOB_ST = { actif: ["Actif (en cours ou à planifier)", "st-cours"], soumission: ["Soumission", "off"], pause: ["En pause", "off"], termine: ["Complété", "st-done"] };
 /* État affiché : En cours (au calendrier aujourd'hui), À venir (journées planifiées plus tard), À planifier (rien de prévu), Complétée */
@@ -6174,7 +6194,7 @@ function nextJobCode() {
   (D.projects || []).forEach(p => { const m = re.exec(String(p.code || "").trim()); if (m) max = Math.max(max, Number(m[1])); });
   return pre + "-" + jobPad(max + 1);
 }
-const opData = () => { D.invoices ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
+const opData = () => { D.invoices ||= []; D.callbacks ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
   /* Factures créées avant le dépôt sur facture : reprendre le dépôt de leur soumission */
   D.invoices.forEach(f => { if (f.deposit !== undefined || !f.quoteId) return; const q = D.quotes.find(y => y.id === f.quoteId), t = q && qTotals(q); f.deposit = t?.deposit > 0 ? { pct: t.depPct, amount: t.deposit } : null; }); };
 const client = id => (D.clients || []).find(c => c.id === id);
@@ -6642,15 +6662,175 @@ function opDragDown(ev, kind, id) {
 }
 addEventListener("keydown", ev => { if (ev.key === "Escape" && OPD?.on) { OPD.cell?.classList.remove("drop"); OPD.cell = null; dispatchEvent(new Event("pointercancel")); } });
 
+/* ---------- Tableau de bord : revenus, équipes, projets, retours clients ----------
+   D.callbacks = [{ id, type: "retour"|"appel", date, projectId, teamId, reason, desc, status: "ouvert"|"planifie"|"regle", cost, createdAt, createdBy, updatedAt }]
+   Production : la valeur d'un projet (ses factures, sinon sa soumission, sinon « Valeur du contrat », avant taxes) est répartie
+   sur ses journées au calendrier ; chaque journée compte pour l'équipe qui l'a faite. Sans journée planifiée : compte le jour où il est complété. */
+const CB_TYPES = { retour: "Retour sur le chantier", appel: "Appel du client" };
+const CB_ST = { ouvert: ["À traiter", "late"], planifie: ["Planifié", "st-venir"], regle: ["Réglé", "ok"] };
+const CB_REASONS = ["Bulles ou décollement", "Fissure", "Couleur ou finition", "Texture ou flocons", "Plancher glissant", "Retouche oubliée", "Dommage sur place", "Question ou suivi", "Autre"];
+function projVal(p) {
+  const fs = projInvoices(p);
+  if (fs.length) return r2(fs.reduce((a, f) => a + qTotals(f).net, 0));
+  const q = (D.quotes || []).find(x => (p.quoteId && x.id === p.quoteId) || x.jobId === p.id);
+  if (q && q.status !== "refuse") return qTotals(q).net;
+  return qNum(p.value) || 0;
+}
+/* Équipe qui a fait le plus de journées sur le projet */
+function mainTeam(pid, pls) {
+  const n = {}; for (const x of pls || D.plans) if (x.projectId === pid && x.teamId && team(x.teamId)) n[x.teamId] = (n[x.teamId] || 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "";
+}
+function dbRange(P) {
+  const a = parse(P.at || TODAY), ws = Number(SET().weekStart ?? 1);
+  if (P.mode === "jour") return [iso(a), iso(a)];
+  if (P.mode === "semaine") { const s = addDays(a, -((a.getDay() - ws + 7) % 7)); return [iso(s), iso(addDays(s, 6))]; }
+  if (P.mode === "mois") return [iso(new Date(a.getFullYear(), a.getMonth(), 1)), iso(new Date(a.getFullYear(), a.getMonth() + 1, 0))];
+  if (P.mode === "annee") return [a.getFullYear() + "-01-01", a.getFullYear() + "-12-31"];
+  const f = P.from || TODAY, t = P.to || f; return f <= t ? [f, t] : [t, f];
+}
+function dbShift(P, dir) {
+  const a = parse(P.at || TODAY);
+  return iso(P.mode === "jour" ? addDays(a, dir) : P.mode === "semaine" ? addDays(a, 7 * dir) : P.mode === "mois" ? new Date(a.getFullYear(), a.getMonth() + dir, 1) : new Date(a.getFullYear() + dir, 0, 1));
+}
+function dbLabel(P, from, to) {
+  if (P.mode === "jour") return new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(parse(from));
+  if (P.mode === "mois") { const s = new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" }).format(parse(from)); return s.charAt(0).toUpperCase() + s.slice(1); }
+  if (P.mode === "annee") return from.slice(0, 4);
+  return dMonth.format(parse(from)) + " – " + dMonth.format(parse(to));
+}
+function dbStats(from, to) {
+  const inR = d => !!d && d >= from && d <= to, dayOf = ms => ms ? iso(new Date(ms)) : "";
+  const rows = new Map(), T = id => { const k = id && team(id) ? id : ""; if (!rows.has(k)) rows.set(k, { id: k, prod: 0, days: 0, projs: new Set(), done: 0, doneVal: 0, doneCb: 0, cb: 0, cbCost: 0 }); return rows.get(k); };
+  const byProj = new Map(); for (const x of D.plans) { if (!byProj.has(x.projectId)) byProj.set(x.projectId, []); byProj.get(x.projectId).push(x); }
+  const cbProj = new Set((D.callbacks || []).map(c => c.projectId));
+  const out = { prod: 0, days: 0, projs: new Set(), noVal: [], done: 0, doneVal: 0, doneCb: 0, inv: 0, nInv: 0, cash: 0, nPay: 0, cbs: [], cbCost: 0 };
+  for (const p of D.projects) {
+    if (p.status === "soumission") continue;
+    const pls = byProj.get(p.id) || [], inPls = pls.filter(x => inR(x.date)), doneIn = p.status === "termine" && inR(dayOf(p.completedAt));
+    if (!inPls.length && !doneIn) continue;
+    const v = projVal(p);
+    if (!(v > 0)) out.noVal.push(p);
+    if (pls.length) for (const x of inPls) { const t = T(x.teamId), per = v / pls.length; t.prod += per; t.days++; t.projs.add(p.id); out.prod += per; out.days++; out.projs.add(p.id); }
+    else if (doneIn) { const t = T(""); t.prod += v; t.projs.add(p.id); out.prod += v; out.projs.add(p.id); }
+    if (doneIn) { const t = T(mainTeam(p.id, pls)), cb = cbProj.has(p.id) ? 1 : 0; t.done++; t.doneVal += v; t.doneCb += cb; out.done++; out.doneVal += v; out.doneCb += cb; }
+  }
+  for (const f of D.invoices) {
+    if (f.status === "annulee") continue;
+    if (f.status !== "brouillon" && inR(f.date)) { out.inv += qTotals(f).net; out.nInv++; }
+    for (const pm of f.payments || []) if (inR(pm.date)) { out.cash += qNum(pm.amount); out.nPay++; }
+  }
+  for (const c of D.callbacks || []) if (inR(c.date)) { const t = T(c.teamId); t.cb++; t.cbCost += qNum(c.cost); out.cbs.push(c); out.cbCost += qNum(c.cost); }
+  out.teams = [...rows.values()].sort((a, b) => (a.id === "") - (b.id === "") || b.prod - a.prod);
+  return out;
+}
+const pct = (a, b) => b ? nf.format(Math.round(a / b * 100)) + " %" : "—";
+function cbRow(c) {
+  const p = proj(c.projectId), t = team(c.teamId), [sl, sc] = CB_ST[c.status] || CB_ST.ouvert;
+  return h("button", { type: "button", class: "cb-row", onclick: () => openCallback({ id: c.id }) },
+    h("span", { class: "pill " + sc }, sl),
+    h("span", { class: "cb-main" }, h("b", null, (c.type === "appel" ? "📞 " : "🔧 ") + (c.reason || CB_TYPES[c.type])),
+      h("small", null, [qDate(c.date), p ? jobTitle(p) : "Projet supprimé", t ? t.name : "Sans équipe", qNum(c.cost) ? "coût " + money.format(qNum(c.cost)) : ""].filter(Boolean).join(" · ")),
+      c.desc ? h("small", { class: "cb-desc" }, c.desc) : null));
+}
+function opDash() {
+  opData();
+  const P = S.dbP ||= { mode: "semaine", at: TODAY };
+  const [from, to] = dbRange(P), inR = d => d >= from && d <= to;
+  const prev = P.mode === "perso" ? (() => { const n = Math.round((parse(to) - parse(from)) / 864e5) + 1; return [iso(addDays(parse(from), -n)), iso(addDays(parse(from), -1))]; })() : dbRange({ ...P, at: dbShift(P, -1) });
+  const s = dbStats(from, to), sp = dbStats(prev[0], prev[1]);
+  const prevLbl = { jour: "la veille", semaine: "la semaine d'avant", mois: "le mois d'avant", annee: "l'année d'avant", perso: "la période d'avant" }[P.mode];
+  const go = patch => { Object.assign(P, patch); render(false); };
+  const delta = (a, b, bad) => { if (!b) return h("small", { class: "db-d" }, a ? "" : "—"); const d = Math.round((a - b) / b * 100); if (!d) return h("small", { class: "db-d" }, "= " + prevLbl);
+    return h("small", { class: "db-d " + ((d > 0) !== !!bad ? "up" : "down") }, (d > 0 ? "▲ " : "▼ ") + nf.format(Math.abs(d)) + " % vs " + prevLbl); };
+  const bar = h("div", { class: "row op-filt db-bar" },
+    h("div", { class: "op-seg", role: "group", "aria-label": "Période" }, [["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"], ["annee", "Année"], ["perso", "Dates"]].map(([k, l]) =>
+      h("button", { type: "button", class: k === P.mode ? "on" : null, "aria-pressed": String(k === P.mode), onclick: () => go(k === "perso" ? { mode: k, from, to } : { mode: k, at: P.mode === "perso" ? from : P.at }) }, l))),
+    P.mode === "perso"
+      ? h("div", { class: "row db-dates" }, h("input", { type: "date", "aria-label": "Du", value: from, onchange: ev => { const v = ev.target.value; if (v) go(v > to ? { from: v, to: v } : { from: v }); } }), h("span", null, "au"),
+          h("input", { type: "date", "aria-label": "Au", value: to, onchange: ev => { const v = ev.target.value; if (v) go(v < from ? { from: v, to: v } : { to: v }); } }))
+      : h("div", { class: "row db-nav" }, h("button", { class: "btn sm", type: "button", "aria-label": "Période précédente", onclick: () => go({ at: dbShift(P, -1) }) }, "‹"),
+          h("b", { class: "db-lbl" }, dbLabel(P, from, to)),
+          h("button", { class: "btn sm", type: "button", "aria-label": "Période suivante", onclick: () => go({ at: dbShift(P, 1) }) }, "›"),
+          inR(TODAY) ? null : h("button", { class: "btn sm ghost", type: "button", onclick: () => go({ at: TODAY }) }, "Aujourd'hui")));
+  const tile = (lbl, val, sub, d, cls) => h("div", { class: cls || null }, h("span", null, lbl), h("b", null, val), h("small", null, sub), d);
+  const tiles = h("div", { class: "q-tiles db-tiles" },
+    tile("Production", money.format(s.prod), s.projs.size + " projet" + (s.projs.size > 1 ? "s" : "") + " · " + s.days + " jour" + (s.days > 1 ? "s" : "") + "-équipe", delta(s.prod, sp.prod)),
+    tile("Facturé", money.format(s.inv), s.nInv + " facture" + (s.nInv > 1 ? "s" : "") + " · avant taxes", delta(s.inv, sp.inv)),
+    tile("Encaissé", money.format(s.cash), s.nPay + " paiement" + (s.nPay > 1 ? "s" : "") + " · taxes incluses", delta(s.cash, sp.cash)),
+    tile("Projets complétés", nf.format(s.done), money.format(s.doneVal), delta(s.done, sp.done)),
+    tile("Retours clients", nf.format(s.cbs.length), (s.done ? pct(s.doneCb, s.done) + " des projets complétés ont eu un retour" : "aucun projet complété") + (s.cbCost ? " · " + money.format(s.cbCost) : ""), delta(s.cbs.length, sp.cbs.length, true), s.cbs.length ? "late" : null));
+  const max = Math.max(1, ...s.teams.map(t => t.prod));
+  const tot = s.teams.reduce((a, t) => ({ prod: a.prod + t.prod, days: a.days + t.days, done: a.done + t.done, cb: a.cb + t.cb }), { prod: 0, days: 0, done: 0, cb: 0 });
+  const rateTip = "Part des projets complétés dans la période qui ont eu au moins un retour client";
+  const table = s.teams.length ? h("div", { class: "tblwrap" }, h("table", { class: "db-tbl" },
+    h("thead", null, h("tr", null, h("th", null, "Équipe"), h("th", { class: "n" }, "Production"), h("th", { class: "n" }, "Jours"), h("th", { class: "n" }, "Projets"), h("th", { class: "n" }, "Complétés"), h("th", { class: "n" }, "Retours"), h("th", { class: "n", title: rateTip }, "% avec retour"))),
+    h("tbody", null, s.teams.map(t => { const tm = team(t.id);
+      return h("tr", null,
+        h("td", null, h("span", { class: "op-dot", style: "--c:" + (tm ? tm.color : "#6b7280") }), " ", h("b", null, tm ? tm.name : "Sans équipe")),
+        h("td", { class: "n db-prod" }, h("span", { class: "db-bar-v", style: "width:" + Math.round(t.prod / max * 100) + "%;--c:" + (tm ? tm.color : "#6b7280") }), h("b", null, money.format(t.prod))),
+        h("td", { class: "n" }, nf.format(t.days)), h("td", { class: "n" }, nf.format(t.projs.size)), h("td", { class: "n" }, nf.format(t.done)),
+        h("td", { class: "n" + (t.cb ? " db-bad" : "") }, nf.format(t.cb)), h("td", { class: "n" }, t.done ? pct(t.doneCb, t.done) : "—")); })),
+    h("tfoot", null, h("tr", null, h("th", null, "Total"), h("th", { class: "n" }, money.format(tot.prod)), h("th", { class: "n" }, nf.format(tot.days)), h("th", { class: "n" }, nf.format(s.projs.size)),
+      h("th", { class: "n" }, nf.format(tot.done)), h("th", { class: "n" }, nf.format(tot.cb)), h("th", { class: "n" }, s.done ? pct(s.doneCb, s.done) : "—")))))
+    : h("p", { class: "muted", style: "margin:0" }, "Aucun projet au calendrier pour cette période.");
+  const noVal = s.noVal.length ? h("p", { class: "lv-notice", style: "margin:10px 0 0" }, s.noVal.length + " projet" + (s.noVal.length > 1 ? "s n'ont" : " n'a") + " pas de montant (aucune soumission, facture ni valeur du contrat) : ",
+    s.noVal.slice(0, 4).map((p, i) => [i ? ", " : "", h("a", { href: "#operations/jobs/" + p.id }, jobTitle(p))]), s.noVal.length > 4 ? "…" : "", ". Ajoutez la valeur dans le projet pour un total exact.") : null;
+  const cbs = (D.callbacks || []).filter(c => c.status !== "regle" || inR(c.date)).sort((a, b) => (a.status === "regle") - (b.status === "regle") || b.date.localeCompare(a.date));
+  const nOpen = (D.callbacks || []).filter(c => c.status !== "regle").length;
+  return [bar, tiles,
+    h("section", { class: "panel" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Par équipe"), h("span", { class: "spacer" }), h("small", { class: "note" }, "Production avant taxes, répartie sur les journées au calendrier")), table, noVal),
+    h("section", { class: "panel" },
+      h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Retours clients"), nOpen ? h("span", { class: "pill late" }, nOpen + " à traiter") : null, h("span", { class: "spacer" }),
+        h("button", { class: "btn primary sm", type: "button", onclick: () => openCallback() }, "+ Nouveau retour")),
+      h("p", { class: "note", style: "margin:4px 0 10px" }, "Come-back sur le chantier ou call-back d'un client, lié au projet et à l'équipe. Les retours à traiter restent ici jusqu'à ce qu'ils soient réglés."),
+      cbs.length ? h("div", { class: "cb-list" }, cbs.map(cbRow)) : h("p", { class: "muted", style: "margin:0" }, "Aucun retour client pour cette période. 👍"))];
+}
+function openCallback({ id, projectId } = {}) {
+  opData(); D.callbacks ||= [];
+  const ed = id ? D.callbacks.find(c => c.id === id) : null; if (id && !ed) return toast("Ce retour n'existe plus.");
+  const pid0 = ed?.projectId || projectId || "";
+  const projs = D.projects.filter(p => p.status !== "soumission" || p.id === pid0).sort((a, b) => (b.completedAt || b.createdAt || 0) - (a.completedAt || a.createdAt || 0));
+  const dlg = h("dialog", { class: "op-dlg", "aria-label": ed ? "Modifier le retour client" : "Nouveau retour client" }); const close = () => { dlg.close(); dlg.remove(); };
+  const tsel = h("select", { id: "cb_team", name: "cb_team" }, h("option", { value: "" }, "— Aucune —"), D.teams.map(t => h("option", { value: t.id, selected: t.id === (ed ? ed.teamId : mainTeam(pid0)) }, t.name)));
+  dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => {
+      ev.preventDefault(); const f = ev.target;
+      if (!f.cb_proj.value) return toast("Choisissez le projet concerné.");
+      if (!f.cb_date.value) return toast("Entrez la date.");
+      const rec = { type: f.cb_type.value, date: f.cb_date.value, projectId: f.cb_proj.value, teamId: f.cb_team.value || null, reason: f.cb_reason.value, desc: f.cb_desc.value.trim(),
+        status: f.cb_st.value, cost: r2(qNum(f.cb_cost.value)) || 0, updatedAt: Date.now() };
+      if (ed) Object.assign(ed, rec); else D.callbacks.push({ id: uid(), ...rec, createdAt: Date.now(), createdBy: ME.id });
+      save(); close(); toast(ed ? "Retour mis à jour." : "Retour client enregistré."); render(false);
+    } },
+    h("div", { class: "op-dlg-h" }, h("h3", null, ed ? "Retour client" : "Nouveau retour client"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+    h("div", { class: "grid" },
+      h("label", { class: "f" }, "Type", h("select", { id: "cb_type", name: "cb_type" }, Object.entries(CB_TYPES).map(([k, l]) => h("option", { value: k, selected: k === (ed?.type || "retour") }, l)))),
+      h("label", { class: "f" }, h("span", null, "Date ", REQ()), h("input", { id: "cb_date", name: "cb_date", type: "date", value: ed?.date || TODAY })),
+      h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Projet ", REQ()), h("select", { id: "cb_proj", name: "cb_proj", onchange: ev => { const t = mainTeam(ev.target.value); if (t) tsel.value = t; } },
+        h("option", { value: "" }, "Choisir…"), projs.map(p => h("option", { value: p.id, selected: p.id === pid0 }, jobTitle(p) + (jobClient(p) ? " · " + noEx(jobClient(p)) : ""))))),
+      h("label", { class: "f" }, h("span", null, "Équipe responsable ", h("span", { class: "hint" }, "(remplie selon le calendrier)")), tsel),
+      h("label", { class: "f" }, "Motif", h("select", { id: "cb_reason", name: "cb_reason" }, CB_REASONS.map(r => h("option", { selected: r === (ed?.reason || "") }, r)))),
+      h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Description ", h("span", { class: "hint" }, "(ce que le client signale, ce qui a été fait)")), h("textarea", { id: "cb_desc", name: "cb_desc", rows: 3, maxlength: "1000" }, ed?.desc || "")),
+      h("label", { class: "f" }, "Statut", h("select", { id: "cb_st", name: "cb_st" }, Object.entries(CB_ST).map(([k, [l]]) => h("option", { value: k, selected: k === (ed?.status || "ouvert") }, l)))),
+      h("label", { class: "f" }, h("span", null, "Coût du retour ", h("span", { class: "hint" }, "($, matériel et heures · facultatif)")), h("input", { id: "cb_cost", name: "cb_cost", inputmode: "decimal", autocomplete: "off", value: ed?.cost ? String(ed.cost).replace(".", ",") : "" }))),
+    h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer"),
+      ed && ed.status !== "regle" && proj(ed.projectId) ? h("button", { class: "btn", type: "button", onclick: () => { if (ed.status === "ouvert") { ed.status = "planifie"; ed.updatedAt = Date.now(); save(); } close(); openPlan({ projectId: ed.projectId, date: ed.date > TODAY ? ed.date : TODAY }); } }, "Planifier au calendrier") : null,
+      h("span", { class: "spacer" }),
+      ed ? h("button", { class: "btn ghost danger", type: "button", onclick: () => qDlg("Supprimer ce retour client ?", "Il ne comptera plus dans le tableau de bord.", "Supprimer", true, () => { D.callbacks = D.callbacks.filter(c => c.id !== ed.id); save(); close(); toast("Retour supprimé."); render(false); }) }, "Supprimer") : null,
+      h("button", { class: "btn ghost", type: "button", onclick: close }, "Annuler"))));
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  document.body.append(dlg); dlg.showModal();
+}
+
 /* ---------- Vue principale ---------- */
 function vOps() {
   opData();
   const tab = S.opTab || "plan", edit = can.manage();
-  const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_TABS.filter(([k]) => k !== "factures" || edit).map(([k, l]) => {
-    const n = k === "devis" ? (D.quotes || []).filter(q => q.status === "envoye").length : k === "factures" ? (D.invoices || []).filter(f => ["brouillon", "retard"].includes(invKey(f))).length : k === "jobs" ? D.projects.filter(p => p.status === "actif").length : k === "clients" ? D.clients.length : k === "equipes" ? D.teams.length : 0;
+  const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_TABS.filter(([k]) => !["factures", "bord"].includes(k) || edit).map(([k, l]) => {
+    const n = k === "bord" ? (D.callbacks || []).filter(c => c.status !== "regle").length : k === "devis" ? (D.quotes || []).filter(q => q.status === "envoye").length : k === "factures" ? (D.invoices || []).filter(f => ["brouillon", "retard"].includes(invKey(f))).length : k === "jobs" ? D.projects.filter(p => p.status === "actif").length : k === "clients" ? D.clients.length : k === "equipes" ? D.teams.length : 0;
     return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null }, l, n ? h("small", null, n) : null);
   }));
-  const body = tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
+  const body = tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
   return [h("div", { class: "row op-head" }, h("h2", null, "Chantio")), tabs, ...[].concat(body)];
 }
 
@@ -6882,7 +7062,7 @@ function jobForm(ed, preset = {}) {
         const c = { id: uid(), name: n, contact: "", phone: f.j_cphone.value.trim(), email: "", address: f.j_addr.value.trim(), notes: "", createdAt: Date.now() }; D.clients.push(c); clientId = c.id;
       }
       const data = { code: f.j_code ? f.j_code.value.trim().toUpperCase() : ed ? ed.code || "" : nextJobCode(), name: f.j_name.value.trim(), clientId: clientId || null, client: client(clientId)?.name || "", address: f.j_addr.value.trim(), status: f.j_status.value,
-        startDate: f.j_start.value, endDate: f.j_end.value, desc: f.j_desc.value.trim(), notes: f.j_notes.value.trim(), budget: Number(f.j_budget.value) || 0 };
+        startDate: f.j_start.value, endDate: f.j_end.value, desc: f.j_desc.value.trim(), notes: f.j_notes.value.trim(), budget: Number(f.j_budget.value) || 0, value: r2(qNum(f.j_value.value)) || 0 };
       if (!data.name) return toast("Le nom du projet est obligatoire.");
       if (data.code && D.projects.some(p => p !== ed && String(p.code || "").trim().toLowerCase() === data.code.toLowerCase())) return toast("Le numéro " + data.code + " est déjà utilisé par un autre projet.");
       if (data.startDate && data.endDate && data.endDate < data.startDate) return toast("La fin prévue doit être après le début.");
@@ -6904,6 +7084,7 @@ function jobForm(ed, preset = {}) {
       h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse des travaux", addrAuto(h("input", { id: "j_addr", placeholder: "123 rue Principale, Québec, QC", value: ed?.address ?? (client(cid)?.address || "") }))),
       h("label", { class: "f" }, "Statut", h("select", { id: "j_status" }, Object.entries(JOB_ST).filter(([k]) => k !== "soumission" || ed?.status === "soumission").map(([k, [l]]) => h("option", { value: k, selected: k === (ed?.status || "actif") }, l)))),
       h("label", { class: "f" }, h("span", null, "Budget ", h("span", { class: "hint" }, "(heures, 0 = aucun)")), h("input", { id: "j_budget", type: "number", min: "0", step: "1", value: ed?.budget || "" })),
+      h("label", { class: "f" }, h("span", null, "Valeur du contrat ", h("span", { class: "hint" }, "($ avant taxes · seulement s'il n'y a pas de soumission)")), h("input", { id: "j_value", inputmode: "decimal", autocomplete: "off", placeholder: "Ex. : 4500", value: ed?.value ? String(ed.value).replace(".", ",") : "" })),
       h("label", { class: "f" }, "Début prévu", h("input", { id: "j_start", type: "date", value: ed?.startDate || "" })),
       h("label", { class: "f" }, "Fin prévue", h("input", { id: "j_end", type: "date", value: ed?.endDate || "" })),
       h("label", { class: "f", style: "grid-column:1/-1" }, "Description des travaux", h("textarea", { id: "j_desc", rows: 3, placeholder: "Superficie, produits, couleur, étapes…" }, ed?.desc || "")),
@@ -6972,6 +7153,7 @@ function opJobFiche(id) {
         h("div", null, h("span", null, "Période prévue"), h("b", null, p.startDate ? dMonth.format(parse(p.startDate)) + (p.endDate && p.endDate !== p.startDate ? " → " + dMonth.format(parse(p.endDate)) : "") : "—")),
         p.quoteId && (D.quotes || []).some(q => q.id === p.quoteId) ? (() => { const q = D.quotes.find(x => x.id === p.quoteId);
           return h("div", null, h("span", null, "Soumission"), h("a", { href: "#operations/devis/" + q.id }, q.num + " · " + money.format(qTotals(q).total))); })() : null,
+        edit && projVal(p) > 0 ? h("div", null, h("span", null, "Valeur (avant taxes)"), h("b", null, money.format(projVal(p)))) : null,
         hrs ? h("div", null, h("span", null, "Heures pointées"), h("b", null, fmtH(Math.round(hrs * 100) / 100) + (p.budget ? " / " + nf.format(p.budget) + " h" : ""))) : null),
       h("div", { class: "op-addr" }, h("b", null, addr || "Aucune adresse"), itinBtns(p)),
       p.lat != null ? opMap([{ lat: p.lat, lng: p.lng, color: "#84d51f", title: jobTitle(p), drag: edit, onDrag: (lat, lng) => { p.lat = lat; p.lng = lng; save(); toast("Position du projet ajustée."); } }], { label: "Emplacement du projet" })
@@ -6980,6 +7162,10 @@ function opJobFiche(id) {
       p.desc ? h("div", { class: "op-txt" }, h("h4", null, "Travaux"), h("p", null, p.desc)) : null,
       p.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes internes"), h("p", null, p.notes)) : null),
     jobLog(p),
+    edit ? (() => { const cbs = (D.callbacks || []).filter(c => c.projectId === p.id).sort((a, b) => b.date.localeCompare(a.date));
+      return h("section", { class: "panel" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Retours clients"), cbs.length ? h("span", { class: "pill " + (cbs.some(c => c.status !== "regle") ? "late" : "off") }, cbs.length) : null, h("span", { class: "spacer" }),
+          h("button", { class: "btn sm", type: "button", onclick: () => openCallback({ projectId: p.id }) }, "+ Signaler un retour")),
+        cbs.length ? h("div", { class: "cb-list", style: "margin-top:10px" }, cbs.map(cbRow)) : h("p", { class: "note", style: "margin:6px 0 0" }, "Aucun retour pour ce projet.")); })() : null,
     h("section", { class: "panel" },
       h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Au calendrier"), h("span", { class: "spacer" }),
         edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => openPlan({ projectId: p.id, date: p.startDate && p.startDate > TODAY ? p.startDate : TODAY }) }, "+ Planifier") : null),
@@ -10579,7 +10765,7 @@ if (!window.CHANTIO_CLOUD?.on) { if (PUBQ_TOKEN) pubQuotePage(PUBQ_TOKEN); else 
 (() => {
 const CFG = window.CHANTIO_CLOUD; if (!CFG?.on) return;
 const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans", "quotes", "qtemplates", "products", "invoices"];
+const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans", "quotes", "qtemplates", "products", "invoices", "callbacks"];
 const OPS_COLLS = ["clients", "teams", "plans"], Q_COLLS = ["quotes", "qtemplates", "products"];
 const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid", docSeen: "docseen" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid", docseen: "docSeen" };
 let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), chan = null, reloadT = null, retryT = null, AUTH_EMAIL = "", offline = false, recovering = false;
@@ -10595,6 +10781,7 @@ const LGROUPS = [
   { key: "ops", colls: OPS_COLLS, off: false, msg: "La section Chantio n'est pas encore activée sur le serveur : clients, équipes et calendrier restent sur cet appareil. Lancez supabase-operations.sql dans Supabase." },
   { key: "q", colls: Q_COLLS, off: false, msg: "Les soumissions ne sont pas encore activées sur le serveur : elles restent sur cet appareil. Lancez supabase-soumissions.sql dans Supabase." },
   { key: "inv", colls: ["invoices"], off: false, msg: "La facturation n'est pas encore activée sur le serveur : les factures restent sur cet appareil. Lancez supabase-factures.sql dans Supabase." },
+  { key: "cb", colls: ["callbacks"], off: false, msg: "Les retours clients ne sont pas encore activés sur le serveur : ils restent sur cet appareil. Lancez supabase-retours.sql dans Supabase." },
 ];
 const grpOf = c => LGROUPS.find(g => g.colls.includes(c));
 const skipColl = c => (NOSEEN && c === "docseen") || (NOTICK && c === "tickets") || (NOSHIFT && c === "shifts") || !!grpOf(c)?.off;
