@@ -4229,6 +4229,49 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .auth-main{background:transparent}
 .auth{background:transparent}
 .auth-side{background:radial-gradient(800px 520px at 100% -10%,color-mix(in srgb,var(--chantio) 34%,transparent),transparent 60%),linear-gradient(160deg,#0e1112,#060708);border-right:1px solid var(--line)}
+/* ---- Adaptation à l'écran (cellulaire, iPad, ordi) ---- */
+.q-lib,.qm-list,.sh-cal{grid-template-columns:minmax(0,1fr)}
+.sh-cal>.row{flex-wrap:wrap}
+.i-pay-sum{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.i-pay-sum b{overflow-wrap:anywhere}
+/* Aperçu des modèles : s'adapte à la largeur de sa colonne */
+.qt-prev{container-type:inline-size}
+@container (max-width:560px){
+  .qt-prev .qdoc{padding:20px 14px}
+  .qt-prev .qdoc-lines th,.qt-prev .qdoc-lines td{padding:8px 6px}
+  .qt-prev .qdoc-lines th{white-space:normal;letter-spacing:.02em}
+  .qt-prev .qdoc-lines .pr{display:none}
+}
+/* Cellulaire : barre d'actions (soumission / facture) compacte, 3 boutons par rangée */
+@media (max-width:640px){
+  .q-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px}
+  .q-actions .spacer{display:none}
+  .q-actions .btn{white-space:normal;font-size:.78rem;line-height:1.15;padding:6px 4px;min-height:38px;text-align:center}
+}
+/* iPad debout : Mon compte en une colonne, menu en onglets défilants */
+@media (min-width:761px) and (max-width:1000px){
+  .acct{grid-template-columns:1fr}
+  .subnav{position:static;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;padding-bottom:4px}
+  .subnav button[aria-current="true"]{box-shadow:inset 0 -3px 0 var(--accent)}
+}
+/* iPad debout : calendrier, la colonne Équipe reste visible quand on glisse les jours */
+@media (min-width:641px) and (max-width:900px){
+  .op-team{width:118px!important}
+  .op-grid{min-width:900px}
+  .op-grid th.we{width:84px!important}
+  .op-grid tbody th.op-team{position:sticky;left:0;z-index:2;background:var(--panel,#16191c);padding:12px 8px}
+  .op-grid thead th.op-team,.op-grid tfoot th.op-team{position:sticky;left:0;z-index:3;background:var(--panel,#16191c)}
+}
+@media (max-width:520px){
+  .row>.btn{max-width:100%;white-space:normal;text-align:center}
+  .sh-prep .f{width:auto;flex:1 1 130px}
+  .sh-prep .btn{max-width:100%;white-space:normal}
+  .qt-prev .qdoc{padding:18px 12px}
+  .qt-prev .qdoc-lines th,.qt-prev .qdoc-lines td{padding:8px 6px}
+  .qt-prev .qdoc-lines .pr{display:none}
+  .qdoc-lines{width:100%;table-layout:auto}
+  .qdoc-lines th{letter-spacing:.02em}
+}
 </style>
 </head>
 <body>
