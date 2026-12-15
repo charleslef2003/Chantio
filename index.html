@@ -4276,6 +4276,21 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
   .content::before{top:calc(var(--top-h) + env(safe-area-inset-top,0px))}
   .content{padding-right:env(safe-area-inset-right,0px)}
 }
+/* Soumission / facture : barre de boutons collée en haut (iPad, ordi) ; en bas au cellulaire */
+.q-actions{order:99}
+@media (min-width:768px){
+  .q-actions{order:0;top:calc(var(--top-h,64px) + env(safe-area-inset-top,0px) + 8px);bottom:auto;background:color-mix(in srgb,var(--panel,#15181b) 94%,transparent);border:1px solid var(--line-2,rgba(255,255,255,.1));box-shadow:0 14px 34px -18px rgba(0,0,0,.85);padding:8px;gap:8px;align-items:center}
+  .q-actions{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+  .q-actions::-webkit-scrollbar{display:none}
+  .q-actions .btn{flex:0 0 auto!important;min-height:42px;font-size:.86rem;padding:8px 11px;white-space:nowrap}
+  .q-actions .spacer{display:block;flex:1 1 0;min-width:0}
+}
+.q-more-ic{display:none;font-size:1.3rem;line-height:1;font-weight:800}
+.q-more-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+@media (min-width:768px) and (max-width:1180px){
+  .q-more-ic{display:block}.q-more-t{display:none}
+  .q-actions .btn:not(.primary):not(.ghost){background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--ink)}
+}
 /* Client déjà inscrit */
 .dup-hint{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(132,213,31,.08);border:1px solid rgba(132,213,31,.35);font-size:.88rem}
 .dup-hint[hidden]{display:none}
@@ -6935,7 +6950,9 @@ function vOps() {
           icon(OP_ICON[k]), h("span", null, lbl[k]), b ? h("small", { "aria-label": b[1] }, b[0]) : null); })));
   }));
   const body = tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
-  return [h("div", { class: "row op-head" }, h("h2", null, "Chantio")), tabs, ...[].concat(body)];
+  /* Soumission ou facture ouverte : on garde l'écran pour le document (le lien « ‹ » ramène à la liste) */
+  const doc = (tab === "devis" && S.opQuote && S.opQuote !== "modeles") || (tab === "factures" && S.opInv && edit);
+  return doc ? [].concat(body) : [h("div", { class: "row op-head" }, h("h2", null, "Chantio")), tabs, ...[].concat(body)];
 }
 
 /* ---------- Calendrier : semaine (équipes × jours) ou mois ---------- */
@@ -8064,7 +8081,7 @@ function opInvoiceEdit(id) {
     k !== "payee" ? h("button", { class: "btn", type: "button", onclick: act(r => { re(); openInvoiceSend(r); }) }, st.sentAt ? "Renvoyer par courriel" : "Envoyer par courriel") : null,
     saved && k !== "annulee" && invBal(st) > 0 ? h("button", { class: "btn", type: "button", onclick: act(r => openPayment(r)) }, invDepDue(st) ? "Encaisser le dépôt" : "Encaisser un paiement") : null,
     h("span", { class: "spacer" }),
-    saved ? h("button", { class: "btn ghost danger", type: "button", onclick: () => deleteInvoice(saved) }, "Supprimer la facture") : null,
+    saved ? h("button", { class: "btn ghost danger", type: "button", title: "Supprimer la facture", "aria-label": "Supprimer la facture", onclick: () => deleteInvoice(saved) }, h("span", { class: "q-more-ic", "aria-hidden": "true" }, svgIcon('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')), h("span", { class: "q-more-t" }, "Supprimer la facture")) : null,
     !saved ? h("button", { class: "btn ghost danger", type: "button", onclick: () => { S.invEdit = null; location.hash = "#operations/factures"; } }, "Annuler") : null);
   const pays = (st.payments || []).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   const bal = invBal(st), dd = invDepDue(st);
@@ -8085,7 +8102,7 @@ function opInvoiceEdit(id) {
       h("small", { class: "note" }, invRemNote(st)),
       (st.reminders || []).length ? h("small", { class: "note" }, "Envoyés : " + st.reminders.map(r => "rappel " + r.n + " le " + dMonth.format(new Date(r.at))).join(" · ")) : null,
       st.remErr ? h("small", { class: "i-rem-err" }, "⚠ Dernier rappel non envoyé (" + dMonth.format(new Date(st.remErr.at)) + ") : " + st.remErr.msg) : null) : null) : null;
-  return [back, head, lines, payPanel, totals, actions];
+  return [back, actions, head, lines, payPanel, totals];
 }
 function openInvoiceView(f) {
   document.querySelector("dialog.qview")?.remove();
@@ -8875,9 +8892,9 @@ function opQuoteEdit(id) {
     h("button", { class: "btn", type: "button", onclick: act(r => { render(false); openSign(r); }) }, "Faire signer"),
     h("button", { class: "btn", type: "button", onclick: act(r => { render(false); openQuoteSend(r); }) }, st.sentAt ? "Renvoyer par courriel" : "Envoyer par courriel"),
     h("span", { class: "spacer" }),
-    saved ? h("button", { id: "q_manage", class: "btn ghost", type: "button", "aria-haspopup": "true", onclick: ev => { let b = ev.currentTarget; if (st._dirty) { const r = commit(); if (!r) return; render(false); b = document.getElementById("q_manage"); if (!b) return; } quoteMenu(saved, b); } }, "Statut / Supprimer ▾") : null,
+    saved ? h("button", { id: "q_manage", class: "btn ghost", type: "button", "aria-haspopup": "true", onclick: ev => { let b = ev.currentTarget; if (st._dirty) { const r = commit(); if (!r) return; render(false); b = document.getElementById("q_manage"); if (!b) return; } quoteMenu(saved, b); }, title: "Statut / Supprimer", "aria-label": "Statut / Supprimer" }, h("span", { class: "q-more-ic", "aria-hidden": "true" }, "⋯"), h("span", { class: "q-more-t" }, "Statut / Supprimer")) : null,
     !saved ? h("button", { class: "btn ghost danger", type: "button", onclick: () => { S.qDraft = null; S.qEdit = null; S.qPreset = null; location.hash = "#operations/devis"; } }, "Annuler") : null);
-  return [back, head, services, products, totals, notes, actions];
+  return [back, actions, head, services, products, totals, notes];
 }
 /* Soumission signée : lecture seule */
 function opQuoteRead(q, back) {
