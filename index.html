@@ -3376,7 +3376,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 /* ===== Opérations ===== */
 .tabs a .ic .ic-leaf{fill:var(--chantio);stroke:none}
 .tabs a.active .ic .ic-leaf,.tabs a[aria-current] .ic .ic-leaf{fill:currentColor}
-.op-tabs{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,3fr) minmax(0,3fr);gap:6px;padding:6px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line-2,rgba(255,255,255,.08));margin-bottom:4px}
+.op-tabs{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,3fr) minmax(0,4fr);gap:6px;padding:6px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line-2,rgba(255,255,255,.08));margin-bottom:4px}
 .op-tgrp{display:grid;gap:4px;min-width:0}
 .op-tgrp+.op-tgrp{border-left:1px solid var(--line-2,rgba(255,255,255,.08));padding-left:6px}
 .op-tgrp-h{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.8;padding:2px 8px 0}
@@ -3982,9 +3982,9 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
 .op-seg{max-width:100%;min-width:0}
 .op-filt>*{min-width:0}
 .op-head{min-width:0;flex-wrap:wrap}
-@media (max-width:1180px){
+@media (max-width:1440px){
   /* Onglets Chantio : Vue d'ensemble sur sa ligne, Travaux et Ventes côte à côte */
-  .op-tabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .op-tabs{grid-template-columns:minmax(0,3fr) minmax(0,4fr)}
   .op-tgrp-1{grid-column:1/-1}
   .op-tgrp-1 .op-tgrp-h{display:none}
   .op-tgrp+.op-tgrp{border-left:0;padding-left:0}
@@ -4009,6 +4009,7 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
 @media (max-width:640px){
   .op-tabs{grid-template-columns:minmax(0,1fr)}
   .op-filt>.btn.primary{order:-1;flex-basis:100%}
+  .op-tgrp-4 .op-tab{font-size:.74rem;padding:8px 2px}
   .op-tgrp-1+.op-tgrp+.op-tgrp{border-left:0;padding-left:0}
   .op-tgrp-h{display:none}
   .q-tiles{grid-template-columns:1fr 1fr}
@@ -4262,6 +4263,9 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
   .qt-prev .qdoc-lines th{white-space:normal;letter-spacing:.02em}
   .qt-prev .qdoc-lines .pr{display:none}
 }
+/* Client déjà inscrit */
+.dup-hint{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(132,213,31,.08);border:1px solid rgba(132,213,31,.35);font-size:.88rem}
+.dup-hint[hidden]{display:none}
 /* Tableau de bord */
 .db-bar{align-items:center}
 .db-nav{gap:6px;align-items:center;flex-wrap:nowrap}
@@ -4275,6 +4279,8 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .db-bar-v{position:absolute;left:6px;top:50%;height:22px;transform:translateY(-50%);border-radius:6px;background:var(--c);opacity:.18;max-width:calc(100% - 12px)}
 .db-prod b{position:relative}
 .db-bad{color:#ff8a9a;font-weight:700}
+@media (max-width:360px){.op-tab{font-size:.7rem!important;letter-spacing:-.01em}.op-tab .ic{width:15px;height:15px}}
+.db-link{font-size:.8rem;font-weight:700;color:var(--chantio);text-decoration:none;margin-top:2px}.db-link:hover{text-decoration:underline}
 .cb-list{display:grid;gap:8px}
 .cb-row{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;cursor:pointer;font:inherit}
 .cb-row:hover{border-color:var(--line-2)}
@@ -6196,7 +6202,7 @@ function vSchedule() {
    La planification ne touche pas l'horaire des employés (fait à la main, synchro plus tard).
    Données : D.clients, D.projects (les jobs), D.teams, D.plans = [{ id, projectId, teamId, date, start, extra[], off[], note }]
    ===================================================================== */
-const OP_TABS = [["bord", "Tableau de bord"], ["plan", "Calendrier"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
+const OP_TABS = [["bord", "Tableau de bord"], ["plan", "Calendrier"], ["retours", "Retours"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
 const OP_COLORS = ["#84d51f", "#3fa7ff", "#ff9f43", "#b57bff", "#ff5d73", "#2ed3b7", "#ffd23f", "#9aa5b1"];
 const JOB_ST = { actif: ["Actif (en cours ou à planifier)", "st-cours"], soumission: ["Soumission", "off"], pause: ["En pause", "off"], termine: ["Complété", "st-done"] };
 /* État affiché : En cours (au calendrier aujourd'hui), À venir (journées planifiées plus tard), À planifier (rien de prévu), Complétée */
@@ -6223,6 +6229,30 @@ const noEx = s => String(s || "").replace(/^Exemple – /, "");
 const jobTitle = p => p ? (p.code ? p.code + " · " : "") + noEx(p.name) : "Projet supprimé";
 const jobClient = p => noEx(client(p?.clientId)?.name || p?.client || "");
 const jobAddr = p => p?.address || client(p?.clientId)?.address || "";
+const clNorm = s => noEx(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const clTel = s => { const d = String(s || "").replace(/\D/g, ""); return d.length >= 7 ? d.slice(-10) : ""; };
+/* Client déjà inscrit ? Même courriel ou même téléphone, sinon même nom (si le courriel/téléphone ne contredit pas) */
+function findClient({ name, email, phone } = {}, exceptId) {
+  const em = String(email || "").trim().toLowerCase(), tel = clTel(phone), nm = clNorm(name), cls = (D.clients || []).filter(c => c.id !== exceptId);
+  return (em && cls.find(c => (c.email || "").toLowerCase() === em)) || (tel && cls.find(c => clTel(c.phone) === tel))
+    || (nm && cls.find(c => clNorm(c.name) === nm && !(em && c.email && c.email.toLowerCase() !== em) && !(tel && clTel(c.phone) && clTel(c.phone) !== tel))) || null;
+}
+/* Utilise le client existant (complète ce qui manque) ou en crée un nouveau : jamais de doublon */
+function useClient(v) {
+  const c0 = findClient(v);
+  if (c0) { if (!c0.email && v.email) c0.email = v.email.trim().toLowerCase(); if (!c0.phone && v.phone) c0.phone = v.phone.trim(); if (!c0.address && v.address) c0.address = v.address.trim();
+    toast("« " + noEx(c0.name) + " » était déjà dans vos clients : sa fiche est utilisée."); return c0; }
+  const c = { id: uid(), name: v.name.trim(), contact: "", phone: (v.phone || "").trim(), email: (v.email || "").trim().toLowerCase(), address: (v.address || "").trim(), notes: "", createdAt: Date.now() };
+  D.clients.push(c); return c;
+}
+/* Petit avis sous un formulaire : « Déjà dans vos clients : X  [Utiliser] » */
+function dupHint(onUse) {
+  const el = h("div", { class: "dup-hint", hidden: true });
+  el.check = v => { const c = (v.name || "").trim().length > 2 || v.email || clTel(v.phone) ? findClient(v) : null; el.hidden = !c; if (!c) return el.replaceChildren();
+    el.replaceChildren(h("span", null, "Déjà dans vos clients : ", h("b", null, noEx(c.name)), [c.phone, c.email].filter(Boolean).length ? " · " + [c.phone, c.email].filter(Boolean).join(" · ") : ""),
+      h("button", { type: "button", class: "btn sm", onclick: () => onUse(c) }, "Utiliser ce client")); };
+  return el;
+}
 const city = a => { const parts = String(a || "").split(",").map(s => s.trim()).filter(Boolean); return parts.length > 1 ? parts[parts.length - 2].replace(/\s+QC$/i, "") : ""; };
 const gmapsUrl = (addr, lat, lng) => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(lat != null ? lat + "," + lng : addr);
 const wazeUrl = (addr, lat, lng) => lat != null ? "https://waze.com/ul?ll=" + lat + "," + lng + "&navigate=yes" : "https://waze.com/ul?q=" + encodeURIComponent(addr) + "&navigate=yes";
@@ -6534,7 +6564,7 @@ function openPlan(preset = {}) {
     if (!name) { toast("Entrez le nom du nouveau projet."); document.getElementById("nj_name")?.focus(); return null; }
     let clientId = nj.clientId;
     if (clientId === "__new") { const n = nj.cname.trim(); if (!n) { toast("Entrez le nom du nouveau client."); document.getElementById("nj_cname")?.focus(); return null; }
-      const c = { id: uid(), name: n, contact: "", phone: nj.phone.trim(), email: "", address: nj.addr.trim(), notes: "", createdAt: Date.now() }; D.clients.push(c); clientId = c.id; }
+      clientId = useClient({ name: n, phone: nj.phone, address: nj.addr }).id; }
     const end = !ex && st.to && st.to > st.date ? st.to : st.date;
     const j = { id: uid(), code: nextJobCode() || "", name, clientId: clientId || null, client: client(clientId)?.name || "", address: nj.addr.trim(), status: "actif",
       startDate: st.date, endDate: end, desc: nj.desc.trim(), notes: "", budget: 0, createdAt: Date.now() };
@@ -6779,7 +6809,7 @@ function opDash() {
     tile("Facturé", money.format(s.inv), s.nInv + " facture" + (s.nInv > 1 ? "s" : "") + " · avant taxes", delta(s.inv, sp.inv)),
     tile("Encaissé", money.format(s.cash), s.nPay + " paiement" + (s.nPay > 1 ? "s" : "") + " · taxes incluses", delta(s.cash, sp.cash)),
     tile("Projets complétés", nf.format(s.done), money.format(s.doneVal), delta(s.done, sp.done)),
-    tile("Retours clients", nf.format(s.cbs.length), (s.done ? pct(s.doneCb, s.done) + " des projets complétés ont eu un retour" : "aucun projet complété") + (s.cbCost ? " · " + money.format(s.cbCost) : ""), delta(s.cbs.length, sp.cbs.length, true), s.cbs.length ? "late" : null));
+    tile("Retours clients", nf.format(s.cbs.length), (s.done ? pct(s.doneCb, s.done) + " des projets complétés ont eu un retour" : "aucun projet complété") + (s.cbCost ? " · " + money.format(s.cbCost) : ""), [delta(s.cbs.length, sp.cbs.length, true), h("a", { class: "db-link", href: "#operations/retours" }, "Voir les retours ›")], s.cbs.length ? "late" : null));
   const max = Math.max(1, ...s.teams.map(t => t.prod));
   const tot = s.teams.reduce((a, t) => ({ prod: a.prod + t.prod, days: a.days + t.days, done: a.done + t.done, cb: a.cb + t.cb }), { prod: 0, days: 0, done: 0, cb: 0 });
   const rateTip = "Part des projets complétés dans la période qui ont eu au moins un retour client";
@@ -6796,15 +6826,32 @@ function opDash() {
     : h("p", { class: "muted", style: "margin:0" }, "Aucun projet au calendrier pour cette période.");
   const noVal = s.noVal.length ? h("p", { class: "lv-notice", style: "margin:10px 0 0" }, s.noVal.length + " projet" + (s.noVal.length > 1 ? "s n'ont" : " n'a") + " pas de montant (aucune soumission, facture ni valeur du contrat) : ",
     s.noVal.slice(0, 4).map((p, i) => [i ? ", " : "", h("a", { href: "#operations/jobs/" + p.id }, jobTitle(p))]), s.noVal.length > 4 ? "…" : "", ". Ajoutez la valeur dans le projet pour un total exact.") : null;
-  const cbs = (D.callbacks || []).filter(c => c.status !== "regle" || inR(c.date)).sort((a, b) => (a.status === "regle") - (b.status === "regle") || b.date.localeCompare(a.date));
-  const nOpen = (D.callbacks || []).filter(c => c.status !== "regle").length;
   return [bar, tiles,
-    h("section", { class: "panel" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Par équipe"), h("span", { class: "spacer" }), h("small", { class: "note" }, "Production avant taxes, répartie sur les journées au calendrier")), table, noVal),
-    h("section", { class: "panel" },
-      h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Retours clients"), nOpen ? h("span", { class: "pill late" }, nOpen + " à traiter") : null, h("span", { class: "spacer" }),
-        h("button", { class: "btn primary sm", type: "button", onclick: () => openCallback() }, "+ Nouveau retour")),
-      h("p", { class: "note", style: "margin:4px 0 10px" }, "Come-back sur le chantier ou call-back d'un client, lié au projet et à l'équipe. Les retours à traiter restent ici jusqu'à ce qu'ils soient réglés."),
-      cbs.length ? h("div", { class: "cb-list" }, cbs.map(cbRow)) : h("p", { class: "muted", style: "margin:0" }, "Aucun retour client pour cette période. 👍"))];
+    h("section", { class: "panel" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Par équipe"), h("span", { class: "spacer" }), h("small", { class: "note" }, "Production avant taxes, répartie sur les journées au calendrier")), table, noVal)];
+}
+/* ---------- Ventes › Retours clients (come-back / call-back) ---------- */
+function opCallbacks() {
+  opData();
+  const all = D.callbacks || [], f = S.opCbF || "ouvert", s = (S.opCbQ || "").toLowerCase().trim();
+  const F = [["ouvert", "À traiter"], ["planifie", "Planifiés"], ["regle", "Réglés"], ["tous", "Tous"]];
+  const ok = (c, k) => k === "tous" || (k === "ouvert" ? c.status !== "regle" : c.status === k);
+  const txt = c => { const p = proj(c.projectId); return [c.reason, c.desc, CB_TYPES[c.type], p ? jobTitle(p) : "", p ? jobClient(p) : "", team(c.teamId)?.name || ""].join(" ").toLowerCase(); };
+  const list = all.filter(c => ok(c, f) && (!s || txt(c).includes(s))).sort((a, b) => (a.status === "regle") - (b.status === "regle") || b.date.localeCompare(a.date));
+  const y0 = TODAY.slice(0, 4), yr = all.filter(c => (c.date || "").startsWith(y0)), open = all.filter(c => c.status !== "regle");
+  const tile = (lbl, val, sub, cls) => h("div", { class: cls || null }, h("span", null, lbl), h("b", null, val), h("small", null, sub));
+  const tiles = h("div", { class: "q-tiles db-tiles" },
+    tile("À traiter", nf.format(open.length), open.filter(c => c.status === "planifie").length + " planifié" + (open.filter(c => c.status === "planifie").length > 1 ? "s" : "") + " au calendrier", open.length ? "late" : null),
+    tile("Cette année", nf.format(yr.length), yr.filter(c => c.type === "retour").length + " sur le chantier · " + yr.filter(c => c.type === "appel").length + " appel" + (yr.filter(c => c.type === "appel").length > 1 ? "s" : "")),
+    tile("Coût cette année", money.format(yr.reduce((a, c) => a + qNum(c.cost), 0)), "matériel et heures inscrits"));
+  const bar = h("div", { class: "row op-filt" },
+    h("div", { class: "op-seg", role: "group", "aria-label": "Statut" }, F.map(([k, l]) => h("button", { type: "button", class: k === f ? "on" : null, "aria-pressed": String(k === f), onclick: () => { S.opCbF = k; render(false); } },
+      l, h("small", null, all.filter(c => ok(c, k)).length)))),
+    h("input", { id: "opCbQ", type: "search", class: "op-q", placeholder: "Rechercher un projet, un client, une équipe…", value: S.opCbQ || "", oninput: ev => { S.opCbQ = ev.target.value; render(); } }),
+    h("button", { class: "btn primary", type: "button", onclick: () => openCallback() }, "+ Nouveau retour"));
+  return [tiles, bar,
+    list.length ? h("section", { class: "panel" }, h("div", { class: "cb-list" }, list.map(cbRow)))
+      : emptyBox(s ? "Aucun retour ne correspond à la recherche." : f === "ouvert" ? "Aucun retour client à traiter. 👍" : "Aucun retour dans cette catégorie.",
+          !s && !all.length ? h("p", { class: "note", style: "margin:6px 0 0" }, "Inscrivez ici les come-back sur un chantier et les call-back des clients. Ils sont liés au projet et à l'équipe, et comptent dans le tableau de bord.") : null)];
 }
 function openCallback({ id, projectId } = {}) {
   opData(); D.callbacks ||= [];
@@ -6843,27 +6890,27 @@ function openCallback({ id, projectId } = {}) {
 }
 
 /* ---------- Vue principale ---------- */
-const OP_GROUPS = [["Vue d'ensemble", ["bord"]], ["Travaux", ["plan", "jobs", "equipes"]], ["Ventes", ["clients", "devis", "factures"]]];
-const OP_ICON = { bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation" };
+const OP_GROUPS = [["Vue d'ensemble", ["bord"]], ["Travaux", ["plan", "jobs", "equipes"]], ["Ventes", ["clients", "devis", "factures", "retours"]]];
+const OP_ICON = { bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
 function vOps() {
   opData();
   const tab = S.opTab || "plan", edit = can.manage();
   const lbl = Object.fromEntries(OP_TABS);
   /* Pastilles : seulement ce qui demande une action */
   const badge = k => {
-    if (k === "bord") { const n = (D.callbacks || []).filter(c => c.status !== "regle").length; return n ? [n, n + " retour" + (n > 1 ? "s" : "") + " client à traiter"] : null; }
+    if (k === "retours") { const n = (D.callbacks || []).filter(c => c.status !== "regle").length; return n ? [n, n + " retour" + (n > 1 ? "s" : "") + " client à traiter"] : null; }
     if (k === "devis") { const n = (D.quotes || []).filter(q => q.status === "envoye").length; return n ? [n, n + " soumission" + (n > 1 ? "s" : "") + " en attente de réponse"] : null; }
     if (k === "factures") { const n = (D.invoices || []).filter(f => ["brouillon", "retard"].includes(invKey(f))).length; return n ? [n, n + " facture" + (n > 1 ? "s" : "") + " à envoyer ou en retard"] : null; }
     return null;
   };
   const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_GROUPS.map(([g, ks]) => {
-    const shown = ks.filter(k => !["factures", "bord"].includes(k) || edit); if (!shown.length) return null;
+    const shown = ks.filter(k => !["factures", "bord", "retours"].includes(k) || edit); if (!shown.length) return null;
     return h("div", { class: "op-tgrp op-tgrp-" + shown.length }, h("span", { class: "op-tgrp-h" }, g),
       h("div", { class: "op-tgrp-b" }, shown.map(k => { const b = badge(k);
         return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null, title: b ? b[1] : null },
           icon(OP_ICON[k]), h("span", null, lbl[k]), b ? h("small", { "aria-label": b[1] }, b[0]) : null); })));
   }));
-  const body = tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
+  const body = tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
   return [h("div", { class: "row op-head" }, h("h2", null, "Chantio")), tabs, ...[].concat(body)];
 }
 
@@ -7085,6 +7132,9 @@ function opPlan() {
 /* ---------- Jobs ---------- */
 function jobForm(ed, preset = {}) {
   const cls = [...D.clients].sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
+  const jDup = dupHint(c => { const s = document.getElementById("j_client"); s.value = c.id; s.dispatchEvent(new Event("change")); });
+  jDup.style.gridColumn = "1/-1";
+  const jChk = () => jDup.check({ name: document.getElementById("j_cname")?.value, phone: document.getElementById("j_cphone")?.value, email: document.getElementById("j_cemail")?.value });
   const cid = ed?.clientId || preset.clientId || "";
   return h("section", { class: "panel", id: "jobForm" }, h("h3", null, ed ? "Modifier · " + jobTitle(ed) : "Nouveau projet"),
     h("form", { class: "grid", onsubmit: async ev => {
@@ -7092,10 +7142,11 @@ function jobForm(ed, preset = {}) {
       let clientId = f.j_client.value;
       if (clientId === "__new") {
         const n = f.j_cname.value.trim(); if (!n) return toast("Entrez le nom du nouveau client.");
-        const c = { id: uid(), name: n, contact: "", phone: f.j_cphone.value.trim(), email: "", address: f.j_addr.value.trim(), notes: "", createdAt: Date.now() }; D.clients.push(c); clientId = c.id;
+        if (f.j_cemail.value.trim() && !validEmail(f.j_cemail.value.trim())) return toast("Le courriel du client n'est pas valide.");
+        clientId = useClient({ name: n, phone: f.j_cphone.value, email: f.j_cemail.value, address: f.j_addr.value }).id;
       }
       const data = { code: f.j_code ? f.j_code.value.trim().toUpperCase() : ed ? ed.code || "" : nextJobCode(), name: f.j_name.value.trim(), clientId: clientId || null, client: client(clientId)?.name || "", address: f.j_addr.value.trim(), status: f.j_status.value,
-        startDate: f.j_start.value, endDate: f.j_end.value, desc: f.j_desc.value.trim(), notes: f.j_notes.value.trim(), budget: Number(f.j_budget.value) || 0, value: r2(qNum(f.j_value.value)) || 0 };
+        startDate: f.j_start.value, endDate: f.j_end.value, desc: f.j_desc.value.trim(), notes: f.j_notes.value.trim(), budget: Number(f.j_budget.value) || 0, value: f.j_value ? r2(qNum(f.j_value.value)) || 0 : ed?.value || 0 };
       if (!data.name) return toast("Le nom du projet est obligatoire.");
       if (data.code && D.projects.some(p => p !== ed && String(p.code || "").trim().toLowerCase() === data.code.toLowerCase())) return toast("Le numéro " + data.code + " est déjà utilisé par un autre projet.");
       if (data.startDate && data.endDate && data.endDate < data.startDate) return toast("La fin prévue doit être après le début.");
@@ -7109,15 +7160,16 @@ function jobForm(ed, preset = {}) {
       nextJobCode() ? h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Numéro"), h("div", { class: "op-autocode" }, h("b", null, ed ? ed.code || "—" : nextJobCode()), h("small", null, ed ? "" : "automatique")))
         : h("label", { class: "f" }, "Numéro", h("input", { id: "j_code", placeholder: "J-205", autocapitalize: "characters", value: ed?.code || "" })),
       h("label", { class: "f" }, h("span", null, "Nom du projet ", REQ()), h("input", { id: "j_name", required: true, placeholder: "Époxy garage – flocons", value: noEx(ed?.name) ? ed.name : "" })),
-      h("label", { class: "f" }, "Client", h("select", { id: "j_client", onchange: ev => { document.getElementById("jNewCl").hidden = ev.target.value !== "__new"; const c = client(ev.target.value), a = document.getElementById("j_addr"); if (c?.address && a && !a.value) a.value = c.address; } },
+      h("label", { class: "f" }, "Client", h("select", { id: "j_client", onchange: ev => { document.getElementById("jNewCl").hidden = ev.target.value !== "__new"; if (ev.target.value !== "__new") jDup.check({}); const c = client(ev.target.value), a = document.getElementById("j_addr"); if (c?.address && a && !a.value) a.value = c.address; } },
         h("option", { value: "" }, "— Aucun —"), cls.map(c => h("option", { value: c.id, selected: c.id === cid }, noEx(c.name))), h("option", { value: "__new" }, "+ Nouveau client…"))),
       h("div", { id: "jNewCl", class: "grid op-newcl", hidden: true, style: "grid-column:1/-1" },
-        h("label", { class: "f" }, "Nom du nouveau client", h("input", { id: "j_cname", placeholder: "Famille Roy / Garage XYZ" })),
-        h("label", { class: "f" }, "Téléphone", h("input", { id: "j_cphone", type: "tel" }))),
+        h("label", { class: "f" }, "Nom du nouveau client", h("input", { id: "j_cname", placeholder: "Famille Roy / Garage XYZ", oninput: jChk })),
+        h("label", { class: "f" }, "Téléphone", h("input", { id: "j_cphone", type: "tel", oninput: jChk })),
+        h("label", { class: "f" }, "Courriel", h("input", { id: "j_cemail", type: "email", autocomplete: "off", oninput: jChk })), jDup),
       h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse des travaux", addrAuto(h("input", { id: "j_addr", placeholder: "123 rue Principale, Québec, QC", value: ed?.address ?? (client(cid)?.address || "") }))),
       h("label", { class: "f" }, "Statut", h("select", { id: "j_status" }, Object.entries(JOB_ST).filter(([k]) => k !== "soumission" || ed?.status === "soumission").map(([k, [l]]) => h("option", { value: k, selected: k === (ed?.status || "actif") }, l)))),
       h("label", { class: "f" }, h("span", null, "Budget ", h("span", { class: "hint" }, "(heures, 0 = aucun)")), h("input", { id: "j_budget", type: "number", min: "0", step: "1", value: ed?.budget || "" })),
-      h("label", { class: "f" }, h("span", null, "Valeur du contrat ", h("span", { class: "hint" }, "($ avant taxes · seulement s'il n'y a pas de soumission)")), h("input", { id: "j_value", inputmode: "decimal", autocomplete: "off", placeholder: "Ex. : 4500", value: ed?.value ? String(ed.value).replace(".", ",") : "" })),
+      ed && (ed.quoteId || (D.quotes || []).some(q => q.jobId === ed.id) || projInvoices(ed).length) ? null : h("label", { class: "f" }, h("span", null, "Valeur du contrat ", h("span", { class: "hint" }, "($ avant taxes · si aucune soumission)")), h("input", { id: "j_value", inputmode: "decimal", autocomplete: "off", placeholder: "Ex. : 4500", value: ed?.value ? String(ed.value).replace(".", ",") : "" })),
       h("label", { class: "f" }, "Début prévu", h("input", { id: "j_start", type: "date", value: ed?.startDate || "" })),
       h("label", { class: "f" }, "Fin prévue", h("input", { id: "j_end", type: "date", value: ed?.endDate || "" })),
       h("label", { class: "f", style: "grid-column:1/-1" }, "Description des travaux", h("textarea", { id: "j_desc", rows: 3, placeholder: "Superficie, produits, couleur, étapes…" }, ed?.desc || "")),
@@ -7168,6 +7220,7 @@ function opJobFiche(id) {
   return [h("a", { class: "op-back", href: "#operations/jobs" }, "‹ Projets"),
     h("section", { class: "panel op-fiche" },
       h("div", { class: "row" }, h("span", { class: "code" }, p.code || "—"), h("span", { class: "pill " + sc }, sl), h("span", { class: "spacer" }),
+        edit && !p.quoteId && !(D.quotes || []).some(q => q.jobId === p.id) ? h("button", { class: "btn sm", type: "button", title: "Soumission pour ce projet : client et adresse déjà remplis", onclick: () => { S.qDraft = null; S.qEdit = null; S.qPreset = { clientId: p.clientId, jobId: p.id }; location.hash = "#operations/devis/nouveau"; } }, "+ Soumission") : null,
         edit ? h("button", { class: "btn sm", type: "button", onclick: () => { S.opJobEdit = p.id; render(false); scrollTo(0, 0); } }, "Modifier") : null,
         edit ? (p.status === "termine"
           ? h("button", { class: "btn sm", type: "button", onclick: () => { p.status = p.prevStatus && p.prevStatus !== "termine" ? p.prevStatus : "actif"; delete p.completedAt; delete p.completedBy; save(); toast("Projet rouvert."); render(false); } }, "Rouvrir le projet")
@@ -7303,6 +7356,11 @@ function clientForm(ed) {
         phone: f.c_phone.value.trim(), email: f.c_email.value.trim().toLowerCase(), address, notes: f.c_notes.value.trim() };
       if (ed && ed.address !== address) { delete ed.lat; delete ed.lng; }
       if (data.email && !validEmail(data.email)) return toast("Ce courriel n'est pas valide.");
+      const dup = findClient(data, ed?.id), dKey = JSON.stringify([data.name, data.email, data.phone]);
+      if (dup && S.clDupOk !== dKey) { S.clDupOk = dKey;
+        return qDlg("Ce client existe déjà", "« " + noEx(dup.name) + " »" + (dup.phone || dup.email ? " (" + [dup.phone, dup.email].filter(Boolean).join(" · ") + ")" : "") + " a le même " + (data.email && (dup.email || "").toLowerCase() === data.email ? "courriel" : clTel(data.phone) && clTel(dup.phone) === clTel(data.phone) ? "numéro de téléphone" : "nom") + ". Ouvrir sa fiche au lieu d'en créer un deuxième ? (Pour créer quand même, fermez ce message et enregistrez de nouveau.)", "Ouvrir sa fiche", false,
+          () => { S.opClEdit = null; S.clDupOk = null; location.hash = "#operations/clients/" + dup.id; }); }
+      S.clDupOk = null;
       let rec = ed; if (ed) Object.assign(ed, data); else D.clients.push(rec = { id: uid(), ...data, createdAt: Date.now() });
       D.projects.filter(p => p.clientId === rec.id).forEach(p => p.client = rec.name);
       save(); S.opClEdit = null; toast(ed ? "Client mis à jour." : "Client ajouté.");
@@ -7473,8 +7531,8 @@ const qDate = d => d ? dMonth.format(parse(d)) : "";
 const qWhen = at => dLong.format(new Date(at)) + (LANG === "en" ? " at " : " à ") + new Date(at).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 const qTitle = q => (q.sections || []).map(x => x.title).filter(Boolean).join(" + ") || "Soumission " + q.num;
 function newQuoteDraft(preset = {}) {
-  const c = client(preset.clientId), days = Number(SET().quoteValid) || 30;
-  return { id: uid(), num: nextQuoteNum(), clientId: c?.id || null, clientName: c?.name || "", email: c?.email || "", phone: c?.phone || "", address: c?.address || "",
+  const c = client(preset.clientId), days = Number(SET().quoteValid) || 30, pj = proj(preset.jobId);
+  return { id: uid(), num: nextQuoteNum(), clientId: c?.id || null, clientName: c?.name || "", email: c?.email || "", phone: c?.phone || "", address: (pj && jobAddr(pj)) || c?.address || "", ...(pj ? { jobId: pj.id } : {}),
     date: TODAY, validUntil: iso(addDays(parse(TODAY), days)), status: "brouillon", taxes: true, discount: 0, depPct: qNum(SET().quoteDeposit) || 0, sections: [], items: [], notes: "", _new: true };
 }
 
@@ -7587,16 +7645,16 @@ function openSign(q) {
 function acceptQuote(q, sig) {
   opData();
   Object.assign(q, { signature: sig || null, status: "accepte", acceptedAt: sig?.at || Date.now(), updatedAt: Date.now() });
-  const j = quoteMakeJob(q);
+  const had = !!((q.jobId && proj(q.jobId)) || D.projects.find(p => p.quoteId === q.id)), j = quoteMakeJob(q);
   S.qEdit = null; save(); render(false);
-  toast("Soumission acceptée ✔ Le projet " + jobTitle(j) + " est créé et la facture est prête en brouillon dans Facturation.");
+  toast("Soumission acceptée ✔ Le projet " + jobTitle(j) + (had ? " est mis à jour" : " est créé") + " et la facture est prête en brouillon dans Facturation.");
   if (sig && q.email && validEmail(q.email)) setTimeout(() => quoteSendFlow(q, true), 900);
 }
 /* Le projet créé à partir d'une soumission acceptée (une seule fois) */
 function quoteMakeJob(q) {
   opData();
   let j = (q.jobId && proj(q.jobId)) || D.projects.find(p => p.quoteId === q.id);
-  if (j) q.jobId = j.id;
+  if (j) { q.jobId = j.id; if (!j.quoteId) j.quoteId = q.id; if (j.status === "soumission") j.status = "actif"; }
   if (!j) {
     const extras = (q.items || []).map(x => x.name + " (" + nf.format(qNum(x.qty)) + " " + (x.unit || "") + ")").join(", ");
     j = { id: uid(), code: nextJobCode(), name: qTitle(q), clientId: q.clientId || null, client: q.clientName || "", address: q.address || "", status: "actif",
@@ -7657,7 +7715,7 @@ function newInvoice(src = {}) {
 function quoteMakeInvoice(q) {
   D.invoices ||= [];
   if (q.invoiceId && invFind(q.invoiceId)) return null;
-  const had = D.invoices.find(f => f.quoteId === q.id && f.status !== "annulee"); if (had) { q.invoiceId = had.id; return null; }
+  const had = D.invoices.find(f => f.status !== "annulee" && (f.quoteId === q.id || (q.jobId && f.jobId === q.jobId))); if (had) { q.invoiceId = had.id; return null; }
   const t = qTotals(q);
   const f = newInvoice({ ...q, quoteId: q.id, quoteNum: q.num, jobId: q.jobId });
   if (t.deposit > 0) f.deposit = { pct: t.depPct, amount: t.deposit };
@@ -8698,7 +8756,7 @@ function opQuoteEdit(id) {
     if (st.email && !validEmail(st.email.trim())) { toast("Le courriel du client n'est pas valide."); return null; }
     st.email = (st.email || "").trim().toLowerCase();
     let c = client(st.clientId);
-    if (!c && st.clientName.trim()) { c = { id: uid(), name: st.clientName.trim(), contact: "", phone: st.phone || "", email: st.email, address: st.address || "", notes: "", createdAt: Date.now() }; D.clients.push(c); st.clientId = c.id; }
+    if (!c && st.clientName.trim()) { c = useClient({ name: st.clientName, email: st.email, phone: st.phone, address: st.address }); st.clientId = c.id; }
     if (c) { st.clientName = c.name; if (!c.email && st.email) c.email = st.email; if (!c.phone && st.phone) c.phone = st.phone; if (!c.address && st.address) c.address = st.address; }
     st.sections.forEach(x => { x.area = qNum(x.area); x.rate = qNum(x.rate); }); st.items.forEach(x => { x.qty = qNum(x.qty); x.price = qNum(x.price); }); st.discount = qNum(st.discount); st.discPct = Math.min(100, Math.max(0, qNum(st.discPct)));
     if (st.discType === "pct") st.discount = qTotals(st).disc; /* le montant en $ reste à jour (serveur, anciennes versions) */
@@ -8712,6 +8770,8 @@ function opQuoteEdit(id) {
     return rec;
   };
   const cls = [...D.clients].sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
+  const qDup = dupHint(c => pickClient({ target: { value: c.id } })); qDup.classList.add("q-wide");
+  if (!st.clientId) setTimeout(() => qDup.check({ name: st.clientName, email: st.email, phone: st.phone }), 0);
   const pickClient = ev => { const v = ev.target.value;
     if (v === "__new") { Object.assign(st, { clientId: null, clientName: "", email: "", phone: "" }); }
     else { const c = client(v); if (c) Object.assign(st, { clientId: c.id, clientName: c.name, email: c.email || st.email, phone: c.phone || st.phone, address: st.address || c.address || "" }); }
@@ -8726,6 +8786,7 @@ function opQuoteEdit(id) {
   const [sl, sc] = Q_ST[st.status] || Q_ST.brouillon;
   const head = h("section", { class: "panel q-head" },
     h("div", { class: "row" }, h("span", { class: "code" }, st.num), h("span", { class: "pill " + sc }, saved ? sl : "Nouvelle"),
+      st.jobId && proj(st.jobId) ? h("a", { class: "note", href: "#operations/jobs/" + st.jobId }, "Pour le projet " + jobTitle(proj(st.jobId))) : null,
       st.sentAt ? h("small", { class: "note" }, "Envoyée à " + st.sentTo + " le " + dMonth.format(new Date(st.sentAt))) : null,
       saved?.status === "envoye" && saved.sentAt ? h("small", { class: "note q-seen" + (saved.views ? " on" : "") }, saved.views ? "👁 Ouverte par le client " + (saved.views > 1 ? saved.views + " fois, " : "") + "la dernière fois le " + qWhen(saved.viewedAt) : "Pas encore ouverte par le client") : null),
     saved?.declinedBy === "client" && saved.status === "refuse" ? h("p", { class: "note q-decl" }, "Refusée par le client le " + qWhen(saved.declinedAt) + (saved.declineReason ? " : « " + saved.declineReason + " »" : ".")) : null,
@@ -8733,9 +8794,10 @@ function opQuoteEdit(id) {
     h("div", { class: "grid q-grid" },
       h("label", { class: "f" }, "Client", h("select", { id: "q_client", onchange: pickClient },
         h("option", { value: "__new", selected: !st.clientId }, "+ Nouveau client"), cls.map(c => h("option", { value: c.id, selected: c.id === st.clientId }, noEx(c.name))))),
-      st.clientId ? null : h("label", { class: "f" }, h("span", null, "Nom du client ", REQ()), h("input", { id: "q_cname", autocomplete: "off", placeholder: "Famille Roy / Garage XYZ", value: st.clientName || "", oninput: set(st, "clientName") })),
-      h("label", { class: "f" }, "Courriel du client", h("input", { id: "q_email", type: "email", autocomplete: "off", value: st.email || "", oninput: set(st, "email") })),
-      h("label", { class: "f" }, "Téléphone", h("input", { id: "q_phone", type: "tel", autocomplete: "off", value: st.phone || "", oninput: set(st, "phone") })),
+      st.clientId ? null : h("label", { class: "f" }, h("span", null, "Nom du client ", REQ()), h("input", { id: "q_cname", autocomplete: "off", placeholder: "Famille Roy / Garage XYZ", value: st.clientName || "", oninput: ev => { set(st, "clientName")(ev); qDup.check({ name: st.clientName, email: st.email, phone: st.phone }); } })),
+      h("label", { class: "f" }, "Courriel du client", h("input", { id: "q_email", type: "email", autocomplete: "off", value: st.email || "", oninput: ev => { set(st, "email")(ev); if (!st.clientId) qDup.check({ name: st.clientName, email: st.email, phone: st.phone }); } })),
+      h("label", { class: "f" }, "Téléphone", h("input", { id: "q_phone", type: "tel", autocomplete: "off", value: st.phone || "", oninput: ev => { set(st, "phone")(ev); if (!st.clientId) qDup.check({ name: st.clientName, email: st.email, phone: st.phone }); } })),
+      st.clientId ? null : qDup,
       h("label", { class: "f q-wide" }, "Adresse des travaux", addrAuto(h("input", { id: "q_addr", autocomplete: "off", placeholder: "123 rue Principale, Québec, QC", value: st.address || "", oninput: set(st, "address") }))),
       h("label", { class: "f" }, "Date", h("input", { id: "q_date", type: "date", value: st.date, onchange: ev => { st.date = ev.target.value; dirty(); } })),
       h("label", { class: "f" }, "Valide jusqu'au", h("input", { id: "q_valid", type: "date", value: st.validUntil || "", onchange: ev => { st.validUntil = ev.target.value; dirty(); } }))));
@@ -10127,6 +10189,7 @@ const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", 
   ["entreprise", "Entreprise", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["parametres", "Heures et paie", can.admin], ["librairie", "Librairie", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()],
   ["soumissions", "Soumissions", can.admin], ["facturation", "Facturation", can.admin], ["catalogue", "Produits et services", can.admin], ["jobs", "Projets", can.admin]];
 const ACCT_GROUPS = [["Mon compte", ["profil", "securite", "courriel", "tickets"]], ["Entreprise", ["entreprise", "utilisateurs", "parametres", "librairie", "abonnement"]], ["Ventes", ["soumissions", "facturation", "catalogue", "jobs"]]];
+ICONS.opRetour = '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>';
 ICONS.opBord = '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 ICONS.opPlan = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h3M14 14h3"/>';
 ICONS.opTeam = '<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c.7-3.4 3.2-5.3 6.5-5.3s5.8 1.9 6.5 5.3M15.5 14.8c2.9-.4 5.2 1.3 6 4.6"/>';
