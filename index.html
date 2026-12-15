@@ -2109,6 +2109,8 @@ tfoot td{font-weight:600;border-bottom:none}
 .pill.act{background:var(--accent-soft);color:var(--accent-text)}
 .pill.st-cours{background:rgba(63,167,255,.16);color:#6cbcff}
 .pill.st-plan{background:rgba(255,159,67,.16);color:#ffad5f}
+.pill.st-saison{background:rgba(46,211,183,.15);color:#4fe0c6}.st-dot.st-saison{background:#2ed3b7}
+[data-theme="light"] .pill.st-saison{color:#0b8a75}
 .pill.st-venir{background:rgba(181,123,255,.17);color:#c9a2ff}
 .pill.st-done{background:rgba(132,213,31,.16);color:#9be03c}
 .addr-wrap{position:relative}
@@ -6295,12 +6297,15 @@ function vSchedule() {
    ===================================================================== */
 const OP_TABS = [["bord", "Tableau de bord"], ["plan", "Calendrier"], ["retours", "Retours"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
 const OP_COLORS = ["#84d51f", "#3fa7ff", "#ff9f43", "#b57bff", "#ff5d73", "#2ed3b7", "#ffd23f", "#9aa5b1"];
-const JOB_ST = { actif: ["Actif (en cours ou à planifier)", "st-cours"], soumission: ["Soumission", "off"], pause: ["En pause", "off"], termine: ["Complété", "st-done"] };
+const JOB_ST = { actif: ["Actif (en cours ou à planifier)", "st-cours"], saison: ["À planifier au printemps (saison prochaine)", "st-saison"], soumission: ["Soumission", "off"], pause: ["En pause", "off"], termine: ["Complété", "st-done"] };
 /* État affiché : En cours (au calendrier aujourd'hui), À venir (journées planifiées plus tard), À planifier (rien de prévu), Complétée */
-const jobKey = p => p.status === "termine" || p.status === "pause" || p.status === "soumission" ? p.status
+/* Printemps visé par défaut : celui qui vient (après mai, c'est celui de l'an prochain) */
+const nextSpring = () => { const d = parse(TODAY); return d.getMonth() >= 5 ? d.getFullYear() + 1 : d.getFullYear(); };
+const seasonLbl = p => "🌱 Printemps " + (p.season || nextSpring());
+const jobKey = p => p.status === "termine" || p.status === "pause" || p.status === "soumission" || p.status === "saison" ? p.status
   : D.plans.some(x => x.projectId === p.id && x.date === TODAY) ? "cours" : D.plans.some(x => x.projectId === p.id && x.date > TODAY) ? "avenir" : "plan";
-const JOB_VIEW = { cours: ["En cours", "st-cours"], avenir: ["À venir", "st-venir"], plan: ["À planifier", "st-plan"], termine: ["Complété", "st-done"], pause: ["En pause", "off"], soumission: ["Soumission", "off"] };
-const jobSt = p => JOB_VIEW[jobKey(p)];
+const JOB_VIEW = { saison: ["Printemps", "st-saison"], cours: ["En cours", "st-cours"], avenir: ["À venir", "st-venir"], plan: ["À planifier", "st-plan"], termine: ["Complété", "st-done"], pause: ["En pause", "off"], soumission: ["Soumission", "off"] };
+const jobSt = p => { const k = jobKey(p); return k === "saison" ? [seasonLbl(p), "st-saison"] : JOB_VIEW[k]; };
 /* Numéros de job : abréviation choisie dans les paramètres (ex. PO) + numéro qui suit (PO-01, PO-02…) */
 const jobPad = n => String(n).padStart(2, "0");
 const jobCodeExample = (pre, start) => { pre = String(pre || "").trim().toUpperCase(); const n = Math.max(0, parseInt(start, 10) || 0);
@@ -6686,7 +6691,7 @@ function openPlan(preset = {}) {
       save(); close(); toast(days.length > 1 ? "Projet mis à jour : " + days.length + " jours, du " + dMonth.format(parse(days[0])) + " au " + dMonth.format(parse(days[days.length - 1])) + "." : "Planification mise à jour."); return render(false);
     }
     days.forEach(d => D.plans.push({ id: uid(), ...base, date: d, createdAt: Date.now() }));
-    const j = proj(st.projectId); if (j && j.status === "soumission") j.status = "actif";
+    const j = proj(st.projectId); if (j && (j.status === "soumission" || j.status === "saison")) j.status = "actif";
     save(); close(); toast((made ? "Projet " + jobTitle(made) + " créé et " : "Projet ") + (days.length > 1 ? "planifié sur " + days.length + " jours." : "planifié.")); render(false);
     if (made && jobAddr(made)) locateJob(made, true);
   };
@@ -7104,7 +7109,9 @@ function opPlan() {
   };
   const agRow = (calOn || rdvs.length) && !F;
   /* « À planifier » = job active qui n'a encore AUCUNE journée au calendrier (peu importe la semaine affichée) */
-  const toPlan = D.projects.filter(p => p.status === "actif" && !D.plans.some(x => x.projectId === p.id));
+  const viewTo = iso(mode === "mois" ? addDays(parse(S.opMonth || TODAY), 40) : days[6]);
+  const toPlan = D.projects.filter(p => (p.status === "actif" || (p.status === "saison" && viewTo >= (p.season || nextSpring()) + "-03-01")) && !D.plans.some(x => x.projectId === p.id))
+    .sort((a, b) => (a.status === "saison") - (b.status === "saison"));
   const label = mode === "mois" ? MONTH_FMT.format(m0).replace(/^./, c => c.toUpperCase()) : dMD.format(days[0]) + " – " + dMonth.format(days[6]);
   const head = h("div", { class: "row op-bar" },
     h("div", { class: "op-seg", role: "group", "aria-label": "Affichage" }, [["semaine", "Semaine"], ["mois", "Mois"]].map(([k, l]) =>
@@ -7126,7 +7133,7 @@ function opPlan() {
     h("span", { class: "op-pool-t" }, "À planifier"),
     toPlan.map(p => h("button", { class: "op-pool-j dragok", type: "button", "aria-label": "Planifier " + jobTitle(p), title: "Glissez dans une case, ou cliquez pour planifier",
       onpointerdown: ev => opDragDown(ev, "job", p.id),
-      onclick: () => { if (!opDragJustEnded()) openPlan({ projectId: p.id, date: defDay }); } }, jobTitle(p), jobClient(p) ? h("small", null, jobClient(p)) : null))) : null;
+      onclick: () => { if (!opDragJustEnded()) openPlan({ projectId: p.id, date: defDay }); } }, p.status === "saison" ? "🌱 " : null, jobTitle(p), jobClient(p) ? h("small", null, jobClient(p)) : null))) : null;
   const mgrid = mode !== "mois" ? null : h("div", { class: "op-month", role: "grid", "aria-label": "Calendrier du mois" },
     ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"].map(d => h("div", { class: "op-mh", role: "columnheader" }, d)),
     mDays.map(d => {
@@ -7240,7 +7247,7 @@ function jobForm(ed, preset = {}) {
         clientId = useClient({ name: n, phone: f.j_cphone.value, email: f.j_cemail.value, address: f.j_addr.value }).id;
       }
       const data = { code: f.j_code ? f.j_code.value.trim().toUpperCase() : ed ? ed.code || "" : nextJobCode(), name: f.j_name.value.trim(), clientId: clientId || null, client: client(clientId)?.name || "", address: f.j_addr.value.trim(), status: f.j_status.value,
-        startDate: f.j_start.value, endDate: f.j_end.value, desc: f.j_desc.value.trim(), notes: f.j_notes.value.trim(), budget: Number(f.j_budget.value) || 0, value: f.j_value ? r2(qNum(f.j_value.value)) || 0 : ed?.value || 0 };
+        startDate: f.j_start.value, endDate: f.j_end.value, desc: f.j_desc.value.trim(), notes: f.j_notes.value.trim(), season: f.j_status.value === "saison" ? Number(f.j_season.value) || nextSpring() : ed?.season ?? null, budget: Number(f.j_budget.value) || 0, value: f.j_value ? r2(qNum(f.j_value.value)) || 0 : ed?.value || 0 };
       if (!data.name) return toast("Le nom du projet est obligatoire.");
       if (data.code && D.projects.some(p => p !== ed && String(p.code || "").trim().toLowerCase() === data.code.toLowerCase())) return toast("Le numéro " + data.code + " est déjà utilisé par un autre projet.");
       if (data.startDate && data.endDate && data.endDate < data.startDate) return toast("La fin prévue doit être après le début.");
@@ -7261,7 +7268,9 @@ function jobForm(ed, preset = {}) {
         h("label", { class: "f" }, "Téléphone", h("input", { id: "j_cphone", type: "tel", oninput: jChk })),
         h("label", { class: "f" }, "Courriel", h("input", { id: "j_cemail", type: "email", autocomplete: "off", oninput: jChk })), jDup),
       h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse des travaux", addrAuto(h("input", { id: "j_addr", placeholder: "123 rue Principale, Québec, QC", value: ed?.address ?? (client(cid)?.address || "") }))),
-      h("label", { class: "f" }, "Statut", h("select", { id: "j_status" }, Object.entries(JOB_ST).filter(([k]) => k !== "soumission" || ed?.status === "soumission").map(([k, [l]]) => h("option", { value: k, selected: k === (ed?.status || "actif") }, l)))),
+      h("label", { class: "f" }, "Statut", h("select", { id: "j_status", onchange: ev => { document.getElementById("jSeasonF").style.display = ev.target.value === "saison" ? "" : "none"; } }, Object.entries(JOB_ST).filter(([k]) => k !== "soumission" || ed?.status === "soumission").map(([k, [l]]) => h("option", { value: k, selected: k === (ed?.status || preset.status || "actif") }, l)))),
+      (() => { const y0 = nextSpring(), cur = ed?.season || (preset.status === "saison" ? y0 : y0), ys = [...new Set([y0, y0 + 1, cur])].sort();
+        return h("label", { class: "f", id: "jSeasonF", style: (ed?.status || preset.status) === "saison" ? "" : "display:none" }, "Printemps de", h("select", { id: "j_season" }, ys.map(y => h("option", { value: y, selected: y === cur }, "Printemps " + y)))); })(),
       h("label", { class: "f" }, h("span", null, "Budget ", h("span", { class: "hint" }, "(heures, 0 = aucun)")), h("input", { id: "j_budget", type: "number", min: "0", step: "1", value: ed?.budget || "" })),
       ed && (ed.quoteId || (D.quotes || []).some(q => q.jobId === ed.id) || projInvoices(ed).length) ? null : h("label", { class: "f" }, h("span", null, "Valeur du contrat ", h("span", { class: "hint" }, "($ avant taxes · si aucune soumission)")), h("input", { id: "j_value", inputmode: "decimal", autocomplete: "off", placeholder: "Ex. : 4500", value: ed?.value ? String(ed.value).replace(".", ",") : "" })),
       h("label", { class: "f" }, "Début prévu", h("input", { id: "j_start", type: "date", value: ed?.startDate || "" })),
@@ -7276,19 +7285,19 @@ function opJobs() {
   const npMap = new Map(); // prochaine date planifiée de chaque projet, calculée une seule fois
   for (const x of D.plans) if (x.date >= TODAY) { const cur = npMap.get(x.projectId); if (!cur || x.date < cur.date) npMap.set(x.projectId, x); }
   const nextPlan = id => npMap.get(id);
-  const kOf = p => p.status === "termine" || p.status === "pause" || p.status === "soumission" ? p.status : !npMap.has(p.id) ? "plan" : npMap.get(p.id).date === TODAY ? "cours" : "avenir"; // = jobKey, sans relire tous les plans
+  const kOf = p => p.status === "termine" || p.status === "pause" || p.status === "soumission" || p.status === "saison" ? p.status : !npMap.has(p.id) ? "plan" : npMap.get(p.id).date === TODAY ? "cours" : "avenir"; // = jobKey, sans relire tous les plans
   const inF = (p, k) => k === "tous" || (k === "actif" ? p.status === "actif" || !p.status : kOf(p) === k);
   const list = D.projects.filter(p => inF(p, f) && (!q || [p.code, p.name, jobClient(p), jobAddr(p)].join(" ").toLowerCase().includes(q)))
-    .sort((a, b) => (nextPlan(a.id)?.date || "9").localeCompare(nextPlan(b.id)?.date || "9") || jobTitle(a).localeCompare(jobTitle(b)));
-  const tabs = [["actif", "Actifs"], ["cours", "En cours", "st-cours"], ["avenir", "À venir", "st-venir"], ["plan", "À planifier", "st-plan"], ["termine", "Complétés", "st-done"], ["soumission", "Soumissions"], ["pause", "En pause"], ["tous", "Tous"]]
-    .filter(([k]) => !["soumission", "pause"].includes(k) || k === f || D.projects.some(p => p.status === k));
+    .sort((a, b) => (f === "saison" ? (a.season || 0) - (b.season || 0) || (a.startDate || "9").localeCompare(b.startDate || "9") : 0) || (nextPlan(a.id)?.date || "9").localeCompare(nextPlan(b.id)?.date || "9") || jobTitle(a).localeCompare(jobTitle(b)));
+  const tabs = [["actif", "Actifs"], ["cours", "En cours", "st-cours"], ["avenir", "À venir", "st-venir"], ["plan", "À planifier", "st-plan"], ["saison", "Printemps", "st-saison"], ["termine", "Complétés", "st-done"], ["soumission", "Soumissions"], ["pause", "En pause"], ["tous", "Tous"]]
+    .filter(([k]) => !["soumission", "pause", "saison"].includes(k) || k === f || D.projects.some(p => p.status === k));
   const filt = h("div", { class: "row op-filt" },
     h("div", { class: "op-seg", role: "group", "aria-label": "Statut" }, tabs.map(([k, l, dot]) =>
       h("button", { type: "button", class: k === f ? "on" : null, "aria-pressed": String(k === f), onclick: () => { S.opJobF = k; render(false); } }, dot ? h("span", { class: "st-dot " + dot, "aria-hidden": "true" }) : null, l, h("small", null, D.projects.filter(p => inF(p, k)).length)))),
     h("input", { id: "opJobQ", type: "search", class: "op-q", placeholder: "Rechercher un projet, un client, une ville…", value: S.opJobQ || "", oninput: ev => { S.opJobQ = ev.target.value; render(); } }),
     edit ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opJobEdit = "new"; render(false); setTimeout(() => document.getElementById("j_name")?.focus(), 0); } }, "+ Nouveau projet") : null);
   const cards = list.length ? h("div", { class: "op-cards" }, list.map(p => {
-    const [sl, sc] = JOB_VIEW[kOf(p)], np = nextPlan(p.id);
+    const [sl, sc] = kOf(p) === "saison" ? [seasonLbl(p), "st-saison"] : JOB_VIEW[kOf(p)], np = nextPlan(p.id);
     return h("a", { class: "op-card", href: "#operations/jobs/" + p.id },
       h("div", { class: "row" }, h("span", { class: "code" }, p.code || "—"), h("span", { class: "spacer" }), h("span", { class: "pill " + sc }, sl)),
       h("b", { class: "op-card-t" }, noEx(p.name)),
