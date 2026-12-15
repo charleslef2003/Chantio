@@ -4138,6 +4138,12 @@ select.pop-open,input[type=date].pop-open{border-color:var(--chantio);box-shadow
 .cpop-opt.sel{font-weight:700}
 .cpop-opt:disabled{opacity:.4;cursor:default;background:none}
 .cpop-ck{width:16px;flex:none;color:var(--chantio);font-weight:800}
+.cpop.touch .cpop-opt,.cpop.sheet .cpop-opt{min-height:46px;font-size:1rem;padding:10px 12px;border-radius:10px}
+.cpop.touch .cpop-q,.cpop.sheet .cpop-q{min-height:44px;font-size:16px}
+.cpop.sheet{left:8px!important;right:8px;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px));min-width:0!important;max-height:72vh!important;border-radius:20px;padding:8px 8px 10px;animation:cpopUp .18s ease-out;box-shadow:0 -10px 60px rgba(0,0,0,.6)}
+.cpop-sh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 6px 8px 10px;position:sticky;top:-8px;z-index:1;background:inherit}
+.cpop-sh b{font-size:1rem}
+@keyframes cpopUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .cpop-all{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;padding:9px 10px;border-radius:8px;cursor:pointer}
 .cpop-all:hover{background:rgba(255,255,255,.05)}.cpop-all.on{color:var(--chantio)}
 .cpop-chk{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.92rem}
@@ -4262,6 +4268,13 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
   .qt-prev .qdoc-lines th,.qt-prev .qdoc-lines td{padding:8px 6px}
   .qt-prev .qdoc-lines th{white-space:normal;letter-spacing:.02em}
   .qt-prev .qdoc-lines .pr{display:none}
+}
+/* iPad / ordi : laisser la place à la barre d'état d'iOS (heure, batterie) en plein écran */
+@media (min-width:768px){
+  .topbar{padding-top:calc(8px + env(safe-area-inset-top,0px));min-height:calc(var(--top-h) + env(safe-area-inset-top,0px))}
+  .side{padding-top:env(safe-area-inset-top,0px)}
+  .content::before{top:calc(var(--top-h) + env(safe-area-inset-top,0px))}
+  .content{padding-right:env(safe-area-inset-right,0px)}
 }
 /* Client déjà inscrit */
 .dup-hint{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(132,213,31,.08);border:1px solid rgba(132,213,31,.35);font-size:.88rem}
@@ -5014,21 +5027,32 @@ function openSelect(s) {
     if (c.tagName === "OPTGROUP") { kids.push(h("div", { class: "cpop-h", "data-grp": "1" }, c.label)); for (const o of c.children) add(o, true); }
     else if (c.tagName === "OPTION") add(c);
   }
-  const pick = o => { if (o.disabled) return; if (s.value !== o.value) { s.value = o.value; fireChange(s); } popClose(); s.focus(); };
+  const touch = !finePointer();
+  const pick = o => { if (o.disabled) return; if (s.value !== o.value) { s.value = o.value; fireChange(s); } popClose(); if (!touch) s.focus(); };
   const search = items.length > 9 ? h("input", { type: "search", class: "cpop-q", placeholder: "Rechercher…", "aria-label": "Rechercher", oninput: ev => { q = ev.target.value.toLowerCase(); filt(); } }) : null;
   const vis = () => items.filter(i => !i.hidden && !i.disabled);
   const filt = () => { items.forEach(i => i.hidden = !!q && !i.textContent.toLowerCase().includes(q)); kids.forEach(k => { if (k.dataset?.grp) { let n = k.nextElementSibling, any = false; while (n && !n.dataset.grp) { if (!n.hidden) any = true; n = n.nextElementSibling; } k.hidden = !any; } }); hl(vis().length ? 0 : -1); };
   const hl = i => { const v = vis(); v.forEach(x => x.classList.remove("hl")); act = i; if (v[i]) { v[i].classList.add("hl"); v[i].scrollIntoView({ block: "nearest" }); } };
   const list = h("div", { class: "cpop-list" }, kids);
-  const el = popOpen(s, [search, list].filter(Boolean), { matchWidth: true, minWidth: 180, onKey: ev => {
+  const sheet = touch && innerWidth < 640, lbl = s.closest("label")?.firstChild?.textContent?.trim() || s.getAttribute("aria-label") || "";
+  const top = sheet ? h("div", { class: "cpop-sh" }, h("b", null, lbl || "Choisir"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: () => popClose() }, "×")) : null;
+  const el = popOpen(s, [top, search, list].filter(Boolean), { cls: sheet ? "sheet" : touch ? "touch" : "", matchWidth: true, minWidth: touch ? 260 : 180, onKey: ev => {
     const v = vis();
     if (ev.key === "ArrowDown") { hl(Math.min(v.length - 1, act + 1)); ev.preventDefault(); }
     else if (ev.key === "ArrowUp") { hl(Math.max(0, act - 1)); ev.preventDefault(); }
     else if (ev.key === "Enter") { if (v[act]) pick(v[act]._o); ev.preventDefault(); }
     else if (ev.key === "Tab") popClose(); } });
   const cur = vis().findIndex(i => i._o.selected); hl(cur < 0 ? 0 : cur);
-  (search || el).focus?.(); if (search) search.focus();
+  if (!touch) { (search || el).focus?.(); if (search) search.focus(); }
 }
+/* Toucher (iPad, cellulaire) : un tap sur un menu ouvre la même liste moderne, avec recherche */
+let SEL_T = null;
+document.addEventListener("touchstart", ev => { const s = ev.target.closest?.("select"); SEL_T = s && !s.multiple && !s.disabled && !(s.size > 1) && !finePointer() ? { s, x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null; }, { capture: true, passive: true });
+document.addEventListener("touchend", ev => {
+  if (!SEL_T) return; const { s, x, y } = SEL_T, t = ev.changedTouches[0]; SEL_T = null;
+  if (Math.hypot(t.clientX - x, t.clientY - y) > 10 || document.elementFromPoint(t.clientX, t.clientY)?.closest?.("select") !== s) return;
+  ev.preventDefault(); if (POP?.anchor === s) return popClose(); document.activeElement?.blur?.(); openSelect(s);
+}, { capture: true, passive: false });
 document.addEventListener("mousedown", ev => {
   const s = ev.target.closest?.("select"); if (!s || s.multiple || s.disabled || s.size > 1 || !finePointer()) return;
   ev.preventDefault(); if (POP?.anchor === s) return popClose(); s.focus(); openSelect(s);
