@@ -4299,6 +4299,26 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
   .q-more-ic{display:block}.q-more-t{display:none}
   .q-actions .btn:not(.primary):not(.ghost){background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--ink)}
 }
+/* Photos du client */
+.cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.cp-tile{position:relative;margin:0;display:grid;gap:6px;min-width:0}
+.cp-tile figcaption{font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-cap{min-height:34px!important;padding:6px 8px!important;font-size:.82rem!important}
+.cp-del{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:1.1rem;line-height:1;cursor:pointer}
+@media (max-width:520px){.cp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Visionneuse de photos */
+.pv{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:#050607;color:#fff;display:flex;flex-direction:column}
+.pv:not([open]){display:none}
+.pv::backdrop{background:#000}
+.pv-bar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 10px calc(14px + env(safe-area-inset-left,0px))}
+.pv-bar .btn{min-height:42px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff}
+.pv-bar .more-x{width:44px;height:44px;font-size:1.7rem;background:rgba(255,255,255,.16);color:#fff}
+.pv-n{font-weight:700;opacity:.85}
+.pv-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 8px}
+.pv-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;user-select:none;-webkit-user-drag:none}
+.pv-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:2rem;line-height:1;cursor:pointer}
+.pv-nav.prev{left:12px}.pv-nav.next{right:12px}
+.pv-cap{margin:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;color:rgba(255,255,255,.8);min-height:1.4em}
 /* Client déjà inscrit */
 .dup-hint{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(132,213,31,.08);border:1px solid rgba(132,213,31,.35);font-size:.88rem}
 .dup-hint[hidden]{display:none}
@@ -6380,6 +6400,7 @@ function empJobBody(planId, me, inDlg) {
         cAddr ? h("div", { class: "ej-sub2" }, h("p", { class: "ej-p" }, cAddr), itinBtns({ address: cAddr })) : null,
         c.notes ? h("div", { class: "ej-sub2" }, h("span", { class: "ej-k" }, "Notes sur le client"), h("p", { class: "ej-p" }, c.notes)) : null]
       : h("p", { class: "ej-p muted" }, jobClient(j) || "Aucune fiche client pour ce projet.")),
+    c && (c.photos || []).length ? sec("Photos du client · " + c.photos.length, clientPhotos(c, "grid")) : null,
     (ME.role !== "employe" || isChef(me, pl)) ? empWorkOrder(j) : null,
     mine.length > 1 ? h("section", { class: "ej-sec" }, h("h4", { class: "ej-h" }, "Mes journées sur ce projet"),
       h("div", { class: "op-pllist" }, mine.map(x => h("a", { class: "op-plrow" + (x.date === TODAY ? " today" : "") + (x.id === pl.id ? " cur" : ""), href: "#horaire/job/" + encodeURIComponent(x.id), onclick: inDlg ? ev => { ev.preventDefault(); EMPDLG?.go(x.id); } : null },
@@ -7296,6 +7317,8 @@ function opJobFiche(id) {
       p.lat != null && edit ? h("p", { class: "note", style: "margin:6px 0 0" }, "Le point n'est pas au bon endroit ? Glissez-le sur la carte.") : null,
       p.desc ? h("div", { class: "op-txt" }, h("h4", null, "Travaux"), h("p", null, p.desc)) : null,
       p.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes internes"), h("p", null, p.notes)) : null),
+    c && (c.photos || []).length ? h("section", { class: "panel cp" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Photos du client"), h("span", { class: "spacer" }),
+      h("a", { class: "btn sm ghost", href: "#operations/clients/" + c.id }, edit ? "Gérer ›" : "Voir le client ›")), clientPhotos(c, "grid")) : null,
     jobLog(p),
     edit ? (() => { const cbs = (D.callbacks || []).filter(c => c.projectId === p.id).sort((a, b) => b.date.localeCompare(a.date));
       return h("section", { class: "panel" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Retours clients"), cbs.length ? h("span", { class: "pill " + (cbs.some(c => c.status !== "regle") ? "late" : "off") }, cbs.length) : null, h("span", { class: "spacer" }),
@@ -7350,8 +7373,8 @@ function jobLog(p, ro) {
     } else { (p.log ||= []).push(ent); save(); }
     S.jl[p.id] = { text: "", files: [] }; toast(files.length ? "Ajouté au journal (" + files.length + " fichier" + (files.length > 1 ? "s" : "") + ")." : "Note ajoutée."); render(false);
   };
-  const thumb = f => { const im = h("img", { alt: f.name, loading: "lazy" }); jlUrl(f).then(u => im.src = u).catch(() => im.replaceWith(h("span", { class: "jl-miss" }, "Photo introuvable")));
-    return h("button", { type: "button", class: "jl-ph", title: f.name, onclick: () => jlOpen(f) }, im); };
+  const thumb = (f, i, arr) => { const im = h("img", { alt: f.name, loading: "lazy" }); jlUrl(f).then(u => im.src = u).catch(() => im.replaceWith(h("span", { class: "jl-miss" }, "Photo introuvable")));
+    return h("button", { type: "button", class: "jl-ph", title: f.name, onclick: () => photoView(arr, i, jlUrl) }, im); };
   const entry = e => h("article", { class: "jl-e" },
     h("div", { class: "jl-eh" }, h("span", { class: "avatar" }, initials(e.by || "?")), h("b", null, noEx(e.by || "—")), h("small", null, dDay.format(new Date(e.at)) + " · " + fmtClock(new Date(e.at).toTimeString().slice(0, 5))), h("span", { class: "spacer" }),
       !ro && (mgr || e.byId === ME.id) ? confirmBtn("jl" + e.id, "Supprimer", async () => {
@@ -7475,6 +7498,73 @@ function opClients() {
       list.map(c => clRow(c, nJobs(c.id), edit)))
       : emptyBox(q ? "Aucun client ne correspond à la recherche." : "Aucun client pour l'instant.", edit && !q ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opClEdit = "new"; render(false); } }, "+ Nouveau client") : null)];
 }
+/* ---------- Photos du client (dossier client) ----------
+   c.photos = [{ id, name, type, size, img: true, at, by, cap }] ; fichiers dans le stockage, clé « c-<id> ».
+   Le bureau les ajoute ; les employés les voient sur leurs jobs chez ce client (supabase-photos-clients.sql). */
+const cpKey = id => fileKey("c-" + id);
+const CP_URL = new Map();
+async function cpUrl(f) {
+  if (CP_URL.has(f.id)) return CP_URL.get(f.id);
+  const b = await idb.get(cpKey(f.id)); if (!b) throw new Error("absent");
+  const u = URL.createObjectURL(b); CP_URL.set(f.id, u); return u;
+}
+/* Visionneuse plein écran : glisser ou flèches pour passer d'une photo à l'autre */
+function photoView(list, i, getUrl) {
+  document.querySelector("dialog.pv")?.remove();
+  let k = i;
+  const img = h("img", { class: "pv-img", alt: "" }), cap = h("p", { class: "pv-cap" }), num = h("span", { class: "pv-n" });
+  const dlg = h("dialog", { class: "pv", "aria-label": "Photo" }); const close = () => { dlg.close(); dlg.remove(); };
+  const show = () => { const f = list[k]; img.removeAttribute("src"); img.alt = f.cap || f.name || "Photo";
+    getUrl(f).then(u => { if (list[k] === f) img.src = u; }).catch(() => toast("Photo introuvable."));
+    cap.textContent = [f.cap, f.at ? dMonth.format(new Date(f.at)) + (f.by ? " · " + noEx(f.by) : "") : ""].filter(Boolean).join(" — ");
+    num.textContent = list.length > 1 ? (k + 1) + " / " + list.length : ""; };
+  const go = d => { if (list.length < 2) return; k = (k + d + list.length) % list.length; show(); };
+  let sx = null;
+  img.addEventListener("touchstart", ev => { sx = ev.touches[0].clientX; }, { passive: true });
+  img.addEventListener("touchend", ev => { if (sx == null) return; const dx = ev.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+  dlg.append(h("div", { class: "pv-bar" }, num, h("span", { class: "spacer" }),
+      h("button", { type: "button", class: "btn sm", onclick: () => getUrl(list[k]).then(u => { const a = h("a", { href: u, download: list[k].name || "photo.jpg" }); document.body.append(a); a.click(); a.remove(); }) }, "Télécharger"),
+      h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+    h("div", { class: "pv-stage", onclick: ev => { if (ev.target.classList.contains("pv-stage")) close(); } },
+      list.length > 1 ? h("button", { type: "button", class: "pv-nav prev", "aria-label": "Photo précédente", onclick: () => go(-1) }, "‹") : null, img,
+      list.length > 1 ? h("button", { type: "button", class: "pv-nav next", "aria-label": "Photo suivante", onclick: () => go(1) }, "›") : null),
+    cap);
+  dlg.addEventListener("keydown", ev => { if (ev.key === "ArrowRight") go(1); else if (ev.key === "ArrowLeft") go(-1); });
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  document.body.append(dlg); dlg.showModal(); show();
+}
+/* Section « Photos du client ». mode : "edit" (bureau, fiche client), "view" (lecture : employé, fiche projet) */
+function clientPhotos(c, mode = "view") {
+  const list = [...(c?.photos || [])].sort((a, b) => (b.at || 0) - (a.at || 0)), edit = mode === "edit" && can.manage();
+  if (!edit && !list.length) return null;
+  const grid = mode === "grid";
+  const pick = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, onchange: async ev => {
+    const files = [...ev.target.files].filter(f => f.type.startsWith("image/")); ev.target.value = ""; if (!files.length) return;
+    toast("Ajout de " + files.length + " photo" + (files.length > 1 ? "s" : "") + "…"); let n = 0;
+    for (const f of files) {
+      const id = uid();
+      try { const blob = await shrinkImage(f, 1800, .82); await idb.put(cpKey(id), blob);
+        (c.photos ||= []).push({ id, name: f.name.replace(/\.[^.]+$/, "") + ".jpg", type: "image/jpeg", size: blob.size, img: true, at: Date.now(), by: ME.name || "", cap: "" }); n++; }
+      catch (e) { toast("Impossible d'ajouter « " + f.name + " »."); }
+    }
+    if (n) { save(); toast(n + " photo" + (n > 1 ? "s ajoutées" : " ajoutée") + ". Vos employés la verront sur leurs jobs chez ce client."); render(false); }
+  } });
+  const tile = (f, i) => { const im = h("img", { alt: f.cap || f.name, loading: "lazy" }); cpUrl(f).then(u => im.src = u).catch(() => im.replaceWith(h("span", { class: "jl-miss" }, "Photo introuvable")));
+    return h("figure", { class: "cp-tile" },
+      h("button", { type: "button", class: "jl-ph", title: f.cap || f.name, onclick: () => photoView(list, i, cpUrl) }, im),
+      edit ? h("input", { class: "cp-cap", "aria-label": "Légende de la photo", placeholder: "Légende (ex. : entrée du garage)", maxlength: "120", value: f.cap || "",
+        onchange: ev => { f.cap = ev.target.value.trim(); save(); } }) : f.cap ? h("figcaption", null, f.cap) : null,
+      edit ? h("button", { type: "button", class: "cp-del", "aria-label": "Retirer la photo", onclick: () => qDlg("Retirer cette photo ?", "Elle sera retirée du dossier du client pour tout le monde.", "Retirer", true, () => {
+        c.photos = (c.photos || []).filter(x => x.id !== f.id); idb.del(cpKey(f.id)).catch(() => {}); save(); toast("Photo retirée."); render(false); }) }, "×") : null); };
+  if (grid) return h("div", { class: "cp-grid" }, list.map(tile));
+  return h("section", { class: "panel cp" },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Photos du client"), list.length ? h("span", { class: "pill off" }, list.length) : null, h("span", { class: "spacer" }),
+      edit ? [pick, h("button", { class: "btn sm primary", type: "button", onclick: () => pick.click() }, "📷 Ajouter des photos")] : null),
+    edit ? h("p", { class: "note", style: "margin:4px 0 10px" }, "Accès, entrée, plancher avant les travaux, endroit où stationner… Les employés placés sur une job de ce client voient ces photos.") : null,
+    list.length ? h("div", { class: "cp-grid" }, list.map(tile))
+      : h("p", { class: "muted", style: "margin:0" }, "Aucune photo pour l'instant."));
+}
+
 function opClientFiche(id) {
   const c = client(id), edit = can.manage();
   if (!c) return [h("a", { class: "op-back", href: "#operations/clients" }, "‹ Clients"), emptyBox("Ce client n'existe plus.")];
@@ -7490,6 +7580,7 @@ function opClientFiche(id) {
         c.email ? h("div", null, h("span", null, "Courriel"), h("a", { href: "mailto:" + c.email }, c.email)) : null),
       c.address ? h("div", { class: "op-addr" }, h("b", null, c.address), itinBtns({ address: c.address })) : null,
       c.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes"), h("p", null, c.notes)) : null),
+    clientPhotos(c, "edit"),
     h("section", { class: "panel" },
       h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Projets de ce client"), h("span", { class: "spacer" }),
         edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => { S.opJobEdit = "new"; S.opJobPreset = { clientId: c.id }; location.hash = "#operations/jobs"; } }, "+ Nouveau projet") : null),
@@ -7503,6 +7594,7 @@ function opClientFiche(id) {
         return h("a", { class: "op-plrow", href: "#operations/devis/" + q.id }, h("span", { class: "pill " + sc }, sl), h("b", null, q.num), h("span", null, qTitle(q)), h("small", null, money.format(qTotals(q).total))); }))
         : h("p", { class: "note" }, "Aucune soumission pour ce client.")),
     edit ? h("div", { class: "row" }, h("span", { class: "spacer" }), confirmBtn("cl" + c.id, "Supprimer le client", () => {
+      (c.photos || []).forEach(f => idb.del(cpKey(f.id)).catch(() => {}));
       D.projects.forEach(p => { if (p.clientId === c.id) { p.clientId = null; } }); D.clients = D.clients.filter(x => x.id !== c.id); save(); toast("Client supprimé (ses projets sont conservés)."); location.hash = "#operations/clients"; })) : null];
 }
 
