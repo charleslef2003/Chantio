@@ -1623,6 +1623,8 @@ Object.assign(EN, {
 "travaillées": "worked",
 "Travaillées": "Worked",
 "Travaux": "Work",
+"Aperçu": "Overview",
+"Ventes": "Sales",
 "Trop de tentatives. Réessayez dans quelques minutes.": "Too many attempts. Try again in a few minutes.",
 "Vous serez dirigé vers la page de": "You'll be sent to the page of",
 "TVQ 9,975 %": "QST 9.975%",
@@ -3381,10 +3383,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--chantio);padding:0;wid
 /* ===== Opérations ===== */
 .tabs a .ic .ic-leaf{fill:var(--chantio);stroke:none}
 .tabs a.active .ic .ic-leaf,.tabs a[aria-current] .ic .ic-leaf{fill:currentColor}
-.op-tabs{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,3fr) minmax(0,4fr);gap:6px;padding:6px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line-2,rgba(255,255,255,.08));margin-bottom:4px}
-.op-tgrp{display:grid;gap:4px;min-width:0}
-.op-tgrp+.op-tgrp{border-left:1px solid var(--line-2,rgba(255,255,255,.08));padding-left:6px}
-.op-tgrp-h{font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.8;padding:2px 8px 0}
+/* Barre des sections : un bloc par groupe (Aperçu, Travaux, Ventes) ; les blocs vont à la ligne au besoin */
+.op-tabs{display:flex;gap:8px;margin-bottom:6px}
+.op-tgrp{flex:var(--n,1) 1 0;display:grid;align-content:start;gap:3px;min-width:0;padding:5px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line-2,rgba(255,255,255,.08))}
+.op-tgrp-h{font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.75;padding:1px 8px 0}
 .op-tgrp-b{display:flex;gap:4px;min-width:0}
 .op-tab .ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .op-tab>span{overflow:hidden;text-overflow:ellipsis}
@@ -4038,19 +4040,34 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
 .op-seg{max-width:100%;min-width:0}
 .op-filt>*{min-width:0}
 .op-head{min-width:0;flex-wrap:wrap}
-@media (max-width:1440px){
-  /* Onglets Chantio : Vue d'ensemble sur sa ligne, Travaux et Ventes côte à côte */
-  .op-tabs{grid-template-columns:minmax(0,3fr) minmax(0,4fr)}
-  .op-tgrp-1{grid-column:1/-1}
-  .op-tgrp-1 .op-tgrp-h{display:none}
-  .op-tgrp+.op-tgrp{border-left:0;padding-left:0}
-  .op-tgrp-1+.op-tgrp{border-top:1px solid var(--line-2,rgba(255,255,255,.08));padding-top:4px}
-  .op-tgrp-1+.op-tgrp+.op-tgrp{border-left:1px solid var(--line-2,rgba(255,255,255,.08));padding-left:6px;border-top:1px solid var(--line-2,rgba(255,255,255,.08));padding-top:4px}
-  .op-tab{flex-direction:column;gap:3px;padding:8px 4px;font-size:.8rem}
-  .op-tgrp-1 .op-tab{flex-direction:row;gap:7px;font-size:.88rem}
-  .op-tab small{position:absolute;top:3px;right:6px;font-size:.66rem;padding:0 6px}
-  .op-tab{position:relative}
-  .op-tgrp-1 .op-tab small{position:static}
+/* Tableau de bord : raccourcis, Aujourd'hui, À faire */
+.db-top{display:grid;gap:12px;margin-bottom:6px}
+.lk-add{grid-template-columns:minmax(0,1fr) auto!important}.lk-add select{grid-column:auto!important}
+.db-quick{display:flex;flex-wrap:wrap;gap:8px}
+.db-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.db-grid>.panel{margin:0}
+.db-dlist,.db-tlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.db-dj{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.035);color:inherit;text-decoration:none}
+.db-dj:hover,.db-t:hover{background:rgba(255,255,255,.07)}
+.db-dj-m{flex:1;min-width:0}.db-dj-m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-dj-m small,.db-t small{display:block;color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-dj-c{font-size:.78rem;color:var(--muted);text-align:right;max-width:38%}
+.db-t{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.035);color:inherit;text-decoration:none;border-left:3px solid transparent}
+.db-t>span:not(.db-t-go){flex:1;min-width:0}
+.db-t.late{border-left-color:#ff6b6b}.db-t.warn{border-left-color:#f0a640}
+.db-t-n{min-width:34px;text-align:center;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.db-t.late .db-t-n{color:#ff8a8a}.db-t.warn .db-t-n{color:#ffb862}
+.db-t-go{color:var(--muted);font-size:1.2rem}
+.db-ok{margin:10px 0 0;padding:12px;border-radius:10px;background:rgba(132,213,31,.08);color:var(--chantio,#84d51f);font-weight:700}
+.db-sec{margin:14px 0 2px}
+@media (max-width:900px){.db-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.db-quick .btn{flex:1 1 calc(50% - 4px);justify-content:center}.db-dj-c{display:none}}
+/* Barre des sections : icône au-dessus du nom ; écran étroit = Travaux sur sa propre ligne */
+.op-tab{flex-direction:column;gap:3px;padding:7px 4px;font-size:.8rem;position:relative}
+.op-tab small{position:absolute;top:2px;right:5px;font-size:.64rem;padding:0 5px}
+@media (max-width:1099px){
+  .op-tabs{flex-wrap:wrap}
+  .op-tgrp-tr{order:3;flex-basis:100%}
 }
 @media (max-width:900px){
   /* Filtres de statut : vont à la ligne au lieu de défiler hors de l'écran */
@@ -4063,11 +4080,15 @@ html:has(dialog[open]),body:has(dialog[open]){overflow:hidden;overscroll-behavio
   .subnav button[aria-current="true"]{box-shadow:inset 0 0 0 1px var(--accent)}
 }
 @media (max-width:640px){
-  .op-tabs{grid-template-columns:minmax(0,1fr)}
+  /* Cellulaire : un bloc par ligne, icône au-dessus du nom (Aperçu reste en ligne) */
+  .op-tabs{gap:6px}
+  .op-tgrp{flex-basis:100%}
+  .op-tgrp-tr{order:0}
   .op-filt>.btn.primary{order:-1;flex-basis:100%}
-  .op-tgrp-4 .op-tab{font-size:.74rem;padding:8px 2px}
-  .op-tgrp-1+.op-tgrp+.op-tgrp{border-left:0;padding-left:0}
   .op-tgrp-h{display:none}
+  .op-tab{padding:7px 2px;font-size:.76rem}
+  .op-tgrp-ap .op-tab{flex-direction:row;gap:7px;font-size:.85rem}
+  .op-tgrp-ap .op-tab small{position:static}
   .q-tiles{grid-template-columns:1fr 1fr}
   .q-tiles>div{padding:12px}
   .q-tiles b{font-size:1.15rem}
@@ -4555,6 +4576,8 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .db-dates{gap:6px;align-items:center}.db-dates input{width:auto}
 .q-tiles.db-tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:12px 0}
 .db-tiles b{font-size:1.3rem}
+/* Tableau de bord : argent sur la 1re ligne (3), projets sur la 2e (4) */
+@media (min-width:901px){.q-tiles.db-tiles.db-7{grid-template-columns:repeat(12,minmax(0,1fr))}.db-7>div{grid-column:span 3}.db-7>div:nth-child(-n+3){grid-column:span 4}}
 .db-d{font-size:.74rem;font-weight:700}.db-d.up{color:var(--ok,#5cc46a)}.db-d.down{color:#ff8a9a}
 .db-tbl td,.db-tbl th{white-space:nowrap}
 .db-prod{position:relative;min-width:150px}
@@ -5190,7 +5213,7 @@ function route() {
   S.opQOpen = S.opClOpen = S.opIOpen = null; /* en arrivant sur une liste, tout est replié */
   const [v, sub] = location.hash.slice(1).split("/"), home = (can.manage() ? ["accueil", "semaine", "employes", "conges", "factures", "documents", "pointage"] : ["pointage", "semaine", "conges", "factures", "documents"]).find(x => can.view(x)) || "compte";
   S.view = VIEW_NAMES[v] && can.view(v) ? v : home; S.tsEmp = S.view === "employes" && sub ? sub : null;
-  if (S.view === "operations") { const [, t, id] = location.hash.slice(1).split("/"); S.opTab = OP_TABS.some(([k]) => k === t) ? t : (S.opTab || "plan"); S.opJob = t === "jobs" && id ? id : null; S.opClient = t === "clients" && id ? id : null; S.opQuote = t === "devis" && id ? decodeURIComponent(id) : null; S.opInv = t === "factures" && id ? decodeURIComponent(id) : null; if (id) scrollTo(0, 0); }
+  if (S.view === "operations") { const [, t, id] = location.hash.slice(1).split("/"); S.opTab = OP_TABS.some(([k]) => k === t) ? t : (S.opTab || (can.manage() ? "bord" : "plan")); S.opJob = t === "jobs" && id ? id : null; S.opClient = t === "clients" && id ? id : null; S.opQuote = t === "devis" && id ? decodeURIComponent(id) : null; S.opInv = t === "factures" && id ? decodeURIComponent(id) : null; if (id) scrollTo(0, 0); }
   /* Retour de Google / Microsoft après la connexion de la boîte courriel : #compte/courriel/ok (ou /erreur/raison) */
   if (S.view === "compte" && sub === "courriel") {
     const [, , res, why] = location.hash.slice(1).split("/"); S.acct = "courriel"; S.mailTab = "connexion"; MAIL_ST = undefined;
@@ -7833,12 +7856,17 @@ function dbLabel(P, from, to) {
   if (P.mode === "annee") return from.slice(0, 4);
   return dMonth.format(parse(from)) + " – " + dMonth.format(parse(to));
 }
+/* Superficie (pi²) d'un projet : sections de sa soumission (sinon de sa facture) dont l'unité est le pi² */
+function projArea(p) {
+  const q = projQuote(p), src = q && q.status !== "refuse" ? q : projInvoices(p)[0];
+  return r2((src?.sections || []).filter(x => (recOf(x.templateId)?.unit || "pi²") === "pi²").reduce((a, x) => a + qNum(x.area), 0));
+}
 function dbStats(from, to) {
   const inR = d => !!d && d >= from && d <= to, dayOf = ms => ms ? iso(new Date(ms)) : "";
   const rows = new Map(), T = id => { const k = id && team(id) ? id : ""; if (!rows.has(k)) rows.set(k, { id: k, prod: 0, days: 0, projs: new Set(), done: 0, doneVal: 0, doneCb: 0, cb: 0, cbCost: 0 }); return rows.get(k); };
   const byProj = new Map(); for (const x of D.plans) { if (!byProj.has(x.projectId)) byProj.set(x.projectId, []); byProj.get(x.projectId).push(x); }
   const cbProj = new Set((D.callbacks || []).map(c => c.projectId));
-  const out = { prod: 0, days: 0, projs: new Set(), noVal: [], done: 0, doneVal: 0, doneCb: 0, inv: 0, nInv: 0, cash: 0, nPay: 0, cbs: [], cbCost: 0 };
+  const out = { prod: 0, days: 0, projs: new Set(), noVal: [], done: 0, doneVal: 0, doneCb: 0, doneArea: 0, doneAreaVal: 0, inv: 0, nInv: 0, cash: 0, nPay: 0, cbs: [], cbCost: 0 };
   for (const p of D.projects) {
     if (p.status === "soumission") continue;
     const pls = byProj.get(p.id) || [], inPls = pls.filter(x => inR(x.date)), doneIn = p.status === "termine" && inR(dayOf(p.completedAt));
@@ -7847,7 +7875,7 @@ function dbStats(from, to) {
     if (!(v > 0)) out.noVal.push(p);
     if (pls.length) for (const x of inPls) { const t = T(x.teamId), per = v / pls.length; t.prod += per; t.days++; t.projs.add(p.id); out.prod += per; out.days++; out.projs.add(p.id); }
     else if (doneIn) { const t = T(""); t.prod += v; t.projs.add(p.id); out.prod += v; out.projs.add(p.id); }
-    if (doneIn) { const t = T(mainTeam(p.id, pls)), cb = cbProj.has(p.id) ? 1 : 0; t.done++; t.doneVal += v; t.doneCb += cb; out.done++; out.doneVal += v; out.doneCb += cb; }
+    if (doneIn) { const t = T(mainTeam(p.id, pls)), cb = cbProj.has(p.id) ? 1 : 0; t.done++; t.doneVal += v; t.doneCb += cb; out.done++; out.doneVal += v; out.doneCb += cb; const ar = projArea(p); if (ar > 0) { out.doneArea += ar; out.doneAreaVal += v; } }
   }
   for (const f of D.invoices) {
     if (f.status === "annulee") continue;
@@ -7866,6 +7894,53 @@ function cbRow(c) {
     h("span", { class: "cb-main" }, h("b", null, (c.type === "appel" ? "📞 " : "🔧 ") + (c.reason || CB_TYPES[c.type])),
       h("small", null, [qDate(c.date), p ? jobTitle(p) : "Projet supprimé", t ? t.name : "Sans équipe", qNum(c.cost) ? "coût " + money.format(qNum(c.cost)) : ""].filter(Boolean).join(" · ")),
       c.desc ? h("small", { class: "cb-desc" }, c.desc) : null));
+}
+/* Haut du tableau de bord : raccourcis, chantiers d'aujourd'hui et ce qui attend une action */
+function dbToday() {
+  const DAY = 864e5, now = Date.now(), first = id => noEx(empName(id)).split(" ")[0];
+  const newQuote = () => { S.qDraft = null; S.qEdit = null; location.hash = "#operations/devis/nouveau"; };
+  const newJob = () => { S.opJobEdit = "new"; location.hash = "#operations/jobs"; setTimeout(() => document.getElementById("j_name")?.focus(), 50); };
+  const quick = h("div", { class: "db-quick" },
+    h("button", { type: "button", class: "btn primary", onclick: newQuote }, "+ Soumission"),
+    h("button", { type: "button", class: "btn", onclick: newJob }, "+ Projet"),
+    h("button", { type: "button", class: "btn", onclick: () => openPlan({ date: TODAY }) }, "+ Planifier"),
+    h("button", { type: "button", class: "btn", onclick: () => openCallback() }, "+ Retour client"));
+  /* Aujourd'hui (ou le prochain jour planifié) */
+  const tName = pl => team(pl.teamId)?.name || "Sans équipe";
+  const dayPl = d => D.plans.filter(x => x.date === d && proj(x.projectId)).sort((a, b) => tName(a).localeCompare(tName(b)) || (a.start || "").localeCompare(b.start || ""));
+  let pls = dayPl(TODAY), day = TODAY;
+  if (!pls.length) { const nx = D.plans.filter(x => x.date > TODAY && proj(x.projectId)).map(x => x.date).sort()[0]; if (nx) { day = nx; pls = dayPl(nx); } }
+  const dayLbl = new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" }).format(parse(day));
+  const today = h("section", { class: "panel db-day" },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, day === TODAY ? "Aujourd'hui" : "Prochain chantier"), h("small", { class: "note" }, dayLbl), h("span", { class: "spacer" }), h("a", { class: "btn sm ghost", href: "#operations/plan" }, "Calendrier ›")),
+    pls.length ? h("ul", { class: "db-dlist" }, pls.map(pl => { const p = proj(pl.projectId), tm = team(pl.teamId), crew = crewOf(pl);
+      return h("li", null, h("a", { href: "#operations/jobs/" + p.id, class: "db-dj" },
+        h("span", { class: "op-dot", style: "--c:" + (tm ? tm.color : "#6b7280") }),
+        h("span", { class: "db-dj-m" }, h("b", null, jobTitle(p)), h("small", null, [tName(pl), pl.start ? "dès " + pl.start.replace(/^0/, "").replace(":00", " h").replace(":", " h ") : "", jobClient(p), (a => a.length > 1 ? a[a.length - 2] : a[0])((p.address || "").split(",").map(x => x.trim()))].filter(Boolean).join(" · "))),
+        crew.length ? h("span", { class: "db-dj-c" }, crew.slice(0, 4).map(first).join(", ") + (crew.length > 4 ? " +" + (crew.length - 4) : "")) : null)); }))
+    : h("p", { class: "muted", style: "margin:8px 0 0" }, "Rien au calendrier pour l'instant."));
+  /* À faire : seulement ce qui demande une action */
+  const qs = (D.quotes || []).filter(q => !q.archived), inv = (D.invoices || []).filter(f => f.status !== "annulee");
+  const qDraft = qs.filter(q => q.status === "brouillon"), qWait = qs.filter(q => q.status === "envoye" && q.sentAt && now - q.sentAt > 7 * DAY);
+  const iDraft = inv.filter(f => invKey(f) === "brouillon"), iLate = inv.filter(f => invKey(f) === "retard");
+  const toPlan = D.projects.filter(p => p.status === "actif" && !D.plans.some(x => x.projectId === p.id));
+  const cbs = (D.callbacks || []).filter(c => c.status === "ouvert");
+  const pend = (D.entries || []).filter(e => e.hours > 0 && e.status !== "approuve" && e.date < TODAY), pendEmp = new Set(pend.map(e => e.employeeId)).size;
+  const sum = (l, f) => money.format(r2(l.reduce((a, x) => a + f(x), 0)));
+  const todo = [
+    iLate.length && ["late", iLate.length, "facture" + (iLate.length > 1 ? "s" : "") + " en retard", sum(iLate, invBal) + " à recevoir", "#operations/factures"],
+    cbs.length && ["late", cbs.length, "retour" + (cbs.length > 1 ? "s" : "") + " client à traiter", "pas encore planifié" + (cbs.length > 1 ? "s" : ""), "#operations/retours"],
+    qWait.length && ["warn", qWait.length, "soumission" + (qWait.length > 1 ? "s" : "") + " à relancer", "envoyée" + (qWait.length > 1 ? "s" : "") + " il y a plus de 7 jours · " + sum(qWait, q => qTotals(q).net), "#operations/devis"],
+    toPlan.length && ["warn", toPlan.length, "projet" + (toPlan.length > 1 ? "s" : "") + " à planifier", "actif" + (toPlan.length > 1 ? "s" : "") + ", pas encore au calendrier", "#operations/plan"],
+    iDraft.length && ["", iDraft.length, "facture" + (iDraft.length > 1 ? "s" : "") + " à envoyer", "en brouillon · " + sum(iDraft, f => qTotals(f).net), "#operations/factures"],
+    qDraft.length && ["", qDraft.length, "soumission" + (qDraft.length > 1 ? "s" : "") + " en brouillon", "pas encore envoyée" + (qDraft.length > 1 ? "s" : "") + " · " + sum(qDraft, q => qTotals(q).net), "#operations/devis"],
+    pend.length && can.manage() && ["", nf.format(r2(pend.reduce((a, e) => a + e.hours, 0))) + " h", "à approuver", pendEmp + " employé" + (pendEmp > 1 ? "s" : "") + " · jours passés", "#semaine"]].filter(Boolean);
+  const todoBox = h("section", { class: "panel db-todo" },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "À faire"), todo.length ? h("small", { class: "note" }, todo.length + " point" + (todo.length > 1 ? "s" : "")) : null),
+    todo.length ? h("ul", { class: "db-tlist" }, todo.map(([cls, n, what, sub, href]) => h("li", null, h("a", { href, class: "db-t " + cls },
+      h("b", { class: "db-t-n" }, n), h("span", null, h("b", null, what), h("small", null, sub)), h("span", { class: "db-t-go", "aria-hidden": "true" }, "›")))))
+    : h("p", { class: "db-ok" }, "✓ Rien qui presse. Tout est à jour."));
+  return h("div", { class: "db-top" }, quick, h("div", { class: "db-grid" }, today, todoBox));
 }
 function opDash() {
   opData();
@@ -7888,11 +7963,13 @@ function opDash() {
           h("button", { class: "btn sm", type: "button", "aria-label": "Période suivante", onclick: () => go({ at: dbShift(P, 1) }) }, "›"),
           inR(TODAY) ? null : h("button", { class: "btn sm ghost", type: "button", onclick: () => go({ at: TODAY }) }, "Aujourd'hui")));
   const tile = (lbl, val, sub, d, cls) => h("div", { class: cls || null }, h("span", null, lbl), h("b", null, val), h("small", null, sub), d);
-  const tiles = h("div", { class: "q-tiles db-tiles" },
+  const tiles = h("div", { class: "q-tiles db-tiles db-7" },
     tile("Production", money.format(s.prod), s.projs.size + " projet" + (s.projs.size > 1 ? "s" : "") + " · " + s.days + " jour" + (s.days > 1 ? "s" : "") + "-équipe", delta(s.prod, sp.prod)),
     tile("Facturé", money.format(s.inv), s.nInv + " facture" + (s.nInv > 1 ? "s" : "") + " · avant taxes", delta(s.inv, sp.inv)),
     tile("Encaissé", money.format(s.cash), s.nPay + " paiement" + (s.nPay > 1 ? "s" : "") + " · taxes incluses", delta(s.cash, sp.cash)),
     tile("Projets complétés", nf.format(s.done), money.format(s.doneVal), delta(s.done, sp.done)),
+    tile("Valeur moyenne", s.done ? money.format(r2(s.doneVal / s.done)) : "—", s.done ? "par projet complété · avant taxes" : "aucun projet complété", s.done && sp.done ? delta(s.doneVal / s.done, sp.doneVal / sp.done) : h("small", { class: "db-d" }, "")),
+    tile("Pi² réalisés", nf.format(Math.round(s.doneArea)) + " pi²", s.doneArea ? money.format(r2(s.doneAreaVal / s.doneArea)) + " / pi² en moyenne" : s.done ? "aucune superficie dans les soumissions" : "aucun projet complété", delta(s.doneArea, sp.doneArea)),
     tile("Retours clients", nf.format(s.cbs.length), (s.done ? pct(s.doneCb, s.done) + " des projets complétés ont eu un retour" : "aucun projet complété") + (s.cbCost ? " · " + money.format(s.cbCost) : ""), [delta(s.cbs.length, sp.cbs.length, true), h("a", { class: "db-link", href: "#operations/retours" }, "Voir les retours ›")], s.cbs.length ? "late" : null));
   const max = Math.max(1, ...s.teams.map(t => t.prod));
   const tot = s.teams.reduce((a, t) => ({ prod: a.prod + t.prod, days: a.days + t.days, done: a.done + t.done, cb: a.cb + t.cb }), { prod: 0, days: 0, done: 0, cb: 0 });
@@ -7910,7 +7987,7 @@ function opDash() {
     : h("p", { class: "muted", style: "margin:0" }, "Aucun projet au calendrier pour cette période.");
   const noVal = s.noVal.length ? h("p", { class: "lv-notice", style: "margin:10px 0 0" }, s.noVal.length + " projet" + (s.noVal.length > 1 ? "s n'ont" : " n'a") + " pas de montant (aucune soumission, facture ni valeur du contrat) : ",
     s.noVal.slice(0, 4).map((p, i) => [i ? ", " : "", h("a", { href: "#operations/jobs/" + p.id }, jobTitle(p))]), s.noVal.length > 4 ? "…" : "", ". Ajoutez la valeur dans le projet pour un total exact.") : null;
-  return [bar, tiles,
+  return [dbToday(), h("h3", { class: "db-sec" }, "Résultats"), bar, tiles,
     h("section", { class: "panel" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Par équipe"), h("span", { class: "spacer" }), h("small", { class: "note" }, "Production avant taxes, répartie sur les journées au calendrier")), table, noVal)];
 }
 /* ---------- Ventes › Retours clients (come-back / call-back) ---------- */
@@ -7974,7 +8051,7 @@ function openCallback({ id, projectId } = {}) {
 }
 
 /* ---------- Vue principale ---------- */
-const OP_GROUPS = [["Vue d'ensemble", ["bord", "rentab"]], ["Travaux", ["plan", "jobs", "equipes"]], ["Ventes", ["clients", "devis", "factures", "retours"]]];
+const OP_GROUPS = [["Aperçu", ["bord", "rentab"]], ["Travaux", ["plan", "jobs", "equipes", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
 const OP_ICON = { rentab: "rentabilite", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
 function vOps() {
   opData();
@@ -7988,7 +8065,7 @@ function vOps() {
   };
   const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_GROUPS.map(([g, ks]) => {
     const shown = ks.filter(k => k === "rentab" ? canCosts() : !["factures", "bord", "retours"].includes(k) || edit); if (!shown.length) return null;
-    return h("div", { class: "op-tgrp op-tgrp-" + (g === OP_GROUPS[0][0] ? 1 : shown.length) }, h("span", { class: "op-tgrp-h" }, g),
+    return h("div", { class: "op-tgrp op-tgrp-" + ["ap", "tr", "ve"][OP_GROUPS.findIndex(x => x[0] === g)], style: "--n:" + shown.length }, h("span", { class: "op-tgrp-h" }, g),
       h("div", { class: "op-tgrp-b" }, shown.map(k => { const b = badge(k);
         return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null, title: b ? b[1] : null },
           icon(OP_ICON[k]), h("span", null, lbl[k]), b ? h("small", { "aria-label": b[1] }, b[0]) : null); })));
@@ -8296,6 +8373,73 @@ function opJobs() {
   })) : emptyBox(q ? "Aucun projet ne correspond à la recherche." : f === "actif" ? "Aucun projet actif." : "Aucun projet dans cette catégorie.", edit && !q ? h("button", { class: "btn primary", type: "button", onclick: () => { S.opJobEdit = "new"; render(false); } }, "+ Nouveau projet") : null);
   return [S.opJobEdit === "new" ? jobForm(null, S.opJobPreset || {}) : null, filt, cards];
 }
+/* ---------- Lier après coup une soumission ou une facture à un projet déjà créé ----------
+   Suggestions : même client, même nom de client, même adresse, mots du titre en commun */
+const lnkNorm = s => noEx(String(s || "")).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function lnkScore(doc, p) {
+  let s = 0; const why = [];
+  if (doc.clientId && doc.clientId === p.clientId) { s += 4; why.push("même client"); }
+  else { const a = lnkNorm(doc.clientName), b = lnkNorm(jobClient(p)); if (a && b && (a === b || a.includes(b) || b.includes(a))) { s += 3; why.push("même nom de client"); } }
+  const ad = lnkNorm(doc.address).split(" ").slice(0, 3).join(" "), pd = lnkNorm(jobAddr(p) || p.address).split(" ").slice(0, 3).join(" ");
+  if (ad && pd && ad.length > 4 && ad === pd) { s += 3; why.push("même adresse"); }
+  const tw = new Set(lnkNorm(p.name).split(" ").filter(w => w.length > 3)), dw = lnkNorm((doc.sections || []).map(x => x.title).join(" ")).split(" ").filter(w => w.length > 3);
+  if (dw.some(w => tw.has(w))) { s += 1; why.push("même type de travaux"); }
+  return { s, why: why.join(", ") };
+}
+/* Liste déroulante : suggestions d'abord, puis le reste */
+function lnkPick(docs, p, lbl, fmt) {
+  const sc = docs.map(d => ({ d, ...lnkScore(d, p) })).sort((a, b) => b.s - a.s || (b.d.createdAt || 0) - (a.d.createdAt || 0));
+  const top = sc.filter(x => x.s >= 3), rest = sc.filter(x => x.s < 3);
+  const sel = h("select", { "aria-label": lbl }, h("option", { value: "" }, docs.length ? "Choisir…" : "Aucune disponible"),
+    top.length ? h("optgroup", { label: "Suggestions" }, top.map(x => h("option", { value: x.d.id }, fmt(x.d) + " — " + x.why))) : null,
+    rest.length ? h("optgroup", { label: top.length ? "Autres" : "Toutes" }, rest.map(x => h("option", { value: x.d.id }, fmt(x.d)))) : null);
+  if (top.length === 1) sel.value = top[0].d.id;
+  return sel;
+}
+function linkQuote(q, p) {
+  const fill = [];
+  q.jobId = p.id; p.quoteId = q.id; q.updatedAt = p.updatedAt = Date.now();
+  if (!p.clientId && q.clientId) { p.clientId = q.clientId; p.client = q.clientName || p.client; fill.push("client du projet"); }
+  else if (!q.clientId && p.clientId) { const c = client(p.clientId); Object.assign(q, { clientId: p.clientId, clientName: q.clientName || c?.name || "", email: q.email || c?.email || "", phone: q.phone || c?.phone || "" }); fill.push("client de la soumission"); }
+  if (!q.address && jobAddr(p)) { q.address = jobAddr(p); fill.push("adresse"); }
+  if (q.status === "accepte") { if (p.status === "soumission") p.status = "actif"; if (fcSnap(p, q)) fill.push("prévu de rentabilité"); }
+  let nf2 = 0; for (const f of D.invoices || []) if (f.quoteId === q.id && !f.jobId) { f.jobId = p.id; f.updatedAt = Date.now(); nf2++; }
+  if (nf2) fill.push(nf2 + " facture" + (nf2 > 1 ? "s" : ""));
+  return fill;
+}
+function linkInvoice(f, p) {
+  const fill = [];
+  f.jobId = p.id; f.updatedAt = Date.now();
+  if (!f.quoteId && p.quoteId) { const q = (D.quotes || []).find(x => x.id === p.quoteId); if (q) { f.quoteId = q.id; f.quoteNum = q.num; fill.push("soumission " + q.num); } }
+  if (!f.clientId && p.clientId) { const c = client(p.clientId); Object.assign(f, { clientId: p.clientId, clientName: f.clientName || c?.name || "", email: f.email || c?.email || "" }); fill.push("client"); }
+  else if (!p.clientId && f.clientId) { p.clientId = f.clientId; p.client = f.clientName || p.client; fill.push("client du projet"); }
+  if (!f.address && jobAddr(p)) { f.address = jobAddr(p); fill.push("adresse"); }
+  return fill;
+}
+function docLinks(p) {
+  opData();
+  const q = projQuote(p), fs = projInvoices(p);
+  const qFree = D.quotes.filter(x => x.id !== q?.id && x.status !== "refuse" && !(x.jobId && proj(x.jobId)) && !D.projects.some(j => j.quoteId === x.id));
+  const fFree = D.invoices.filter(x => x.status !== "annulee" && !(x.jobId && proj(x.jobId)) && !fs.includes(x));
+  const qSel = q ? null : lnkPick(qFree, p, "Soumission à lier", x => x.num + " · " + (noEx(x.clientName) || "sans client") + " · " + money.format(qTotals(x).net) + " · " + (Q_ST[x.status] || ["?"])[0]);
+  const fSel = lnkPick(fFree, p, "Facture à lier", x => x.num + " · " + (noEx(x.clientName) || "sans client") + " · " + money.format(qTotals(x).net) + (x.date ? " · " + qDate(x.date) : ""));
+  const done = (what, fill) => { save(); toast(what + " liée à " + jobTitle(p) + "." + (fill.length ? " Complété : " + fill.join(", ") + "." : "")); render(false); };
+  const row = (href, main, sub, onUnlink) => h("li", { class: "rt-row" }, h("div", null, h("a", { href }, h("b", null, main)), h("small", null, sub)),
+    h("button", { type: "button", class: "btn sm ghost", onclick: onUnlink }, "Délier"));
+  return h("section", { class: "panel lk" },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Soumission et factures"), h("span", { class: "spacer" }),
+      !q ? h("button", { class: "btn sm", type: "button", onclick: () => { S.qDraft = null; S.qEdit = null; S.qPreset = { clientId: p.clientId, jobId: p.id }; location.hash = "#operations/devis/nouveau"; } }, "+ Nouvelle soumission") : null),
+    h("div", { class: "rt-blk" }, h("div", { class: "rt-h" }, h("h4", null, "Soumission")),
+      q ? h("ul", { class: "rt-list" }, row("#operations/devis/" + q.id, q.num + " · " + money.format(qTotals(q).net) + " avant taxes", (Q_ST[q.status] || ["?"])[0] + (q.date ? " · " + qDate(q.date) : ""),
+          () => qDlg("Délier la soumission " + q.num + " ?", "Elle reste dans Soumissions, mais ne compte plus pour ce projet (valeur, prévu, rentabilité).", "Délier", false, () => { if (q.jobId === p.id) q.jobId = null; if (p.quoteId === q.id) p.quoteId = null; q.updatedAt = p.updatedAt = Date.now(); save(); toast("Soumission " + q.num + " déliée."); render(false); })))
+      : h("div", { class: "rt-add lk-add" }, qSel, h("button", { type: "button", class: "btn primary", onclick: () => { const x = qFree.find(y => y.id === qSel.value); if (!x) { qSel.focus(); return toast("Choisissez une soumission."); } done("Soumission " + x.num, linkQuote(x, p)); } }, "Lier"))),
+    h("div", { class: "rt-blk" }, h("div", { class: "rt-h" }, h("h4", null, "Factures"), fs.length ? h("b", null, money.format(r2(fs.reduce((a, f) => a + qTotals(f).net, 0)))) : null),
+      fs.length ? h("ul", { class: "rt-list" }, fs.map(f => row("#operations/factures/" + f.id, f.num + " · " + money.format(qTotals(f).net) + " avant taxes", (I_ST[invKey(f)] || [invKey(f)])[0] + (invBal(f) > 0.005 && invKey(f) !== "brouillon" ? " · solde " + money.format(invBal(f)) : ""),
+          () => qDlg("Délier la facture " + f.num + " ?", "Elle reste dans Facturation, mais ne compte plus pour ce projet.", "Délier", false, () => { if (f.jobId === p.id) f.jobId = null; if (p.quoteId && f.quoteId === p.quoteId) { f.quoteId = null; f.quoteNum = ""; } f.updatedAt = Date.now(); save(); toast("Facture " + f.num + " déliée."); render(false); })))) : null,
+      fFree.length ? h("div", { class: "rt-add lk-add" }, fSel, h("button", { type: "button", class: "btn primary", onclick: () => { const x = fFree.find(y => y.id === fSel.value); if (!x) { fSel.focus(); return toast("Choisissez une facture."); } done("Facture " + x.num, linkInvoice(x, p)); } }, "Lier"))
+      : !fs.length ? h("p", { class: "note", style: "margin:6px 0 0" }, "Aucune facture libre à lier.") : null),
+    h("p", { class: "note", style: "margin:8px 0 0" }, "Les suggestions viennent du client, de l'adresse et du type de travaux. En liant, Chantio complète ce qui manque (client, adresse, prévu) sans rien envoyer au client."));
+}
 function opJobFiche(id) {
   const p = proj(id), edit = can.manage();
   if (!p) return [h("a", { class: "op-back", href: "#operations/jobs" }, "‹ Projets"), emptyBox("Ce projet n'existe plus.")];
@@ -8311,7 +8455,6 @@ function opJobFiche(id) {
   return [h("a", { class: "op-back", href: "#operations/jobs" }, "‹ Projets"),
     h("section", { class: "panel op-fiche" },
       h("div", { class: "row" }, h("span", { class: "code" }, p.code || "—"), h("span", { class: "pill " + sc }, sl), h("span", { class: "spacer" }),
-        edit && !p.quoteId && !(D.quotes || []).some(q => q.jobId === p.id) ? h("button", { class: "btn sm", type: "button", title: "Soumission pour ce projet : client et adresse déjà remplis", onclick: () => { S.qDraft = null; S.qEdit = null; S.qPreset = { clientId: p.clientId, jobId: p.id }; location.hash = "#operations/devis/nouveau"; } }, "+ Soumission") : null,
         edit ? h("button", { class: "btn sm", type: "button", onclick: () => { S.opJobEdit = p.id; render(false); scrollTo(0, 0); } }, "Modifier") : null,
         edit ? (p.status === "termine"
           ? h("button", { class: "btn sm", type: "button", onclick: () => { p.status = p.prevStatus && p.prevStatus !== "termine" ? p.prevStatus : "actif"; delete p.completedAt; delete p.completedBy; save(); toast("Projet rouvert."); render(false); } }, "Rouvrir le projet")
@@ -8340,6 +8483,7 @@ function opJobFiche(id) {
       p.lat != null && edit ? h("p", { class: "note", style: "margin:6px 0 0" }, "Le point n'est pas au bon endroit ? Glissez-le sur la carte.") : null,
       p.desc ? h("div", { class: "op-txt" }, h("h4", null, "Travaux"), h("p", null, p.desc)) : null,
       !c && p.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes"), h("p", null, p.notes)) : null),
+    edit ? docLinks(p) : null,
     c ? clientNotes(c, p) : null,
     c && (c.photos || []).length ? h("section", { class: "panel cp" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Documents et photos du client"), h("span", { class: "spacer" }),
       h("a", { class: "btn sm ghost", href: "#operations/clients/" + c.id }, edit ? "Gérer ›" : "Voir le client ›")), clientPhotos(c, "grid")) : null,
@@ -8933,7 +9077,8 @@ function acceptQuote(q, sig) {
   Object.assign(q, { signature: sig || null, status: "accepte", acceptedAt: sig?.at || Date.now(), updatedAt: Date.now() });
   const had = !!((q.jobId && proj(q.jobId)) || D.projects.find(p => p.quoteId === q.id)), j = quoteMakeJob(q);
   S.qEdit = null; save(); render(false);
-  toast("Soumission acceptée ✔ Le projet " + jobTitle(j) + (had ? " est mis à jour" : " est créé") + " et la facture est prête en brouillon dans Facturation.");
+  toast("Soumission acceptée ✔ Le projet " + jobTitle(j) + (had ? " est mis à jour" : S.qAutoLink ? " (déjà créé pour ce client) y est lié" : " est créé") + " et la facture est prête en brouillon dans Facturation.");
+  S.qAutoLink = false;
   if (sig && q.email && validEmail(q.email)) setTimeout(() => quoteSendFlow(q, true), 900);
 }
 /* Le projet créé à partir d'une soumission acceptée (une seule fois) */
@@ -8941,6 +9086,11 @@ function quoteMakeJob(q) {
   opData();
   let j = (q.jobId && proj(q.jobId)) || D.projects.find(p => p.quoteId === q.id);
   if (j) { q.jobId = j.id; if (!j.quoteId) j.quoteId = q.id; if (j.status === "soumission") j.status = "actif"; }
+  /* Intelligent : un seul projet déjà créé (ex. déjà au calendrier) pour ce client, sans soumission et pas complété → on le lie au lieu d'en créer un deuxième */
+  if (!j) {
+    const cand = D.projects.filter(p => p.status !== "termine" && !(p.quoteId && D.quotes.some(x => x.id === p.quoteId)) && !D.quotes.some(x => x.id !== q.id && x.jobId === p.id) && lnkScore(q, p).s >= 3);
+    if (cand.length === 1) { j = cand[0]; linkQuote(q, j); if (j.status === "soumission") j.status = "actif"; S.qAutoLink = true; }
+  }
   if (!j) {
     const extras = (q.items || []).map(x => x.name + " (" + nf.format(qNum(x.qty)) + " " + (x.unit || "") + ")").join(", ");
     j = { id: uid(), code: nextJobCode(), name: qTitle(q), clientId: q.clientId || null, client: q.clientName || "", address: q.address || "", status: "actif",
