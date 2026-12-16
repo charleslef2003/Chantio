@@ -4439,6 +4439,12 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .rec-lines{display:grid;gap:6px}
 .rec-ln{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) auto;gap:8px;align-items:center}
 .rec-ln.m{grid-template-columns:minmax(0,1.3fr) auto minmax(0,1.4fr) auto}
+.rec-tiers{display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line,rgba(255,255,255,.08))}
+.rec-tiers-h{display:grid;gap:2px}.rec-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rec-chip{border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;min-height:34px}
+.rec-chip.on{background:rgba(132,213,31,.15);border-color:#84d51f;font-weight:600}
+.rec-rng{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.rec-rng .rc-in input{width:90px;flex:none}
+@media (max-width:640px){.rec-rng{gap:6px}.rec-rng .rc-in input{width:72px}.rec-rng .btn{flex:1 1 100%}}
 .rec-ln .rc-in small{white-space:nowrap}
 .rec-v{gap:6px}.rec-v input{min-width:0}.rec-mode{width:auto;flex:none;min-height:38px;padding:4px 26px 4px 8px;font-size:.82rem}
 .rec-waste{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}.rec-waste .rc-in input{width:70px;flex:none}
@@ -7477,7 +7483,18 @@ function aCosts() {
    ===================================================================== */
 const recOf = tid => tid ? costs().find(x => x.kind === "rec" && x.tplId === tid) || null : null;
 const stepTime = x => x.mode === "time";
-const recOk = r => !!r && (r.steps || []).some(s => stepTime(s) ? qNum(s.hours) > 0 : qNum(s.rate) > 0);
+const recStepsOk = r => !!r && (r.steps || []).some(s => stepTime(s) ? qNum(s.hours) > 0 : qNum(s.rate) > 0);
+const recOk = r => recStepsOk(r) || (r?.tiers || []).some(recStepsOk);
+/* Tranches de superficie : une recette différente selon la grandeur (ex. : 0 à 500 pi² à 2 gars, 500 pi² et plus à 3) */
+const rngLbl = (t, u) => { u = u || "pi²"; const mn = qNum(t.min), mx = qNum(t.max); return mx > 0 ? nf.format(mn) + " à " + nf.format(mx) + " " + u : nf.format(mn) + " " + u + " et plus"; };
+const inRng = (a, t) => a >= qNum(t.min) && (!(qNum(t.max) > 0) || a <= qNum(t.max));
+function recPick(r, area) {
+  if (!r || !(r.tiers || []).length) return r;
+  const a = qNum(area), base = { ...r, tiers: null }, ts = r.tiers.filter(recStepsOk).sort((x, y) => qNum(x.min) - qNum(y.min));
+  let t = ts.find(x => inRng(a, x));
+  if (!t && !recStepsOk(base)) t = ts.map(x => ({ x, dd: a < qNum(x.min) ? qNum(x.min) - a : qNum(x.max) > 0 ? a - qNum(x.max) : 0 })).sort((p, q) => p.dd - q.dd)[0]?.x;
+  return t ? { ...base, crew: t.crew, setup: t.setup, steps: t.steps, mats: t.mats, waste: t.waste, tierLbl: rngLbl(t, r.unit) } : base;
+}
 const fcOf = pid => costs().find(x => x.kind === "fc" && x.projectId === pid) || null;
 const projQuote = p => (D.quotes || []).find(x => (p.quoteId && x.id === p.quoteId) || x.jobId === p.id) || null;
 const fcTarget = () => { const t = costCfg().target; return t == null || t === "" ? 35 : qNum(t); };
@@ -7487,13 +7504,14 @@ const admAuto = (rev, hours) => { const c = costCfg(); return r2(rev * qNum(c.ad
 const fcDays = hT => Math.max(0.5, Math.round(hT / 8 * 2) / 2);
 /* Une ligne de soumission avec sa recette : heures de l'équipe, heures payées, produits */
 function recCalc(r, area) {
+  r = recPick(r, area);
   const a = qNum(area), crew = Math.max(1, Math.round(qNum(r.crew) || 1));
   const hTeam = r2(qNum(r.setup) + (r.steps || []).reduce((s, x) => s + (stepTime(x) ? qNum(x.hours) / crew : qNum(x.rate) > 0 ? a / qNum(x.rate) : 0), 0));
   const ms = (r.mats || []).map(m => { const mt = costs().find(x => x.kind === "mat" && x.id === m.matId); if (!mt) return null; const c = qNum(mt.cost), md = m.mode || "cover";
     if (md === "amt") { const amt = r2(qNum(m.amt)); return amt > 0 ? { matId: mt.id, name: mt.name, unit: mt.unit || "unité", cost: c, qty: c > 0 ? r2(amt / c) : 0, amt, fixed: true, byAmt: true } : null; }
     const qty = md === "qty" ? r2(qNum(m.qty)) : qNum(m.cover) > 0 ? Math.round(a / qNum(m.cover) * (1 + qNum(r.waste) / 100) * 100) / 100 : 0;
     return qty > 0 ? { matId: mt.id, name: mt.name, unit: mt.unit || "unité", cost: c, qty, amt: r2(qty * c), fixed: md === "qty" } : null; }).filter(Boolean);
-  return { hTeam, ph: r2(hTeam * crew), crew, mats: ms, mat: r2(ms.reduce((s, m) => s + m.amt, 0)) };
+  return { hTeam, ph: r2(hTeam * crew), crew, tier: r.tierLbl || "", mats: ms, mat: r2(ms.reduce((s, m) => s + m.amt, 0)) };
 }
 /* Prévision d'une soumission (aussi pendant qu'on la monte) */
 function qForecast(q) {
@@ -7527,8 +7545,8 @@ function fcSnap(p, q, force) {
 }
 function fcLazy(p) { const q = projQuote(p); if (q && q.status === "accepte") { const r = fcSnap(p, q); if (r) setTimeout(save, 0); return r; } return null; }
 /* Apprentissage : compare le réel des projets complétés à ce que la recette (d) prévoit */
-function recLearn(tid, d) {
-  const done = costs().filter(x => x.kind === "fc" && (x.lines || []).some(l => l.tplId === tid)).map(f => ({ f, p: proj(f.projectId) })).filter(x => x.p && x.p.status === "termine")
+function recLearn(tid, d, pred) {
+  const done = costs().filter(x => x.kind === "fc" && (x.lines || []).some(l => l.tplId === tid && (!pred || pred(qNum(l.area))))).map(f => ({ f, p: proj(f.projectId) })).filter(x => x.p && x.p.status === "termine")
     .sort((a, b) => (b.p.completedAt || b.f.at || 0) - (a.p.completedAt || a.f.at || 0)).slice(0, 12);
   let sw = 0, sr = 0, n = 0; const mt = {};
   done.forEach(({ f, p }, i) => {
@@ -7543,6 +7561,8 @@ function recLearn(tid, d) {
 }
 const recAdvice = (tid, r) => { if (!recOk(r)) return false; const L = recLearn(tid, r); return L.n > 0 && ((L.hRatio && Math.abs(L.hRatio - 1) >= 0.05) || Object.values(L.mats).some(m => Math.abs(m.ratio - 1) >= 0.05)); };
 function recSummary(r) {
+  const ts = (r.tiers || []).filter(recStepsOk).sort((a, b) => qNum(a.min) - qNum(b.min));
+  if (ts.length) return ts.length + " tranche" + (ts.length > 1 ? "s" : "") + " : " + ts.map(t => rngLbl(t, r.unit) + " → " + (qNum(t.crew) || 1) + " pers.").join(" · ") + (recStepsOk(r) ? " · autres grandeurs → " + (qNum(r.crew) || 1) + " pers." : "");
   const all = (r.steps || []).filter(s => stepTime(s) ? qNum(s.hours) > 0 : qNum(s.rate) > 0), st = all.filter(s => !stepTime(s)), th = r2(all.filter(stepTime).reduce((a, s) => a + qNum(s.hours), 0));
   const eff = st.length ? 1 / st.reduce((a, s) => a + 1 / qNum(s.rate), 0) : 0, u = r.unit || "pi²", nm = (r.mats || []).length;
   return [(qNum(r.crew) || 1) + " pers.", all.length + " étape" + (all.length > 1 ? "s" : ""), nm + " produit" + (nm > 1 ? "s" : ""),
@@ -7571,7 +7591,7 @@ function fcBox(q, apply) {
     !f.rate ? h("p", { class: "note fc-warn" }, "⚠ Coût de l'heure inconnu : entrez le taux de vos employés. ", h("a", { href: "#compte", onclick: goRec(null) }, "Régler ›")) : null,
     h("ul", { class: "fc-lines" }, f.lines.map(l => { const sg = sugRate(l, f), low = sg && l.rate < sg - 0.005;
       return h("li", null,
-        h("div", null, h("b", null, l.title || "Service"), h("small", null, nf.format(l.area) + " " + l.unit + " · " + fmtH(l.hTeam) + " d'équipe (" + l.crew + " pers.) · produits " + money.format(l.mat))),
+        h("div", null, h("b", null, l.title || "Service"), h("small", null, nf.format(l.area) + " " + l.unit + " · " + fmtH(l.hTeam) + " d'équipe (" + l.crew + " pers.) · produits " + money.format(l.mat) + (l.tier ? " · recette " + l.tier : ""))),
         sg ? h("div", { class: "fc-sug" + (low ? " low" : "") }, h("span", null, h("small", null, low ? "⚠ Trop bas · prix pour " + pctTxt(tgt) + " de marge" : "✓ Au-dessus du prix pour " + pctTxt(tgt) + " de marge"), h("b", null, money.format(sg) + " / " + l.unit)),
           apply && low ? h("button", { type: "button", class: "btn sm", onclick: () => apply(l.secId, sg) }, "Utiliser ce prix") : null) : null); })),
     f.mats.some(m => !m.byAmt) ? h("p", { class: "note fc-order" }, h("b", null, "Produits à prévoir : "), f.mats.filter(m => !m.byAmt).map(m => nf.format(Math.ceil(m.qty - 1e-9)) + " " + m.unit + " " + noEx(m.name)).join(" · ")) : null,
@@ -7628,12 +7648,14 @@ function fcSettings() {
 }
 function recEditor() {
   const tid = S.recEdit, tp = (D.qtemplates || []).find(x => x.id === tid);
-  if (!S.recDraft || S.recDraft.tplId !== tid) { const r = recOf(tid); S.recDraft = r ? JSON.parse(JSON.stringify(r)) : { id: "rec-" + tid, kind: "rec", tplId: tid, unit: "pi²", crew: 2, setup: "", steps: [{ id: uid(), name: "", rate: "" }], mats: [], waste: 10 }; }
+  if (!S.recDraft || S.recDraft.tplId !== tid) { S.recTier = -1; const r = recOf(tid); S.recDraft = r ? JSON.parse(JSON.stringify(r)) : { id: "rec-" + tid, kind: "rec", tplId: tid, unit: "pi²", crew: 2, setup: "", steps: [{ id: uid(), name: "", rate: "" }], mats: [], waste: 10 }; }
   if (S.recScroll) { S.recScroll = false; setTimeout(() => document.querySelector(".rec-ed")?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); }
-  const d = S.recDraft, ml = mats(), U = () => d.unit || "pi²", rr = () => render(false), exists = !!recOf(tid);
+  const root = S.recDraft; root.tiers ||= []; if (!(S.recTier < root.tiers.length)) S.recTier = -1;
+  const d = S.recTier >= 0 ? root.tiers[S.recTier] : root, ml = mats(), U = () => root.unit || "pi²", rr = () => render(false), exists = !!recOf(tid);
   const prev = h("p", { class: "rec-prev", "aria-live": "polite" });
   const paint = () => {
-    const ex = U() === "pi²" ? 1000 : U() === "pi lin." ? 100 : 10, ok = recOk(d), c = ok ? recCalc(d, ex) : null, hr = avgHrCost();
+    const mn = qNum(d.min), mx = qNum(d.max), dflt = U() === "pi²" ? 1000 : U() === "pi lin." ? 100 : 10;
+    const ex = S.recTier >= 0 ? (mx > 0 ? Math.round((mn + mx) / 2) : mn > 0 ? Math.round(mn * 1.2) : dflt) : dflt, ok = recStepsOk(d), c = ok ? recCalc({ ...d, tiers: null }, ex) : null, hr = avgHrCost();
     if (!ok) return prev.replaceChildren("Entrez au moins une étape avec sa vitesse pour voir un exemple.");
     const cost = r2(c.ph * hr + c.mat), days = fcDays(c.hTeam);
     prev.replaceChildren(h("b", null, "Exemple pour " + nf.format(ex) + " " + U() + " : "),
@@ -7641,22 +7663,57 @@ function recEditor() {
       (hr ? " → coût " + money.format(cost) + ", soit " + money.format(r2(cost / ex)) + " / " + U() : ""));
   };
   const num = (o, k, attrs = {}) => h("input", { type: "text", inputmode: "decimal", autocomplete: "off", value: o[k] === "" || o[k] == null ? "" : String(o[k]).replace(".", ","), oninput: ev => { o[k] = ev.target.value; paint(); }, ...attrs });
-  const close = () => { S.recEdit = null; S.recDraft = null; rr(); };
+  const close = () => { S.recEdit = null; S.recDraft = null; S.recTier = -1; rr(); };
   const saveRec = () => {
-    const steps = d.steps.map(x => stepTime(x) ? { id: x.id || uid(), name: String(x.name || "").trim(), mode: "time", hours: r2(qNum(x.hours)) } : { id: x.id || uid(), name: String(x.name || "").trim(), rate: r2(qNum(x.rate)) })
+    const fail = (i, msg) => { S.recTier = i; rr(); toast(msg); };
+    const tiers = [];
+    for (const [i, t] of root.tiers.entries()) {
+      const mn = qNum(t.min), mx = qNum(t.max), lbl = "Tranche " + rngLbl(t, U()) + " : ";
+      if (!(mn >= 0) || (String(t.max ?? "").trim() && !(mx > mn))) return fail(i, "Tranche " + (i + 1) + " : le maximum doit être plus grand que le minimum.");
+      const n = normRec(t, lbl); if (n.err) return fail(i, n.err);
+      tiers.push({ id: t.id || uid(), min: r2(mn), max: mx > 0 ? r2(mx) : null, ...n });
+    }
+    tiers.sort((a, b) => a.min - b.min);
+    for (let i = 1; i < tiers.length; i++) { const p = tiers[i - 1]; if (p.max == null || tiers[i].min < p.max) return fail(root.tiers.findIndex(t => t.id === tiers[i].id), "Les tranches « " + rngLbl(p, U()) + " » et « " + rngLbl(tiers[i], U()) + " » se chevauchent."); }
+    const b = normRec(root, "", tiers.length > 0); if (b.err) return fail(-1, b.err);
+    costPut({ id: "rec-" + tid, kind: "rec", tplId: tid, unit: U(), ...b, tiers });
+    save(); toast("Recette de « " + tp.name + " » enregistrée" + (tiers.length ? " avec " + tiers.length + " tranche" + (tiers.length > 1 ? "s" : "") + " de superficie" : "") + "."); close();
+  };
+  /* Valide une recette (de base ou d'une tranche) ; opt = la base peut rester vide quand il y a des tranches */
+  const normRec = (d, pre, opt) => {
+    const steps = (d.steps || []).map(x => stepTime(x) ? { id: x.id || uid(), name: String(x.name || "").trim(), mode: "time", hours: r2(qNum(x.hours)) } : { id: x.id || uid(), name: String(x.name || "").trim(), rate: r2(qNum(x.rate)) })
       .filter(x => x.name || x.rate > 0 || x.hours > 0);
-    if (!recOk({ steps })) return toast("Entrez au moins une étape avec sa vitesse (ex. : 250 " + U() + " à l'heure) ou son temps de main-d'œuvre.");
-    const badSt = steps.find(x => stepTime(x) ? !(x.hours > 0) : !(x.rate > 0));
-    if (badSt) return toast("L'étape « " + (badSt.name || "sans nom") + " » a besoin " + (stepTime(badSt) ? "de ses heures de main-d'œuvre." : "de sa vitesse (" + U() + " à l'heure)."));
-    const ms = d.mats.filter(m => m.matId).map(m => { const md = m.mode || "cover", o = { id: m.id || uid(), matId: m.matId };
+    const ms = (d.mats || []).filter(m => m.matId).map(m => { const md = m.mode || "cover", o = { id: m.id || uid(), matId: m.matId };
       return md === "qty" ? { ...o, mode: "qty", qty: r2(qNum(m.qty)) } : md === "amt" ? { ...o, mode: "amt", amt: r2(qNum(m.amt)) } : { ...o, cover: r2(qNum(m.cover)) }; });
+    const out = { crew: Math.max(1, Math.round(qNum(d.crew) || 1)), setup: r2(qNum(d.setup)), steps, mats: ms, waste: Math.min(100, Math.max(0, r2(qNum(d.waste)))) };
+    if (opt && !steps.length) return { ...out, setup: 0, mats: [] };
+    if (!recStepsOk({ steps })) return { err: pre + (opt ? "« Autres grandeurs » : décrivez-la ou videz-la (la tranche la plus proche sera alors utilisée)." : "entrez au moins une étape avec sa vitesse (ex. : 250 " + U() + " à l'heure) ou son temps de main-d'œuvre.") };
+    const badSt = steps.find(x => stepTime(x) ? !(x.hours > 0) : !(x.rate > 0));
+    if (badSt) return { err: pre + "l'étape « " + (badSt.name || "sans nom") + " » a besoin " + (stepTime(badSt) ? "de ses heures de main-d'œuvre." : "de sa vitesse (" + U() + " à l'heure).") };
     const badM = ms.find(m => m.mode === "qty" ? !(m.qty > 0) : m.mode === "amt" ? !(m.amt > 0) : !(m.cover > 0));
     if (badM) { const nm = noEx(ml.find(y => y.id === badM.matId)?.name || "ce produit");
-      return toast(badM.mode === "qty" ? "Entrez la quantité de « " + nm + " » utilisée à chaque job." : badM.mode === "amt" ? "Entrez le montant de « " + nm + " » à chaque job." : "Indiquez ce que couvre « " + nm + " » (ex. : 1 gallon couvre 120 " + U() + ")."); }
-    costPut({ id: "rec-" + tid, kind: "rec", tplId: tid, unit: U(), crew: Math.max(1, Math.round(qNum(d.crew) || 1)), setup: r2(qNum(d.setup)), steps, mats: ms, waste: Math.min(100, Math.max(0, r2(qNum(d.waste)))) });
-    save(); toast("Recette de « " + tp.name + " » enregistrée."); close();
+      return { err: pre + (badM.mode === "qty" ? "entrez la quantité de « " + nm + " » utilisée à chaque job." : badM.mode === "amt" ? "entrez le montant de « " + nm + " » à chaque job." : "indiquez ce que couvre « " + nm + " » (ex. : 1 gallon couvre 120 " + U() + ").") }; }
+    return out;
   };
-  const L = recLearn(tid, d);
+  const addTier = () => {
+    const last = root.tiers.slice().sort((a, b) => qNum(a.min) - qNum(b.min)).pop(), src = JSON.parse(JSON.stringify({ crew: d.crew, setup: d.setup, steps: d.steps || [], mats: d.mats || [], waste: d.waste }));
+    src.steps.forEach(x => { x.id = uid(); }); src.mats.forEach(x => { x.id = uid(); });
+    root.tiers.push({ id: uid(), min: last ? (qNum(last.max) || qNum(last.min)) : 0, max: "", ...src }); S.recTier = root.tiers.length - 1; rr();
+    toast("Tranche ajoutée : c'est une copie de la recette affichée. Entrez les superficies, puis ajustez l'équipe et les étapes.");
+  };
+  const tierBar = h("div", { class: "rec-tiers" },
+    h("div", { class: "rec-tiers-h" }, h("b", null, "Recette selon la grandeur du projet"),
+      h("small", { class: "muted" }, root.tiers.length ? "Chantio prend la bonne recette selon la superficie de la soumission." : "Ex. : un garage de 250 " + U() + " se fait à 2, un de 1 000 " + U() + " à 3. Ajoutez une tranche par grandeur de projet.")),
+    h("div", { class: "rec-chips" },
+      h("button", { type: "button", class: "rec-chip" + (S.recTier < 0 ? " on" : ""), onclick: () => { S.recTier = -1; rr(); } }, root.tiers.length ? "Autres grandeurs" : "Toutes les grandeurs"),
+      root.tiers.map((t, i) => h("button", { type: "button", class: "rec-chip" + (S.recTier === i ? " on" : ""), onclick: () => { S.recTier = i; rr(); } }, rngLbl(t, U()))),
+      h("button", { type: "button", class: "btn sm ghost", onclick: addTier }, "+ Tranche de superficie")),
+    S.recTier >= 0 ? h("div", { class: "rec-rng" }, h("span", null, "De"),
+        h("span", { class: "rc-in" }, num(d, "min", { placeholder: "0", "aria-label": "Superficie minimum", onchange: rr }), h("small", null, U())), h("span", null, "à"),
+        h("span", { class: "rc-in" }, num(d, "max", { placeholder: "et plus", "aria-label": "Superficie maximum (vide = et plus)", onchange: rr }), h("small", null, U())),
+        h("button", { type: "button", class: "btn sm ghost danger", onclick: () => { root.tiers.splice(S.recTier, 1); S.recTier = -1; rr(); toast("Tranche retirée. Enregistrez pour confirmer."); } }, "Retirer cette tranche"))
+      : root.tiers.length ? h("p", { class: "note", style: "margin:0" }, "« Autres grandeurs » sert quand la superficie n'entre dans aucune tranche. Laissez-la vide pour prendre la tranche la plus proche.") : null);
+  const L = recLearn(tid, root, S.recTier >= 0 ? a => inRng(a, d) : root.tiers.length ? a => !root.tiers.some(t => inRng(a, t)) : null);
   const learn = L.n ? (() => { const hr = L.hRatio, tips = [];
       if (hr && Math.abs(hr - 1) >= 0.05) tips.push(h("li", null, h("span", null, "Vos chantiers prennent " + Math.round(Math.abs(hr - 1) * 100) + " % " + (hr > 1 ? "plus" : "moins") + " de temps que cette recette."),
         h("button", { type: "button", class: "btn sm", onclick: () => { d.steps.forEach(x => { if (stepTime(x)) { if (qNum(x.hours) > 0) x.hours = Math.round(qNum(x.hours) * hr * 4) / 4; } else if (qNum(x.rate) > 0) x.rate = Math.max(1, Math.round(qNum(x.rate) / hr)); }); if (qNum(d.setup)) d.setup = Math.round(qNum(d.setup) * hr * 4) / 4; rr(); toast("Vitesses ajustées. Vérifiez, puis enregistrez."); } }, "Ajuster les vitesses")));
@@ -7672,8 +7729,9 @@ function recEditor() {
     : h("p", { class: "note rec-learn0" }, "💡 Quand des projets faits avec ce service seront complétés, Chantio comparera le prévu au réel et vous proposera d'ajuster les vitesses et la couverture des produits.");
   const ed = h("div", { class: "rec-ed" },
     h("div", { class: "row" }, h("h4", null, tp.name), h("span", { class: "spacer" }), h("button", { type: "button", class: "btn sm ghost", onclick: close }, "‹ Retour à la liste")),
+    tierBar,
     h("div", { class: "rec-g" },
-      h("label", { class: "f" }, "On calcule en", h("select", { onchange: ev => { d.unit = ev.target.value; rr(); } }, ["pi²", "pi lin.", "unité"].map(u => h("option", { value: u, selected: u === U() }, u)))),
+      h("label", { class: "f" }, "On calcule en", h("select", { onchange: ev => { root.unit = ev.target.value; rr(); } }, ["pi²", "pi lin.", "unité"].map(u => h("option", { value: u, selected: u === U() }, u)))),
       h("label", { class: "f" }, h("span", null, "Équipe habituelle ", h("span", { class: "hint" }, "(personnes)")), num(d, "crew", { placeholder: "2" })),
       h("label", { class: "f" }, h("span", null, "Temps fixe par chantier ", h("span", { class: "hint" }, "(h d'équipe : installation, déplacement, nettoyage)")), h("span", { class: "rc-in" }, num(d, "setup", { placeholder: "0" }), h("small", null, "h")))),
     h("div", null, h("h5", null, "Étapes : vitesse ou temps de main-d'œuvre"), h("p", { class: "note", style: "margin:2px 0 8px" }, "Pour chaque étape, choisissez : la vitesse de l'équipe complète (ex. : Meulage 250 " + U() + "/h), ou juste le temps de main-d'œuvre, peu importe la grandeur (ex. : Préparation 6 h payées = 2 gars × 3 h)."),
