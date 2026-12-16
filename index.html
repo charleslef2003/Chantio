@@ -4412,7 +4412,22 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .fcv-prog{margin:8px 0 4px;display:grid;gap:4px}.fcv-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.fcv-bar i{display:block;height:100%;background:#5aa9ff;border-radius:99px}.fcv-bar i.over{background:#ff6b7d}.fcv-prog small{color:var(--muted);font-size:.8rem}
 .fcv-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center;justify-content:space-between}.fcv-act small{font-size:.8rem;flex:1 1 240px}
 .rt-pre{margin-top:8px}
-.rto-fc{display:block;color:var(--muted);font-size:.72rem;margin-top:3px}
+.rm-drop{display:grid;gap:4px;place-items:center;text-align:center;padding:18px 14px;border:2px dashed rgba(255,255,255,.16);border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s}
+.rm-drop:hover,.rm-drop.over{border-color:#84d51f;background:rgba(132,213,31,.06)}
+.rm-drop.busy{opacity:.75;pointer-events:none}.rm-drop small{color:var(--muted);font-size:.82rem}
+.rm-imp{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.025)}
+.rm-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.rm-iv{display:grid}
+.rm-iv-r{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 100px 160px;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid rgba(255,255,255,.06);font-size:.88rem;cursor:pointer}
+.rm-iv-r.off{opacity:.45}.rm-iv-h{border-top:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);cursor:default}
+.rm-iv-r>b{text-align:right;font-variant-numeric:tabular-nums}.rm-iv-n{overflow-wrap:anywhere}.rm-iv-u{color:var(--muted)}
+.rm-st{font-size:.76rem;text-align:right}.rm-st.new{color:#84d51f}.rm-st.upd{color:#ffb84d}.rm-st.same{color:var(--muted)}
+@media (max-width:640px){
+  .rm-iv-r{grid-template-columns:24px minmax(0,1fr) auto;row-gap:1px}
+  .rm-iv-r>span:first-child{grid-row:1/3}.rm-iv-n{grid-column:2;grid-row:1}.rm-iv-u{grid-column:2;grid-row:2;font-size:.8rem}
+  .rm-iv-r>b{grid-column:3;grid-row:1}.rm-st{grid-column:3;grid-row:2}
+  .rm-iv-h>span:nth-child(n+3){display:none}
+}.rto-fc{display:block;color:var(--muted);font-size:.72rem;margin-top:3px}
 .rto-empty{opacity:.6}.rto-empty .rto-none{grid-column:2/-1;color:var(--muted);font-size:.82rem}
 @media (max-width:900px){.rto-empty .rto-none{grid-column:1/-1}}
 .rf-grid{align-items:end}.rf-save{justify-content:end}
@@ -7166,6 +7181,157 @@ function opProfit() {
       list.map(row))
       : emptyBox(rows.length ? "Aucun projet ne correspond à ce filtre." : "Aucun projet pour l'instant."),
     h("p", { class: "note" }, "Cliquez sur un projet pour voir le détail et ajouter les matériaux utilisés. Marge : verte à 30 % et plus, orange de 10 à 30 %, rouge sous 10 %.")];
+}/* ---------- Import d'une liste de prix : Excel (.xlsx/.xls/.ods), CSV ou PDF → matériaux ----------
+   Les lecteurs (SheetJS, pdf.js) se chargent seulement quand on dépose un fichier. Aperçu avant d'importer. */
+let XLSXP = null, PDFP = null;
+const loadXlsx = () => XLSXP ||= new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+  s.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error("xlsx")); s.onerror = () => { XLSXP = null; s.remove(); rej(new Error("xlsx")); }; document.head.append(s); });
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+const loadPdf = () => PDFP ||= new Promise((res, rej) => { const s = document.createElement("script"); s.src = PDFJS + "pdf.min.js";
+  s.onload = async () => { const L = window.pdfjsLib; if (!L) { PDFP = null; return rej(new Error("pdf")); }
+    try { const code = await (await fetch(PDFJS + "pdf.worker.min.js")).text(); L.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" }))); }
+    catch (e) { L.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; }
+    res(L); };
+  s.onerror = () => { PDFP = null; s.remove(); rej(new Error("pdf")); }; document.head.append(s); });
+function parsePrice(v) {
+  if (typeof v === "number") return isFinite(v) && v > 0 ? v : 0;
+  let t = String(v ?? "").replace(/CAD/gi, "").replace(/[\s  $]/g, ""); if (!/\d/.test(t)) return 0; t = t.replace(/[^\d.,]/g, "");
+  if (t.includes(",") && t.includes(".")) t = t.lastIndexOf(",") > t.lastIndexOf(".") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  else if (t.includes(",")) t = /^\d{1,3}(,\d{3})+$/.test(t) ? t.replace(/,/g, "") : t.replace(",", ".");
+  else if ((t.match(/\./g) || []).length > 1) t = t.replace(/\.(?=.*\.)/g, "");
+  const n = parseFloat(t); return isFinite(n) && n > 0 ? n : 0;
+}
+const isMoney = v => typeof v === "number" ? isFinite(v) && v > 0 : /^\s*(\$|CAD)?\s*\d{1,3}(?:[\s  .,]?\d{3})*(?:[.,]\d{1,4})?\s*(\$|CAD|\$\s*CAD)?\s*$/i.test(String(v ?? "")) && parsePrice(v) > 0;
+const UNIT_MAP = [[/^(gal|gals|gallons?|gl)\.?$/, "gallon"], [/^(sacs?|bags?|sc)\.?$/, "sac"], [/^(bo[iî]tes?|btes?|box(es)?|bx|caisses?|cs)\.?$/, "boîte"], [/^(kg|kgs|kilos?|kilogrammes?)\.?$/, "kg"],
+  [/^(l|lt|litres?|liters?)\.?$/, "litre"], [/^(ea|un|u|unit[eé]s?|units?|each|pces?|pcs?|pi[eè]ces?|ch|chacun)\.?$/, "unité"], [/^(seaux?|pails?|chaudi[eè]res?)\.?$/, "seau"],
+  [/^(rouleaux?|rlx?|rolls?)\.?$/, "rouleau"], [/^(pi2|pi²|pi ca|sq\.?\s?ft|sqft|pieds? carr[eé]s?)\.?$/, "pi²"], [/^(pi\.?\s?lin\.?|lin\.?\s?ft|pieds? lin[eé]aires?)$/, "pi lin."],
+  [/^(kits?|ensembles?)\.?$/, "kit"], [/^(lbs?|livres?)\.?$/, "lb"], [/^(m2|m²)$/, "m²"]];
+const unitNorm = (v, strict) => { const t = String(v ?? "").trim().toLowerCase(); if (!t || t.length > 20) return ""; for (const [re, u] of UNIT_MAP) if (re.test(t)) return u; return strict || /\d/.test(t) ? "" : t; };
+const IMP_SKIP = /^(sous-?total|total|tps|tvq|tvh|taxes?|escompte|rabais|livraison|transport|page\s*\d)/i;
+/* Trouve les colonnes Matériau / Unité / Prix : par les titres, sinon par le contenu */
+function detectCols(rows) {
+  const K = { name: /(PRODUIT|DESCRIPTION|ARTICLE|NOM|ITEM|MATERI|DESIGNATION)/, unit: /(UNITE|UNIT|U\/M|^UM$|FORMAT|EMBALLAGE|CONDITIONNEMENT)/, net: /(VOTRE PRIX|PRIX NET|NET|COUT|COST)/, cost: /(PRIX|PRICE|TARIF|\$)/ };
+  for (let i = 0; i < Math.min(rows.length, 20); i++) { const m = {};
+    rows[i].forEach((c, j) => { const t = normTxt(c).trim(); if (!t || t.length > 40) return;
+      if (m.name == null && K.name.test(t)) m.name = j; else if (m.unit == null && K.unit.test(t) && !/PRIX/.test(t)) m.unit = j;
+      else if (K.net.test(t)) m.net = j; else if (m.cost == null && K.cost.test(t)) m.cost = j; });
+    if (m.net != null) m.cost = m.net;
+    if (m.name != null && m.cost != null) return { header: i, name: m.name, unit: m.unit ?? null, cost: m.cost };
+  }
+  const n = Math.max(0, ...rows.map(r => r.length)), N = rows.length || 1;
+  const st = [...Array(n)].map((_, j) => { const v = rows.map(r => r[j]).filter(x => String(x ?? "").trim());
+    return { j, money: v.filter(isMoney).length, unit: v.filter(x => unitNorm(x, true)).length, txt: v.reduce((a, x) => a + (/[a-zà-ÿ]{2,}/i.test(String(x)) ? String(x).length : 0), 0) }; });
+  const cost = [...st].reverse().find(x => x.money >= N * 0.4)?.j ?? null;
+  const name = st.filter(x => x.j !== cost).sort((a, b) => b.txt - a.txt)[0]?.j ?? null;
+  const unit = st.filter(x => x.j !== cost && x.j !== name && x.unit >= N * 0.3).sort((a, b) => b.unit - a.unit)[0]?.j ?? null;
+  return { header: -1, name, unit, cost };
+}
+/* Une ligne sans colonnes connues (PDF) : prix = dernier montant, unité = cellule reconnue, nom = plus long texte */
+function rowGuess(r) {
+  const c = r.map(x => String(x ?? "").trim()).filter(Boolean); let ci = -1;
+  for (let j = c.length - 1; j >= 0; j--) if (isMoney(c[j])) { ci = j; break; }
+  if (ci < 0) return null;
+  const unit = c.map(x => unitNorm(x, true)).find(Boolean) || "";
+  const name = c.filter((x, j) => j !== ci && !isMoney(x) && !unitNorm(x, true) && /[a-zà-ÿ]{2,}/i.test(x)).sort((a, b) => b.length - a.length)[0];
+  return name ? { name, unit, cost: parsePrice(c[ci]) } : null;
+}
+function impItems(st) {
+  const m = st.map, mapped = m && m.name != null && m.cost != null, out = new Map(); let bad = 0;
+  st.rows.forEach((r, i) => { if (mapped && i <= m.header) return;
+    const it = mapped ? (() => { const name = String(r[m.name] ?? "").trim(), cost = isMoney(r[m.cost]) ? parsePrice(r[m.cost]) : 0; return name && /[a-zà-ÿ]{2,}/i.test(name) && cost > 0 ? { name, unit: m.unit != null ? unitNorm(r[m.unit]) : "", cost } : null; })() : rowGuess(r);
+    if (!it || IMP_SKIP.test(it.name)) { if (r.some(c => String(c ?? "").trim())) bad++; return; }
+    it.name = it.name.replace(/\s+/g, " ").slice(0, 80); it.cost = r2(it.cost); out.set(noEx(it.name).toLowerCase() + "|" + it.unit, { ...it, i }); });
+  const ml = mats();
+  return { bad, items: [...out.values()].map(it => { const ex = ml.find(x => noEx(x.name).toLowerCase() === it.name.toLowerCase());
+    return { ...it, ex, st: !ex ? "new" : r2(qNum(ex.cost)) !== it.cost || (it.unit && it.unit !== ex.unit) ? "upd" : "same" }; }) };
+}
+function csvRows(t) {
+  t = t.replace(/^﻿/, ""); const first = t.split(/\r?\n/).slice(0, 5).join("\n"), d = [";", "\t", ","].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === d) { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; } else cur += c; }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+/* PDF : regroupe le texte par ligne (même hauteur), puis en cellules (grands espaces) */
+async function pdfRows(L, buf) {
+  const doc = await L.getDocument({ data: new Uint8Array(buf) }).promise, rows = [];
+  for (let pg = 1; pg <= Math.min(doc.numPages, 60); pg++) {
+    const tc = await (await doc.getPage(pg)).getTextContent();
+    const its = tc.items.filter(it => it.str && it.str.trim()).map(it => ({ s: it.str, x: it.transform[4], y: it.transform[5], w: it.width || 0, fs: Math.abs(it.transform[0]) || 10 })).sort((a, b) => b.y - a.y || a.x - b.x);
+    let line = [];
+    const flush = () => { if (!line.length) return; line.sort((a, b) => a.x - b.x); const cells = []; let cur = null;
+      for (const it of line) { const gap = cur ? it.x - cur.x2 : 1e9;
+        if (cur && gap < it.fs * 0.9) { cur.s += (gap > it.fs * 0.15 && !/\s$/.test(cur.s) ? " " : "") + it.s; cur.x2 = Math.max(cur.x2, it.x + it.w); } else { cur = { s: it.s, x2: it.x + it.w }; cells.push(cur); } }
+      rows.push(cells.flatMap(c => c.s.split(/\s{2,}/)).map(c => c.replace(/\s+/g, " ").trim()).filter(Boolean)); line = []; };
+    for (const it of its) { if (line.length && Math.abs(it.y - line[0].y) > Math.max(2, it.fs * 0.4)) flush(); line.push(it); }
+    flush();
+  }
+  return rows.filter(r => r.length);
+}
+async function rmFile(file) {
+  if (!file) return; if (file.size > 15e6) return toast("Fichier trop gros (maximum 15 Mo).");
+  const ext = (file.name.split(".").pop() || "").toLowerCase(), done = st => { S.rmImp = st; render(false); };
+  if (!["pdf", "xlsx", "xls", "xlsm", "ods", "csv", "txt"].includes(ext)) return toast("Format non reconnu. Utilisez un fichier Excel (.xlsx, .xls), CSV ou PDF.");
+  done({ busy: true, name: file.name });
+  try {
+    if (ext === "pdf") { const rows = await pdfRows(await loadPdf(), await file.arrayBuffer());
+      if (!rows.length) { done(null); return toast("Ce PDF ne contient pas de texte : c'est une image numérisée. Demandez la liste en Excel à votre fournisseur."); }
+      return done({ name: file.name, kind: "pdf", rows, map: null, off: {} }); }
+    let sheets;
+    if (ext === "csv" || ext === "txt") { const buf = await file.arrayBuffer(); let t = new TextDecoder("utf-8").decode(buf); if (t.includes("�")) t = new TextDecoder("windows-1252").decode(buf); sheets = [{ n: "CSV", rows: csvRows(t) }]; }
+    else { const X = await loadXlsx(), wb = X.read(await file.arrayBuffer(), { type: "array" });
+      sheets = wb.SheetNames.map(n => ({ n, rows: X.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: "" }).filter(r => r.some(c => String(c).trim())) })); }
+    sheets = sheets.filter(x => x.rows.length);
+    if (!sheets.length) { done(null); return toast("Ce fichier est vide."); }
+    const score = x => impItems({ rows: x.rows, map: detectCols(x.rows) }).items.length, best = sheets.reduce((a, x) => score(x) > score(a) ? x : a);
+    done({ name: file.name, kind: "xls", sheets, sheet: best.n, rows: best.rows, map: detectCols(best.rows), off: {} });
+  } catch (e) { done(null); toast("Impossible de lire ce fichier. Vérifiez votre connexion Internet, puis réessayez."); }
+}
+function rmDrop() {
+  const busy = S.rmImp?.busy;
+  return h("label", { class: "rm-drop" + (busy ? " busy" : ""),
+    ondragover: ev => { ev.preventDefault(); ev.currentTarget.classList.add("over"); }, ondragleave: ev => ev.currentTarget.classList.remove("over"),
+    ondrop: ev => { ev.preventDefault(); ev.currentTarget.classList.remove("over"); rmFile(ev.dataTransfer?.files?.[0]); } },
+    h("input", { type: "file", accept: ".xlsx,.xls,.xlsm,.ods,.csv,.txt,.pdf", hidden: true, onchange: ev => { rmFile(ev.target.files[0]); ev.target.value = ""; } }),
+    h("b", null, busy ? "Lecture de « " + S.rmImp.name + " »…" : "📄 Glissez votre liste de prix ici"),
+    h("small", null, busy ? "Un instant." : "Excel (.xlsx, .xls), CSV ou PDF · ou cliquez pour choisir le fichier"));
+}
+function rmPreview() {
+  const st = S.rmImp; if (!st || st.busy) return null;
+  const { items, bad } = impItems(st), on = items.filter(it => !st.off[it.i]), nNew = on.filter(x => x.st === "new").length, nUp = on.filter(x => x.st === "upd").length, nGo = nNew + nUp;
+  const L = j => (j >= 26 ? String.fromCharCode(64 + Math.floor(j / 26)) : "") + String.fromCharCode(65 + (j % 26));
+  const cols = st.kind === "xls" ? (() => { const n = Math.max(1, ...st.rows.slice(0, 60).map(r => r.length)), hd = st.map.header >= 0 ? st.rows[st.map.header] : null;
+    const ex = j => String(st.rows.find((r, i) => i > (st.map.header ?? -1) && String(r[j] ?? "").trim())?.[j] ?? "").slice(0, 24);
+    const sel = (k, lbl, opt) => h("label", { class: "f" }, lbl, h("select", { onchange: ev => { const v = ev.target.value; st.map[k] = v === "" ? null : Number(v); st.off = {}; render(false); } },
+      opt ? h("option", { value: "", selected: st.map[k] == null }, "(aucune)") : null,
+      [...Array(n)].map((_, j) => h("option", { value: String(j), selected: st.map[k] === j }, "Colonne " + L(j) + " — " + (hd && String(hd[j] ?? "").trim() ? String(hd[j]).trim().slice(0, 30) : "ex. " + ex(j))))));
+    return h("div", { class: "rm-cols" },
+      st.sheets.length > 1 ? h("label", { class: "f" }, "Feuille", h("select", { onchange: ev => { const x = st.sheets.find(y => y.n === ev.target.value); Object.assign(st, { sheet: x.n, rows: x.rows, map: detectCols(x.rows), off: {} }); render(false); } }, st.sheets.map(x => h("option", { value: x.n, selected: x.n === st.sheet }, x.n)))) : null,
+      sel("name", "Colonne du matériau"), sel("unit", "Colonne de l'unité", true), sel("cost", "Colonne du prix")); })() : null;
+  const doImp = () => { let a = 0, u = 0;
+    for (const it of on) { if (it.st === "same") continue;
+      if (it.ex) { it.ex.cost = it.cost; if (it.unit) it.ex.unit = it.unit; it.ex.updatedAt = Date.now(); u++; } else { costPut({ id: uid(), kind: "mat", name: it.name, unit: it.unit || "unité", cost: it.cost }); a++; } }
+    save(); S.rmImp = null; toast(a || u ? [a ? a + " matériau" + (a > 1 ? "x" : "") + " ajouté" + (a > 1 ? "s" : "") : "", u ? u + " prix mis à jour" : ""].filter(Boolean).join(", ") + "." : "Rien de nouveau : tous les prix sont identiques."); render(false); };
+  const list = h("div", { class: "rm-iv" },
+    h("div", { class: "rm-iv-r rm-iv-h" }, h("span", null, h("input", { type: "checkbox", "aria-label": "Tout cocher", checked: on.length === items.length, onchange: ev => { st.off = ev.target.checked ? {} : Object.fromEntries(items.map(x => [x.i, 1])); render(false); } })),
+      h("span", null, "Matériau"), h("span", null, "Unité"), h("span", null, "Prix"), h("span", null, "")),
+    items.slice(0, 400).map(it => h("label", { class: "rm-iv-r" + (st.off[it.i] ? " off" : "") },
+      h("span", null, h("input", { type: "checkbox", checked: !st.off[it.i], "aria-label": "Importer " + it.name, onchange: ev => { if (ev.target.checked) delete st.off[it.i]; else st.off[it.i] = 1; render(false); } })),
+      h("span", { class: "rm-iv-n" }, it.name), h("span", { class: "rm-iv-u" }, it.unit || it.ex?.unit || "unité"), h("b", null, money.format(it.cost)),
+      h("small", { class: "rm-st " + it.st }, it.st === "new" ? "Nouveau" : it.st === "upd" ? money.format(qNum(it.ex.cost)) + " → " + money.format(it.cost) : "Identique"))));
+  return h("div", { class: "rm-imp" },
+    h("div", { class: "row" }, h("b", null, "📄 " + st.name), h("span", { class: "spacer" }), h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.rmImp = null; render(false); } }, "Annuler")),
+    cols,
+    h("p", { class: "note", style: "margin:0" }, items.length
+      ? items.length + " matériau" + (items.length > 1 ? "x" : "") + " trouvé" + (items.length > 1 ? "s" : "") + " · " + nNew + " nouveau" + (nNew > 1 ? "x" : "") + " · " + nUp + " prix mis à jour" + (bad ? " · " + bad + " ligne" + (bad > 1 ? "s" : "") + " ignorée" + (bad > 1 ? "s" : "") + " (titres, totaux, sans prix)" : "") + ". Vérifiez, décochez ce que vous ne voulez pas, puis importez."
+      : "Aucun matériau avec un prix n'a été trouvé." + (st.kind === "xls" ? " Choisissez les bonnes colonnes ci-dessus." : " Essayez la version Excel de cette liste.")),
+    items.length ? list : null,
+    items.length > 400 ? h("p", { class: "note", style: "margin:0" }, "Aperçu des 400 premiers : les " + items.length + " seront importés.") : null,
+    items.length ? h("div", { class: "row" }, h("button", { type: "button", class: "btn primary", disabled: !nGo, onclick: doImp }, nGo ? "Importer " + nGo + " matériau" + (nGo > 1 ? "x" : "") : "Rien à importer"),
+      h("small", { class: "muted" }, "Un matériau du même nom prend le nouveau prix. Les projets passés gardent leur ancien coût.")) : null);
 }/* ---------- Mon compte › Rentabilité : coût de l'heure des employés + liste des matériaux ---------- */
 function aCosts() {
   opData();
@@ -7218,6 +7384,7 @@ function aCosts() {
   };
   const matSec = h("div", { class: "rcost" },
     h("form", { class: "rm-add", onsubmit: addMat }, h("label", { class: "f" }, "Matériau", nm), h("label", { class: "f" }, "Unité", un), h("label", { class: "f" }, "Coût / unité", ct), h("button", { class: "btn primary", type: "submit" }, "Ajouter")),
+    rmDrop(), rmPreview(),
     h("div", { class: "row", style: "gap:8px" }, h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.rmPaste = !S.rmPaste; render(false); if (S.rmPaste) setTimeout(() => document.getElementById("rm_paste")?.focus(), 0); } }, S.rmPaste ? "Fermer" : "📋 Coller une liste (Excel)")),
     S.rmPaste ? h("div", { class: "rm-paste" }, paste, h("div", { class: "row" }, h("button", { type: "button", class: "btn primary", onclick: doPaste }, "Importer"), h("small", { class: "muted" }, "Un matériau déjà présent (même nom) prend le nouveau coût."))) : null,
     ml.length ? h("div", { class: "rm-list" },
@@ -7241,7 +7408,7 @@ function aCosts() {
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer")));
   return [section("Coût de la main-d'œuvre", "Combien vous coûte réellement une heure de chaque employé. Multiplié par ses heures pointées sur chaque projet.", empForm),
     section("Frais d'administration", "La part de vos frais généraux (assurances, bureau, véhicules, logiciels…) que chaque projet doit payer.", admForm),
-    section("Matériaux", "Votre liste de matériaux et leur coût. Dans chaque projet, choisissez ceux utilisés et la quantité : le coût est calculé tout seul.", matSec),
+    section("Matériaux", "Votre liste de matériaux et leur coût : ajoutez-les un par un, ou glissez la liste de prix de votre fournisseur (Excel ou PDF). Dans chaque projet, choisissez ceux utilisés et la quantité : le coût est calculé tout seul.", matSec),
     section("Prévisions : la recette de chaque service", "Décrivez une fois comment chaque service se fait : vitesse de l'équipe et produits utilisés. Chantio calcule ensuite, dans chaque soumission, les heures, les produits, le profit prévu et le prix à charger, puis compare au réel pour devenir plus précis.", ...fcSettings())];
 }
 /* =====================================================================
