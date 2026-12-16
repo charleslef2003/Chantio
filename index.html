@@ -4418,7 +4418,7 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .rm-imp{display:grid;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.025)}
 .rm-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
 .rm-iv{display:grid}
-.rm-iv-r{display:grid;grid-template-columns:28px minmax(0,1fr) 90px 100px 160px;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid rgba(255,255,255,.06);font-size:.88rem;cursor:pointer}
+.rm-iv-r{display:grid;grid-template-columns:28px minmax(0,1fr) 130px 100px 160px;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid rgba(255,255,255,.06);font-size:.88rem;cursor:pointer}
 .rm-iv-r.off{opacity:.45}.rm-iv-h{border-top:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);cursor:default}
 .rm-iv-r>b{text-align:right;font-variant-numeric:tabular-nums}.rm-iv-n{overflow-wrap:anywhere}.rm-iv-u{color:var(--muted)}
 .rm-st{font-size:.76rem;text-align:right}.rm-st.new{color:#84d51f}.rm-st.upd{color:#ffb84d}.rm-st.same{color:var(--muted)}
@@ -4492,13 +4492,20 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .rm-add{display:grid;grid-template-columns:minmax(0,1fr) 130px 120px auto;gap:8px;align-items:end}
 .rm-paste{display:grid;gap:8px}.rm-paste textarea{width:100%;font-family:inherit}
 .rm-list{display:grid;gap:6px}
-.rm-r{display:grid;grid-template-columns:minmax(0,1fr) 120px 120px 36px;gap:8px;align-items:center}
+.rm-r{display:grid;grid-template-columns:24px minmax(0,1fr) 150px 120px 36px;gap:8px;align-items:center;border-radius:8px}
+.rm-r.sel{background:rgba(132,213,31,.07)}.rm-chk{width:18px;height:18px;margin:0 auto;accent-color:#84d51f}
+.rm-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03)}
+.rm-bulk.on{background:rgba(132,213,31,.08);border:1px solid rgba(132,213,31,.25)}
+.rm-bulk-u{display:flex;gap:6px;align-items:center}.rm-bulk-u input{width:150px}
+.rm-iv-u input{width:100%;min-width:0;padding:4px 8px;min-height:30px;font-size:.85rem}
 .rm-h{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 @media (max-width:640px){
   .rt-add{grid-template-columns:1fr auto}.rt-add select{grid-column:1/-1}
   .rc-er{grid-template-columns:minmax(0,1fr) 130px}.rc-er>span.muted{display:none}.rc-eh span:nth-child(2){display:none}
   .rm-add{grid-template-columns:1fr 1fr}.rm-add .f:first-child,.rm-add button{grid-column:1/-1}
-  .rm-r{grid-template-columns:minmax(0,1fr) 92px 36px;row-gap:4px;padding-bottom:8px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}.rm-r>input{grid-column:1/-1}.rm-h{display:none}
+  .rm-r{grid-template-columns:24px minmax(0,1fr) 96px 36px;row-gap:4px;padding:4px 0 8px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}
+  .rm-r>.rm-chk{grid-row:1/3}.rm-r>input:not(.rm-chk){grid-column:2/-1}.rm-h{display:none}
+  .rm-bulk-u{flex:1 1 100%}.rm-bulk-u input{flex:1}
 }.cc-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cc-sug .btn{min-height:30px;padding:4px 10px;font-size:.82rem}
 .cn-ed{font-style:italic}.cn-job{color:var(--chantio)!important;font-weight:600;order:9;flex-basis:100%}
 .cn>.cn-pin:first-child,.cn>.cn-list:first-child{margin-top:0}.cn-t{margin:4px 0 0;white-space:pre-wrap}
@@ -7026,7 +7033,7 @@ const costs = () => (D.costs ||= []);
 const costCfg = () => costs().find(x => x.kind === "cfg") || { charges: 0 };
 const mats = () => costs().filter(x => x.kind === "mat").sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
 const matUses = pid => costs().filter(x => x.kind === "use" && x.projectId === pid).sort((a, b) => (a.at || 0) - (b.at || 0));
-const MAT_UNITS = ["unité", "gallon", "litre", "sac", "kg", "boîte", "seau", "rouleau", "pi²", "pi lin."];
+const MAT_UNITS = ["unité", "gallon", "litre", "kg", "lb", "sac", "boîte", "seau", "kit", "caisse", "rouleau", "tube", "cartouche", "paquet", "pi²", "pi lin."];
 function costPut(rec) { const l = costs(), i = l.findIndex(x => x.id === rec.id); rec.updatedAt = Date.now(); if (i < 0) l.push(rec); else l[i] = rec; }
 function empCost(eid) {
   const own = costs().find(x => x.kind === "emp" && x.eid === eid), e = emp(eid);
@@ -7208,9 +7215,38 @@ const UNIT_MAP = [[/^(gal|gals|gallons?|gl)\.?$/, "gallon"], [/^(sacs?|bags?|sc)
   [/^(kits?|ensembles?)\.?$/, "kit"], [/^(lbs?|livres?)\.?$/, "lb"], [/^(m2|m²)$/, "m²"]];
 const unitNorm = (v, strict) => { const t = String(v ?? "").trim().toLowerCase(); if (!t || t.length > 20) return ""; for (const [re, u] of UNIT_MAP) if (re.test(t)) return u; return strict || /\d/.test(t) ? "" : t; };
 const IMP_SKIP = /^(sous-?total|total|tps|tvq|tvh|taxes?|escompte|rabais|livraison|transport|page\s*\d)/i;
-/* Trouve les colonnes Matériau / Unité / Prix : par les titres, sinon par le contenu */
+/* Lecture d'une unité d'achat : « GAL », « 5 gal », « Seau 5 gal », « sac de 25 kg », « CS/12 », « 3,78 L », « /sac »… */
+const U_SIZE = [[/^(gallons?|gals?|gal|gl)$/, "gal", "gallon"], [/^(litres?|liters?|lts?|l)$/, "L", "litre"], [/^ml$/, "ml", "ml"], [/^(kilos?|kilogrammes?|kgs?)$/, "kg", "kg"], [/^(grammes?|gr|g)$/, "g", "g"],
+  [/^(livres?|lbs?)$/, "lb", "lb"], [/^oz$/, "oz", "oz"], [/^(pi2|pi²|sq\.?ft|sqft)$/, "pi²", "pi²"], [/^(m2|m²)$/, "m²", "m²"], [/^(pi\.?\s?lin\.?|lin\.?\s?ft)$/, "pi lin.", "pi lin."], [/^(pieds?|pi|ft)$/, "pi", "pi"], [/^(pouces?|po|in|")$/, "po", "po"]];
+const U_PACK = [[/^(seaux?|pails?|chaudi[eè]res?)$/, "seau"], [/^(sacs?|bags?|sc)$/, "sac"], [/^(bo[iî]tes?|btes?|box(es)?|bx)$/, "boîte"], [/^(caisses?|cs|cases?|ctn|cartons?)$/, "caisse"],
+  [/^(kits?|ensembles?|ens)$/, "kit"], [/^(rouleaux?|rlx?|rolls?)$/, "rouleau"], [/^tubes?$/, "tube"], [/^(cartouches?|cart)$/, "cartouche"], [/^(barils?|drums?|f[uû]ts?)$/, "baril"],
+  [/^(bidons?|cans?|contenants?|pots?)$/, "contenant"], [/^(paquets?|pqts?|pkgs?|packs?)$/, "paquet"], [/^(jeux|jeu|sets?)$/, "jeu"], [/^(palettes?|plts?)$/, "palette"],
+  [/^(ea|un|u|unit[eé]s?|units?|each|pces?|pcs?|pc|pi[eè]ces?|ch|chacun|chaque)$/, "unité"]];
+const uPack = w => { w = String(w || "").toLowerCase().replace(/\.$/, ""); for (const [re, u] of U_PACK) if (re.test(w)) return u; return ""; };
+const uSize = w => { w = String(w || "").toLowerCase().replace(/\.$/, ""); for (const [re, a, full] of U_SIZE) if (re.test(w)) return [a, full]; return null; };
+const SIZE_RE = /(\d+(?:[.,]\d+)?)\s*(gallons?|gals?|gal|gl|litres?|liters?|lts?|ml|l|kilos?|kgs?|kg|grammes?|gr|g|livres?|lbs?|lb|oz|pi2|pi²|sq\.?\s?ft|m2|m²|pi\.?\s?lin\.?)(?![a-zà-ÿ])/i;
+function unitParse(v, fromName) {
+  let t = String(v ?? "").toLowerCase().replace(/ /g, " ").trim().replace(/^(\/|par\s+|per\s+|le\s+|la\s+)/, "").trim();
+  if (!t || t.length > 40) return "";
+  if (!fromName) { const p = uPack(t); if (p) return p; const z = uSize(t); if (z && !/^(pi|po)$/.test(z[0])) return z[1]; }
+  const m = t.match(SIZE_RE), words = t.split(/[^a-zà-ÿ]+/).filter(Boolean);
+  const pack = words.map(uPack).find(u => u && u !== "unité") || "";
+  if (m) { const sz = uSize(m[2].replace(/\s/g, "")); if (sz) { const n = m[1].replace(".", ","), one = qNum(m[1]) === 1;
+    if (!pack && one) return sz[1]; return (pack ? pack + " " : "") + n + " " + sz[0]; } }
+  const cnt = t.match(/(caisses?|cs|bo[iî]tes?|btes?|paquets?|pqts?|packs?|cases?)\s*(?:de|of|x|\/)?\s*(\d{1,4})\b/i);
+  if (cnt) return uPack(cnt[1]) + " de " + cnt[2];
+  if (fromName) { const lead = uPack(words[0]); return lead && lead !== "unité" && words.length <= 6 ? lead : ""; }
+  return pack || (words.length === 1 && uPack(words[0])) || "";
+}
+/* Prix avec unité collée : « 84,00 $/gal », « 31,20 $ par sac » */
+function priceCell(v) {
+  if (typeof v === "number") return { cost: isFinite(v) && v > 0 ? v : 0, unit: "" };
+  const s = String(v ?? ""), m = s.match(/^(.*?\d.*?)\s*(?:\/|\bpar\b|\bper\b|\bthe\b)\s*([a-zà-ÿ²0-9 .,]{1,20})$/i);
+  const money = m ? m[1] : s; return isMoney(money) ? { cost: parsePrice(money), unit: m ? unitParse(m[2]) : "" } : { cost: 0, unit: "" };
+}
+const unitCellOk = c => { const x = String(c ?? "").trim(); return x.length > 0 && x.length <= 20 && !!unitParse(x); };/* Trouve les colonnes Matériau / Unité / Prix : par les titres, sinon par le contenu */
 function detectCols(rows) {
-  const K = { name: /(PRODUIT|DESCRIPTION|ARTICLE|NOM|ITEM|MATERI|DESIGNATION)/, unit: /(UNITE|UNIT|U\/M|^UM$|FORMAT|EMBALLAGE|CONDITIONNEMENT)/, net: /(VOTRE PRIX|PRIX NET|NET|COUT|COST)/, cost: /(PRIX|PRICE|TARIF|\$)/ };
+  const K = { name: /(PRODUIT|DESCRIPTION|ARTICLE|NOM|ITEM|MATERI|DESIGNATION)/, unit: /(UNITE|UNIT|U\/M|^U\.?M\.?$|UDM|UOM|FORMAT|EMBALLAGE|EMB\.?$|CONDITIONNEMENT|CONTENANT|GRANDEUR|SIZE|PACK|VENDU PAR|SOLD BY)/, net: /(VOTRE PRIX|PRIX NET|NET|COUT|COST)/, cost: /(PRIX|PRICE|TARIF|\$)/ };
   for (let i = 0; i < Math.min(rows.length, 20); i++) { const m = {};
     rows[i].forEach((c, j) => { const t = normTxt(c).trim(); if (!t || t.length > 40) return;
       if (m.name == null && K.name.test(t)) m.name = j; else if (m.unit == null && K.unit.test(t) && !/PRIX/.test(t)) m.unit = j;
@@ -7220,7 +7256,7 @@ function detectCols(rows) {
   }
   const n = Math.max(0, ...rows.map(r => r.length)), N = rows.length || 1;
   const st = [...Array(n)].map((_, j) => { const v = rows.map(r => r[j]).filter(x => String(x ?? "").trim());
-    return { j, money: v.filter(isMoney).length, unit: v.filter(x => unitNorm(x, true)).length, txt: v.reduce((a, x) => a + (/[a-zà-ÿ]{2,}/i.test(String(x)) ? String(x).length : 0), 0) }; });
+    return { j, money: v.filter(isMoney).length, unit: v.filter(unitCellOk).length, txt: v.reduce((a, x) => a + (/[a-zà-ÿ]{2,}/i.test(String(x)) ? String(x).length : 0), 0) }; });
   const cost = [...st].reverse().find(x => x.money >= N * 0.4)?.j ?? null;
   const name = st.filter(x => x.j !== cost).sort((a, b) => b.txt - a.txt)[0]?.j ?? null;
   const unit = st.filter(x => x.j !== cost && x.j !== name && x.unit >= N * 0.3).sort((a, b) => b.unit - a.unit)[0]?.j ?? null;
@@ -7229,18 +7265,19 @@ function detectCols(rows) {
 /* Une ligne sans colonnes connues (PDF) : prix = dernier montant, unité = cellule reconnue, nom = plus long texte */
 function rowGuess(r) {
   const c = r.map(x => String(x ?? "").trim()).filter(Boolean); let ci = -1;
-  for (let j = c.length - 1; j >= 0; j--) if (isMoney(c[j])) { ci = j; break; }
+  for (let j = c.length - 1; j >= 0; j--) if (priceCell(c[j]).cost > 0) { ci = j; break; }
   if (ci < 0) return null;
-  const unit = c.map(x => unitNorm(x, true)).find(Boolean) || "";
-  const name = c.filter((x, j) => j !== ci && !isMoney(x) && !unitNorm(x, true) && /[a-zà-ÿ]{2,}/i.test(x)).sort((a, b) => b.length - a.length)[0];
-  return name ? { name, unit, cost: parsePrice(c[ci]) } : null;
+  const pc = priceCell(c[ci]), uc = c.findIndex((x, j) => j !== ci && unitCellOk(x) && x.length <= 14);
+  const name = c.filter((x, j) => j !== ci && j !== uc && !isMoney(x) && /[a-zà-ÿ]{2,}/i.test(x)).sort((a, b) => b.length - a.length)[0];
+  return name ? { name, unit: (uc >= 0 ? unitParse(c[uc]) : "") || pc.unit || unitParse(name, true), cost: pc.cost } : null;
 }
 function impItems(st) {
   const m = st.map, mapped = m && m.name != null && m.cost != null, out = new Map(); let bad = 0;
   st.rows.forEach((r, i) => { if (mapped && i <= m.header) return;
-    const it = mapped ? (() => { const name = String(r[m.name] ?? "").trim(), cost = isMoney(r[m.cost]) ? parsePrice(r[m.cost]) : 0; return name && /[a-zà-ÿ]{2,}/i.test(name) && cost > 0 ? { name, unit: m.unit != null ? unitNorm(r[m.unit]) : "", cost } : null; })() : rowGuess(r);
+    const it = mapped ? (() => { const name = String(r[m.name] ?? "").trim(), pc = priceCell(r[m.cost]);
+      return name && /[a-zà-ÿ]{2,}/i.test(name) && pc.cost > 0 ? { name, unit: (m.unit != null ? unitParse(r[m.unit]) : "") || pc.unit || unitParse(name, true), cost: pc.cost } : null; })() : rowGuess(r);
     if (!it || IMP_SKIP.test(it.name)) { if (r.some(c => String(c ?? "").trim())) bad++; return; }
-    it.name = it.name.replace(/\s+/g, " ").slice(0, 80); it.cost = r2(it.cost); out.set(noEx(it.name).toLowerCase() + "|" + it.unit, { ...it, i }); });
+    it.name = it.name.replace(/\s+/g, " ").slice(0, 80); it.cost = r2(it.cost); if (st.units?.[i] != null) it.unit = st.units[i]; out.set(noEx(it.name).toLowerCase() + "|" + it.unit, { ...it, i }); });
   const ml = mats();
   return { bad, items: [...out.values()].map(it => { const ex = ml.find(x => noEx(x.name).toLowerCase() === it.name.toLowerCase());
     return { ...it, ex, st: !ex ? "new" : r2(qNum(ex.cost)) !== it.cost || (it.unit && it.unit !== ex.unit) ? "upd" : "same" }; }) };
@@ -7313,20 +7350,22 @@ function rmPreview() {
       sel("name", "Colonne du matériau"), sel("unit", "Colonne de l'unité", true), sel("cost", "Colonne du prix")); })() : null;
   const doImp = () => { let a = 0, u = 0;
     for (const it of on) { if (it.st === "same") continue;
-      if (it.ex) { it.ex.cost = it.cost; if (it.unit) it.ex.unit = it.unit; it.ex.updatedAt = Date.now(); u++; } else { costPut({ id: uid(), kind: "mat", name: it.name, unit: it.unit || "unité", cost: it.cost }); a++; } }
+      if (it.ex) { it.ex.cost = it.cost; if (it.unit) it.ex.unit = it.unit.slice(0, 24); it.ex.updatedAt = Date.now(); u++; } else { costPut({ id: uid(), kind: "mat", name: it.name, unit: (it.unit || "unité").slice(0, 24), cost: it.cost }); a++; } }
     save(); S.rmImp = null; toast(a || u ? [a ? a + " matériau" + (a > 1 ? "x" : "") + " ajouté" + (a > 1 ? "s" : "") : "", u ? u + " prix mis à jour" : ""].filter(Boolean).join(", ") + "." : "Rien de nouveau : tous les prix sont identiques."); render(false); };
   const list = h("div", { class: "rm-iv" },
     h("div", { class: "rm-iv-r rm-iv-h" }, h("span", null, h("input", { type: "checkbox", "aria-label": "Tout cocher", checked: on.length === items.length, onchange: ev => { st.off = ev.target.checked ? {} : Object.fromEntries(items.map(x => [x.i, 1])); render(false); } })),
-      h("span", null, "Matériau"), h("span", null, "Unité"), h("span", null, "Prix"), h("span", null, "")),
+      h("span", null, "Matériau"), h("span", null, "Unité (modifiable)"), h("span", null, "Prix"), h("span", null, "")),
+    h("datalist", { id: "rm_units" }, MAT_UNITS.map(u => h("option", { value: u }))),
     items.slice(0, 400).map(it => h("label", { class: "rm-iv-r" + (st.off[it.i] ? " off" : "") },
       h("span", null, h("input", { type: "checkbox", checked: !st.off[it.i], "aria-label": "Importer " + it.name, onchange: ev => { if (ev.target.checked) delete st.off[it.i]; else st.off[it.i] = 1; render(false); } })),
-      h("span", { class: "rm-iv-n" }, it.name), h("span", { class: "rm-iv-u" }, it.unit || it.ex?.unit || "unité"), h("b", null, money.format(it.cost)),
-      h("small", { class: "rm-st " + it.st }, it.st === "new" ? "Nouveau" : it.st === "upd" ? money.format(qNum(it.ex.cost)) + " → " + money.format(it.cost) : "Identique"))));
+      h("span", { class: "rm-iv-n" }, it.name), h("span", { class: "rm-iv-u", onclick: ev => ev.preventDefault() }, h("input", { list: "rm_units", value: it.unit || it.ex?.unit || "unité", "aria-label": "Unité de " + it.name, maxlength: "24",
+        onclick: ev => ev.stopPropagation(), onchange: ev => { (st.units ||= {})[it.i] = ev.target.value.trim() || "unité"; render(false); } })), h("b", null, money.format(it.cost)),
+      h("small", { class: "rm-st " + it.st }, it.st === "new" ? "Nouveau" : it.st === "upd" ? (r2(qNum(it.ex.cost)) !== it.cost ? money.format(qNum(it.ex.cost)) + " → " + money.format(it.cost) : "Unité : " + (it.ex.unit || "unité") + " → " + it.unit) : "Identique"))));
   return h("div", { class: "rm-imp" },
     h("div", { class: "row" }, h("b", null, "📄 " + st.name), h("span", { class: "spacer" }), h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.rmImp = null; render(false); } }, "Annuler")),
     cols,
     h("p", { class: "note", style: "margin:0" }, items.length
-      ? items.length + " matériau" + (items.length > 1 ? "x" : "") + " trouvé" + (items.length > 1 ? "s" : "") + " · " + nNew + " nouveau" + (nNew > 1 ? "x" : "") + " · " + nUp + " prix mis à jour" + (bad ? " · " + bad + " ligne" + (bad > 1 ? "s" : "") + " ignorée" + (bad > 1 ? "s" : "") + " (titres, totaux, sans prix)" : "") + ". Vérifiez, décochez ce que vous ne voulez pas, puis importez."
+      ? items.length + " matériau" + (items.length > 1 ? "x" : "") + " trouvé" + (items.length > 1 ? "s" : "") + " · " + nNew + " nouveau" + (nNew > 1 ? "x" : "") + " · " + nUp + " prix mis à jour" + (bad ? " · " + bad + " ligne" + (bad > 1 ? "s" : "") + " ignorée" + (bad > 1 ? "s" : "") + " (titres, totaux, sans prix)" : "") + ". Vérifiez les unités (vous pouvez les changer), décochez ce que vous ne voulez pas, puis importez."
       : "Aucun matériau avec un prix n'a été trouvé." + (st.kind === "xls" ? " Choisissez les bonnes colonnes ci-dessus." : " Essayez la version Excel de cette liste.")),
     items.length ? list : null,
     items.length > 400 ? h("p", { class: "note", style: "margin:0" }, "Aperçu des 400 premiers : les " + items.length + " seront importés.") : null,
@@ -7387,9 +7426,21 @@ function aCosts() {
     rmDrop(), rmPreview(),
     h("div", { class: "row", style: "gap:8px" }, h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.rmPaste = !S.rmPaste; render(false); if (S.rmPaste) setTimeout(() => document.getElementById("rm_paste")?.focus(), 0); } }, S.rmPaste ? "Fermer" : "📋 Coller une liste (Excel)")),
     S.rmPaste ? h("div", { class: "rm-paste" }, paste, h("div", { class: "row" }, h("button", { type: "button", class: "btn primary", onclick: doPaste }, "Importer"), h("small", { class: "muted" }, "Un matériau déjà présent (même nom) prend le nouveau coût."))) : null,
+    ml.length ? (() => { const sel = S.rmSel ||= {}; Object.keys(sel).forEach(k => { if (!ml.some(m => m.id === k)) delete sel[k]; });
+      const n = Object.keys(sel).length, all = n === ml.length;
+      const bulkU = h("input", { list: "rm_units2", placeholder: "Nouvelle unité", "aria-label": "Unité pour la sélection", maxlength: "24" });
+      return h("div", { class: "rm-bulk" + (n ? " on" : "") },
+        h("label", { class: "chk" }, h("input", { type: "checkbox", checked: all, onchange: ev => { S.rmSel = ev.target.checked ? Object.fromEntries(ml.map(m => [m.id, 1])) : {}; render(false); } }), all ? "Tout désélectionner" : "Tout sélectionner (" + ml.length + ")"),
+        n ? [h("b", null, n + " sélectionné" + (n > 1 ? "s" : "")),
+          h("span", { class: "rm-bulk-u" }, bulkU, h("datalist", { id: "rm_units2" }, MAT_UNITS.map(u => h("option", { value: u }))),
+            h("button", { type: "button", class: "btn sm", onclick: () => { const u = bulkU.value.trim(); if (!u) { bulkU.focus(); return toast("Entrez l'unité à appliquer (ex. : gallon)."); }
+              ml.forEach(m => { if (sel[m.id]) { m.unit = u.slice(0, 24); m.updatedAt = Date.now(); } }); save(); toast("Unité « " + u + " » appliquée à " + n + " matériau" + (n > 1 ? "x" : "") + "."); render(false); } }, "Changer l'unité")),
+          h("button", { type: "button", class: "btn sm danger", onclick: () => qDlg("Supprimer " + n + " matériau" + (n > 1 ? "x" : "") + " ?", "Ils seront retirés de votre liste. Les projets où ils ont déjà été utilisés gardent leur coût. Les recettes de coûts qui les utilisent n'en tiendront plus compte.", "Supprimer", true, () => {
+            D.costs = costs().filter(x => !(x.kind === "mat" && sel[x.id])); S.rmSel = {}; save(); toast(n + " matériau" + (n > 1 ? "x" : "") + " supprimé" + (n > 1 ? "s" : "") + "."); render(false); }) }, "Supprimer (" + n + ")")] : null); })() : null,
     ml.length ? h("div", { class: "rm-list" },
-      h("div", { class: "rm-r rm-h" }, h("span", null, "Matériau · " + ml.length), h("span", null, "Unité"), h("span", null, "Coût"), h("span")),
-      ml.map(m => h("div", { class: "rm-r" },
+      h("div", { class: "rm-r rm-h" }, h("span"), h("span", null, "Matériau · " + ml.length), h("span", null, "Unité"), h("span", null, "Coût"), h("span")),
+      ml.map(m => h("div", { class: "rm-r" + (S.rmSel?.[m.id] ? " sel" : "") },
+        h("input", { type: "checkbox", class: "rm-chk", checked: !!S.rmSel?.[m.id], "aria-label": "Sélectionner " + m.name, onchange: ev => { S.rmSel ||= {}; if (ev.target.checked) S.rmSel[m.id] = 1; else delete S.rmSel[m.id]; render(false); } }),
         h("input", { value: m.name, maxlength: "80", "aria-label": "Nom", onchange: edit(m, "name") }),
         h("select", { "aria-label": "Unité", onchange: edit(m, "unit") }, [...new Set([...MAT_UNITS, m.unit || "unité"])].map(u => h("option", { value: u, selected: u === (m.unit || "unité") }, u))),
         h("span", { class: "rc-in" }, h("input", { value: String(m.cost).replace(".", ","), inputmode: "decimal", "aria-label": "Coût par unité", onchange: edit(m, "cost") }), h("small", null, "$")),
