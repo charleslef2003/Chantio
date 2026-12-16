@@ -4437,9 +4437,10 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .rec-ed h4,.rec-ed h5{margin:0}.rec-ed h4{font-size:1.05rem}.rec-ed h5{font-size:.92rem}
 .rec-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
 .rec-lines{display:grid;gap:6px}
-.rec-ln{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:center}
-.rec-ln.m{grid-template-columns:minmax(0,1.6fr) auto minmax(0,1fr) auto}
+.rec-ln{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) auto;gap:8px;align-items:center}
+.rec-ln.m{grid-template-columns:minmax(0,1.3fr) auto minmax(0,1.4fr) auto}
 .rec-ln .rc-in small{white-space:nowrap}
+.rec-v{gap:6px}.rec-v input{min-width:0}.rec-mode{width:auto;flex:none;min-height:38px;padding:4px 26px 4px 8px;font-size:.82rem}
 .rec-waste{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}.rec-waste .rc-in input{width:70px;flex:none}
 .rec-prev{margin:0;padding:10px 12px;border-radius:10px;background:rgba(132,213,31,.08);font-size:.88rem}
 .rec-learn{padding:10px 12px;border-radius:10px;background:rgba(90,169,255,.08)}.rec-learn ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}.rec-learn li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.88rem}
@@ -4448,6 +4449,8 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 @media (max-width:640px){
   .rec-ln{grid-template-columns:minmax(0,1fr) auto}.rec-ln>:first-child{grid-column:1/-1}
   .rec-ln.m{grid-template-columns:auto minmax(0,1fr) auto}
+  .rec-ln.m{grid-template-columns:minmax(0,1fr) auto}.rec-ln.m>small{display:none}
+  .rec-ln .rec-v input{width:84px;flex:none}.rec-ln .rec-v .rec-mode{flex:1 1 auto;min-width:0;width:auto}
   .fcv-r{grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,1fr));font-size:.8rem;gap:4px;padding:7px 0}
   .fc-sug{width:100%;justify-content:space-between}.fc-sug>span{text-align:left}
 }
@@ -7473,7 +7476,8 @@ function aCosts() {
    Apprentissage : projets complétés → réel ÷ prévu (avec la recette actuelle), les plus récents comptent plus.
    ===================================================================== */
 const recOf = tid => tid ? costs().find(x => x.kind === "rec" && x.tplId === tid) || null : null;
-const recOk = r => !!r && (r.steps || []).some(s => qNum(s.rate) > 0);
+const stepTime = x => x.mode === "time";
+const recOk = r => !!r && (r.steps || []).some(s => stepTime(s) ? qNum(s.hours) > 0 : qNum(s.rate) > 0);
 const fcOf = pid => costs().find(x => x.kind === "fc" && x.projectId === pid) || null;
 const projQuote = p => (D.quotes || []).find(x => (p.quoteId && x.id === p.quoteId) || x.jobId === p.id) || null;
 const fcTarget = () => { const t = costCfg().target; return t == null || t === "" ? 35 : qNum(t); };
@@ -7484,10 +7488,11 @@ const fcDays = hT => Math.max(0.5, Math.round(hT / 8 * 2) / 2);
 /* Une ligne de soumission avec sa recette : heures de l'équipe, heures payées, produits */
 function recCalc(r, area) {
   const a = qNum(area), crew = Math.max(1, Math.round(qNum(r.crew) || 1));
-  const hTeam = r2(qNum(r.setup) + (r.steps || []).reduce((s, x) => s + (qNum(x.rate) > 0 ? a / qNum(x.rate) : 0), 0));
-  const ms = (r.mats || []).map(m => { const mt = costs().find(x => x.kind === "mat" && x.id === m.matId); if (!mt || !(qNum(m.cover) > 0)) return null;
-    const qty = Math.round(a / qNum(m.cover) * (1 + qNum(r.waste) / 100) * 100) / 100;
-    return { matId: mt.id, name: mt.name, unit: mt.unit || "unité", cost: qNum(mt.cost), qty, amt: r2(qty * qNum(mt.cost)) }; }).filter(Boolean);
+  const hTeam = r2(qNum(r.setup) + (r.steps || []).reduce((s, x) => s + (stepTime(x) ? qNum(x.hours) / crew : qNum(x.rate) > 0 ? a / qNum(x.rate) : 0), 0));
+  const ms = (r.mats || []).map(m => { const mt = costs().find(x => x.kind === "mat" && x.id === m.matId); if (!mt) return null; const c = qNum(mt.cost), md = m.mode || "cover";
+    if (md === "amt") { const amt = r2(qNum(m.amt)); return amt > 0 ? { matId: mt.id, name: mt.name, unit: mt.unit || "unité", cost: c, qty: c > 0 ? r2(amt / c) : 0, amt, fixed: true, byAmt: true } : null; }
+    const qty = md === "qty" ? r2(qNum(m.qty)) : qNum(m.cover) > 0 ? Math.round(a / qNum(m.cover) * (1 + qNum(r.waste) / 100) * 100) / 100 : 0;
+    return qty > 0 ? { matId: mt.id, name: mt.name, unit: mt.unit || "unité", cost: c, qty, amt: r2(qty * c), fixed: md === "qty" } : null; }).filter(Boolean);
   return { hTeam, ph: r2(hTeam * crew), crew, mats: ms, mat: r2(ms.reduce((s, m) => s + m.amt, 0)) };
 }
 /* Prévision d'une soumission (aussi pendant qu'on la monte) */
@@ -7538,8 +7543,10 @@ function recLearn(tid, d) {
 }
 const recAdvice = (tid, r) => { if (!recOk(r)) return false; const L = recLearn(tid, r); return L.n > 0 && ((L.hRatio && Math.abs(L.hRatio - 1) >= 0.05) || Object.values(L.mats).some(m => Math.abs(m.ratio - 1) >= 0.05)); };
 function recSummary(r) {
-  const st = (r.steps || []).filter(s => qNum(s.rate) > 0), eff = st.length ? 1 / st.reduce((a, s) => a + 1 / qNum(s.rate), 0) : 0, u = r.unit || "pi²", nm = (r.mats || []).length;
-  return [(qNum(r.crew) || 1) + " pers.", st.length + " étape" + (st.length > 1 ? "s" : ""), nm + " produit" + (nm > 1 ? "s" : ""), eff ? "≈ " + nf.format(Math.round(eff)) + " " + u + "/h" + (qNum(r.setup) ? " + " + fmtH(qNum(r.setup)) + " fixes" : "") : null].filter(Boolean).join(" · ");
+  const all = (r.steps || []).filter(s => stepTime(s) ? qNum(s.hours) > 0 : qNum(s.rate) > 0), st = all.filter(s => !stepTime(s)), th = r2(all.filter(stepTime).reduce((a, s) => a + qNum(s.hours), 0));
+  const eff = st.length ? 1 / st.reduce((a, s) => a + 1 / qNum(s.rate), 0) : 0, u = r.unit || "pi²", nm = (r.mats || []).length;
+  return [(qNum(r.crew) || 1) + " pers.", all.length + " étape" + (all.length > 1 ? "s" : ""), nm + " produit" + (nm > 1 ? "s" : ""),
+    [eff ? "≈ " + nf.format(Math.round(eff)) + " " + u + "/h" : "", th ? fmtH(th) + " de main-d'œuvre" : "", qNum(r.setup) ? fmtH(qNum(r.setup)) + " fixes" : ""].filter(Boolean).join(" + ") || null].filter(Boolean).join(" · ");
 }
 const goRec = tid => () => { S.acct = "rentabilite"; S.recEdit = tid || null; S.recDraft = null; S.recScroll = true; location.hash = "#compte"; };
 
@@ -7567,7 +7574,7 @@ function fcBox(q, apply) {
         h("div", null, h("b", null, l.title || "Service"), h("small", null, nf.format(l.area) + " " + l.unit + " · " + fmtH(l.hTeam) + " d'équipe (" + l.crew + " pers.) · produits " + money.format(l.mat))),
         sg ? h("div", { class: "fc-sug" + (low ? " low" : "") }, h("span", null, h("small", null, low ? "⚠ Trop bas · prix pour " + pctTxt(tgt) + " de marge" : "✓ Au-dessus du prix pour " + pctTxt(tgt) + " de marge"), h("b", null, money.format(sg) + " / " + l.unit)),
           apply && low ? h("button", { type: "button", class: "btn sm", onclick: () => apply(l.secId, sg) }, "Utiliser ce prix") : null) : null); })),
-    f.mats.length ? h("p", { class: "note fc-order" }, h("b", null, "Produits à prévoir : "), f.mats.map(m => nf.format(Math.ceil(m.qty - 1e-9)) + " " + m.unit + " " + noEx(m.name)).join(" · ")) : null,
+    f.mats.some(m => !m.byAmt) ? h("p", { class: "note fc-order" }, h("b", null, "Produits à prévoir : "), f.mats.filter(m => !m.byAmt).map(m => nf.format(Math.ceil(m.qty - 1e-9)) + " " + m.unit + " " + noEx(m.name)).join(" · ")) : null,
     f.miss.length ? h("p", { class: "note fc-warn" }, "Sans recette : " + f.miss.map(m => "« " + m.title + " »").join(", ") + ". ", f.miss.find(m => m.tplId) ? h("a", { href: "#compte", onclick: goRec(f.miss.find(m => m.tplId).tplId) }, "Décrire ›") : null) : null,
     f.notCounted > 0 ? h("p", { class: "note fc-warn" }, "⚠ Marge surestimée : " + money.format(f.notCounted) + " de travaux " + (f.items ? "(extras ou services sans recette)" : "(services sans recette)") + " sont dans le prix mais leurs coûts ne sont pas comptés.") : null);
 }
@@ -7636,21 +7643,29 @@ function recEditor() {
   const num = (o, k, attrs = {}) => h("input", { type: "text", inputmode: "decimal", autocomplete: "off", value: o[k] === "" || o[k] == null ? "" : String(o[k]).replace(".", ","), oninput: ev => { o[k] = ev.target.value; paint(); }, ...attrs });
   const close = () => { S.recEdit = null; S.recDraft = null; rr(); };
   const saveRec = () => {
-    const steps = d.steps.map(x => ({ id: x.id || uid(), name: String(x.name || "").trim(), rate: r2(qNum(x.rate)) })).filter(x => x.name || x.rate > 0);
-    if (!steps.some(x => x.rate > 0)) return toast("Entrez au moins une étape avec sa vitesse (ex. : 250 " + U() + " à l'heure).");
-    if (steps.some(x => !(x.rate > 0))) return toast("Chaque étape a besoin d'une vitesse (" + U() + " à l'heure).");
-    const ms = d.mats.map(m => ({ id: m.id || uid(), matId: m.matId, cover: r2(qNum(m.cover)) })).filter(m => m.matId);
-    if (ms.some(m => !(m.cover > 0))) return toast("Indiquez ce que couvre chaque produit (ex. : 1 gallon couvre 120 " + U() + ").");
+    const steps = d.steps.map(x => stepTime(x) ? { id: x.id || uid(), name: String(x.name || "").trim(), mode: "time", hours: r2(qNum(x.hours)) } : { id: x.id || uid(), name: String(x.name || "").trim(), rate: r2(qNum(x.rate)) })
+      .filter(x => x.name || x.rate > 0 || x.hours > 0);
+    if (!recOk({ steps })) return toast("Entrez au moins une étape avec sa vitesse (ex. : 250 " + U() + " à l'heure) ou son temps de main-d'œuvre.");
+    const badSt = steps.find(x => stepTime(x) ? !(x.hours > 0) : !(x.rate > 0));
+    if (badSt) return toast("L'étape « " + (badSt.name || "sans nom") + " » a besoin " + (stepTime(badSt) ? "de ses heures de main-d'œuvre." : "de sa vitesse (" + U() + " à l'heure)."));
+    const ms = d.mats.filter(m => m.matId).map(m => { const md = m.mode || "cover", o = { id: m.id || uid(), matId: m.matId };
+      return md === "qty" ? { ...o, mode: "qty", qty: r2(qNum(m.qty)) } : md === "amt" ? { ...o, mode: "amt", amt: r2(qNum(m.amt)) } : { ...o, cover: r2(qNum(m.cover)) }; });
+    const badM = ms.find(m => m.mode === "qty" ? !(m.qty > 0) : m.mode === "amt" ? !(m.amt > 0) : !(m.cover > 0));
+    if (badM) { const nm = noEx(ml.find(y => y.id === badM.matId)?.name || "ce produit");
+      return toast(badM.mode === "qty" ? "Entrez la quantité de « " + nm + " » utilisée à chaque job." : badM.mode === "amt" ? "Entrez le montant de « " + nm + " » à chaque job." : "Indiquez ce que couvre « " + nm + " » (ex. : 1 gallon couvre 120 " + U() + ")."); }
     costPut({ id: "rec-" + tid, kind: "rec", tplId: tid, unit: U(), crew: Math.max(1, Math.round(qNum(d.crew) || 1)), setup: r2(qNum(d.setup)), steps, mats: ms, waste: Math.min(100, Math.max(0, r2(qNum(d.waste)))) });
     save(); toast("Recette de « " + tp.name + " » enregistrée."); close();
   };
   const L = recLearn(tid, d);
   const learn = L.n ? (() => { const hr = L.hRatio, tips = [];
       if (hr && Math.abs(hr - 1) >= 0.05) tips.push(h("li", null, h("span", null, "Vos chantiers prennent " + Math.round(Math.abs(hr - 1) * 100) + " % " + (hr > 1 ? "plus" : "moins") + " de temps que cette recette."),
-        h("button", { type: "button", class: "btn sm", onclick: () => { d.steps.forEach(x => { if (qNum(x.rate) > 0) x.rate = Math.max(1, Math.round(qNum(x.rate) / hr)); }); if (qNum(d.setup)) d.setup = Math.round(qNum(d.setup) * hr * 4) / 4; rr(); toast("Vitesses ajustées. Vérifiez, puis enregistrez."); } }, "Ajuster les vitesses")));
-      d.mats.forEach(m => { const x = L.mats[m.matId], mt = ml.find(y => y.id === m.matId); if (!x || !mt || !(qNum(m.cover) > 0) || Math.abs(x.ratio - 1) < 0.05) return; const nc = Math.round(qNum(m.cover) / x.ratio);
-        tips.push(h("li", null, h("span", null, noEx(mt.name) + " : vous en utilisez " + Math.round(Math.abs(x.ratio - 1) * 100) + " % " + (x.ratio > 1 ? "de plus" : "de moins") + " → 1 " + (mt.unit || "unité") + " couvre plutôt " + nf.format(nc) + " " + U() + "."),
-          h("button", { type: "button", class: "btn sm", onclick: () => { m.cover = nc; rr(); toast("Couverture ajustée. Vérifiez, puis enregistrez."); } }, "Utiliser"))); });
+        h("button", { type: "button", class: "btn sm", onclick: () => { d.steps.forEach(x => { if (stepTime(x)) { if (qNum(x.hours) > 0) x.hours = Math.round(qNum(x.hours) * hr * 4) / 4; } else if (qNum(x.rate) > 0) x.rate = Math.max(1, Math.round(qNum(x.rate) / hr)); }); if (qNum(d.setup)) d.setup = Math.round(qNum(d.setup) * hr * 4) / 4; rr(); toast("Vitesses ajustées. Vérifiez, puis enregistrez."); } }, "Ajuster les vitesses")));
+      d.mats.forEach(m => { const x = L.mats[m.matId], mt = ml.find(y => y.id === m.matId), md = m.mode || "cover", k = md === "qty" ? "qty" : md === "amt" ? "amt" : "cover";
+        if (!x || !mt || !(qNum(m[k]) > 0) || Math.abs(x.ratio - 1) < 0.05) return;
+        const nv = md === "cover" ? Math.round(qNum(m.cover) / x.ratio) : md === "qty" ? Math.round(qNum(m.qty) * x.ratio * 10) / 10 : r2(qNum(m.amt) * x.ratio);
+        const how = md === "cover" ? "1 " + (mt.unit || "unité") + " couvre plutôt " + nf.format(nv) + " " + U() : md === "qty" ? "prévoyez plutôt " + nf.format(nv) + " " + (mt.unit || "unité") + " par job" : "prévoyez plutôt " + money.format(nv) + " par job";
+        tips.push(h("li", null, h("span", null, noEx(mt.name) + " : vous en utilisez " + Math.round(Math.abs(x.ratio - 1) * 100) + " % " + (x.ratio > 1 ? "de plus" : "de moins") + " → " + how + "."),
+          h("button", { type: "button", class: "btn sm", onclick: () => { m[k] = nv; rr(); toast("Produit ajusté. Vérifiez, puis enregistrez."); } }, "Utiliser"))); });
       return h("div", { class: "rec-learn" }, h("b", null, "💡 Ce que vos chantiers montrent (" + L.n + " projet" + (L.n > 1 ? "s" : "") + " complété" + (L.n > 1 ? "s" : "") + ")"),
         tips.length ? h("ul", null, tips) : h("p", { class: "note", style: "margin:4px 0 0" }, "Cette recette est juste : moins de 5 % d'écart avec le réel. Rien à ajuster."),
         L.n < 3 ? h("p", { class: "note", style: "margin:4px 0 0" }, "Avec 3 projets complétés ou plus, ces suggestions deviennent fiables.") : null); })()
@@ -7661,18 +7676,23 @@ function recEditor() {
       h("label", { class: "f" }, "On calcule en", h("select", { onchange: ev => { d.unit = ev.target.value; rr(); } }, ["pi²", "pi lin.", "unité"].map(u => h("option", { value: u, selected: u === U() }, u)))),
       h("label", { class: "f" }, h("span", null, "Équipe habituelle ", h("span", { class: "hint" }, "(personnes)")), num(d, "crew", { placeholder: "2" })),
       h("label", { class: "f" }, h("span", null, "Temps fixe par chantier ", h("span", { class: "hint" }, "(h d'équipe : installation, déplacement, nettoyage)")), h("span", { class: "rc-in" }, num(d, "setup", { placeholder: "0" }), h("small", null, "h")))),
-    h("div", null, h("h5", null, "Étapes et vitesse de l'équipe"), h("p", { class: "note", style: "margin:2px 0 8px" }, "Combien l'équipe complète fait à l'heure pour chaque étape. Ex. : Meulage 250 " + U() + "/h, Couche de base 400 " + U() + "/h."),
+    h("div", null, h("h5", null, "Étapes : vitesse ou temps de main-d'œuvre"), h("p", { class: "note", style: "margin:2px 0 8px" }, "Pour chaque étape, choisissez : la vitesse de l'équipe complète (ex. : Meulage 250 " + U() + "/h), ou juste le temps de main-d'œuvre, peu importe la grandeur (ex. : Préparation 6 h payées = 2 gars × 3 h)."),
       h("div", { class: "rec-lines" }, d.steps.map((x, i) => h("div", { class: "rec-ln" },
         h("input", { value: x.name || "", maxlength: "60", placeholder: "Ex. : " + ["Meulage", "Couche de base", "Flocons + top coat", "Finition"][i % 4], "aria-label": "Nom de l'étape", oninput: ev => { x.name = ev.target.value; } }),
-        h("span", { class: "rc-in" }, num(x, "rate", { placeholder: "Vitesse", "aria-label": "Vitesse de l'étape" }), h("small", null, U() + " / h")),
+        h("span", { class: "rc-in rec-v" }, stepTime(x) ? num(x, "hours", { placeholder: "Heures", "aria-label": "Heures de main-d'œuvre de l'étape" }) : num(x, "rate", { placeholder: "Vitesse", "aria-label": "Vitesse de l'étape" }),
+          h("select", { class: "rec-mode", "aria-label": "Type de calcul de l'étape", onchange: ev => { x.mode = ev.target.value === "time" ? "time" : ""; rr(); } },
+            h("option", { value: "rate", selected: !stepTime(x) }, U() + " / h"), h("option", { value: "time", selected: stepTime(x) }, "h main-d'œuvre"))),
         h("button", { type: "button", class: "qm-file-x", "aria-label": "Retirer l'étape", onclick: () => { d.steps = d.steps.filter(y => y !== x); rr(); } }, "×")))),
       h("button", { type: "button", class: "btn sm ghost", style: "margin-top:6px", onclick: () => { d.steps.push({ id: uid(), name: "", rate: "" }); rr(); } }, "+ Ajouter une étape")),
-    h("div", null, h("h5", null, "Produits et ce qu'ils couvrent"), h("p", { class: "note", style: "margin:2px 0 8px" }, "Pour 2 couches du même produit, divisez la couverture par 2 (ex. : 1 gallon couvre 240 " + U() + " par couche → 120)."),
+    h("div", null, h("h5", null, "Produits : couverture ou fixe par job"), h("p", { class: "note", style: "margin:2px 0 8px" }, "Chaque produit se compte selon la superficie (ex. : 1 gallon couvre 120 " + U() + " ; pour 2 couches, divisez par 2), ou en quantité ou montant fixe à chaque job, peu importe la grandeur (ex. : crack filler, 2 tubes ou 75 $ par job)."),
       ml.length ? h("div", { class: "rec-lines" }, d.mats.map(m => { const mt = ml.find(y => y.id === m.matId);
         return h("div", { class: "rec-ln m" },
           h("select", { "aria-label": "Produit", onchange: ev => { m.matId = ev.target.value; rr(); } }, h("option", { value: "" }, "Choisir un produit…"), ml.map(y => h("option", { value: y.id, selected: y.id === m.matId }, noEx(y.name)))),
-          h("small", { class: "muted" }, "1 " + (mt?.unit || "unité") + " couvre"),
-          h("span", { class: "rc-in" }, num(m, "cover", { placeholder: "Ex. : 120", "aria-label": "Couverture" }), h("small", null, U())),
+          (() => { const md = m.mode || "cover", un = mt?.unit || "unité";
+            return [h("small", { class: "muted" }, md === "cover" ? "1 " + un + " couvre" : md === "qty" ? "Chaque job :" : "Chaque job :"),
+              h("span", { class: "rc-in rec-v" }, md === "qty" ? num(m, "qty", { placeholder: "Ex. : 2", "aria-label": "Quantité par job" }) : md === "amt" ? num(m, "amt", { placeholder: "Ex. : 75", "aria-label": "Montant par job" }) : num(m, "cover", { placeholder: "Ex. : 120", "aria-label": "Couverture" }),
+                h("select", { class: "rec-mode", "aria-label": "Façon de compter ce produit", onchange: ev => { m.mode = ev.target.value === "cover" ? "" : ev.target.value; rr(); } },
+                  h("option", { value: "cover", selected: md === "cover" }, U() + " (couverture)"), h("option", { value: "qty", selected: md === "qty" }, un + " fixe par job"), h("option", { value: "amt", selected: md === "amt" }, "$ fixe par job")))]; })(),
           h("button", { type: "button", class: "qm-file-x", "aria-label": "Retirer le produit", onclick: () => { d.mats = d.mats.filter(y => y !== m); rr(); } }, "×")); }))
         : h("p", { class: "note fc-warn", style: "margin:0" }, "Ajoutez d'abord vos matériaux dans la section Matériaux ci-dessus."),
       ml.length ? h("div", { class: "row", style: "margin-top:6px;gap:12px" },
