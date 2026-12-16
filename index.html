@@ -4396,6 +4396,7 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .cn-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .cn-it{padding:10px 12px;border-radius:10px;border:1px solid var(--line,rgba(255,255,255,.1))}
 .cn-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cn-meta small{color:var(--muted)}
+.cc-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cc-sug .btn{min-height:30px;padding:4px 10px;font-size:.82rem}
 .cn-ed{font-style:italic}.cn-job{color:var(--chantio)!important;font-weight:600;order:9;flex-basis:100%}
 .cn>.cn-pin:first-child,.cn>.cn-list:first-child{margin-top:0}.cn-t{margin:4px 0 0;white-space:pre-wrap}
 .cn-pin .btn{min-height:30px;padding:4px 10px}
@@ -8579,7 +8580,24 @@ function invText(f) {
     "\n\nSous-total : " + money.format(t.sub) + (t.disc ? "\n" + t.discLbl + " : − " + money.format(t.disc) : "") + (f.taxes ? "\nTPS : " + money.format(t.tps) + "\nTVQ : " + money.format(t.tvq) : "") +
     "\nTOTAL : " + money.format(t.total) + (qNum(f.deposit?.amount) > 0 ? "\nDépôt demandé (" + nf.format(f.deposit.pct) + " %) : " + money.format(f.deposit.amount) + (invDepDue(f) ? " – à payer maintenant" : " – reçu") : "") + (paid ? "\nPaiements reçus : − " + money.format(paid) + "\nSOLDE À PAYER : " + money.format(invBal(f)) : "") + (planSched(f) ? "\nFinancement : " + planSum(f) + (planNext(f) ? "\nProchain versement : " + money.format(planNext(f).left) + " le " + qDate(planNext(f).date) : "") : f.dueDate ? "\nÉchéance : " + qDate(f.dueDate) : "\nPayable sur réception");
 }
-async function invoiceSend(f, m) { sendEmail({ to: f.email, subject: m.subject, body: m.body + (m.link ? "\n\n👉 Voir votre facture à jour : " + m.link : "") + "\n\n————————————\n" + invText(f), kind: "facture" }); return ""; }
+async function invoiceSend(f, m) { sendEmail({ to: f.email + (m.cc?.length ? " · Cc : " + m.cc.join(", ") : ""), subject: m.subject, body: m.body + (m.link ? "\n\n👉 Voir votre facture à jour : " + m.link : "") + "\n\n————————————\n" + invText(f), kind: "facture" }); return ""; }
+/* Champ « Cc » des envois : adresses séparées par des virgules (5 max), avec raccourci vers le 2e contact du client */
+function ccField(doc) {
+  const c = client(doc.clientId), main = String(doc.email || "").trim().toLowerCase();
+  const inp = h("input", { class: "cc-in", type: "text", inputmode: "email", autocomplete: "off", spellcheck: "false", placeholder: "Ex. : comptable@exemple.ca, conjoint@exemple.ca" });
+  const sug = [c?.email2, c?.email && c.email.toLowerCase() !== main ? c.email : null].filter(x => x && validEmail(x) && x.toLowerCase() !== main);
+  const addSug = e => { const l = ccParse(inp.value).list || []; if (!l.includes(e.toLowerCase())) inp.value = [...l, e.toLowerCase()].join(", "); inp.focus(); };
+  const el = h("label", { class: "f" }, h("span", null, "Cc ", h("span", { class: "hint" }, "(facultatif · une copie à d'autres personnes)")), inp,
+    sug.length ? h("div", { class: "cc-sug" }, sug.map(e => h("button", { type: "button", class: "btn sm ghost", onclick: ev => { ev.preventDefault(); addSug(e); } }, "+ " + (e === c?.email2 && c?.name2 ? c.name2 + " · " : "") + e))) : null);
+  return { el, get: () => ccParse(inp.value, main) };
+}
+function ccParse(v, main = "") {
+  const list = [...new Set(String(v || "").split(/[,;\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean))].filter(x => x !== main);
+  const bad = list.find(x => !validEmail(x));
+  if (bad) return { error: "Le courriel en Cc « " + bad + " » n'est pas valide." };
+  if (list.length > 5) return { error: "5 adresses au maximum en Cc." };
+  return { list };
+}
 function openInvoiceSend(f) {
   if (!f.email || !validEmail(f.email)) return toast("Ajoutez un courriel valide pour le client (bouton « Ouvrir / modifier »).");
   if (!qTotals(f).total) return toast("La facture est vide : ajoutez au moins une ligne.");
@@ -8587,18 +8605,21 @@ function openInvoiceSend(f) {
   const dlg = h("dialog", { class: "op-dlg q-send", "aria-label": "Envoyer la facture " + f.num }); const close = () => { dlg.close(); dlg.remove(); };
   const subj = h("input", { id: "im_subj", maxlength: "200" }), body = h("textarea", { id: "im_body", rows: 12, maxlength: "5000" });
   const fill = () => { const m = fillInvMail(f, tp); subj.value = m.subject; body.value = m.body; }; fill();
+  const cc = ccField(f);
   dlg.append(h("form", { class: "op-dlg-f", onsubmit: async ev => {
       ev.preventDefault();
       if (!subj.value.trim() || !body.value.trim()) return toast("Entrez l'objet et le message.");
-      close(); toast("Envoi à " + f.email + "…");
-      const why = await invoiceSend(f, { subject: subj.value.trim(), body: body.value.trim(), link: invShare(f) });
+      const cl = cc.get(); if (cl.error) return toast(cl.error);
+      close(); toast("Envoi à " + f.email + (cl.list.length ? " (+ " + cl.list.length + " en Cc)" : "") + "…");
+      const why = await invoiceSend(f, { subject: subj.value.trim(), body: body.value.trim(), link: invShare(f), cc: cl.list });
       if (why) return toast("La facture n'a pas pu partir : " + why);
       const sent = { sentAt: Date.now(), sentTo: f.email };
       for (const o of new Set([f, invFind(f.id)].filter(Boolean))) { Object.assign(o, sent); if (o.status === "brouillon") o.status = "envoyee"; }
-      save(); render(false); toast("Facture " + f.num + " envoyée à " + f.email + ".");
+      save(); render(false); toast("Facture " + f.num + " envoyée à " + f.email + (cl.list.length ? " · Cc : " + cl.list.join(", ") : "") + ".");
     } },
     h("div", { class: "op-dlg-h" }, h("h3", null, "Envoyer la facture " + f.num), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
     h("p", { class: "note", style: "margin:0" }, "À : ", h("b", null, f.email), " · solde " + money.format(invBal(f))),
+    cc.el,
     h("label", { class: "f" }, "Modèle de courriel", h("select", { id: "im_tpl", onchange: ev => { tp = list.find(x => x.id === ev.target.value) || list[0]; fill(); } },
       list.map(x => h("option", { value: x.id, selected: x === tp }, x.name)))),
     h("label", { class: "f" }, "Objet", subj),
@@ -8946,16 +8967,18 @@ function openQuoteSend(q) {
   const fill = () => { const m = fillMail(tp, q); subj.value = m.subject; body.value = m.body;
     const mine = att.filter(x => added.includes(x.id)); att.splice(0, att.length, ...(tp.files || []).map(x => ({ ...x })), ...mine); attBox.replaceChildren(qmFilesBox(att, added)); };
   const cancel = () => { qmDel(added); close(); };
-  fill();
+  fill(); const cc = ccField(q);
   dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => {
       ev.preventDefault();
       if (!subj.value.trim()) return toast("Entrez l'objet du courriel.");
       if (!body.value.trim()) return toast("Entrez le message.");
+      const cl = cc.get(); if (cl.error) return toast(cl.error);
       close(); const once = added.filter(id => !(tp.files || []).some(x => x.id === id));
-      quoteSendFlow(q, false, { subject: subj.value.trim(), body: body.value.trim(), files: att.slice() }).finally(() => qmDel(once));
+      quoteSendFlow(q, false, { subject: subj.value.trim(), body: body.value.trim(), files: att.slice(), cc: cl.list }).finally(() => qmDel(once));
     } },
     h("div", { class: "op-dlg-h" }, h("h3", null, "Envoyer la soumission " + q.num), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: cancel }, "×")),
     h("p", { class: "note", style: "margin:0" }, "À : ", h("b", null, q.email), " · " + money.format(qTotals(q).total)),
+    cc.el,
     h("label", { class: "f" }, "Modèle de courriel", h("select", { id: "qm_tpl", onchange: ev => { tp = list.find(x => x.id === ev.target.value) || list[0]; fill(); } },
       list.map(x => h("option", { value: x.id, selected: x === tp }, x.name)))),
     h("label", { class: "f" }, "Objet", subj),
@@ -9109,18 +9132,19 @@ function quoteText(q) {
     (q.signature ? "\n\nAcceptée et signée par " + q.signature.name + " le " + qWhen(q.signature.at) + "." : "") + "\n\n" + ME.name + "\n" + ORG.name + (ORG.phone ? "\n" + ORG.phone : "");
 }
 /* Mode démo : simulation (le courriel s'affiche à l'écran). En ligne : remplacé par la fonction Supabase « send-quote ». */
-async function quoteSend(q, m) { sendEmail({ to: q.email, subject: m.subject, body: m.body + "\n\n" + (m.signed ? "👉 Voir votre copie signée : " : "👉 Voir et signer la soumission : ") + m.link + (m.files?.length ? "\n\n📎 Pièces jointes : " + m.files.map(x => x.name).join(", ") : ""), kind: "devis" }); return ""; }
+async function quoteSend(q, m) { sendEmail({ to: q.email + (m.cc?.length ? " · Cc : " + m.cc.join(", ") : ""), subject: m.subject, body: m.body + "\n\n" + (m.signed ? "👉 Voir votre copie signée : " : "👉 Voir et signer la soumission : ") + m.link + (m.files?.length ? "\n\n📎 Pièces jointes : " + m.files.map(x => x.name).join(", ") : ""), kind: "devis" }); return ""; }
 async function quoteSendFlow(q, signed, mail) {
   if (!q.email || !validEmail(q.email)) { toast("Ajoutez un courriel valide pour le client."); return false; }
   if (!q.shareToken) { q.shareToken = newShareToken(); save(); }
   mail ||= fillMail(signed ? QMAIL_SIGNED : qMails()[0], q);
-  toast("Envoi à " + q.email + "…");
-  const why = await quoteSend(q, { subject: mail.subject, body: mail.body, link: quoteLink(q), signed: !!signed, files: mail.files || [] });
+  const ccL = Array.isArray(mail.cc) ? mail.cc : [];
+  toast("Envoi à " + q.email + (ccL.length ? " (+ " + ccL.length + " en Cc)" : "") + "…");
+  const why = await quoteSend(q, { subject: mail.subject, body: mail.body, link: quoteLink(q), signed: !!signed, files: mail.files || [], cc: ccL });
   if (why) { toast("La soumission n'a pas pu partir : " + why); return false; }
   /* Pendant l'envoi, la mise à jour en direct peut avoir rechargé les données : on marque la fiche ACTUELLE (sinon le statut se perd) */
   const sent = { sentAt: Date.now(), sentTo: q.email };
   for (const o of new Set([q, D.quotes.find(x => x.id === q.id), S.qEdit?.id === q.id ? S.qEdit : null].filter(Boolean))) { Object.assign(o, sent); if (o.status === "brouillon") o.status = "envoye"; }
-  save(); render(false); toast((signed ? "Copie signée envoyée à " : "Soumission envoyée à ") + q.email + "."); return true;
+  save(); render(false); toast((signed ? "Copie signée envoyée à " : "Soumission envoyée à ") + q.email + (ccL.length ? " · Cc : " + ccL.join(", ") : "") + "."); return true;
 }
 
 /* ---------- Liste ---------- */
@@ -11639,7 +11663,7 @@ quoteSend = async function (q, m) {
   try {
     save(); await busy;
     if (SNAP.get("quotes|" + q.id) == null) return "la soumission n'est pas encore enregistrée sur le serveur (lancez supabase-soumissions.sql)";
-    const { data, error } = await invokeFn("send-quote", { body: { quoteId: String(q.id), subject: m.subject, body: m.body, link: m.link, signed: !!m.signed, files: (m.files || []).map(x => ({ id: x.id, name: x.name })) } });
+    const { data, error } = await invokeFn("send-quote", { body: { quoteId: String(q.id), subject: m.subject, body: m.body, link: m.link, signed: !!m.signed, files: (m.files || []).map(x => ({ id: x.id, name: x.name })), cc: m.cc || [] } });
     if (error) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
       return fnMissing(error, msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
@@ -11653,7 +11677,7 @@ invoiceSend = async function (f, m) {
   try {
     save(); await busy;
     if (SNAP.get("invoices|" + f.id) == null) return "la facture n'est pas encore enregistrée sur le serveur (lancez supabase-factures.sql)";
-    const { data, error } = await invokeFn("send-quote", { body: { invoiceId: String(f.id), subject: m.subject, body: m.body, link: m.link } });
+    const { data, error } = await invokeFn("send-quote", { body: { invoiceId: String(f.id), subject: m.subject, body: m.body, link: m.link, cc: m.cc || [] } });
     if (error) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
       return fnMissing(error, msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
