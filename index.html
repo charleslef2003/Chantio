@@ -4653,7 +4653,7 @@ const PRODUCT = "Chantio";
 /* La démo est générique : aucun logo d'entreprise intégré au code. */
 const DEMO_LOGO = "", DEMO_LOGO_URL = "-";
 const ACC_KEY = "ops-saas-accounts-v1", SES_KEY = "ops-saas-session", OLD_KEY = "ops-chantier-v1";
-const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [], callbacks: [] });
+const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [], callbacks: [], costs: [] });
 /* Fichiers des documents : gardés dans IndexedDB (plus d'espace que localStorage) */
 const idb = (() => {
   let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("ops-saas-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -12028,7 +12028,7 @@ async function loadAll() {
   const nd = Object.assign(blankData(), { active: {}, bank: {}, vacPaid: {}, docSeen: {} }), snap = new Map(), sins = {};
   for (const r of rows) {
     if (r.coll === "sin") sins[r.id] = r.data || {};
-    else if (ARRS.includes(r.coll)) nd[r.coll].push(r.data); else if (REV[r.coll]) nd[REV[r.coll]][r.id] = r.data;
+    else if (ARRS.includes(r.coll)) (nd[r.coll] ||= []).push(r.data); else if (REV[r.coll]) nd[REV[r.coll]][r.id] = r.data;
     snap.set(r.coll + "|" + r.id, JSON.stringify(r.data));
   }
   for (const e of nd.employees) { const p = sins[e.id]; if (p?.sin) e.sin = p.sin; if (p?.address) e.address = p.address; if (p?.birth) e.birth = p.birth; }
