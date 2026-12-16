@@ -3899,6 +3899,49 @@ html.pubq-on,html.pubq-on body{background:#eceeea!important;color:#161314}
 .pubq-after{justify-content:center}
 .pubq-foot{text-align:center;color:#7a807a;font-size:.8rem;margin:6px 0 0}
 @media print{html.pubq-on .pubq{display:none}}
+/* Téléphone : soumission / facture lisibles sans débordement (lien du courriel, aperçu) */
+.qdoc{grid-template-columns:minmax(0,1fr)}
+.qdoc-to>div{overflow-wrap:anywhere}
+@media screen and (max-width:560px){
+  .pubq{padding:calc(10px + env(safe-area-inset-top)) 8px calc(24px + env(safe-area-inset-bottom))}
+  .pubq-wrap{gap:10px}
+  .pubq-top{padding:2px 4px}.pubq-top img{max-height:44px;max-width:160px}
+  .pubq-ct{gap:4px 12px;font-size:.9rem}
+  .pubq-box{padding:12px 14px;border-radius:12px}.pubq-box b{font-size:.96rem}.pubq-box span{font-size:.88rem}
+  .qview-paper.pubq-paper{padding:0;border-radius:12px;overflow:hidden;box-shadow:0 2px 14px -8px rgba(0,0,0,.35)}
+  .qdoc{padding:22px 14px 18px;gap:16px;font-size:14px;border-radius:12px}
+  .qdoc-h{gap:10px}.qdoc-logo img{max-width:150px;max-height:64px}.qdoc-name{font-size:1.3rem}.qdoc-org{font-size:.8rem}
+  .qdoc-band{display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:12px;padding:14px;border-left-width:5px}
+  .qdoc-band h1{font-size:1.2rem;letter-spacing:.07em}
+  .qdoc-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px 14px}
+  .qdoc-meta div{font-size:.88rem}
+  .qdoc-to{gap:10px}.qdoc-to>div{padding:12px 14px}
+  /* Lignes : une carte par service (nom en haut, quantité × prix à gauche, montant à droite) */
+  .qdoc-lines thead{display:none}
+  .qdoc-lines,.qdoc-lines tbody{display:block}
+  .qdoc-lines tr{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:2px 12px;padding:12px 14px;border-top:1px solid #eceee9}
+  .qdoc-lines tbody tr:first-child{border-top:0}
+  .qdoc-lines tbody tr:nth-child(even){background:#fafbf8}
+  .qdoc-lines td,.qdoc-lines tbody tr:nth-child(even) td{padding:0;border:0;background:none}
+  .qdoc-lines td:first-child{grid-column:1/-1;margin-bottom:6px}
+  .qdoc-lines td[colspan]{grid-column:1/-1}
+  .qdoc-lines .pr{display:block}
+  .qdoc-lines td.qty,.qdoc-lines td.pr{text-align:left;font-size:.84rem;color:#61666c}
+  .qdoc-lines td[data-l]::before{content:attr(data-l);display:block;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8b9197}
+  .qdoc-lines td.amt{grid-column:3;text-align:right;font-size:1rem;align-self:end}
+  .qdoc-lines tr>td:nth-child(2):last-child{grid-column:1/-1}
+  .qdoc .qdoc-tot{width:100%;min-width:0}
+  .qdoc-tot td{padding:6px 4px}.qdoc-tot td:first-child{padding-left:12px}.qdoc-tot td:last-child{padding-right:12px}
+  .qdoc-tot .big td{font-size:1.1rem;padding:12px}
+  .qdoc-terms{padding:14px}
+  .qdoc-plan-t{font-size:.82rem}.qdoc-plan-t th,.qdoc-plan-t td{padding:6px 4px!important}
+  .qdoc-sign{gap:8px}.qdoc-line{margin-top:30px}.qdoc-sign img{max-width:100%}
+  .pubq-here{margin-top:10px;padding:16px 10px}
+  .pubq-go{width:100%;padding:0 14px;font-size:1rem}
+  .pubq-sign{padding:14px;border-radius:14px}
+  .pubq-sign .row{flex-wrap:wrap}.pubq-sign .row .btn.primary{flex:1 1 100%}
+  .pubq-after .btn{width:100%}
+}
 /* Envoi par courriel : choix du modèle */
 .q-send{width:min(640px,96vw)}
 .q-send-btn{display:flex;justify-content:center;padding:4px 0}.q-send-btn span{background:var(--brand);color:#111;font-weight:800;padding:11px 22px;border-radius:10px;opacity:.85}
@@ -4353,7 +4396,8 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .cn-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .cn-it{padding:10px 12px;border-radius:10px;border:1px solid var(--line,rgba(255,255,255,.1))}
 .cn-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cn-meta small{color:var(--muted)}
-.cn-ed{font-style:italic}
+.cn-ed{font-style:italic}.cn-job{color:var(--chantio)!important;font-weight:600;order:9;flex-basis:100%}
+.cn>.cn-pin:first-child,.cn>.cn-list:first-child{margin-top:0}.cn-t{margin:4px 0 0;white-space:pre-wrap}
 .cn-pin .btn{min-height:30px;padding:4px 10px}
 .cn-t{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 /* Photos du client */
@@ -6347,9 +6391,17 @@ function nextJobCode() {
   (D.projects || []).forEach(p => { const m = re.exec(String(p.code || "").trim()); if (m) max = Math.max(max, Number(m[1])); });
   return pre + "-" + jobPad(max + 1);
 }
+/* Une seule section de notes : la note d'un projet va dans les notes de son client (marquée avec le projet) */
+function noteMove(j) {
+  const c = j && String(j.notes || "").trim() && client(j.clientId); if (!c) return false;
+  (c.noteLog ||= []).push({ id: uid(), at: j.createdAt || Date.now(), by: "", text: j.notes.trim(), jobId: j.id }); c.updatedAt = Date.now();
+  j.notes = ""; j.updatedAt = Date.now(); return true;
+}
 const opData = () => { D.invoices ||= []; D.callbacks ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
   /* Factures créées avant le dépôt sur facture : reprendre le dépôt de leur soumission */
-  D.invoices.forEach(f => { if (f.deposit !== undefined || !f.quoteId) return; const q = D.quotes.find(y => y.id === f.quoteId), t = q && qTotals(q); f.deposit = t?.deposit > 0 ? { pct: t.depPct, amount: t.deposit } : null; }); };
+  D.invoices.forEach(f => { if (f.deposit !== undefined || !f.quoteId) return; const q = D.quotes.find(y => y.id === f.quoteId), t = q && qTotals(q); f.deposit = t?.deposit > 0 ? { pct: t.depPct, amount: t.deposit } : null; });
+  /* Anciennes « Notes internes » de projet : déplacées dans les notes du client (bureau seulement) */
+  if (can.manage() && D.projects.some(j => j.notes && j.clientId)) D.projects.forEach(noteMove); };
 const client = id => (D.clients || []).find(c => c.id === id);
 const team = id => (D.teams || []).find(t => t.id === id);
 const noEx = s => String(s || "").replace(/^Exemple – /, "");
@@ -6444,7 +6496,7 @@ function empJobBody(planId, me, inDlg) {
     sec("Adresse", h("p", { class: "ej-big" }, addr || "Aucune adresse"), itinBtns(j),
       j.lat != null ? opMap([{ lat: j.lat, lng: j.lng, color: "#84d51f", title: jobTitle(j) }], { label: "Emplacement du projet" }) : null),
     j.desc ? sec("Travaux à faire", h("p", { class: "ej-p" }, j.desc)) : null,
-    j.notes ? sec("Notes du projet", h("p", { class: "ej-p" }, j.notes)) : null,
+    (() => { const nr = notesRO(c, j), k = (c?.noteLog || []).length + (c?.notes ? 1 : 0) + (j.notes ? 1 : 0); return nr ? sec("Notes · " + k, h("div", { class: "cn" }, nr)) : null; })(),
     sec("Sur le projet" + (crew.length ? " · " + crew.length : ""), crew.length ? h("div", { class: "ej-crew" }, crew.map(id => { const s = shiftsOf(id, pl.date).find(x => x.pub !== false);
       return h("span", { class: "ej-mate" + (id === me.id ? " me" : "") },
         h("span", { class: "avatar" }, initials(empName(id))), h("span", { class: "ej-mate-n" }, noEx(empName(id)) + (id === me.id ? " (moi)" : ""), s ? h("small", { class: "ej-mate-h" }, shiftTxt(s)) : null),
@@ -6463,7 +6515,7 @@ function empJobBody(planId, me, inDlg) {
               c.email2 ? h("a", { class: "btn", href: "mailto:" + c.email2 }, "✉️ Courriel") : null),
             h("div", { class: "ej-lines" }, c.phone2 ? h("span", null, c.phone2) : null, c.email2 ? h("span", null, c.email2) : null)); })() : null,
         cAddr ? h("div", { class: "ej-sub2" }, h("p", { class: "ej-p" }, cAddr), itinBtns({ address: cAddr })) : null,
-        c.notes ? h("div", { class: "ej-sub2" }, h("span", { class: "ej-k" }, "Notes sur le client"), h("p", { class: "ej-p" }, c.notes)) : null]
+        null]
       : h("p", { class: "ej-p muted" }, jobClient(j) || "Aucune fiche client pour ce projet.")),
     c && (c.photos || []).length ? sec("Documents et photos du client · " + c.photos.length, clientPhotos(c, "grid")) : null,
     (ME.role !== "employe" || isChef(me, pl)) ? empWorkOrder(j) : null,
@@ -6764,8 +6816,7 @@ function openJobPeek(planId) {
       kv("Période prévue", j.startDate ? h("b", null, dMonth.format(parse(j.startDate)) + (j.endDate && j.endDate !== j.startDate ? " → " + dMonth.format(parse(j.endDate)) : "")) : null)),
     addr ? h("div", { class: "op-addr" }, h("b", null, addr), itinBtns(j)) : null,
     j.desc ? h("div", { class: "op-txt" }, h("h4", null, "Travaux"), h("p", null, j.desc)) : null,
-    j.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes internes"), h("p", null, j.notes)) : null,
-    c?.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes sur le client"), h("p", null, c.notes)) : null,
+    (() => { const nr = notesRO(c, j); return nr ? h("div", { class: "op-txt cn" }, h("h4", null, "Notes"), nr) : null; })(),
     h("div", { class: "row op-dlg-a" },
       edit ? h("button", { class: "btn primary", type: "button", onclick: () => { close(); openPlan({ id: pl.id }); } }, "Modifier la planification") : null,
       h("a", { class: "btn", href: "#operations/jobs/" + j.id, onclick: close }, "Ouvrir la fiche du projet"),
@@ -7289,6 +7340,8 @@ function jobForm(ed, preset = {}) {
       const moved = !ed || ed.address !== data.address;
       let rec = ed; if (ed) Object.assign(ed, data); else D.projects.push(rec = { id: uid(), ...data, createdAt: Date.now() });
       if (moved) { delete rec.lat; delete rec.lng; }
+      const nc = rec.notes && client(rec.clientId);
+      if (nc) { (nc.noteLog ||= []).push({ id: uid(), at: Date.now(), by: ME.name || "", text: rec.notes, jobId: rec.id }); nc.updatedAt = Date.now(); rec.notes = ""; }
       save(); S.opJobEdit = null; S.opJobPreset = null; toast(ed ? "Projet mis à jour." : "Projet créé.");
       location.hash = "#operations/jobs/" + rec.id; if (S.opJob === rec.id) render(false);
       if (moved && jobAddr(rec)) locateJob(rec, true);
@@ -7311,7 +7364,7 @@ function jobForm(ed, preset = {}) {
       h("label", { class: "f" }, "Début prévu", h("input", { id: "j_start", type: "date", value: ed?.startDate || "" })),
       h("label", { class: "f" }, "Fin prévue", h("input", { id: "j_end", type: "date", value: ed?.endDate || "" })),
       h("label", { class: "f", style: "grid-column:1/-1" }, "Description des travaux", h("textarea", { id: "j_desc", rows: 3, placeholder: "Superficie, produits, couleur, étapes…" }, ed?.desc || "")),
-      h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Notes internes ", h("span", { class: "hint" }, "(accès, code de porte, stationnement…)")), h("textarea", { id: "j_notes", rows: 2 }, ed?.notes || "")),
+      h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Ajouter une note ", h("span", { class: "hint" }, "(accès, code de porte, stationnement… elle va dans les notes du client)")), h("textarea", { id: "j_notes", rows: 2 }, ed?.notes || "")),
       h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Créer le projet"),
         h("button", { class: "btn", type: "button", onclick: () => { S.opJobEdit = null; S.opJobPreset = null; render(false); } }, "Annuler"))));
 }
@@ -7384,7 +7437,8 @@ function opJobFiche(id) {
         : addr ? h("div", { class: "op-nomap" }, h("span", null, "Pas encore sur la carte."), edit ? h("button", { class: "btn sm", type: "button", onclick: () => locateJob(p) }, "Placer sur la carte") : null) : null,
       p.lat != null && edit ? h("p", { class: "note", style: "margin:6px 0 0" }, "Le point n'est pas au bon endroit ? Glissez-le sur la carte.") : null,
       p.desc ? h("div", { class: "op-txt" }, h("h4", null, "Travaux"), h("p", null, p.desc)) : null,
-      p.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes internes"), h("p", null, p.notes)) : null),
+      !c && p.notes ? h("div", { class: "op-txt" }, h("h4", null, "Notes"), h("p", null, p.notes)) : null),
+    c ? clientNotes(c, p) : null,
     c && (c.photos || []).length ? h("section", { class: "panel cp" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Documents et photos du client"), h("span", { class: "spacer" }),
       h("a", { class: "btn sm ghost", href: "#operations/clients/" + c.id }, edit ? "Gérer ›" : "Voir le client ›")), clientPhotos(c, "grid")) : null,
     jobLog(p),
@@ -7493,7 +7547,7 @@ function clientForm(ed) {
       if (f.c_postal.value.trim() && !PC_RX.test(postal)) return toast("Le code postal n'est pas valide (ex. : G1K 3A1).");
       const address = [street, city, street || city ? ("QC " + postal).trim() : postal].filter(Boolean).join(", ");
       const data = { firstName, lastName, company, street, city, postal, name: company || person, contact: company ? person : "",
-        phone: f.c_phone.value.trim(), email: f.c_email.value.trim().toLowerCase(), address, notes: f.c_notes.value.trim(),
+        phone: f.c_phone.value.trim(), email: f.c_email.value.trim().toLowerCase(), address, notes: f.c_notes ? f.c_notes.value.trim() : ed?.notes || "",
         name2: val("c_name2"), phone2: f.c_phone2.value.trim(), email2: f.c_email2.value.trim().toLowerCase() };
       if (ed && ed.address !== address) { delete ed.lat; delete ed.lng; }
       if (data.email && !validEmail(data.email)) return toast("Ce courriel n'est pas valide.");
@@ -7515,17 +7569,17 @@ function clientForm(ed) {
       h("label", { class: "f" }, "Courriel", h("input", { id: "c_email", type: "email", autocomplete: "off", value: ed?.email || "" })),
       (() => { const has = !!(ed?.name2 || ed?.phone2 || ed?.email2);
         const box = h("fieldset", { class: "cl-c2", hidden: !has },
-          h("legend", null, "2e contact ", h("span", { class: "hint" }, "(conjoint·e, associé…)")),
-          h("label", { class: "f" }, "Nom", h("input", { id: "c_name2", name: "c_name2", autocomplete: "off", placeholder: "Ex. : Julie Roy (conjointe)", value: ed?.name2 || "" })),
+          h("legend", null, "2e contact"),
+          h("label", { class: "f" }, "Nom", h("input", { id: "c_name2", name: "c_name2", autocomplete: "off", placeholder: "Ex. : Julie Roy", value: ed?.name2 || "" })),
           h("label", { class: "f" }, "Téléphone", h("input", { id: "c_phone2", type: "tel", autocomplete: "off", placeholder: "418 555-0124", value: ed?.phone2 || "" })),
           h("label", { class: "f" }, "Courriel", h("input", { id: "c_email2", type: "email", autocomplete: "off", value: ed?.email2 || "" })));
-        const btn = h("button", { type: "button", class: "btn sm ghost cl-c2-add", hidden: has, onclick: () => { box.hidden = false; btn.hidden = true; document.getElementById("c_name2").focus(); } }, "+ Ajouter un 2e contact (conjoint·e…)");
+        const btn = h("button", { type: "button", class: "btn sm ghost cl-c2-add", hidden: has, onclick: () => { box.hidden = false; btn.hidden = true; document.getElementById("c_name2").focus(); } }, "+ Ajouter un contact");
         return [btn, box]; })(),
       h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Adresse ", h("span", { class: "hint" }, "(commencez à écrire, puis choisissez)")), addrAuto(h("input", { id: "c_street", name: "c_street", autocomplete: "off", placeholder: "123 rue Principale", value: v.street }),
         it => { const f = document.getElementById("c_street").form; f.c_street.value = it.street; if (it.city) f.c_city.value = it.city; if (it.postal) f.c_postal.value = it.postal; else f.c_postal.focus(); })),
       h("label", { class: "f" }, "Ville", h("input", { id: "c_city", name: "c_city", autocomplete: "off", placeholder: "Québec", value: v.city })),
       h("label", { class: "f" }, "Code postal", h("input", { id: "c_postal", name: "c_postal", autocomplete: "off", placeholder: "G1K 3A1", maxlength: "7", style: "text-transform:uppercase", value: v.postal })),
-      h("label", { class: "f", style: "grid-column:1/-1" }, "Notes", h("textarea", { id: "c_notes", rows: 2 }, ed?.notes || "")),
+      ed ? null : h("label", { class: "f", style: "grid-column:1/-1" }, "Note", h("textarea", { id: "c_notes", rows: 2 })),
       h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Ajouter le client"),
         h("button", { class: "btn", type: "button", onclick: () => { S.opClEdit = null; render(false); } }, "Annuler"))));
 }
@@ -7663,12 +7717,21 @@ function clientPhotos(c, mode = "view") {
     edit ? h("p", { class: "note", style: "margin:4px 0 10px" }, "Photos (accès, entrée, plancher avant les travaux…) et documents (plans, PDF, devis du fournisseur…). Les employés placés sur une job de ce client les voient.") : null,
     all.length ? [docList, photos] : h("p", { class: "muted", style: "margin:0" }, "Aucun document ni photo pour l'instant."));
 }
-/* Notes du client : petites notes datées (appels, préférences, suivis). Bureau seulement. */
-function clientNotes(c) {
+/* Notes du client : petites notes datées (appels, préférences, suivis), aussi montrées dans ses projets */
+const noteJobTag = (n, here) => { const j = n.jobId && n.jobId !== here?.id && proj(n.jobId); return j ? h("small", { class: "cn-job" }, "· " + jobTitle(j)) : null; };
+/* Lecture seule (employés, aperçu du calendrier) : note de la fiche + notes datées */
+function notesRO(c, j) {
+  const list = c ? [...(c.noteLog || [])].sort((a, b) => (b.at || 0) - (a.at || 0)) : [];
+  const out = [c?.notes ? h("div", { class: "cn-pin" }, h("span", { class: "cn-k" }, "📌 Note de la fiche"), h("p", null, c.notes)) : null,
+    list.length ? h("ul", { class: "cn-list" }, list.map(n => h("li", { class: "cn-it" }, h("div", { class: "cn-meta" }, n.by ? h("b", null, noEx(n.by)) : null, h("small", null, dMonth.format(new Date(n.at))), noteJobTag(n, j)), h("p", { class: "cn-t" }, n.text)))) : null,
+    j?.notes ? h("p", { class: "cn-t" }, j.notes) : null].filter(Boolean);
+  return out.length ? out : null;
+}
+function clientNotes(c, job) {
   const edit = can.manage(), list = [...(c.noteLog || [])].sort((a, b) => (b.at || 0) - (a.at || 0));
   const ta = h("textarea", { class: "cn-in", rows: 3, placeholder: "Écrire une note (ex. : appel le 12, préfère être joint le soir, code de la porte…)", "aria-label": "Nouvelle note" });
   const add = () => { const text = ta.value.trim(); if (!text) { ta.focus(); return toast("Écrivez la note d'abord."); }
-    (c.noteLog ||= []).push({ id: uid(), at: Date.now(), by: ME.name || "", text }); c.updatedAt = Date.now(); save(); toast("Note ajoutée."); render(false); };
+    (c.noteLog ||= []).push({ id: uid(), at: Date.now(), by: ME.name || "", text, jobId: job?.id || null }); c.updatedAt = Date.now(); save(); toast("Note ajoutée."); render(false); };
   ta.addEventListener("keydown", ev => { if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); add(); } });
   /* Modifier une note sur place (S.cnEdit = id de la note, ou "pin" pour la note de la fiche) */
   const editBox = (val, onSave, onClear) => { const e = h("textarea", { class: "cn-in", rows: 3, "aria-label": "Modifier la note" }, val);
@@ -7681,13 +7744,16 @@ function clientNotes(c) {
   const editing = id => edit && S.cnEdit === c.id + ":" + id;
   const editBtn = id => edit ? h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.cnEdit = c.id + ":" + id; render(false); } }, "Modifier") : null;
   return h("section", { class: "panel cn" },
-    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Notes"), list.length ? h("span", { class: "pill off" }, list.length) : null),
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, job ? "Notes du client" : "Notes"), list.length ? h("span", { class: "pill off" }, list.length) : null, h("span", { class: "spacer" }),
+      job ? h("a", { class: "btn sm ghost", href: "#operations/clients/" + c.id }, "Fiche client ›") : null),
+    job ? h("p", { class: "note", style: "margin:4px 0 8px" }, "Les mêmes notes que dans la fiche du client. Les employés placés sur ce projet les voient.") : null,
     c.notes ? h("div", { class: "cn-pin" }, h("div", { class: "cn-meta" }, h("span", { class: "cn-k" }, "📌 Note de la fiche"), h("span", { class: "spacer" }), editing("pin") ? null : editBtn("pin")),
       editing("pin") ? editBox(c.notes, t => { c.notes = t; }, true) : h("p", null, c.notes)) : null,
     edit ? h("div", { class: "cn-add" }, ta, h("div", { class: "row" }, h("span", { class: "spacer" }), h("button", { class: "btn sm primary", type: "button", onclick: add }, "Ajouter la note"))) : null,
     list.length ? h("ul", { class: "cn-list" }, list.map(n => h("li", { class: "cn-it" },
       h("div", { class: "cn-meta" }, h("b", null, noEx(n.by) || "—"), h("small", null, dMonth.format(new Date(n.at)) + " · " + new Date(n.at).toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" })),
         n.editedAt ? h("small", { class: "cn-ed" }, "(modifiée)") : null,
+        noteJobTag(n, job),
         h("span", { class: "spacer" }),
         editing(n.id) ? null : editBtn(n.id),
         edit ? h("button", { type: "button", class: "btn sm ghost", "aria-label": "Supprimer la note", onclick: () => qDlg("Supprimer cette note ?", "Elle sera retirée de la fiche du client.", "Supprimer", true, () => {
@@ -7860,13 +7926,13 @@ function quoteDoc(q, s = SET()) {
   const rows = [
     ...(q.sections || []).map(x => h("tr", null,
       h("td", null, h("div", { class: "qdoc-pn" }, x.title || "Service"), x.desc ? h("p", { class: "qdoc-desc" }, x.desc) : null),
-      cols ? h("td", { class: "n" }, nf.format(qNum(x.area))) : null,
-      cols ? h("td", { class: "n unit pr" }, money.format(qNum(x.rate))) : null,
+      cols ? h("td", { class: "n qty", "data-l": "Quantité" }, nf.format(qNum(x.area))) : null,
+      cols ? h("td", { class: "n unit pr", "data-l": "Prix" }, money.format(qNum(x.rate))) : null,
       h("td", { class: "n amt" }, money.format(secAmt(x))))),
     ...(q.items || []).map(x => h("tr", null,
       h("td", null, h("div", { class: "qdoc-pn" }, x.name || "—")),
-      cols ? h("td", { class: "n" }, nf.format(qNum(x.qty)) + " " + (x.unit || "")) : null,
-      cols ? h("td", { class: "n unit pr" }, money.format(qNum(x.price)) + (x.unit && x.unit !== "forfait" ? " / " + x.unit : "")) : null,
+      cols ? h("td", { class: "n qty", "data-l": "Quantité" }, nf.format(qNum(x.qty)) + " " + (x.unit || "")) : null,
+      cols ? h("td", { class: "n unit pr", "data-l": "Prix" }, money.format(qNum(x.price)) + (x.unit && x.unit !== "forfait" ? " / " + x.unit : "")) : null,
       h("td", { class: "n amt" }, money.format(itemAmt(x)))))];
   return h("article", { class: "qdoc" },
     h("header", { class: "qdoc-h" },
