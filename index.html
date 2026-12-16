@@ -4333,6 +4333,8 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .cn-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .cn-it{padding:10px 12px;border-radius:10px;border:1px solid var(--line,rgba(255,255,255,.1))}
 .cn-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cn-meta small{color:var(--muted)}
+.cn-ed{font-style:italic}
+.cn-pin .btn{min-height:30px;padding:4px 10px}
 .cn-t{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 /* Photos du client */
 .cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -7648,16 +7650,29 @@ function clientNotes(c) {
   const add = () => { const text = ta.value.trim(); if (!text) { ta.focus(); return toast("Écrivez la note d'abord."); }
     (c.noteLog ||= []).push({ id: uid(), at: Date.now(), by: ME.name || "", text }); c.updatedAt = Date.now(); save(); toast("Note ajoutée."); render(false); };
   ta.addEventListener("keydown", ev => { if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); add(); } });
+  /* Modifier une note sur place (S.cnEdit = id de la note, ou "pin" pour la note de la fiche) */
+  const editBox = (val, onSave, onClear) => { const e = h("textarea", { class: "cn-in", rows: 3, "aria-label": "Modifier la note" }, val);
+    const ok = () => { const t = e.value.trim(); if (!t && !onClear) { e.focus(); return toast("La note est vide. Utilisez Supprimer pour la retirer."); } S.cnEdit = null; onSave(t); c.updatedAt = Date.now(); save(); toast("Note modifiée."); render(false); };
+    e.addEventListener("keydown", ev => { if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); ok(); } else if (ev.key === "Escape") { ev.preventDefault(); S.cnEdit = null; render(false); } });
+    setTimeout(() => { e.focus(); e.setSelectionRange(e.value.length, e.value.length); }, 0);
+    return h("div", { class: "cn-add" }, e, h("div", { class: "row" }, h("span", { class: "spacer" }),
+      h("button", { class: "btn sm", type: "button", onclick: () => { S.cnEdit = null; render(false); } }, "Annuler"),
+      h("button", { class: "btn sm primary", type: "button", onclick: ok }, "Enregistrer"))); };
+  const editing = id => edit && S.cnEdit === c.id + ":" + id;
+  const editBtn = id => edit ? h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.cnEdit = c.id + ":" + id; render(false); } }, "Modifier") : null;
   return h("section", { class: "panel cn" },
     h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Notes"), list.length ? h("span", { class: "pill off" }, list.length) : null),
-    c.notes ? h("div", { class: "cn-pin" }, h("span", { class: "cn-k" }, "📌 Note de la fiche"), h("p", null, c.notes)) : null,
+    c.notes ? h("div", { class: "cn-pin" }, h("div", { class: "cn-meta" }, h("span", { class: "cn-k" }, "📌 Note de la fiche"), h("span", { class: "spacer" }), editing("pin") ? null : editBtn("pin")),
+      editing("pin") ? editBox(c.notes, t => { c.notes = t; }, true) : h("p", null, c.notes)) : null,
     edit ? h("div", { class: "cn-add" }, ta, h("div", { class: "row" }, h("span", { class: "spacer" }), h("button", { class: "btn sm primary", type: "button", onclick: add }, "Ajouter la note"))) : null,
     list.length ? h("ul", { class: "cn-list" }, list.map(n => h("li", { class: "cn-it" },
       h("div", { class: "cn-meta" }, h("b", null, noEx(n.by) || "—"), h("small", null, dMonth.format(new Date(n.at)) + " · " + new Date(n.at).toLocaleTimeString("fr-CA", { hour: "2-digit", minute: "2-digit" })),
+        n.editedAt ? h("small", { class: "cn-ed" }, "(modifiée)") : null,
         h("span", { class: "spacer" }),
+        editing(n.id) ? null : editBtn(n.id),
         edit ? h("button", { type: "button", class: "btn sm ghost", "aria-label": "Supprimer la note", onclick: () => qDlg("Supprimer cette note ?", "Elle sera retirée de la fiche du client.", "Supprimer", true, () => {
           c.noteLog = (c.noteLog || []).filter(x => x.id !== n.id); save(); toast("Note supprimée."); render(false); }) }, "Supprimer") : null),
-      h("p", { class: "cn-t" }, n.text))))
+      editing(n.id) ? editBox(n.text, t => { n.text = t; n.editedAt = Date.now(); n.editedBy = ME.name || ""; }) : h("p", { class: "cn-t" }, n.text))))
       : c.notes ? null : h("p", { class: "muted", style: "margin:8px 0 0" }, "Aucune note pour l'instant."));
 }
 
