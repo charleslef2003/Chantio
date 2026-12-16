@@ -4413,6 +4413,8 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .fcv-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center;justify-content:space-between}.fcv-act small{font-size:.8rem;flex:1 1 240px}
 .rt-pre{margin-top:8px}
 .rto-fc{display:block;color:var(--muted);font-size:.72rem;margin-top:3px}
+.rto-empty{opacity:.6}.rto-empty .rto-none{grid-column:2/-1;color:var(--muted);font-size:.82rem}
+@media (max-width:900px){.rto-empty .rto-none{grid-column:1/-1}}
 .rf-grid{align-items:end}.rf-save{justify-content:end}
 .rec-list{display:grid;gap:6px;margin-top:14px}
 .rec-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035)}.rec-row>div{flex:1;min-width:0;display:grid;gap:2px}.rec-row small{font-size:.8rem}.warn-t{color:#ffb84d}.rec-adv{color:#5aa9ff}
@@ -7124,11 +7126,12 @@ function opProfit() {
   const F = [["cours", "En cours"], ["termine", "Complétés"], ["tous", "Tous"]];
   const yearOf = p => (p.endDate || p.startDate || (p.completedAt ? iso(new Date(p.completedAt)) : "") || iso(new Date(p.createdAt || Date.now()))).slice(0, 4);
   const okF = (p, k) => k === "tous" || (k === "termine" ? p.status === "termine" : p.status !== "termine");
-  const rows = D.projects.filter(p => p.status !== "soumission" && p.status !== "saison").map(p => ({ p, P: projProfit(p) })).filter(x => x.P.rev || x.P.lab.amt || x.P.lab.hours || x.P.mat);
+  /* Tous les projets (sauf ceux encore au stade de soumission) ; ceux sans aucun chiffre vont à la fin et ne comptent pas dans les totaux */
+  const rows = D.projects.filter(p => p.status !== "soumission").map(p => { const P = projProfit(p); return { p, P, empty: !(P.rev || P.lab.hours || P.mat) }; });
   const years = [...new Set(rows.map(x => yearOf(x.p)))].sort().reverse();
   const list = rows.filter(x => okF(x.p, f) && (y === "tout" || yearOf(x.p) === y) && (!q || [x.p.code, x.p.name, jobClient(x.p)].join(" ").toLowerCase().includes(q)))
-    .sort((a, b) => (S.rtSort === "marge" ? (a.P.margin ?? -1e9) - (b.P.margin ?? -1e9) : S.rtSort === "recent" ? (b.p.endDate || b.p.startDate || "").localeCompare(a.p.endDate || a.p.startDate || "") : b.P.profit - a.P.profit));
-  const sum = k => r2(list.reduce((a, x) => a + (k === "lab" ? x.P.lab.amt : k === "adm" ? x.P.adm.amt : x.P[k]), 0));
+    .sort((a, b) => (a.empty - b.empty) || (S.rtSort === "marge" ? (a.P.margin ?? -1e9) - (b.P.margin ?? -1e9) : S.rtSort === "recent" ? (b.p.endDate || b.p.startDate || "").localeCompare(a.p.endDate || a.p.startDate || "") : b.P.profit - a.P.profit));
+  const sum = k => r2(list.filter(x => !x.empty).reduce((a, x) => a + (k === "lab" ? x.P.lab.amt : k === "adm" ? x.P.adm.amt : x.P[k]), 0));
   const T = { rev: sum("rev"), lab: sum("lab"), mat: sum("mat"), adm: sum("adm"), profit: sum("profit") }, M = T.rev > 0 ? Math.round(T.profit / T.rev * 1000) / 10 : null;
   const tile = (l, v, sub, cls) => h("div", { class: "cl-sum-t " + (cls || "") }, h("span", null, l), h("b", null, v), sub ? h("small", null, sub) : null);
   const setup = !mats().length && !costs().some(x => x.kind === "emp") && !qNum(costCfg().charges) && !admOn();
@@ -7139,8 +7142,11 @@ function opProfit() {
       [["profit", "Plus payants d'abord"], ["marge", "Marge la plus faible d'abord"], ["recent", "Plus récents d'abord"]].map(([v, l]) => h("option", { value: v, selected: (S.rtSort || "profit") === v }, l))),
     h("input", { type: "search", class: "op-q", placeholder: "Rechercher un projet ou un client…", value: S.rtQ || "", oninput: ev => { S.rtQ = ev.target.value; render(); } }),
     can.admin() || canCosts() ? h("a", { class: "btn", href: "#compte", onclick: () => { S.acct = "rentabilite"; } }, "Coûts et frais") : null);
-  const row = ({ p, P }) => h("a", { class: "rto-r", href: "#operations/jobs/" + p.id },
-    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [jobClient(p), p.status === "termine" ? "complété" : null, P.lab.missing.length ? "⚠ coût / h manquant" : null].filter(Boolean).join(" · "))),
+  const row = ({ p, P, empty }) => empty ? h("a", { class: "rto-r rto-empty", href: "#operations/jobs/" + p.id },
+    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [jobClient(p), p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : p.status === "termine" ? "complété" : null].filter(Boolean).join(" · "))),
+    h("span", { class: "rto-none" }, "Pas encore de chiffres : aucun revenu (soumission, facture ou valeur du contrat), aucune heure pointée ni matériau."))
+  : h("a", { class: "rto-r", href: "#operations/jobs/" + p.id },
+    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [jobClient(p), p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : p.status === "termine" ? "complété" : null, P.lab.missing.length ? "⚠ coût / h manquant" : null].filter(Boolean).join(" · "))),
     h("span", { class: "rto-v", "data-l": "Revenu" }, money.format(P.rev)),
     h("span", { class: "rto-v", "data-l": "Main-d'œuvre" }, money.format(P.lab.amt)),
     h("span", { class: "rto-v", "data-l": "Matériaux" }, money.format(P.mat)),
@@ -7151,14 +7157,14 @@ function opProfit() {
     setup ? h("div", { class: "info" }, "Pour des chiffres exacts, entrez d'abord le coût de l'heure de vos employés, vos matériaux et vos frais d'administration. ",
       h("a", { href: "#compte", onclick: () => { S.acct = "rentabilite"; } }, "Mon compte › Rentabilité ›")) : null,
     h("div", { class: "rt-sum rto-sum" },
-      tile("Revenu", money.format(T.rev), list.length + " projet" + (list.length > 1 ? "s" : "") + " · avant taxes"),
+      (() => { const n = list.filter(x => !x.empty).length; return tile("Revenu", money.format(T.rev), n + " projet" + (n > 1 ? "s" : "") + " avec des chiffres · avant taxes"); })(),
       tile("Main-d'œuvre", money.format(T.lab)), tile("Matériaux", money.format(T.mat)), tile("Frais d'admin.", money.format(T.adm)),
       tile(T.profit >= 0 ? "Profit" : "Perte", money.format(T.profit), M != null ? "marge moyenne " + pctTxt(M) : "", marginCls(M) || (T.profit < 0 ? "late" : ""))),
     bar,
     list.length ? h("div", { class: "panel rto" },
       h("div", { class: "rto-r rto-h" }, h("span", null, "Projet"), h("span", null, "Revenu"), h("span", null, "Main-d'œuvre"), h("span", null, "Matériaux"), h("span", null, "Frais admin."), h("span", null, "Profit"), h("span", null, "Marge")),
       list.map(row))
-      : emptyBox(rows.length ? "Aucun projet ne correspond à ce filtre." : "Aucun projet avec un revenu ou des coûts pour l'instant. Les heures pointées et les matériaux utilisés apparaissent ici automatiquement."),
+      : emptyBox(rows.length ? "Aucun projet ne correspond à ce filtre." : "Aucun projet pour l'instant."),
     h("p", { class: "note" }, "Cliquez sur un projet pour voir le détail et ajouter les matériaux utilisés. Marge : verte à 30 % et plus, orange de 10 à 30 %, rouge sous 10 %.")];
 }/* ---------- Mon compte › Rentabilité : coût de l'heure des employés + liste des matériaux ---------- */
 function aCosts() {
