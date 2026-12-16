@@ -4444,6 +4444,10 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .rec-chip{border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;min-height:34px}
 .rec-chip.on{background:rgba(132,213,31,.15);border-color:#84d51f;font-weight:600}
 .rec-rng{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.rec-rng .rc-in input{width:90px;flex:none}
+.rec-cmp{display:grid;gap:4px;padding-top:6px;border-top:1px dashed var(--line,rgba(255,255,255,.1))}
+.rec-cmp-r{display:grid;grid-template-columns:minmax(0,1.3fr) 60px minmax(0,1.3fr) minmax(0,1.3fr) 90px;gap:8px;font-size:.84rem;align-items:center;padding:3px 6px;border-radius:6px}
+.rec-cmp-r>b:last-child{text-align:right}.rec-cmp-r.hi{background:rgba(255,170,60,.12)}.rec-cmp-r.hi>b:last-child{color:#ffb454}
+@media (max-width:640px){.rec-cmp-r{grid-template-columns:minmax(0,1fr) auto;row-gap:0}.rec-cmp-r>span{font-size:.78rem;color:var(--muted)}.rec-cmp-r>span:empty{display:none}}
 @media (max-width:640px){.rec-rng{gap:6px}.rec-rng .rc-in input{width:72px}.rec-rng .btn{flex:1 1 100%}}
 .rec-ln .rc-in small{white-space:nowrap}
 .rec-v{gap:6px}.rec-v input{min-width:0}.rec-mode{width:auto;flex:none;min-height:38px;padding:4px 26px 4px 8px;font-size:.82rem}
@@ -4489,6 +4493,7 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .rt-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.035)}
 .rt-row>div{flex:1;min-width:0}.rt-row small{display:block;color:var(--muted);font-size:.78rem}.rt-amt{white-space:nowrap;font-variant-numeric:tabular-nums}
 .rt-q{display:flex;align-items:center;gap:4px}.rt-q input{width:70px;text-align:right;padding:6px 8px}.rt-q small{display:inline}
+.rt-man{box-shadow:inset 3px 0 0 var(--warn,#f0a640)}
 .rt-miss{color:#ffad5f}
 .rt-add{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:8px;margin-top:10px;align-items:center}
 .rt-qin{display:flex;align-items:center;gap:6px}.rt-qin input{min-width:0;flex:1}.rt-unit{color:var(--muted);font-size:.82rem;white-space:nowrap}
@@ -7061,6 +7066,12 @@ function projLabor(p) {
     if (!mine || !(e.hours > 0)) continue;
     const b = by[e.employeeId] ||= { eid: e.employeeId, hours: 0, pend: 0 }; b.hours += e.hours; if (e.status !== "approuve") b.pend += e.hours;
   }
+  /* Heures corrigées à la main pour la rentabilité ({ kind: "lab", id: "lab-" + pid + "-" + eid, projectId, eid, hours }) :
+     remplacent les heures pointées de cet employé sur ce projet (le punch et la paie ne changent pas) */
+  for (const o of costs().filter(x => x.kind === "lab" && x.projectId === p.id)) {
+    const b = by[o.eid] ||= { eid: o.eid, hours: 0, pend: 0 };
+    b.punch = r2(b.hours); b.hours = qNum(o.hours); b.pend = 0; b.manual = true;
+  }
   const rows = Object.values(by).map(b => { const c = empCost(b.eid); return { ...b, hours: r2(b.hours), rate: c.cost, src: c.src, amt: r2(b.hours * c.cost) }; }).sort((a, b) => b.amt - a.amt || b.hours - a.hours);
   return { rows, hours: r2(rows.reduce((a, r) => a + r.hours, 0)), amt: r2(rows.reduce((a, r) => a + r.amt, 0)), pend: r2(rows.reduce((a, r) => a + r.pend, 0)), missing: rows.filter(r => !r.rate) };
 }
@@ -7092,9 +7103,31 @@ function projProfitPanel(p) {
       h("i", { class: "l", style: "width:" + w(P.lab.amt) }), h("i", { class: "m", style: "width:" + w(P.mat) }), h("i", { class: "a", style: "width:" + w(P.adm.amt) }), P.profit > 0 ? h("i", { class: "p", style: "width:" + w(P.profit) }) : null),
     h("div", { class: "rt-leg" }, h("span", null, h("i", { class: "l" }), "Main-d'œuvre"), h("span", null, h("i", { class: "m" }), "Matériaux"), h("span", null, h("i", { class: "a" }), "Frais d'admin."), h("span", null, h("i", { class: P.profit >= 0 ? "p" : "x" }), P.profit >= 0 ? "Profit" : "Perte"))] : null;
   /* Main-d'œuvre : par employé */
-  const labRows = P.lab.rows.map(r => h("li", { class: "rt-row" },
-    h("div", null, h("b", null, noEx(empName(r.eid))), h("small", null, fmtH(r.hours) + (r.rate ? " × " + money.format(r.rate) + " / h" + (r.src === "taux" && qNum(costCfg().charges) ? " (taux + " + pctTxt(qNum(costCfg().charges)) + ")" : "") : "") + (r.pend ? " · " + fmtH(r2(r.pend)) + " pas encore approuvées" : ""))),
-    r.rate ? h("b", { class: "rt-amt" }, money.format(r.amt)) : h("button", { type: "button", class: "btn sm rt-miss", onclick: goSet }, "⚠ Coût / h manquant")));
+  const labId = eid => "lab-" + p.id + "-" + eid, hTxt = n => String(r2(n)).replace(".", ",");
+  const labSet = (eid, hrs, punch) => { const nm = noEx(empName(eid));
+    if (punch != null && Math.abs(hrs - punch) < 0.005) { D.costs = costs().filter(x => x.id !== labId(eid)); save(); toast(nm + " : retour aux heures pointées (" + fmtH(punch) + ")."); return render(false); }
+    costPut({ id: labId(eid), kind: "lab", projectId: p.id, eid, hours: r2(hrs), by: ME.name || "" }); save(); toast(nm + " : " + fmtH(r2(hrs)) + " sur ce projet."); render(false); };
+  const labRows = P.lab.rows.map(r => h("li", { class: "rt-row" + (r.manual ? " rt-man" : "") },
+    h("div", null, h("b", null, noEx(empName(r.eid))), h("small", null, (r.rate ? money.format(r.rate) + " / h" + (r.src === "taux" && qNum(costCfg().charges) ? " (taux + " + pctTxt(qNum(costCfg().charges)) + ")" : "") : "")
+      + (r.manual ? (r.rate ? " · " : "") + (r.punch ? "modifié (pointé : " + fmtH(r.punch) + ")" : "ajouté à la main") : r.pend ? " · " + fmtH(r2(r.pend)) + " pas encore approuvées" : ""))),
+    h("span", { class: "rt-q" }, h("input", { type: "text", inputmode: "decimal", value: hTxt(r.hours), "aria-label": "Heures de " + noEx(empName(r.eid)),
+      onchange: ev => { const v = qNum(ev.target.value); if (!(v >= 0) || ev.target.value.trim() === "") { ev.target.value = hTxt(r.hours); return toast("Entrez un nombre d'heures (0 ou plus)."); } labSet(r.eid, v, r.manual ? r.punch || null : r.hours); } }), h("small", null, "h")),
+    r.rate ? h("b", { class: "rt-amt" }, money.format(r.amt)) : h("button", { type: "button", class: "btn sm rt-miss", onclick: goSet }, "⚠ Coût / h manquant"),
+    r.manual && r.punch ? h("button", { type: "button", class: "qm-file-x", title: "Revenir aux heures pointées", "aria-label": "Revenir aux heures pointées de " + noEx(empName(r.eid)), onclick: () => labSet(r.eid, r.punch, r.punch) }, "↺")
+    : h("button", { type: "button", class: "qm-file-x", "aria-label": "Retirer " + noEx(empName(r.eid)) + " de ce projet", onclick: () => {
+      if (r.manual) { D.costs = costs().filter(x => x.id !== labId(r.eid)); save(); toast(noEx(empName(r.eid)) + " retiré."); return render(false); }
+      labSet(r.eid, 0, null); } }, "×")));
+  /* Ajouter des heures : un employé et un nombre d'heures (s'ajoutent à ce qu'il a déjà sur ce projet) */
+  const labEmps = D.employees.filter(e => e.active !== false || P.lab.rows.some(r => r.eid === e.id)).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
+  const labPick = h("select", { "aria-label": "Employé" }, h("option", { value: "" }, labEmps.length ? "Choisir un employé…" : "Aucun employé"), labEmps.map(e => h("option", { value: e.id }, noEx(e.name))));
+  const labQty = h("input", { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "Heures", "aria-label": "Heures travaillées" });
+  const labAdd = () => {
+    const eid = labPick.value; if (!eid) { labPick.focus(); return toast("Choisissez un employé."); }
+    const n = r2(qNum(labQty.value)); if (!(n > 0)) { labQty.focus(); return toast("Entrez le nombre d'heures travaillées."); }
+    const cur = P.lab.rows.find(r => r.eid === eid); labSet(eid, r2((cur?.hours || 0) + n), cur ? (cur.manual ? cur.punch || null : cur.hours) : null);
+  };
+  labPick.addEventListener("change", () => { if (labPick.value) labQty.focus(); });
+  labQty.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); labAdd(); } });
   /* Matériaux utilisés */
   const pick = h("select", { "aria-label": "Matériau utilisé" }, h("option", { value: "" }, list.length ? "Choisir un matériau…" : "Votre liste de matériaux est vide"),
     list.map(m => h("option", { value: m.id }, noEx(m.name) + " — " + money.format(qNum(m.cost)) + " / " + (m.unit || "unité"))));
@@ -7119,7 +7152,7 @@ function projProfitPanel(p) {
       h("span", { class: "spacer" }), h("button", { type: "button", class: "btn sm ghost", onclick: goSet }, "Coûts ›")),
     h("div", { class: "rt-sum" },
       tile("Revenu", money.format(P.rev), P.rev ? "avant taxes" : "aucune valeur"),
-      tile("Main-d'œuvre", money.format(P.lab.amt), fmtH(P.lab.hours) + " pointées"),
+      tile("Main-d'œuvre", money.format(P.lab.amt), fmtH(P.lab.hours) + (P.lab.rows.some(r => r.manual) ? " (modifiées)" : " pointées")),
       tile("Matériaux", money.format(P.mat), P.us.length + " ligne" + (P.us.length > 1 ? "s" : "")),
       tile("Frais d'admin.", money.format(P.adm.amt), P.adm.manual ? "fixé à la main" : admOn() ? "calcul auto" : "aucun"),
       tile(P.profit >= 0 ? "Profit" : "Perte", money.format(P.profit), P.margin != null ? "marge " + pctTxt(P.margin) : "", marginCls(P.margin) || (P.profit < 0 ? "late" : ""))),
@@ -7128,8 +7161,9 @@ function projProfitPanel(p) {
     !P.rev ? h("p", { class: "note", style: "margin:8px 0 0" }, "Pas de revenu pour ce projet : ajoutez une soumission, une facture ou une « Valeur du contrat » (bouton Modifier).") : null,
     h("div", { class: "rt-blk" },
       h("div", { class: "rt-h" }, h("h4", null, "Main-d'œuvre"), h("small", null, fmtH(P.lab.hours)), h("b", null, money.format(P.lab.amt))),
-      labRows.length ? h("ul", { class: "rt-list" }, labRows) : h("p", { class: "note", style: "margin:6px 0 0" }, "Aucune heure pointée sur ce projet pour l'instant."),
-      null),
+      labRows.length ? h("ul", { class: "rt-list" }, labRows) : h("p", { class: "note", style: "margin:6px 0 0" }, "Aucune heure pointée sur ce projet pour l'instant. Ajoutez-les ci-dessous."),
+      h("div", { class: "rt-add" }, labPick, h("span", { class: "rt-qin" }, labQty, h("span", { class: "rt-unit" }, "h")), h("button", { type: "button", class: "btn primary", onclick: labAdd }, "Ajouter")),
+      P.lab.rows.some(r => r.manual) ? h("p", { class: "note", style: "margin:6px 0 0" }, "Les heures modifiées ici servent seulement au calcul de la rentabilité : le punch et la paie ne changent pas.") : null),
     h("div", { class: "rt-blk" },
       h("div", { class: "rt-h" }, h("h4", null, "Matériaux utilisés"), h("b", null, money.format(P.mat))),
       useRows.length ? h("ul", { class: "rt-list" }, useRows) : null,
@@ -7492,6 +7526,8 @@ function recPick(r, area) {
   if (!r || !(r.tiers || []).length) return r;
   const a = qNum(area), base = { ...r, tiers: null }, ts = r.tiers.filter(recStepsOk).sort((x, y) => qNum(x.min) - qNum(y.min));
   let t = ts.find(x => inRng(a, x));
+  /* Entre deux tranches (ex. : 600,5 avec « 0 à 600 » et « 601 à 800 ») : on prend la tranche du dessus */
+  if (!t && ts.some(x => qNum(x.max) > 0 && qNum(x.max) < a)) t = ts.find(x => qNum(x.min) > a);
   if (!t && !recStepsOk(base)) t = ts.map(x => ({ x, dd: a < qNum(x.min) ? qNum(x.min) - a : qNum(x.max) > 0 ? a - qNum(x.max) : 0 })).sort((p, q) => p.dd - q.dd)[0]?.x;
   return t ? { ...base, crew: t.crew, setup: t.setup, steps: t.steps, mats: t.mats, waste: t.waste, tierLbl: rngLbl(t, r.unit) } : base;
 }
@@ -7712,7 +7748,16 @@ function recEditor() {
         h("span", { class: "rc-in" }, num(d, "min", { placeholder: "0", "aria-label": "Superficie minimum", onchange: rr }), h("small", null, U())), h("span", null, "à"),
         h("span", { class: "rc-in" }, num(d, "max", { placeholder: "et plus", "aria-label": "Superficie maximum (vide = et plus)", onchange: rr }), h("small", null, U())),
         h("button", { type: "button", class: "btn sm ghost danger", onclick: () => { root.tiers.splice(S.recTier, 1); S.recTier = -1; rr(); toast("Tranche retirée. Enregistrez pour confirmer."); } }, "Retirer cette tranche"))
-      : root.tiers.length ? h("p", { class: "note", style: "margin:0" }, "« Autres grandeurs » sert quand la superficie n'entre dans aucune tranche. Laissez-la vide pour prendre la tranche la plus proche.") : null);
+      : root.tiers.length ? h("p", { class: "note", style: "margin:0" }, "« Autres grandeurs » sert quand la superficie n'entre dans aucune tranche. Laissez-la vide pour prendre la tranche la plus proche.") : null,
+    root.tiers.length ? (() => { const hr = avgHrCost(), ts = root.tiers.filter(recStepsOk).slice().sort((a, b) => qNum(a.min) - qNum(b.min)); if (!ts.length) return null;
+      const rows = ts.map(t => { const mn = qNum(t.min), mx = qNum(t.max), ex = mx > 0 ? Math.round((mn + mx) / 2) : Math.max(1, Math.round(mn * 1.2) || 1000), c = recCalc({ ...t, unit: U(), tiers: null }, ex), cost = r2(c.ph * hr + c.mat);
+        return { t, ex, c, per: ex > 0 ? r2(cost / ex) : 0, sp: (t.steps || []).some(x => !stepTime(x) && qNum(x.rate) > 0) ? r2(ex / Math.max(0.01, c.hTeam) / c.crew) : null }; });
+      const hi = x => { const i = rows.indexOf(x); return hr > 0 && i > 0 && x.per > rows[i - 1].per * 1.03; };
+      return h("div", { class: "rec-cmp" }, h("small", { class: "muted" }, "Comparatif (au milieu de chaque tranche) — normalement, plus c'est grand, moins ça coûte au " + U() + " :"),
+        rows.map(x => h("div", { class: "rec-cmp-r" + (hi(x) ? " hi" : ""), title: hi(x) ? "Plus cher au " + U() + " que la tranche plus petite : vérifiez l'équipe et les vitesses" : null },
+          h("b", null, rngLbl(x.t, U())), h("span", null, x.c.crew + " pers."), h("span", null, nf.format(x.ex) + " " + U() + " → " + fmtH(x.c.hTeam)),
+          x.sp != null ? h("span", null, "≈ " + nf.format(Math.round(x.sp)) + " " + U() + "/h par pers.") : h("span"), h("b", null, (hi(x) ? "⚠ " : "") + (hr ? money.format(x.per) + " / " + U() : "—")))),
+        rows.some(hi) ? h("p", { class: "note fc-warn", style: "margin:2px 0 0" }, "⚠ Une tranche coûte plus cher au " + U() + " que la plus petite. Souvent : l'équipe a augmenté mais pas la vitesse (elle est pour l'équipe complète).") : null); })() : null);
   const L = recLearn(tid, root, S.recTier >= 0 ? a => inRng(a, d) : root.tiers.length ? a => !root.tiers.some(t => inRng(a, t)) : null);
   const learn = L.n ? (() => { const hr = L.hRatio, tips = [];
       if (hr && Math.abs(hr - 1) >= 0.05) tips.push(h("li", null, h("span", null, "Vos chantiers prennent " + Math.round(Math.abs(hr - 1) * 100) + " % " + (hr > 1 ? "plus" : "moins") + " de temps que cette recette."),
@@ -7732,7 +7777,11 @@ function recEditor() {
     tierBar,
     h("div", { class: "rec-g" },
       h("label", { class: "f" }, "On calcule en", h("select", { onchange: ev => { root.unit = ev.target.value; rr(); } }, ["pi²", "pi lin.", "unité"].map(u => h("option", { value: u, selected: u === U() }, u)))),
-      h("label", { class: "f" }, h("span", null, "Équipe habituelle ", h("span", { class: "hint" }, "(personnes)")), num(d, "crew", { placeholder: "2" })),
+      h("label", { class: "f" }, h("span", null, "Équipe habituelle ", h("span", { class: "hint" }, "(personnes)")), num(d, "crew", { placeholder: "2", onfocus: () => { S.recCrew0 = Math.max(1, Math.round(qNum(d.crew) || 1)); },
+        onchange: ev => { const o = S.recCrew0 || 1, n = Math.max(1, Math.round(qNum(ev.target.value) || 1)), st = (d.steps || []).filter(x => !stepTime(x) && qNum(x.rate) > 0);
+          S.recCrew0 = n; if (n === o || !st.length) return;
+          st.forEach(x => { x.rate = Math.max(1, Math.round(qNum(x.rate) * n / o)); }); rr();
+          toast("Équipe de " + o + " → " + n + " : les vitesses ont été ajustées (× " + nf.format(Math.round(n / o * 100) / 100) + "), car elles sont pour l'équipe complète. Corrigez-les au besoin."); } })),
       h("label", { class: "f" }, h("span", null, "Temps fixe par chantier ", h("span", { class: "hint" }, "(h d'équipe : installation, déplacement, nettoyage)")), h("span", { class: "rc-in" }, num(d, "setup", { placeholder: "0" }), h("small", null, "h")))),
     h("div", null, h("h5", null, "Étapes : vitesse ou temps de main-d'œuvre"), h("p", { class: "note", style: "margin:2px 0 8px" }, "Pour chaque étape, choisissez : la vitesse de l'équipe complète (ex. : Meulage 250 " + U() + "/h), ou juste le temps de main-d'œuvre, peu importe la grandeur (ex. : Préparation 6 h payées = 2 gars × 3 h)."),
       h("div", { class: "rec-lines" }, d.steps.map((x, i) => h("div", { class: "rec-ln" },
