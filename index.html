@@ -485,7 +485,7 @@ Object.assign(EN, {
 "Choisissez le projet.": "Choose the project.",
 "Choisissez le rôle de l'employé dans l'entreprise.": "Choose the employee's role in the company.",
 "Choisissez le type de congé.": "Choose the type of leave.",
-"Choisissez un modèle de service, puis entrez la superficie et le prix au pi².": "Choose a service template, then enter the area and price per sq ft.",
+"Choisissez un modèle de service, puis entrez la quantité et le prix.": "Choose a service template, then enter the quantity and price.",
 "Choisissez une date.": "Choose a date.",
 "Choisissez une photo ou un PDF.": "Choose a photo or a PDF.",
 "Choix": "Choice",
@@ -1358,6 +1358,9 @@ Object.assign(EN, {
 "Prises en banque (h)": "Taken from bank (h)",
 "Prix": "Price",
 "Prix au pi²": "Price per sq ft",
+"Prix suggéré": "Suggested price",
+"Aucune ligne. Ajoutez un service ou un produit / extra.": "No lines. Add a service or a product / extra.",
+"+ Service": "+ Service",
 "Prix au pi² suggéré": "Suggested price per sq ft",
 "Prix en dollars canadiens, taxes en sus. Facturation mensuelle, annulable en tout temps.": "Prices in Canadian dollars, plus taxes. Billed monthly, cancel anytime.",
 "Procédures et fiches techniques": "Procedures and technical sheets",
@@ -1631,7 +1634,7 @@ Object.assign(EN, {
 "Un avis apparaît sur votre téléphone quand un quart est ajouté ou changé.": "A notification appears on your phone when a shift is added or changed.",
 "Un compte existe déjà avec ce courriel. Connectez-vous plutôt.": "An account already exists with this email. Sign in instead.",
 "Un employé ne pourra pas demander un congé qui commence plus tôt que ce délai. Maladie et obligations familiales : toujours permis sans préavis (imprévus). L'administrateur et le directeur peuvent toujours entrer un congé à n'importe quelle date.": "An employee can't request leave that starts sooner than this notice. Sick and family obligations: always allowed without notice (unforeseen). The administrator and manager can always enter leave on any date.",
-"Un modèle par type de service. Dans une soumission, vous choisissez le modèle, puis entrez la superficie et le prix au pi².": "One template per type of service. In a quote, you choose the template, then enter the area and price per sq ft.",
+"Un modèle par type de service. Dans une soumission, vous choisissez le modèle, puis entrez la quantité et le prix.": "One template per type of service. In a quote, you choose the template, then enter the quantity and price.",
 "Un rôle porte déjà ce nom.": "A role already has this name.",
 "Une équipe porte déjà ce nom.": "A crew already has this name.",
 "Une gestion saine de vos opérations,": "Sound management of your operations,",
@@ -1813,7 +1816,7 @@ Object.assign(EN, {
 "(remerciement, site web, licence RBQ…)": "(thank-you, website, RBQ licence…)",
 "Afficher": "Show",
 "Le logo de l'entreprise": "The company logo",
-"Le calcul superficie × prix au pi²": "The area × price per sq ft calculation",
+"Les colonnes quantité et prix": "The quantity and price columns",
 "Les numéros de TPS et de TVQ": "The GST and QST numbers",
 "Enregistrer le modèle": "Save template",
 "Modèle de soumission enregistré.": "Quote template saved.",
@@ -4307,6 +4310,12 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .lbl-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .lbl-row .cl-link{font-size:.8rem;font-weight:700;color:var(--chantio);border:0}
 .lbl-row .cl-link:hover{text-decoration:underline}
+/* 2e contact du client */
+.cl-c2{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0;padding:12px 14px 14px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px}
+.cl-c2[hidden]{display:none}
+.cl-c2 legend{padding:0 6px;font-weight:700;font-size:.85rem}
+.cl-c2-add{grid-column:1/-1;justify-self:start}
+.cl-kv2{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line,rgba(255,255,255,.12))}
 /* Documents du client */
 .cp-docs{display:grid;gap:8px;margin-bottom:12px}
 .cp-doc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:8px;align-items:center;padding-right:40px}
@@ -6426,6 +6435,11 @@ function empJobBody(planId, me, inDlg) {
           tel ? h("a", { class: "btn", href: "sms:" + tel }, "💬 Texto") : null,
           c.email ? h("a", { class: "btn", href: "mailto:" + c.email }, "✉️ Courriel") : null) : null,
         c.phone || c.email ? h("div", { class: "ej-lines" }, c.phone ? h("span", null, c.phone) : null, c.email ? h("span", null, c.email) : null) : null,
+        c.phone2 || c.email2 ? (() => { const t2 = (c.phone2 || "").replace(/[^\d+]/g, "");
+          return h("div", { class: "ej-sub2" }, h("span", { class: "ej-k" }, "2e contact" + (c.name2 ? " · " + c.name2 : "")),
+            h("div", { class: "ej-acts" }, t2 ? h("a", { class: "btn", href: "tel:" + t2 }, "📞 Appeler") : null, t2 ? h("a", { class: "btn", href: "sms:" + t2 }, "💬 Texto") : null,
+              c.email2 ? h("a", { class: "btn", href: "mailto:" + c.email2 }, "✉️ Courriel") : null),
+            h("div", { class: "ej-lines" }, c.phone2 ? h("span", null, c.phone2) : null, c.email2 ? h("span", null, c.email2) : null)); })() : null,
         cAddr ? h("div", { class: "ej-sub2" }, h("p", { class: "ej-p" }, cAddr), itinBtns({ address: cAddr })) : null,
         c.notes ? h("div", { class: "ej-sub2" }, h("span", { class: "ej-k" }, "Notes sur le client"), h("p", { class: "ej-p" }, c.notes)) : null]
       : h("p", { class: "ej-p muted" }, jobClient(j) || "Aucune fiche client pour ce projet.")),
@@ -7457,9 +7471,11 @@ function clientForm(ed) {
       if (f.c_postal.value.trim() && !PC_RX.test(postal)) return toast("Le code postal n'est pas valide (ex. : G1K 3A1).");
       const address = [street, city, street || city ? ("QC " + postal).trim() : postal].filter(Boolean).join(", ");
       const data = { firstName, lastName, company, street, city, postal, name: company || person, contact: company ? person : "",
-        phone: f.c_phone.value.trim(), email: f.c_email.value.trim().toLowerCase(), address, notes: f.c_notes.value.trim() };
+        phone: f.c_phone.value.trim(), email: f.c_email.value.trim().toLowerCase(), address, notes: f.c_notes.value.trim(),
+        name2: val("c_name2"), phone2: f.c_phone2.value.trim(), email2: f.c_email2.value.trim().toLowerCase() };
       if (ed && ed.address !== address) { delete ed.lat; delete ed.lng; }
       if (data.email && !validEmail(data.email)) return toast("Ce courriel n'est pas valide.");
+      if (data.email2 && !validEmail(data.email2)) return toast("Le courriel du 2e contact n'est pas valide.");
       const dup = findClient(data, ed?.id), dKey = JSON.stringify([data.name, data.email, data.phone]);
       if (dup && S.clDupOk !== dKey) { S.clDupOk = dKey;
         return qDlg("Ce client existe déjà", "« " + noEx(dup.name) + " »" + (dup.phone || dup.email ? " (" + [dup.phone, dup.email].filter(Boolean).join(" · ") + ")" : "") + " a le même " + (data.email && (dup.email || "").toLowerCase() === data.email ? "courriel" : clTel(data.phone) && clTel(dup.phone) === clTel(data.phone) ? "numéro de téléphone" : "nom") + ". Ouvrir sa fiche au lieu d'en créer un deuxième ? (Pour créer quand même, fermez ce message et enregistrez de nouveau.)", "Ouvrir sa fiche", false,
@@ -7475,6 +7491,14 @@ function clientForm(ed) {
       h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Nom de l'entreprise ", h("span", { class: "hint" }, "(laisser vide pour un particulier)")), h("input", { id: "c_company", name: "c_company", autocomplete: "off", value: v.company })),
       h("label", { class: "f" }, "Téléphone", h("input", { id: "c_phone", type: "tel", autocomplete: "off", placeholder: "418 555-0123", value: ed?.phone || "" })),
       h("label", { class: "f" }, "Courriel", h("input", { id: "c_email", type: "email", autocomplete: "off", value: ed?.email || "" })),
+      (() => { const has = !!(ed?.name2 || ed?.phone2 || ed?.email2);
+        const box = h("fieldset", { class: "cl-c2", hidden: !has },
+          h("legend", null, "2e contact ", h("span", { class: "hint" }, "(conjoint·e, associé…)")),
+          h("label", { class: "f" }, "Nom", h("input", { id: "c_name2", name: "c_name2", autocomplete: "off", placeholder: "Ex. : Julie Roy (conjointe)", value: ed?.name2 || "" })),
+          h("label", { class: "f" }, "Téléphone", h("input", { id: "c_phone2", type: "tel", autocomplete: "off", placeholder: "418 555-0124", value: ed?.phone2 || "" })),
+          h("label", { class: "f" }, "Courriel", h("input", { id: "c_email2", type: "email", autocomplete: "off", value: ed?.email2 || "" })));
+        const btn = h("button", { type: "button", class: "btn sm ghost cl-c2-add", hidden: has, onclick: () => { box.hidden = false; btn.hidden = true; document.getElementById("c_name2").focus(); } }, "+ Ajouter un 2e contact (conjoint·e…)");
+        return [btn, box]; })(),
       h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Adresse ", h("span", { class: "hint" }, "(commencez à écrire, puis choisissez)")), addrAuto(h("input", { id: "c_street", name: "c_street", autocomplete: "off", placeholder: "123 rue Principale", value: v.street }),
         it => { const f = document.getElementById("c_street").form; f.c_street.value = it.street; if (it.city) f.c_city.value = it.city; if (it.postal) f.c_postal.value = it.postal; else f.c_postal.focus(); })),
       h("label", { class: "f" }, "Ville", h("input", { id: "c_city", name: "c_city", autocomplete: "off", placeholder: "Québec", value: v.city })),
@@ -7658,6 +7682,10 @@ function opClientFiche(id) {
         c.contact ? h("div", null, h("span", null, "Contact"), h("b", null, c.contact)) : null,
         c.phone ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + c.phone.replace(/[^\d+]/g, "") }, c.phone)) : null,
         c.email ? h("div", null, h("span", null, "Courriel"), h("a", { href: "mailto:" + c.email }, c.email)) : null),
+      c.name2 || c.phone2 || c.email2 ? h("div", { class: "op-kv cl-kv2" },
+        h("div", null, h("span", null, "2e contact"), h("b", null, c.name2 || "—")),
+        c.phone2 ? h("div", null, h("span", null, "Téléphone"), h("a", { href: "tel:" + c.phone2.replace(/[^\d+]/g, "") }, c.phone2)) : null,
+        c.email2 ? h("div", null, h("span", null, "Courriel"), h("a", { href: "mailto:" + c.email2 }, c.email2)) : null) : null,
       c.address ? h("div", { class: "op-addr" }, h("b", null, c.address), itinBtns({ address: c.address })) : null,
       null),
     clientPhotos(c, "edit"),
@@ -7766,8 +7794,8 @@ function quoteDoc(q, s = SET()) {
   const rows = [
     ...(q.sections || []).map(x => h("tr", null,
       h("td", null, h("div", { class: "qdoc-pn" }, x.title || "Service"), x.desc ? h("p", { class: "qdoc-desc" }, x.desc) : null),
-      cols ? h("td", { class: "n" }, nf.format(qNum(x.area)) + " pi²") : null,
-      cols ? h("td", { class: "n unit pr" }, money.format(qNum(x.rate)) + " / pi²") : null,
+      cols ? h("td", { class: "n" }, nf.format(qNum(x.area))) : null,
+      cols ? h("td", { class: "n unit pr" }, money.format(qNum(x.rate))) : null,
       h("td", { class: "n amt" }, money.format(secAmt(x))))),
     ...(q.items || []).map(x => h("tr", null,
       h("td", null, h("div", { class: "qdoc-pn" }, x.name || "—")),
@@ -7880,7 +7908,7 @@ function quoteMakeJob(q) {
   if (!j) {
     const extras = (q.items || []).map(x => x.name + " (" + nf.format(qNum(x.qty)) + " " + (x.unit || "") + ")").join(", ");
     j = { id: uid(), code: nextJobCode(), name: qTitle(q), clientId: q.clientId || null, client: q.clientName || "", address: q.address || "", status: "actif",
-      desc: (q.sections || []).map(x => x.title + " – " + nf.format(qNum(x.area)) + " pi²" + (x.desc ? "\n" + x.desc : "")).join("\n\n") + (extras ? "\n\nExtras : " + extras : ""),
+      desc: (q.sections || []).map(x => x.title + " – " + nf.format(qNum(x.area)) + (x.desc ? "\n" + x.desc : "")).join("\n\n") + (extras ? "\n\nExtras : " + extras : ""),
       notes: "", startDate: "", endDate: "", budget: 0, quoteId: q.id, amount: qTotals(q).total, createdAt: Date.now() };
     D.projects.push(j); q.jobId = j.id;
     if (jobAddr(j)) setTimeout(() => locateJob(j, true), 0);
@@ -8094,7 +8122,7 @@ function invRow(x, edit) {
         x.email ? h("div", null, h("span", null, "Courriel"), h("a", { href: "mailto:" + x.email }, x.email)) : null,
         x.address ? h("div", { class: "wide" }, h("span", null, "Adresse des travaux"), h("b", null, x.address)) : null),
       h("div", { class: "cl-links" },
-        (x.sections || []).map(y => h("div", { class: "q-ln" }, h("b", null, y.title || "Service"), h("span", { class: "note" }, nf.format(qNum(y.area)) + " pi² × " + money.format(qNum(y.rate))), h("small", null, money.format(secAmt(y))))),
+        (x.sections || []).map(y => h("div", { class: "q-ln" }, h("b", null, y.title || "Service"), h("span", { class: "note" }, nf.format(qNum(y.area)) + " × " + money.format(qNum(y.rate))), h("small", null, money.format(secAmt(y))))),
         (x.items || []).map(y => h("div", { class: "q-ln" }, h("b", null, y.name), h("span", { class: "note" }, nf.format(qNum(y.qty)) + " " + (y.unit || "") + " × " + money.format(qNum(y.price))), h("small", null, money.format(itemAmt(y))))),
         h("div", { class: "q-ln q-ln-t" }, h("b", null, "Total" + (x.taxes ? " (taxes incluses)" : "")), h("small", null, money.format(t.total))),
         (x.payments || []).map(p => h("div", { class: "q-ln i-pay" }, h("b", null, "✔ Paiement " + (p.method || "").toLowerCase()), h("span", { class: "note" }, qDate(p.date) + (p.note ? " · " + p.note : "")), h("small", null, "− " + money.format(qNum(p.amount))),
@@ -8218,8 +8246,8 @@ function opInvoiceEdit(id) {
   const secRow = (x, i) => h("div", { class: "i-line" },
     h("div", { class: "i-l-main" }, h("input", { "data-f": "s" + i + "t", "aria-label": "Service", placeholder: "Service (ex. Époxy flocons – garage)", value: x.title || "", onchange: upd(x, "title") }),
       h("textarea", { "data-f": "s" + i + "d", "aria-label": "Description", rows: 2, placeholder: "Description (facultatif)", onchange: upd(x, "desc") }, x.desc || "")),
-    h("label", { class: "i-l-n" }, "pi²", h("input", { "data-f": "s" + i + "a", inputmode: "decimal", value: x.area ?? "", onchange: upd(x, "area", true) })),
-    h("label", { class: "i-l-n" }, "$ / pi²", h("input", { "data-f": "s" + i + "r", inputmode: "decimal", value: x.rate ?? "", onchange: upd(x, "rate", true) })),
+    h("label", { class: "i-l-n" }, "Quantité", h("input", { "data-f": "s" + i + "a", inputmode: "decimal", value: x.area ?? "", onchange: upd(x, "area", true) })),
+    h("label", { class: "i-l-n" }, "Prix", h("input", { "data-f": "s" + i + "r", inputmode: "decimal", value: x.rate ?? "", onchange: upd(x, "rate", true) })),
     h("b", { class: "i-l-amt" }, money.format(secAmt(x))),
     h("button", { type: "button", class: "qm-file-x", "aria-label": "Retirer cette ligne", onclick: () => { st.sections.splice(i, 1); st._dirty = true; re(); } }, "×"));
   const itemRow = (x, i) => h("div", { class: "i-line" },
@@ -8231,9 +8259,9 @@ function opInvoiceEdit(id) {
     h("button", { type: "button", class: "qm-file-x", "aria-label": "Retirer cette ligne", onclick: () => { st.items.splice(i, 1); st._dirty = true; re(); } }, "×"));
   const lines = h("section", { class: "panel" }, h("h3", null, "Travaux facturés"),
     h("div", { class: "i-lines" }, st.sections.map(secRow), st.items.map(itemRow),
-      !st.sections.length && !st.items.length ? h("p", { class: "note" }, "Aucune ligne. Ajoutez un service au pi² ou un produit / extra.") : null),
+      !st.sections.length && !st.items.length ? h("p", { class: "note" }, "Aucune ligne. Ajoutez un service ou un produit / extra.") : null),
     h("div", { class: "row", style: "margin-top:10px" },
-      h("button", { class: "btn sm", type: "button", onclick: () => { st.sections.push({ title: "", desc: "", area: 0, rate: 0 }); st._dirty = true; re(); } }, "+ Service au pi²"),
+      h("button", { class: "btn sm", type: "button", onclick: () => { st.sections.push({ title: "", desc: "", area: 0, rate: 0 }); st._dirty = true; re(); } }, "+ Service"),
       h("button", { class: "btn sm", type: "button", onclick: () => { st.items.push({ name: "", qty: 1, unit: "unité", price: 0 }); st._dirty = true; re(); } }, "+ Produit / extra"),
       (D.products || []).length ? h("select", { class: "btn sm i-cat", "aria-label": "Ajouter un produit du catalogue", onchange: ev => { const p = D.products.find(y => y.id === ev.target.value); if (p) { st.items.push({ name: p.name, qty: 1, unit: p.unit || "unité", price: qNum(p.price) }); st._dirty = true; re(); } } },
         h("option", { value: "" }, "+ Du catalogue…"), D.products.map(p => h("option", { value: p.id }, p.name + " · " + money.format(qNum(p.price))))) : null));
@@ -8334,7 +8362,7 @@ function invText(f) {
   const t = qTotals(f), paid = invPaid(f);
   return "FACTURE " + f.num + " · " + qDate(f.date) + "\n" + noEx(f.clientName) + (f.address ? " · " + f.address : "") + "\n\n" +
     (invDepDue(f) ? "► DÉPÔT À PAYER MAINTENANT : " + money.format(invDepDue(f)) + " (" + nf.format(f.deposit.pct) + " % du total)\n\n" : "") +
-    (f.sections || []).map(x => x.title + " – " + nf.format(qNum(x.area)) + " pi² × " + money.format(qNum(x.rate)) + " = " + money.format(secAmt(x))).concat((f.items || []).map(x => x.name + " – " + nf.format(qNum(x.qty)) + " " + (x.unit || "") + " = " + money.format(itemAmt(x)))).join("\n") +
+    (f.sections || []).map(x => x.title + " – " + nf.format(qNum(x.area)) + " × " + money.format(qNum(x.rate)) + " = " + money.format(secAmt(x))).concat((f.items || []).map(x => x.name + " – " + nf.format(qNum(x.qty)) + " " + (x.unit || "") + " = " + money.format(itemAmt(x)))).join("\n") +
     "\n\nSous-total : " + money.format(t.sub) + (t.disc ? "\n" + t.discLbl + " : − " + money.format(t.disc) : "") + (f.taxes ? "\nTPS : " + money.format(t.tps) + "\nTVQ : " + money.format(t.tvq) : "") +
     "\nTOTAL : " + money.format(t.total) + (qNum(f.deposit?.amount) > 0 ? "\nDépôt demandé (" + nf.format(f.deposit.pct) + " %) : " + money.format(f.deposit.amount) + (invDepDue(f) ? " – à payer maintenant" : " – reçu") : "") + (paid ? "\nPaiements reçus : − " + money.format(paid) + "\nSOLDE À PAYER : " + money.format(invBal(f)) : "") + (f.dueDate ? "\nÉchéance : " + qDate(f.dueDate) : "\nPayable sur réception");
 }
@@ -8861,7 +8889,7 @@ const quoteSubject = q => (q.status === "accepte" ? "Votre soumission signée " 
 function quoteText(q) {
   const t = qTotals(q);
   return "Bonjour,\n\n" + (q.status === "accepte" ? "Merci! Voici votre copie signée de la soumission " : "Voici la soumission ") + q.num + " de " + ORG.name + (q.address ? " pour les travaux au " + q.address : "") + ".\n\n" +
-    (q.sections || []).map(x => "• " + x.title + " – " + nf.format(qNum(x.area)) + " pi² × " + money.format(qNum(x.rate)) + " = " + money.format(secAmt(x))).join("\n") +
+    (q.sections || []).map(x => "• " + x.title + " – " + nf.format(qNum(x.area)) + " × " + money.format(qNum(x.rate)) + " = " + money.format(secAmt(x))).join("\n") +
     ((q.items || []).length ? "\n" + q.items.map(x => "• " + x.name + " – " + nf.format(qNum(x.qty)) + " " + (x.unit || "") + " = " + money.format(itemAmt(x))).join("\n") : "") +
     "\n\nTotal" + (q.taxes ? " (taxes incluses)" : "") + " : " + money.format(t.total) + (t.deposit ? "\nDépôt à la signature : " + money.format(t.deposit) : "") +
     (q.validUntil && q.status !== "accepte" ? "\nValide jusqu'au " + qDate(q.validUntil) : "") +
@@ -8947,7 +8975,7 @@ function qRow(x, edit) {
         x.address ? h("div", { class: "wide" }, h("span", null, "Adresse des travaux"), h("b", null, x.address), itinBtns({ address: x.address })) : null,
         x.declineReason ? h("div", { class: "wide" }, h("span", null, "Raison du refus"), h("p", null, x.declineReason)) : null),
       h("div", { class: "cl-links" },
-        (x.sections || []).map(y => h("div", { class: "q-ln" }, h("b", null, y.title || "Service"), h("span", { class: "note" }, nf.format(qNum(y.area)) + " pi² × " + money.format(qNum(y.rate))), h("small", null, money.format(qNum(y.area) * qNum(y.rate))))),
+        (x.sections || []).map(y => h("div", { class: "q-ln" }, h("b", null, y.title || "Service"), h("span", { class: "note" }, nf.format(qNum(y.area)) + " × " + money.format(qNum(y.rate))), h("small", null, money.format(qNum(y.area) * qNum(y.rate))))),
         (x.items || []).map(y => h("div", { class: "q-ln" }, h("b", null, y.name), h("span", { class: "note" }, nf.format(qNum(y.qty)) + " " + (y.unit || "") + " × " + money.format(qNum(y.price))), h("small", null, money.format(qNum(y.qty) * qNum(y.price))))),
         h("div", { class: "q-ln q-ln-t" }, h("b", null, "Total" + (x.taxes ? " (taxes incluses)" : "")), h("small", null, money.format(t.total)))),
       x.jobId && proj(x.jobId) ? h("a", { class: "btn sm ghost", style: "justify-self:start", href: "#operations/jobs/" + x.jobId }, "Voir le projet " + jobTitle(proj(x.jobId)) + " ›") : null));
@@ -9023,16 +9051,16 @@ function opQuoteEdit(id) {
       h("label", { class: "f q-wide" }, "Adresse des travaux", addrAuto(h("input", { id: "q_addr", autocomplete: "off", placeholder: "123 rue Principale, Québec, QC", value: st.address || "", oninput: set(st, "address") }))),
       h("label", { class: "f" }, "Date", h("input", { id: "q_date", type: "date", value: st.date, onchange: ev => { st.date = ev.target.value; dirty(); } })),
       h("label", { class: "f" }, "Valide jusqu'au", h("input", { id: "q_valid", type: "date", value: st.validUntil || "", onchange: ev => { st.validUntil = ev.target.value; dirty(); } }))));
-  const tplOpts = (lbl, none) => [h("option", { value: "" }, lbl), D.qtemplates.map(x => h("option", { value: x.id }, x.name + (x.rate ? " · " + money.format(x.rate) + "/pi²" : ""))), h("option", { value: "__vide" }, none)];
+  const tplOpts = (lbl, none) => [h("option", { value: "" }, lbl), D.qtemplates.map(x => h("option", { value: x.id }, x.name + (x.rate ? " · " + money.format(x.rate) : ""))), h("option", { value: "__vide" }, none)];
   const services = h("section", { class: "panel" }, h("h3", null, "Services"),
-    st.sections.length ? null : h("p", { class: "note" }, "Choisissez un modèle de service, puis entrez la superficie et le prix au pi²."),
+    st.sections.length ? null : h("p", { class: "note" }, "Choisissez un modèle de service, puis entrez la quantité et le prix."),
     st.sections.map((x, i) => h("div", { class: "q-sec" },
       h("div", { class: "row" }, h("input", { id: "qt_" + x.id, class: "q-sec-t", "aria-label": "Nom du service", placeholder: "Nom du service", value: x.title, oninput: set(x, "title") }),
         h("button", { class: "btn sm ghost", type: "button", "aria-label": "Retirer le service " + (x.title || i + 1), onclick: () => { st.sections = st.sections.filter(y => y !== x); dirty(); render(false); } }, "Retirer")),
       h("div", { class: "q-calc" },
-        h("label", { class: "f" }, "Superficie (pi²)", numIn(x, "area", "qa_", { placeholder: "0" })),
+        h("label", { class: "f" }, "Quantité", numIn(x, "area", "qa_", { placeholder: "0" })),
         h("span", { class: "q-x", "aria-hidden": "true" }, "×"),
-        h("label", { class: "f" }, "Prix au pi²", numIn(x, "rate", "qr_", { placeholder: "0,00" })),
+        h("label", { class: "f" }, "Prix", numIn(x, "rate", "qr_", { placeholder: "0,00" })),
         h("span", { class: "q-x", "aria-hidden": "true" }, "="),
         h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Montant"), lineT[x.id] = h("b", { class: "q-amt" }, money.format(secAmt(x))))),
       h("label", { class: "f" }, "Description des travaux (apparaît sur la soumission)", h("textarea", { id: "qd_" + x.id, rows: 4, oninput: set(x, "desc") }, x.desc || "")))),
@@ -9106,16 +9134,16 @@ function opQuoteLib(inAcct) {
       S.qtEdit = null; save(); toast(te.id ? "Modèle mis à jour." : "Modèle créé."); render(false);
     } },
     h("label", { class: "f" }, h("span", null, "Nom du service ", REQ()), h("input", { id: "tp_name", required: true, placeholder: "Époxy flocons – garage", value: te.name || "" })),
-    h("label", { class: "f" }, h("span", null, "Prix au pi² suggéré ", h("span", { class: "hint" }, "(facultatif, modifiable dans chaque soumission)")), h("input", { id: "tp_rate", inputmode: "decimal", placeholder: "6,50", value: te.rate ? String(te.rate).replace(".", ",") : "" })),
+    h("label", { class: "f" }, h("span", null, "Prix suggéré ", h("span", { class: "hint" }, "(facultatif, modifiable dans chaque soumission)")), h("input", { id: "tp_rate", inputmode: "decimal", placeholder: "6,50", value: te.rate ? String(te.rate).replace(".", ",") : "" })),
     h("label", { class: "f", style: "grid-column:1/-1" }, "Description des travaux (étapes, produits)", h("textarea", { id: "tp_desc", rows: 6, placeholder: "Meulage au diamant…\nCouche de base époxy…\nFlocons…\nScellant polyaspartique…" }, te.desc || "")),
     h("label", { class: "f", style: "grid-column:1/-1" }, "Termes et notes", h("textarea", { id: "tp_terms", rows: 3, placeholder: "Garantie de 10 ans, délai de séchage 24 h…" }, te.terms || "")),
     h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, te.id ? "Enregistrer" : "Créer le modèle"), h("button", { class: "btn", type: "button", onclick: () => { S.qtEdit = null; render(false); } }, "Annuler"))) : null;
   const tpls = h("section", { class: "panel" },
     h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Modèles de service"), h("span", { class: "spacer" }), te ? null : h("button", { class: "btn primary sm", type: "button", onclick: () => { S.qtEdit = "new"; render(false); setTimeout(() => document.getElementById("tp_name")?.focus(), 0); } }, "+ Nouveau modèle")),
-    h("p", { class: "note" }, "Un modèle par type de service. Dans une soumission, vous choisissez le modèle, puis entrez la superficie et le prix au pi²."),
+    h("p", { class: "note" }, "Un modèle par type de service. Dans une soumission, vous choisissez le modèle, puis entrez la quantité et le prix."),
     tForm,
     D.qtemplates.length ? h("div", { class: "q-lib" }, D.qtemplates.map(x => h("div", { class: "q-lib-row" },
-      h("div", null, h("b", null, x.name), h("small", null, (x.rate ? money.format(x.rate) + " / pi² suggéré · " : "") + (x.desc ? x.desc.split("\n").length + " étape(s)" : "sans description"))),
+      h("div", null, h("b", null, x.name), h("small", null, (x.rate ? money.format(x.rate) + " suggéré · " : "") + (x.desc ? x.desc.split("\n").length + " étape(s)" : "sans description"))),
       h("button", { class: "btn sm", type: "button", onclick: () => { S.qtEdit = x.id; render(false); scrollTo(0, 0); } }, "Modifier"),
       confirmBtn("tp" + x.id, "Supprimer", () => { D.qtemplates = D.qtemplates.filter(y => y.id !== x.id); save(); toast("Modèle supprimé."); render(false); })))) : te ? null : h("p", { class: "note" }, "Aucun modèle pour l'instant."));
   return [back, tpls];
