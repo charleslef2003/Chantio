@@ -4396,7 +4396,58 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .cn-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .cn-it{padding:10px 12px;border-radius:10px;border:1px solid var(--line,rgba(255,255,255,.1))}
 .cn-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cn-meta small{color:var(--muted)}
-.cc-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cc-sug .btn{min-height:30px;padding:4px 10px;font-size:.82rem}
+/* Rentabilité */
+.rt-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+.rt-bar .a,.rt-leg .a{background:#b28dff}
+.rt-adm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.rt-adm>span:first-child{font-size:.86rem;color:var(--muted)}.rt-adm .rc-in input{width:120px;flex:none}
+.ra-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rto{padding:6px 10px}.op-filt .rto-sel{flex:0 1 auto;width:auto;max-width:100%}
+.rto-r{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(5,minmax(0,1fr)) 76px;gap:10px;align-items:center;padding:11px 8px;border-top:1px solid var(--line,rgba(255,255,255,.08));color:inherit;text-decoration:none;border-radius:8px}
+.rto-r:not(.rto-h):hover{background:rgba(255,255,255,.04)}
+.rto-h{border-top:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:6px;padding-bottom:6px}
+.rto-h span:not(:first-child),.rto-v{text-align:right}.rto-h span:last-child,.rto-m{text-align:center}
+.rto-n{min-width:0}.rto-n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rto-n small{color:var(--muted);font-size:.78rem}
+.rto-v{font-variant-numeric:tabular-nums;white-space:nowrap}.rto-p{font-weight:700;color:#84d51f}.rto-p.neg{color:#ff6b7d}
+@media (max-width:900px){
+  .rt-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.rt-sum>:last-child{grid-column:1/-1}
+  .rto-h{display:none}
+  .rto-r{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;padding:12px 8px}
+  .rto-n{grid-column:1/-1;margin-bottom:4px}
+  .rto-v{display:flex;justify-content:space-between;gap:8px;text-align:left;font-size:.88rem}
+  .rto-v::before{content:attr(data-l);color:var(--muted);font-size:.8rem}
+  .rto-m{grid-column:1/-1;text-align:left}
+  .ra-grid{grid-template-columns:1fr}
+}
+.cl-sum-t small{font-size:.74rem;color:var(--muted)}
+.rt-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.07)}
+.rt-bar i{display:block;height:100%}.rt-bar .l,.rt-leg .l{background:#5aa9ff}.rt-bar .m,.rt-leg .m{background:#ffad5f}.rt-bar .p,.rt-leg .p{background:#84d51f}.rt-leg .x{background:#ff6b7d}
+.rt-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin-top:6px}.rt-leg span{display:flex;align-items:center;gap:5px}.rt-leg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.rt-blk{border-top:1px solid var(--line,rgba(255,255,255,.1));padding-top:12px;margin-top:14px}
+.rt-h{display:flex;align-items:baseline;gap:8px}.rt-h h4{margin:0;font-size:.95rem}.rt-h small{color:var(--muted)}.rt-h b{margin-left:auto}
+.rt-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.rt-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.035)}
+.rt-row>div{flex:1;min-width:0}.rt-row small{display:block;color:var(--muted);font-size:.78rem}.rt-amt{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rt-q{display:flex;align-items:center;gap:4px}.rt-q input{width:70px;text-align:right;padding:6px 8px}.rt-q small{display:inline}
+.rt-miss{color:#ffad5f}
+.rt-add{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:8px;margin-top:10px;align-items:center}
+.rt-qin{display:flex;align-items:center;gap:6px}.rt-qin input{min-width:0;flex:1}.rt-unit{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.rt-foot{margin:14px 0 0;font-size:.76rem}
+.rcost{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.rc-chg{max-width:460px}.rc-pct,.rc-in{display:flex;align-items:center;gap:6px}.rc-pct input{width:90px}.rc-in input{min-width:0;flex:1}.rc-in small{color:var(--muted);white-space:nowrap}
+.rc-emps{display:grid;gap:6px}
+.rc-er{display:grid;grid-template-columns:minmax(0,1fr) 110px 170px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}
+.rc-eh{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:0;padding-bottom:0}
+.rm-add{display:grid;grid-template-columns:minmax(0,1fr) 130px 120px auto;gap:8px;align-items:end}
+.rm-paste{display:grid;gap:8px}.rm-paste textarea{width:100%;font-family:inherit}
+.rm-list{display:grid;gap:6px}
+.rm-r{display:grid;grid-template-columns:minmax(0,1fr) 120px 120px 36px;gap:8px;align-items:center}
+.rm-h{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+@media (max-width:640px){
+  .rt-add{grid-template-columns:1fr auto}.rt-add select{grid-column:1/-1}
+  .rc-er{grid-template-columns:minmax(0,1fr) 130px}.rc-er>span.muted{display:none}.rc-eh span:nth-child(2){display:none}
+  .rm-add{grid-template-columns:1fr 1fr}.rm-add .f:first-child,.rm-add button{grid-column:1/-1}
+  .rm-r{grid-template-columns:minmax(0,1fr) 92px 36px;row-gap:4px;padding-bottom:8px;border-bottom:1px solid var(--line,rgba(255,255,255,.08))}.rm-r>input{grid-column:1/-1}.rm-h{display:none}
+}.cc-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cc-sug .btn{min-height:30px;padding:4px 10px;font-size:.82rem}
 .cn-ed{font-style:italic}.cn-job{color:var(--chantio)!important;font-weight:600;order:9;flex-basis:100%}
 .cn>.cn-pin:first-child,.cn>.cn-list:first-child{margin-top:0}.cn-t{margin:4px 0 0;white-space:pre-wrap}
 .cn-pin .btn{min-height:30px;padding:4px 10px}
@@ -6371,7 +6422,7 @@ function vSchedule() {
    La planification ne touche pas l'horaire des employés (fait à la main, synchro plus tard).
    Données : D.clients, D.projects (les jobs), D.teams, D.plans = [{ id, projectId, teamId, date, start, extra[], off[], note }]
    ===================================================================== */
-const OP_TABS = [["bord", "Tableau de bord"], ["plan", "Calendrier"], ["retours", "Retours"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
+const OP_TABS = [["bord", "Tableau de bord"], ["rentab", "Rentabilité"], ["plan", "Calendrier"], ["retours", "Retours"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
 const OP_COLORS = ["#84d51f", "#3fa7ff", "#ff9f43", "#b57bff", "#ff5d73", "#2ed3b7", "#ffd23f", "#9aa5b1"];
 const JOB_ST = { actif: ["Actif (en cours ou à planifier)", "st-cours"], saison: ["À planifier au printemps (saison prochaine)", "st-saison"], soumission: ["Soumission", "off"], pause: ["En pause", "off"], termine: ["Complété", "st-done"] };
 /* État affiché : En cours (au calendrier aujourd'hui), À venir (journées planifiées plus tard), À planifier (rien de prévu), Complétée */
@@ -6398,7 +6449,7 @@ function noteMove(j) {
   (c.noteLog ||= []).push({ id: uid(), at: j.createdAt || Date.now(), by: "", text: j.notes.trim(), jobId: j.id }); c.updatedAt = Date.now();
   j.notes = ""; j.updatedAt = Date.now(); return true;
 }
-const opData = () => { D.invoices ||= []; D.callbacks ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
+const opData = () => { D.costs ||= []; D.invoices ||= []; D.callbacks ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
   /* Factures créées avant le dépôt sur facture : reprendre le dépôt de leur soumission */
   D.invoices.forEach(f => { if (f.deposit !== undefined || !f.quoteId) return; const q = D.quotes.find(y => y.id === f.quoteId), t = q && qTotals(q); f.deposit = t?.deposit > 0 ? { pct: t.depPct, amount: t.deposit } : null; });
   /* Anciennes « Notes internes » de projet : déplacées dans les notes du client (bureau seulement) */
@@ -6911,7 +6962,241 @@ function projVal(p) {
   if (q && q.status !== "refuse") return qTotals(q).net;
   return qNum(p.value) || 0;
 }
-/* Équipe qui a fait le plus de journées sur le projet */
+/* ---------- Rentabilité par projet ----------
+   D.costs (gestion seulement, collection « costs », supabase-rentabilite.sql) :
+   { kind: "cfg", id: "cfg", charges }                          charges de l'employeur en % ajoutées au taux de la fiche
+   { kind: "emp", id: "emp-" + eid, eid, cost }                 coût réel de l'heure d'un employé (remplace taux + charges)
+   { kind: "mat", id, name, unit, cost }                        matériau et son coût par unité
+   { kind: "use", id, projectId, matId, name, unit, cost, qty } matériau utilisé sur un projet (coût figé au moment de l'ajout)
+   { kind: "adm", id: "adm-" + pid, projectId, amt }            frais d'administration fixés à la main pour un projet
+   Frais d'administration automatiques (cfg) : admPct % du revenu + admHr $ par heure pointée + admFix $ par projet */
+const costs = () => (D.costs ||= []);
+const costCfg = () => costs().find(x => x.kind === "cfg") || { charges: 0 };
+const mats = () => costs().filter(x => x.kind === "mat").sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
+const matUses = pid => costs().filter(x => x.kind === "use" && x.projectId === pid).sort((a, b) => (a.at || 0) - (b.at || 0));
+const MAT_UNITS = ["unité", "gallon", "litre", "sac", "kg", "boîte", "seau", "rouleau", "pi²", "pi lin."];
+function costPut(rec) { const l = costs(), i = l.findIndex(x => x.id === rec.id); rec.updatedAt = Date.now(); if (i < 0) l.push(rec); else l[i] = rec; }
+function empCost(eid) {
+  const own = costs().find(x => x.kind === "emp" && x.eid === eid), e = emp(eid);
+  if (qNum(own?.cost) > 0) return { cost: qNum(own.cost), src: "fixe" };
+  if (qNum(e?.rate) > 0) return { cost: r2(qNum(e.rate) * (1 + qNum(costCfg().charges) / 100)), src: "taux" };
+  return { cost: 0, src: "" };
+}
+/* Heures pointées sur le projet : les punchs liés au projet, plus les punchs « sans chantier »
+   d'un employé placé ce jour-là au calendrier sur CE projet seulement */
+function projLabor(p) {
+  const days = new Set((D.plans || []).filter(x => x.projectId === p.id).map(x => x.date));
+  const onlyHere = (eid, d) => { const l = (D.plans || []).filter(x => x.date === d && onPlan(x, eid)); return l.length > 0 && l.every(x => x.projectId === p.id); };
+  const by = {};
+  for (const e of D.entries || []) {
+    const mine = e.projectId === p.id || ((!e.projectId || e.projectId === "null") && days.has(e.date) && onlyHere(e.employeeId, e.date));
+    if (!mine || !(e.hours > 0)) continue;
+    const b = by[e.employeeId] ||= { eid: e.employeeId, hours: 0, pend: 0 }; b.hours += e.hours; if (e.status !== "approuve") b.pend += e.hours;
+  }
+  const rows = Object.values(by).map(b => { const c = empCost(b.eid); return { ...b, hours: r2(b.hours), rate: c.cost, src: c.src, amt: r2(b.hours * c.cost) }; }).sort((a, b) => b.amt - a.amt || b.hours - a.hours);
+  return { rows, hours: r2(rows.reduce((a, r) => a + r.hours, 0)), amt: r2(rows.reduce((a, r) => a + r.amt, 0)), pend: r2(rows.reduce((a, r) => a + r.pend, 0)), missing: rows.filter(r => !r.rate) };
+}
+/* Frais d'administration d'un projet : montant fixé à la main, sinon le calcul automatique des réglages */
+function projAdmin(p, rev, hours) {
+  const c = costCfg(), pct = qNum(c.admPct), hr = qNum(c.admHr), fix = qNum(c.admFix);
+  const parts = [pct && rev ? [r2(rev * pct / 100), pctTxt(pct) + " du revenu"] : null, hr && hours ? [r2(hours * hr), money.format(hr) + " × " + fmtH(hours)] : null, fix ? [fix, money.format(fix) + " par projet"] : null].filter(Boolean);
+  const auto = r2(parts.reduce((a, x) => a + x[0], 0)), own = costs().find(x => x.kind === "adm" && x.projectId === p.id);
+  return own ? { amt: r2(qNum(own.amt)), auto, manual: true, how: "montant fixé pour ce projet" } : { amt: auto, auto, manual: false, how: parts.map(x => x[1]).join(" + ") };
+}
+const admOn = () => { const c = costCfg(); return qNum(c.admPct) > 0 || qNum(c.admHr) > 0 || qNum(c.admFix) > 0; };
+function projProfit(p) {
+  const rev = projVal(p), lab = projLabor(p), us = matUses(p.id), mat = r2(us.reduce((a, u) => a + qNum(u.qty) * qNum(u.cost), 0)), adm = projAdmin(p, rev, lab.hours);
+  const cost = r2(lab.amt + mat + adm.amt), profit = r2(rev - cost);
+  return { rev, lab, us, mat, adm, cost, profit, margin: rev > 0 ? Math.round(profit / rev * 1000) / 10 : null };
+}
+/* Accès : administrateur et Directeur opérations seulement (pas les rôles personnalisés, jamais les employés). Même règle côté serveur. */
+const canCosts = () => !!ME && (ME.role === "admin" || (ME.role === "contremaitre" && !myRole()));
+const pctTxt = n => nf.format(n) + " %";
+const marginCls = m => m == null ? "" : m >= 30 ? "ok" : m >= 10 ? "warn" : "late";
+function projProfitPanel(p) {
+  if (!canCosts()) return null;
+  const P = projProfit(p), list = mats(), goSet = () => { S.acct = "rentabilite"; location.hash = "#compte"; };
+  const tile = (l, v, sub, cls) => h("div", { class: "cl-sum-t " + (cls || "") }, h("span", null, l), h("b", null, v), sub ? h("small", null, sub) : null);
+  /* Barre : main-d'œuvre + matériaux + profit = revenu (ou dépassement) */
+  const base = Math.max(P.rev, P.cost) || 1, w = n => Math.max(0, n / base * 100).toFixed(2) + "%";
+  const bar = P.rev > 0 || P.cost > 0 ? [h("div", { class: "rt-bar", role: "img", "aria-label": "Répartition du revenu : main-d'œuvre, matériaux et profit" },
+      h("i", { class: "l", style: "width:" + w(P.lab.amt) }), h("i", { class: "m", style: "width:" + w(P.mat) }), h("i", { class: "a", style: "width:" + w(P.adm.amt) }), P.profit > 0 ? h("i", { class: "p", style: "width:" + w(P.profit) }) : null),
+    h("div", { class: "rt-leg" }, h("span", null, h("i", { class: "l" }), "Main-d'œuvre"), h("span", null, h("i", { class: "m" }), "Matériaux"), h("span", null, h("i", { class: "a" }), "Frais d'admin."), h("span", null, h("i", { class: P.profit >= 0 ? "p" : "x" }), P.profit >= 0 ? "Profit" : "Perte"))] : null;
+  /* Main-d'œuvre : par employé */
+  const labRows = P.lab.rows.map(r => h("li", { class: "rt-row" },
+    h("div", null, h("b", null, noEx(empName(r.eid))), h("small", null, fmtH(r.hours) + (r.rate ? " × " + money.format(r.rate) + " / h" + (r.src === "taux" && qNum(costCfg().charges) ? " (taux + " + pctTxt(qNum(costCfg().charges)) + ")" : "") : "") + (r.pend ? " · " + fmtH(r2(r.pend)) + " pas encore approuvées" : ""))),
+    r.rate ? h("b", { class: "rt-amt" }, money.format(r.amt)) : h("button", { type: "button", class: "btn sm rt-miss", onclick: goSet }, "⚠ Coût / h manquant")));
+  /* Matériaux utilisés */
+  const pick = h("select", { "aria-label": "Matériau utilisé" }, h("option", { value: "" }, list.length ? "Choisir un matériau…" : "Votre liste de matériaux est vide"),
+    list.map(m => h("option", { value: m.id }, noEx(m.name) + " — " + money.format(qNum(m.cost)) + " / " + (m.unit || "unité"))));
+  const qty = h("input", { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "Quantité", "aria-label": "Quantité utilisée" });
+  const unitHint = h("span", { class: "rt-unit" });
+  pick.addEventListener("change", () => { const m = list.find(x => x.id === pick.value); unitHint.textContent = m ? m.unit || "unité" : ""; if (m) qty.focus(); });
+  const add = () => {
+    const m = list.find(x => x.id === pick.value); if (!m) { pick.focus(); return toast("Choisissez un matériau dans la liste."); }
+    const q = r2(qNum(qty.value)); if (!(q > 0)) { qty.focus(); return toast("Entrez la quantité utilisée."); }
+    costPut({ id: uid(), kind: "use", projectId: p.id, matId: m.id, name: m.name, unit: m.unit || "unité", cost: qNum(m.cost), qty: q, at: Date.now(), by: ME.name || "" });
+    save(); toast(noEx(m.name) + " : " + nf.format(q) + " " + (m.unit || "unité") + " = " + money.format(r2(q * qNum(m.cost))) + "."); render(false);
+  };
+  qty.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); add(); } });
+  const useRows = P.us.map(u => h("li", { class: "rt-row" },
+    h("div", null, h("b", null, noEx(u.name)), h("small", null, money.format(qNum(u.cost)) + " / " + (u.unit || "unité"))),
+    h("span", { class: "rt-q" }, h("input", { type: "text", inputmode: "decimal", value: String(u.qty).replace(".", ","), "aria-label": "Quantité de " + noEx(u.name),
+      onchange: ev => { const q = r2(qNum(ev.target.value)); if (!(q > 0)) { ev.target.value = String(u.qty).replace(".", ","); return toast("La quantité doit être plus grande que 0."); } u.qty = q; u.updatedAt = Date.now(); save(); render(false); } }), h("small", null, u.unit || "unité")),
+    h("b", { class: "rt-amt" }, money.format(r2(qNum(u.qty) * qNum(u.cost)))),
+    h("button", { type: "button", class: "qm-file-x", "aria-label": "Retirer " + noEx(u.name), onclick: () => { D.costs = costs().filter(x => x.id !== u.id); save(); toast(noEx(u.name) + " retiré."); render(false); } }, "×")));
+  return h("section", { class: "panel rt", id: "rt-" + p.id },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Rentabilité"), P.margin != null ? h("span", { class: "pill " + (marginCls(P.margin) === "ok" ? "ok" : marginCls(P.margin) === "warn" ? "warn" : "late") }, "Marge " + pctTxt(P.margin)) : null,
+      h("span", { class: "spacer" }), h("button", { type: "button", class: "btn sm ghost", onclick: goSet }, "Coûts ›")),
+    h("div", { class: "rt-sum" },
+      tile("Revenu", money.format(P.rev), P.rev ? "avant taxes" : "aucune valeur"),
+      tile("Main-d'œuvre", money.format(P.lab.amt), fmtH(P.lab.hours) + " pointées"),
+      tile("Matériaux", money.format(P.mat), P.us.length + " ligne" + (P.us.length > 1 ? "s" : "")),
+      tile("Frais d'admin.", money.format(P.adm.amt), P.adm.manual ? "fixé à la main" : admOn() ? "calcul auto" : "aucun"),
+      tile(P.profit >= 0 ? "Profit" : "Perte", money.format(P.profit), P.margin != null ? "marge " + pctTxt(P.margin) : "", marginCls(P.margin) || (P.profit < 0 ? "late" : ""))),
+    bar,
+    !P.rev ? h("p", { class: "note", style: "margin:8px 0 0" }, "Pas de revenu pour ce projet : ajoutez une soumission, une facture ou une « Valeur du contrat » (bouton Modifier).") : null,
+    h("div", { class: "rt-blk" },
+      h("div", { class: "rt-h" }, h("h4", null, "Main-d'œuvre"), h("small", null, fmtH(P.lab.hours)), h("b", null, money.format(P.lab.amt))),
+      labRows.length ? h("ul", { class: "rt-list" }, labRows) : h("p", { class: "note", style: "margin:6px 0 0" }, "Aucune heure pointée sur ce projet pour l'instant."),
+      null),
+    h("div", { class: "rt-blk" },
+      h("div", { class: "rt-h" }, h("h4", null, "Matériaux utilisés"), h("b", null, money.format(P.mat))),
+      useRows.length ? h("ul", { class: "rt-list" }, useRows) : null,
+      h("div", { class: "rt-add" }, pick, h("span", { class: "rt-qin" }, qty, unitHint), h("button", { type: "button", class: "btn primary", onclick: add }, "Ajouter")),
+      !list.length ? h("p", { class: "note", style: "margin:6px 0 0" }, h("a", { href: "#compte", onclick: goSet }, "Ajoutez vos matériaux et leur coût ›")) : null),
+    (() => { const own = costs().find(x => x.kind === "adm" && x.projectId === p.id);
+      const inp = h("input", { type: "text", inputmode: "decimal", autocomplete: "off", "aria-label": "Frais d'administration de ce projet", placeholder: money.format(P.adm.auto) + " (auto)", value: own ? String(own.amt).replace(".", ",") : "",
+        onchange: ev => { const v = ev.target.value.trim(), n = r2(qNum(v));
+          if (!v) { D.costs = costs().filter(x => x.id !== "adm-" + p.id); save(); toast("Frais d'administration : calcul automatique."); return render(false); }
+          if (!(n >= 0)) { ev.target.value = own ? String(own.amt).replace(".", ",") : ""; return toast("Montant invalide."); }
+          costPut({ id: "adm-" + p.id, kind: "adm", projectId: p.id, amt: n }); save(); toast("Frais d'administration fixés à " + money.format(n) + " pour ce projet."); render(false); } });
+      return h("div", { class: "rt-blk" },
+        h("div", { class: "rt-h" }, h("h4", null, "Frais d'administration"), h("b", null, money.format(P.adm.amt))),
+        h("p", { class: "note", style: "margin:4px 0 0" }, P.adm.manual ? "Montant fixé pour ce projet (calcul auto : " + money.format(P.adm.auto) + ")." : admOn() ? "Calcul auto : " + (P.adm.how || "0 $") + "." : "Aucun frais d'administration réglé. ", !P.adm.manual && !admOn() ? h("a", { href: "#compte", onclick: goSet }, "Régler mes frais ›") : null),
+        h("div", { class: "rt-adm" }, h("span", null, "Montant pour ce projet"), h("span", { class: "rc-in" }, inp, h("small", null, "$")),
+          own ? h("button", { type: "button", class: "btn sm ghost", onclick: () => { D.costs = costs().filter(x => x.id !== "adm-" + p.id); save(); toast("Frais d'administration : calcul automatique."); render(false); } }, "Revenir au calcul auto") : null)); })(),
+    h("p", { class: "note rt-foot" }, "Revenu : valeur du projet avant taxes (factures, sinon soumission, sinon valeur du contrat). Main-d'œuvre : heures pointées × coût de l'heure de chaque employé. Frais d'administration : assurances, bureau, véhicules, logiciels… Visible par l'administrateur et le directeur opérations seulement."));
+}
+/* ---------- Chantio › Rentabilité : tous les projets d'un coup d'œil ---------- */
+function opProfit() {
+  const f = S.rtF || "tous", q = (S.rtQ || "").toLowerCase(), y = S.rtY || "tout";
+  const F = [["cours", "En cours"], ["termine", "Complétés"], ["tous", "Tous"]];
+  const yearOf = p => (p.endDate || p.startDate || (p.completedAt ? iso(new Date(p.completedAt)) : "") || iso(new Date(p.createdAt || Date.now()))).slice(0, 4);
+  const okF = (p, k) => k === "tous" || (k === "termine" ? p.status === "termine" : p.status !== "termine");
+  const rows = D.projects.filter(p => p.status !== "soumission" && p.status !== "saison").map(p => ({ p, P: projProfit(p) })).filter(x => x.P.rev || x.P.lab.amt || x.P.lab.hours || x.P.mat);
+  const years = [...new Set(rows.map(x => yearOf(x.p)))].sort().reverse();
+  const list = rows.filter(x => okF(x.p, f) && (y === "tout" || yearOf(x.p) === y) && (!q || [x.p.code, x.p.name, jobClient(x.p)].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => (S.rtSort === "marge" ? (a.P.margin ?? -1e9) - (b.P.margin ?? -1e9) : S.rtSort === "recent" ? (b.p.endDate || b.p.startDate || "").localeCompare(a.p.endDate || a.p.startDate || "") : b.P.profit - a.P.profit));
+  const sum = k => r2(list.reduce((a, x) => a + (k === "lab" ? x.P.lab.amt : k === "adm" ? x.P.adm.amt : x.P[k]), 0));
+  const T = { rev: sum("rev"), lab: sum("lab"), mat: sum("mat"), adm: sum("adm"), profit: sum("profit") }, M = T.rev > 0 ? Math.round(T.profit / T.rev * 1000) / 10 : null;
+  const tile = (l, v, sub, cls) => h("div", { class: "cl-sum-t " + (cls || "") }, h("span", null, l), h("b", null, v), sub ? h("small", null, sub) : null);
+  const setup = !mats().length && !costs().some(x => x.kind === "emp") && !qNum(costCfg().charges) && !admOn();
+  const bar = h("div", { class: "row op-filt" },
+    h("div", { class: "op-seg", role: "group", "aria-label": "Statut" }, F.map(([k, l]) => h("button", { type: "button", class: k === f ? "on" : null, "aria-pressed": String(k === f), onclick: () => { S.rtF = k; render(false); } }, l, h("small", null, rows.filter(x => okF(x.p, k) && (y === "tout" || yearOf(x.p) === y)).length)))),
+    years.length > 1 ? h("select", { class: "btn rto-sel", "aria-label": "Année", onchange: ev => { S.rtY = ev.target.value; render(false); } }, h("option", { value: "tout" }, "Toutes les années"), years.map(v => h("option", { value: v, selected: v === y }, v))) : null,
+    h("select", { class: "btn rto-sel", "aria-label": "Trier", onchange: ev => { S.rtSort = ev.target.value; render(false); } },
+      [["profit", "Plus payants d'abord"], ["marge", "Marge la plus faible d'abord"], ["recent", "Plus récents d'abord"]].map(([v, l]) => h("option", { value: v, selected: (S.rtSort || "profit") === v }, l))),
+    h("input", { type: "search", class: "op-q", placeholder: "Rechercher un projet ou un client…", value: S.rtQ || "", oninput: ev => { S.rtQ = ev.target.value; render(); } }),
+    can.admin() || canCosts() ? h("a", { class: "btn", href: "#compte", onclick: () => { S.acct = "rentabilite"; } }, "Coûts et frais") : null);
+  const row = ({ p, P }) => h("a", { class: "rto-r", href: "#operations/jobs/" + p.id },
+    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [jobClient(p), p.status === "termine" ? "complété" : null, P.lab.missing.length ? "⚠ coût / h manquant" : null].filter(Boolean).join(" · "))),
+    h("span", { class: "rto-v", "data-l": "Revenu" }, money.format(P.rev)),
+    h("span", { class: "rto-v", "data-l": "Main-d'œuvre" }, money.format(P.lab.amt)),
+    h("span", { class: "rto-v", "data-l": "Matériaux" }, money.format(P.mat)),
+    h("span", { class: "rto-v", "data-l": "Frais d'admin." }, money.format(P.adm.amt)),
+    h("span", { class: "rto-v rto-p " + (P.profit < 0 ? "neg" : ""), "data-l": P.profit < 0 ? "Perte" : "Profit" }, money.format(P.profit)),
+    h("span", { class: "rto-m" }, P.margin != null ? h("span", { class: "pill " + (marginCls(P.margin) || "off") }, pctTxt(P.margin)) : h("span", { class: "pill off" }, "—")));
+  return [
+    setup ? h("div", { class: "info" }, "Pour des chiffres exacts, entrez d'abord le coût de l'heure de vos employés, vos matériaux et vos frais d'administration. ",
+      h("a", { href: "#compte", onclick: () => { S.acct = "rentabilite"; } }, "Mon compte › Rentabilité ›")) : null,
+    h("div", { class: "rt-sum rto-sum" },
+      tile("Revenu", money.format(T.rev), list.length + " projet" + (list.length > 1 ? "s" : "") + " · avant taxes"),
+      tile("Main-d'œuvre", money.format(T.lab)), tile("Matériaux", money.format(T.mat)), tile("Frais d'admin.", money.format(T.adm)),
+      tile(T.profit >= 0 ? "Profit" : "Perte", money.format(T.profit), M != null ? "marge moyenne " + pctTxt(M) : "", marginCls(M) || (T.profit < 0 ? "late" : ""))),
+    bar,
+    list.length ? h("div", { class: "panel rto" },
+      h("div", { class: "rto-r rto-h" }, h("span", null, "Projet"), h("span", null, "Revenu"), h("span", null, "Main-d'œuvre"), h("span", null, "Matériaux"), h("span", null, "Frais admin."), h("span", null, "Profit"), h("span", null, "Marge")),
+      list.map(row))
+      : emptyBox(rows.length ? "Aucun projet ne correspond à ce filtre." : "Aucun projet avec un revenu ou des coûts pour l'instant. Les heures pointées et les matériaux utilisés apparaissent ici automatiquement."),
+    h("p", { class: "note" }, "Cliquez sur un projet pour voir le détail et ajouter les matériaux utilisés. Marge : verte à 30 % et plus, orange de 10 à 30 %, rouge sous 10 %.")];
+}/* ---------- Mon compte › Rentabilité : coût de l'heure des employés + liste des matériaux ---------- */
+function aCosts() {
+  opData();
+  const cfg = costCfg(), chg = qNum(cfg.charges), es = D.employees.filter(e => e.active !== false).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
+  const own = eid => costs().find(x => x.kind === "emp" && x.eid === eid);
+  const empForm = h("form", { class: "rcost", onsubmit: ev => {
+    ev.preventDefault(); const f = ev.target, c = qNum(f.rc_chg.value);
+    if (!(c >= 0 && c <= 100)) return toast("Les charges doivent être entre 0 et 100 %.");
+    costPut({ ...costCfg(), id: "cfg", kind: "cfg", charges: r2(c) });
+    for (const e of es) { const v = f["rc_e_" + e.id]?.value.trim() || "", n = r2(qNum(v));
+      if (v && !(n > 0)) return toast("Coût de l'heure invalide pour " + noEx(e.name) + ".");
+      if (n > 0) costPut({ id: "emp-" + e.id, kind: "emp", eid: e.id, cost: n }); else D.costs = costs().filter(x => x.id !== "emp-" + e.id); }
+    save(); toast("Coûts de main-d'œuvre enregistrés."); render(false);
+  } },
+    h("label", { class: "f rc-chg" }, h("span", null, "Charges de l'employeur ", h("span", { class: "hint" }, "(RRQ, AE, RQAP, CNESST, FSS, vacances… ajoutées au taux de la fiche)")),
+      h("span", { class: "rc-pct" }, h("input", { id: "rc_chg", name: "rc_chg", inputmode: "decimal", autocomplete: "off", placeholder: "Ex. : 15", value: chg ? String(chg).replace(".", ",") : "" }), h("b", null, "%"))),
+    es.length ? h("div", { class: "rc-emps" },
+      h("div", { class: "rc-er rc-eh" }, h("span", null, "Employé"), h("span", null, "Taux (fiche)"), h("span", null, "Coût réel / h")),
+      es.map(e => { const o = own(e.id), auto = qNum(e.rate) > 0 ? r2(qNum(e.rate) * (1 + chg / 100)) : 0;
+        return h("div", { class: "rc-er" }, h("b", null, noEx(e.name)), h("span", { class: "muted" }, qNum(e.rate) > 0 ? money.format(qNum(e.rate)) : "—"),
+          h("span", { class: "rc-in" }, h("input", { name: "rc_e_" + e.id, inputmode: "decimal", autocomplete: "off", "aria-label": "Coût réel de l'heure de " + noEx(e.name), placeholder: auto ? nf.format(auto) + " (auto)" : "Ex. : 42", value: o ? String(o.cost).replace(".", ",") : "" }), h("small", null, "$ / h"))); }))
+      : h("p", { class: "muted" }, "Aucun employé actif."),
+    h("p", { class: "note", style: "margin:0" }, "Laissez « Coût réel / h » vide pour utiliser le taux de la fiche + les charges. Entrez un montant pour le remplacer (ex. : salaire, avantages, camion, outils…)."),
+    h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer")));
+  /* Matériaux */
+  const ml = mats();
+  const nm = h("input", { id: "rm_name", autocomplete: "off", placeholder: "Ex. : Époxy 100 % solides (kit 3 gal.)", maxlength: "80" });
+  const un = h("select", { id: "rm_unit", "aria-label": "Unité" }, MAT_UNITS.map(u => h("option", { value: u }, u)));
+  const ct = h("input", { id: "rm_cost", inputmode: "decimal", autocomplete: "off", placeholder: "Coût", "aria-label": "Coût par unité" });
+  const addMat = ev => { ev.preventDefault(); const n = nm.value.trim(), c = r2(qNum(ct.value));
+    if (!n) { nm.focus(); return toast("Entrez le nom du matériau."); } if (!(c > 0)) { ct.focus(); return toast("Entrez le coût par unité."); }
+    if (mats().some(x => noEx(x.name).toLowerCase() === n.toLowerCase() && x.unit === un.value)) { nm.focus(); return toast("Ce matériau est déjà dans la liste."); }
+    costPut({ id: uid(), kind: "mat", name: n, unit: un.value, cost: c }); save(); toast(n + " ajouté."); render(false); setTimeout(() => document.getElementById("rm_name")?.focus(), 0); };
+  const edit = (m, k) => ev => { let v = ev.target.value.trim();
+    if (k === "cost") { v = r2(qNum(v)); if (!(v > 0)) { ev.target.value = String(m.cost).replace(".", ","); return toast("Le coût doit être plus grand que 0."); } }
+    if (k === "name" && !v) { ev.target.value = m.name; return toast("Le nom ne peut pas être vide."); }
+    m[k] = v; m.updatedAt = Date.now(); save(); toast("Matériau mis à jour."); };
+  const paste = h("textarea", { id: "rm_paste", rows: 5, placeholder: "Copiez les colonnes de votre fichier Excel ou de votre facture de fournisseur, puis collez ici.\nUne ligne par matériau : Nom   Unité   Coût\nEx. :  Flocons décoratifs    boîte    89,50" });
+  const doPaste = () => {
+    let n = 0, up = 0, bad = 0;
+    for (const line of paste.value.split(/\r?\n/)) {
+      const c = line.split(/\t|;|\s{2,}/).map(x => x.trim()).filter(Boolean); if (!c.length) continue;
+      const cost = r2(qNum(String(c[c.length - 1]).replace(/\$/g, ""))); const name = c[0], unit = c.length >= 3 ? c[1] : "unité";
+      if (!name || !(cost > 0) || c.length < 2) { bad++; continue; }
+      const ex = mats().find(x => noEx(x.name).toLowerCase() === name.toLowerCase());
+      if (ex) { ex.cost = cost; if (c.length >= 3) ex.unit = unit; ex.updatedAt = Date.now(); up++; } else { costPut({ id: uid(), kind: "mat", name: name.slice(0, 80), unit: unit.slice(0, 20), cost }); n++; }
+    }
+    if (!n && !up) return toast(bad ? "Aucune ligne lue : chaque ligne doit finir par le coût (ex. : Époxy ; gallon ; 120)." : "Collez d'abord votre liste.");
+    save(); S.rmPaste = false; toast(n + " ajouté" + (n > 1 ? "s" : "") + (up ? ", " + up + " mis à jour" : "") + (bad ? " · " + bad + " ligne(s) ignorée(s)" : "") + "."); render(false);
+  };
+  const matSec = h("div", { class: "rcost" },
+    h("form", { class: "rm-add", onsubmit: addMat }, h("label", { class: "f" }, "Matériau", nm), h("label", { class: "f" }, "Unité", un), h("label", { class: "f" }, "Coût / unité", ct), h("button", { class: "btn primary", type: "submit" }, "Ajouter")),
+    h("div", { class: "row", style: "gap:8px" }, h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.rmPaste = !S.rmPaste; render(false); if (S.rmPaste) setTimeout(() => document.getElementById("rm_paste")?.focus(), 0); } }, S.rmPaste ? "Fermer" : "📋 Coller une liste (Excel)")),
+    S.rmPaste ? h("div", { class: "rm-paste" }, paste, h("div", { class: "row" }, h("button", { type: "button", class: "btn primary", onclick: doPaste }, "Importer"), h("small", { class: "muted" }, "Un matériau déjà présent (même nom) prend le nouveau coût."))) : null,
+    ml.length ? h("div", { class: "rm-list" },
+      h("div", { class: "rm-r rm-h" }, h("span", null, "Matériau · " + ml.length), h("span", null, "Unité"), h("span", null, "Coût"), h("span")),
+      ml.map(m => h("div", { class: "rm-r" },
+        h("input", { value: m.name, maxlength: "80", "aria-label": "Nom", onchange: edit(m, "name") }),
+        h("select", { "aria-label": "Unité", onchange: edit(m, "unit") }, [...new Set([...MAT_UNITS, m.unit || "unité"])].map(u => h("option", { value: u, selected: u === (m.unit || "unité") }, u))),
+        h("span", { class: "rc-in" }, h("input", { value: String(m.cost).replace(".", ","), inputmode: "decimal", "aria-label": "Coût par unité", onchange: edit(m, "cost") }), h("small", null, "$")),
+        h("button", { type: "button", class: "qm-file-x", "aria-label": "Supprimer " + m.name, onclick: () => qDlg("Supprimer ce matériau ?", "« " + m.name + " » sera retiré de la liste. Les projets où il a déjà été utilisé gardent leur coût.", "Supprimer", true, () => { D.costs = costs().filter(x => x.id !== m.id); save(); toast("Matériau supprimé."); render(false); }) }, "×"))))
+      : h("p", { class: "muted", style: "margin:4px 0 0" }, "Aucun matériau pour l'instant."));
+  const admForm = h("form", { class: "rcost", onsubmit: ev => {
+    ev.preventDefault(); const f = ev.target, v = k => r2(qNum(f[k].value)), pct = v("ra_pct"), hr = v("ra_hr"), fix = v("ra_fix");
+    if (!(pct >= 0 && pct <= 100)) return toast("Le pourcentage doit être entre 0 et 100 %."); if (!(hr >= 0) || !(fix >= 0)) return toast("Montant invalide.");
+    costPut({ ...costCfg(), id: "cfg", kind: "cfg", admPct: pct, admHr: hr, admFix: fix }); save(); toast("Frais d'administration enregistrés."); render(false);
+  } },
+    h("div", { class: "ra-grid" },
+      h("label", { class: "f" }, h("span", null, "% du revenu ", h("span", { class: "hint" }, "(ex. : 8)")), h("span", { class: "rc-in" }, h("input", { id: "ra_pct", name: "ra_pct", inputmode: "decimal", autocomplete: "off", placeholder: "0", value: qNum(cfg.admPct) ? String(cfg.admPct).replace(".", ",") : "" }), h("small", null, "%"))),
+      h("label", { class: "f" }, h("span", null, "Par heure pointée ", h("span", { class: "hint" }, "(ex. : 4)")), h("span", { class: "rc-in" }, h("input", { id: "ra_hr", name: "ra_hr", inputmode: "decimal", autocomplete: "off", placeholder: "0", value: qNum(cfg.admHr) ? String(cfg.admHr).replace(".", ",") : "" }), h("small", null, "$ / h"))),
+      h("label", { class: "f" }, h("span", null, "Fixe par projet ", h("span", { class: "hint" }, "(ex. : 150)")), h("span", { class: "rc-in" }, h("input", { id: "ra_fix", name: "ra_fix", inputmode: "decimal", autocomplete: "off", placeholder: "0", value: qNum(cfg.admFix) ? String(cfg.admFix).replace(".", ",") : "" }), h("small", null, "$")))),
+    h("p", { class: "note", style: "margin:0" }, "Utilisez une ou plusieurs façons : elles s'additionnent. Truc : vos frais fixes de l'année (assurances, bureau, comptable, véhicules, téléphones, logiciels…) ÷ votre chiffre d'affaires de l'année = le % à entrer. Dans un projet, vous pouvez aussi fixer le montant à la main."),
+    h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer")));
+  return [section("Coût de la main-d'œuvre", "Combien vous coûte réellement une heure de chaque employé. Multiplié par ses heures pointées sur chaque projet.", empForm),
+    section("Frais d'administration", "La part de vos frais généraux (assurances, bureau, véhicules, logiciels…) que chaque projet doit payer.", admForm),
+    section("Matériaux", "Votre liste de matériaux et leur coût. Dans chaque projet, choisissez ceux utilisés et la quantité : le coût est calculé tout seul.", matSec)];
+}/* Équipe qui a fait le plus de journées sur le projet */
 function mainTeam(pid, pls) {
   const n = {}; for (const x of pls || D.plans) if (x.projectId === pid && x.teamId && team(x.teamId)) n[x.teamId] = (n[x.teamId] || 0) + 1;
   return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "";
@@ -7075,8 +7360,8 @@ function openCallback({ id, projectId } = {}) {
 }
 
 /* ---------- Vue principale ---------- */
-const OP_GROUPS = [["Vue d'ensemble", ["bord"]], ["Travaux", ["plan", "jobs", "equipes"]], ["Ventes", ["clients", "devis", "factures", "retours"]]];
-const OP_ICON = { bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
+const OP_GROUPS = [["Vue d'ensemble", ["bord", "rentab"]], ["Travaux", ["plan", "jobs", "equipes"]], ["Ventes", ["clients", "devis", "factures", "retours"]]];
+const OP_ICON = { rentab: "rentabilite", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
 function vOps() {
   opData();
   const tab = S.opTab || "plan", edit = can.manage();
@@ -7088,13 +7373,13 @@ function vOps() {
     return null;
   };
   const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_GROUPS.map(([g, ks]) => {
-    const shown = ks.filter(k => !["factures", "bord", "retours"].includes(k) || edit); if (!shown.length) return null;
-    return h("div", { class: "op-tgrp op-tgrp-" + shown.length }, h("span", { class: "op-tgrp-h" }, g),
+    const shown = ks.filter(k => k === "rentab" ? canCosts() : !["factures", "bord", "retours"].includes(k) || edit); if (!shown.length) return null;
+    return h("div", { class: "op-tgrp op-tgrp-" + (g === OP_GROUPS[0][0] ? 1 : shown.length) }, h("span", { class: "op-tgrp-h" }, g),
       h("div", { class: "op-tgrp-b" }, shown.map(k => { const b = badge(k);
         return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null, title: b ? b[1] : null },
           icon(OP_ICON[k]), h("span", null, lbl[k]), b ? h("small", { "aria-label": b[1] }, b[0]) : null); })));
   }));
-  const body = tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
+  const body = tab === "rentab" ? (!canCosts() ? emptyBox("La rentabilité est réservée à l'administrateur et au directeur opérations.") : opProfit()) : tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
   /* Soumission ou facture ouverte : on garde l'écran pour le document (le lien « ‹ » ramène à la liste) */
   const doc = (tab === "devis" && S.opQuote && S.opQuote !== "modeles") || (tab === "factures" && S.opInv && edit);
   return doc ? [].concat(body) : [h("div", { class: "row op-head" }, h("h2", null, "Chantio")), tabs, ...[].concat(body)];
@@ -7432,6 +7717,8 @@ function opJobFiche(id) {
         p.quoteId && (D.quotes || []).some(q => q.id === p.quoteId) ? (() => { const q = D.quotes.find(x => x.id === p.quoteId);
           return h("div", null, h("span", null, "Soumission"), h("a", { href: "#operations/devis/" + q.id }, q.num + " · " + money.format(qTotals(q).total))); })() : null,
         edit && projVal(p) > 0 ? h("div", null, h("span", null, "Valeur (avant taxes)"), h("b", null, money.format(projVal(p)))) : null,
+        canCosts() ? (() => { const P = projProfit(p); return h("div", null, h("span", null, "Rentabilité"), h("a", { href: "#rt-" + p.id, onclick: ev => { ev.preventDefault(); document.getElementById("rt-" + p.id)?.scrollIntoView({ behavior: "smooth", block: "start" }); } },
+          P.rev || P.cost ? (P.profit >= 0 ? "Profit " : "Perte ") + money.format(Math.abs(P.profit)) + (P.margin != null ? " · marge " + pctTxt(P.margin) : "") + " ↓" : "Voir le détail ↓")); })() : null,
         hrs ? h("div", null, h("span", null, "Heures pointées"), h("b", null, fmtH(Math.round(hrs * 100) / 100) + (p.budget ? " / " + nf.format(p.budget) + " h" : ""))) : null),
       h("div", { class: "op-addr" }, h("b", null, addr || "Aucune adresse"), itinBtns(p)),
       p.lat != null ? opMap([{ lat: p.lat, lng: p.lng, color: "#84d51f", title: jobTitle(p), drag: edit, onDrag: (lat, lng) => { p.lat = lat; p.lng = lng; save(); toast("Position du projet ajustée."); } }], { label: "Emplacement du projet" })
@@ -7443,6 +7730,7 @@ function opJobFiche(id) {
     c && (c.photos || []).length ? h("section", { class: "panel cp" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Documents et photos du client"), h("span", { class: "spacer" }),
       h("a", { class: "btn sm ghost", href: "#operations/clients/" + c.id }, edit ? "Gérer ›" : "Voir le client ›")), clientPhotos(c, "grid")) : null,
     jobLog(p),
+    projProfitPanel(p),
     edit ? (() => { const cbs = (D.callbacks || []).filter(c => c.projectId === p.id).sort((a, b) => b.date.localeCompare(a.date));
       return h("section", { class: "panel" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Retours clients"), cbs.length ? h("span", { class: "pill " + (cbs.some(c => c.status !== "regle") ? "late" : "off") }, cbs.length) : null, h("span", { class: "spacer" }),
           h("button", { class: "btn sm", type: "button", onclick: () => openCallback({ projectId: p.id }) }, "+ Signaler un retour")),
@@ -10677,9 +10965,10 @@ const ICONS = {
 ICONS.courriel = '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/><path d="M15 19l2 2 4-4"/>';
 const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["courriel", "Courriel et agenda", can.manage], ["tickets", "Bugs et idées", () => true],
   ["entreprise", "Entreprise", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["parametres", "Heures et paie", can.admin], ["librairie", "Librairie", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()],
-  ["soumissions", "Soumissions", can.admin], ["facturation", "Facturation", can.admin], ["catalogue", "Produits et services", can.admin], ["jobs", "Projets", can.admin]];
-const ACCT_GROUPS = [["Mon compte", ["profil", "securite", "courriel", "tickets"]], ["Entreprise", ["entreprise", "utilisateurs", "parametres", "librairie", "abonnement"]], ["Ventes", ["soumissions", "facturation", "catalogue", "jobs"]]];
+  ["soumissions", "Soumissions", can.admin], ["facturation", "Facturation", can.admin], ["catalogue", "Produits et services", can.admin], ["rentabilite", "Rentabilité", canCosts], ["jobs", "Projets", can.admin]];
+const ACCT_GROUPS = [["Mon compte", ["profil", "securite", "courriel", "tickets"]], ["Entreprise", ["entreprise", "utilisateurs", "parametres", "librairie", "abonnement"]], ["Ventes", ["soumissions", "facturation", "catalogue", "rentabilite", "jobs"]]];
 ICONS.opRetour = '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>';
+ICONS.rentabilite = '<path d="M3 20h18"/><path d="M6 16l4-5 3 3 5-7"/><path d="M15 7h3v3"/>';
 ICONS.opBord = '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 ICONS.opPlan = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h3M14 14h3"/>';
 ICONS.opTeam = '<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c.7-3.4 3.2-5.3 6.5-5.3s5.8 1.9 6.5 5.3M15.5 14.8c2.9-.4 5.2 1.3 6 4.6"/>';
@@ -10694,7 +10983,7 @@ function vAccount() {
   const groups = ACCT_GROUPS.map(([g, ks]) => [g, tabs.filter(t => ks.includes(t[0]))]).filter(([, t]) => t.length);
   const nav = h("nav", { class: "subnav", "aria-label": "Sections du compte" }, groups.length > 1
     ? groups.flatMap(([g, t]) => [h("span", { class: "subnav-h" }, g), ...t.map(btn)]) : tabs.map(btn));
-  const body = { profil: aProfile, securite: aSecurity, courriel: aMailHub, tickets: aTickets, entreprise: aCompany, jobs: aJobSettings, soumissions: aQuoteSettings, facturation: () => [invSettingsSection(), invAutoSection(), invMailSection()], catalogue: () => opQuoteLib(true), parametres: aSettings, utilisateurs: aUsers, librairie: aLibrary, courriels: aOutbox, abonnement: aBilling }[S.acct]();
+  const body = { profil: aProfile, securite: aSecurity, courriel: aMailHub, tickets: aTickets, entreprise: aCompany, jobs: aJobSettings, soumissions: aQuoteSettings, facturation: () => [invSettingsSection(), invAutoSection(), invMailSection()], catalogue: () => opQuoteLib(true), rentabilite: aCosts, parametres: aSettings, utilisateurs: aUsers, librairie: aLibrary, courriels: aOutbox, abonnement: aBilling }[S.acct]();
   return [h("div", { class: "row" }, h("h2", null, "Mon compte"), h("span", { class: "spacer" }), h("span", { class: "muted" }, ORG.name + " · " + roleName(ME))),
     h("div", { class: "acct" }, nav, h("div", { class: "acct-body" }, body)),
     /* Portail employé (pas de menu latéral) : déconnexion toujours visible ici */
@@ -11391,7 +11680,7 @@ async function invokeFn(name, opts) {
 }
 /* Fonction absente du serveur : seulement si Supabase répond vraiment « introuvable » */
 const fnMissing = (error, msg) => error?.context?.status === 404 && /requested function|NOT_FOUND|not found/i.test(msg || "");
-const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans", "quotes", "qtemplates", "products", "invoices", "callbacks"];
+const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans", "quotes", "qtemplates", "products", "invoices", "callbacks", "costs"];
 const OPS_COLLS = ["clients", "teams", "plans"], Q_COLLS = ["quotes", "qtemplates", "products"];
 const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid", docSeen: "docseen" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid", docseen: "docSeen" };
 let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), chan = null, reloadT = null, retryT = null, AUTH_EMAIL = "", offline = false, recovering = false;
@@ -11408,6 +11697,7 @@ const LGROUPS = [
   { key: "q", colls: Q_COLLS, off: false, msg: "Les soumissions ne sont pas encore activées sur le serveur : elles restent sur cet appareil. Lancez supabase-soumissions.sql dans Supabase." },
   { key: "inv", colls: ["invoices"], off: false, msg: "La facturation n'est pas encore activée sur le serveur : les factures restent sur cet appareil. Lancez supabase-factures.sql dans Supabase." },
   { key: "cb", colls: ["callbacks"], off: false, msg: "Les retours clients ne sont pas encore activés sur le serveur : ils restent sur cet appareil. Lancez supabase-retours.sql dans Supabase." },
+  { key: "cost", colls: ["costs"], off: false, msg: "La rentabilité n'est pas encore activée sur le serveur : vos coûts restent sur cet appareil. Lancez supabase-rentabilite.sql dans Supabase." },
 ];
 const grpOf = c => LGROUPS.find(g => g.colls.includes(c));
 const skipColl = c => (NOSEEN && c === "docseen") || (NOTICK && c === "tickets") || (NOSHIFT && c === "shifts") || !!grpOf(c)?.off;
