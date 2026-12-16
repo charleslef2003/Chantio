@@ -11085,13 +11085,50 @@ if (!window.CHANTIO_CLOUD?.on) { if (PUBQ_TOKEN) pubQuotePage(PUBQ_TOKEN); else 
    ===================================================================== */
 (() => {
 const CFG = window.CHANTIO_CLOUD; if (!CFG?.on) return;
-const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+/* iPad / cellulaire : une requête partie juste avant la mise en veille peut ne jamais répondre.
+   Chaque appel abandonne après un délai, pour que les enregistrements et envois suivants ne restent pas coincés derrière. */
+const tFetch = (input, init = {}) => {
+  const url = typeof input === "string" ? input : input?.url || String(input || "");
+  const ms = url.includes("/functions/v1/") ? 90e3 : url.includes("/storage/v1/") ? 180e3 : 30e3;
+  const ctl = new AbortController(), outer = init.signal;
+  if (outer) { if (outer.aborted) ctl.abort(); else outer.addEventListener("abort", () => ctl.abort(), { once: true }); }
+  const t = setTimeout(() => ctl.abort(), ms);
+  return fetch(input, { ...init, signal: ctl.signal }).finally(() => clearTimeout(t));
+};
+const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: tFetch } });
+/* Jeton de connexion : renouvelé avant un envoi s'il expire bientôt (après une veille, la minuterie de renouvellement n'a pas tourné) */
+let refreshing = null;
+function freshAuth(force) {
+  return refreshing ||= (async () => {
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session && (force || !session.expires_at || session.expires_at * 1000 - Date.now() < 120e3)) await sb.auth.refreshSession();
+    } catch (e) { console.warn("Chantio auth:", e); }
+  })().finally(() => { refreshing = null; });
+}
+const isJwtErr = e => /jwt|PGRST30[0-9]|invalid claim|token.*expired/i.test(((e && e.code) || "") + " " + ((e && e.message) || ""));
+/* Appel d'une fonction Supabase : jeton frais, et un 2e essai si l'appareil sortait de veille (la 1re connexion échoue souvent) */
+async function invokeFn(name, opts) {
+  await freshAuth();
+  const t0 = Date.now();
+  let r = await sb.functions.invoke(name, opts);
+  const st = r.error?.context?.status, netErr = r.error && !st && /fetch|network|load failed|send a request/i.test((r.error.name || "") + " " + (r.error.message || ""));
+  if (r.error && (st === 401 || (netErr && Date.now() - t0 < 8000))) {
+    await new Promise(x => setTimeout(x, 1500)); await freshAuth(st === 401);
+    r = await sb.functions.invoke(name, opts);
+  }
+  if (r.error && !r.error.context?.status && /fetch|network|load failed|send a request|abort/i.test((r.error.name || "") + " " + (r.error.message || "")))
+    try { r.error.message = "connexion au serveur impossible. Vérifiez Internet et réessayez (si l'iPad sortait de veille, attendez quelques secondes)"; } catch (e) {}
+  return r;
+}
+/* Fonction absente du serveur : seulement si Supabase répond vraiment « introuvable » */
+const fnMissing = (error, msg) => error?.context?.status === 404 && /requested function|NOT_FOUND|not found/i.test(msg || "");
 const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans", "quotes", "qtemplates", "products", "invoices", "callbacks"];
 const OPS_COLLS = ["clients", "teams", "plans"], Q_COLLS = ["quotes", "qtemplates", "products"];
 const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid", docSeen: "docseen" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid", docseen: "docSeen" };
 let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), chan = null, reloadT = null, retryT = null, AUTH_EMAIL = "", offline = false, recovering = false;
 /* « Lu par » : désactivé tout seul si supabase-ameliorations.sql n'a pas encore été lancé */
-let NOSEEN = false;
+let NOSEEN = false, jwtRetry = false;
 /* Tickets : si supabase-tickets.sql n'a pas été lancé, ils restent sur l'appareil et on prévient une seule fois */
 let NOTICK = false;
 /* Horaire : si supabase-horaire.sql n'a pas été lancé, l'horaire reste sur l'appareil et on prévient une seule fois */
@@ -11185,6 +11222,7 @@ async function pushChanges() {
   for (const k of SNAP.keys()) if (!cur.has(k) && !skipColl(k.slice(0, k.indexOf("|")))) { const i = k.indexOf("|"); (del[k.slice(0, i)] ||= []).push(k.slice(i + 1)); }
   LGROUPS.forEach(g => { if (g.off) keepGrpLocal(g); });
   if (!up.length && !Object.keys(del).length) { if (offline) keepPending([], []); return; }
+  await freshAuth();
   try {
     for (const part of chunks(up, 400)) {
       const { error } = await sb.from("records").upsert(part.map(x => x.row)); if (error) throw error;
@@ -11198,6 +11236,7 @@ async function pushChanges() {
     LGROUPS.forEach(g => { if (!g.off && up.some(x => g.colls.includes(x.row.coll))) try { localStorage.removeItem(grpKey(g)); } catch (e) {} });
     if (offline) { offline = false; toast("Connexion rétablie : tout est enregistré."); }
   } catch (e) {
+    if (isJwtErr(e) && !jwtRetry) { jwtRetry = true; await freshAuth(true); busy = busy.then(pushChanges).finally(() => { jwtRetry = false; }); return; }
     /* Ancienne base sans « docseen » : on arrête d'envoyer le suivi de lecture, le reste continue */
     if (!NOSEEN && up.some(x => x.row.coll === "docseen") && (e.code === "23514" || isDenied(e))) {
       NOSEEN = true; console.warn("Chantio : suivi de lecture désactivé (lancez supabase-ameliorations.sql).", e);
@@ -11308,7 +11347,7 @@ function inviteText(u) {
 /* Envoi automatique par courriel (service « invite-employee » dans Supabase). Retourne "" si envoyé, sinon la raison. */
 async function sendInvite(u) {
   try {
-    const { data, error } = await sb.functions.invoke("invite-employee", { body: { inviteId: u.id.slice(4), appUrl: appLink() } });
+    const { data, error } = await invokeFn("invite-employee", { body: { inviteId: u.id.slice(4), appUrl: appLink() } });
     if (error) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
       return /not found|404|Failed to send|fetch/i.test(msg) ? "le service d'envoi n'est pas encore installé dans Supabase" : msg;
@@ -11356,10 +11395,10 @@ quoteSend = async function (q, m) {
   try {
     save(); await busy;
     if (SNAP.get("quotes|" + q.id) == null) return "la soumission n'est pas encore enregistrée sur le serveur (lancez supabase-soumissions.sql)";
-    const { data, error } = await sb.functions.invoke("send-quote", { body: { quoteId: String(q.id), subject: m.subject, body: m.body, link: m.link, signed: !!m.signed, files: (m.files || []).map(x => ({ id: x.id, name: x.name })) } });
+    const { data, error } = await invokeFn("send-quote", { body: { quoteId: String(q.id), subject: m.subject, body: m.body, link: m.link, signed: !!m.signed, files: (m.files || []).map(x => ({ id: x.id, name: x.name })) } });
     if (error) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
-      return /not found|404|Failed to send/i.test(msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
+      return fnMissing(error, msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
     }
     /* Réponse 2xx = courriel parti (une ancienne version de send-quote ne renvoie pas toujours « ok ») */
     if (data?.error && !data?.ok) return data.message || data.error;
@@ -11370,10 +11409,10 @@ invoiceSend = async function (f, m) {
   try {
     save(); await busy;
     if (SNAP.get("invoices|" + f.id) == null) return "la facture n'est pas encore enregistrée sur le serveur (lancez supabase-factures.sql)";
-    const { data, error } = await sb.functions.invoke("send-quote", { body: { invoiceId: String(f.id), subject: m.subject, body: m.body, link: m.link } });
+    const { data, error } = await invokeFn("send-quote", { body: { invoiceId: String(f.id), subject: m.subject, body: m.body, link: m.link } });
     if (error) {
       let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
-      return /not found|404|Failed to send/i.test(msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
+      return fnMissing(error, msg) ? "le service « send-quote » n'est pas encore installé dans Supabase" : msg;
     }
     /* Réponse 2xx = courriel parti (une ancienne version de send-quote ne renvoie pas toujours « ok ») */
     if (data?.error && !data?.ok) return data.message || data.error;
@@ -11383,17 +11422,17 @@ invoiceSend = async function (f, m) {
 runReminders = async function () {
   try {
     save(); await busy;
-    const { data, error } = await sb.functions.invoke("send-quote", { body: { cron: "reminders" } });
-    if (error) { let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {} return { error: /not found|404|Failed to send/i.test(msg) ? "redéployez la fonction « send-quote » dans Supabase" : msg }; }
+    const { data, error } = await invokeFn("send-quote", { body: { cron: "reminders" } });
+    if (error) { let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {} return { error: fnMissing(error, msg) ? "redéployez la fonction « send-quote » dans Supabase" : msg }; }
     scheduleReload(300); return data || { sent: 0 };
   } catch (e) { return { error: String(e.message || e) }; }
 };
 /* ---------- Mon courriel : connexion Gmail / Outlook (fonction Supabase « mail-oauth ») ---------- */
 const mailCall = async body => {
-  const { data, error } = await sb.functions.invoke("mail-oauth", { body });
+  const { data, error } = await invokeFn("mail-oauth", { body });
   if (error) {
     let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.message || b?.error || msg; } catch (e) {}
-    throw new Error(/not found|404|Failed to send/i.test(msg) ? "le service « mail-oauth » n'est pas encore installé dans Supabase" : msg);
+    throw new Error(fnMissing(error, msg) ? "le service « mail-oauth » n'est pas encore installé dans Supabase" : msg);
   }
   return data || {};
 };
@@ -11411,11 +11450,11 @@ const saveNoCal = save;
 save = function () { saveNoCal(); calQueue(); };
 /* ---------- Notifications push (fonction Supabase « notify-push ») ---------- */
 const pushCall = async body => {
-  const { data, error } = await sb.functions.invoke("notify-push", { body });
+  const { data, error } = await invokeFn("notify-push", { body });
   if (error) {
     let msg = error.message || String(error);
     try { const j = await error.context?.json?.(); if (j?.error) msg = j.error; } catch (e) {}
-    if (/not found|404|Failed to send a request/i.test(msg)) msg = "la fonction « notify-push » n'est pas encore installée sur le serveur";
+    if (fnMissing(error, msg)) msg = "la fonction « notify-push » n'est pas encore installée sur le serveur";
     throw new Error(msg);
   }
   return data || {};
@@ -11655,8 +11694,21 @@ function subscribe() {
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orgs", filter: "id=eq." + ORG.id }, () => reloadOrg())
     .subscribe();
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ORG) scheduleReload(100); });
-addEventListener("online", () => { if (ORG) { save(); scheduleReload(300); } });
+/* Retour sur l'app (iPad rouvert, onglet revenu) : après une veille, le jeton peut être expiré et la connexion en direct coupée */
+let hiddenAt = 0;
+async function wake(long) {
+  if (!ORG) return;
+  try { sb.auth.startAutoRefresh?.(); } catch (e) {}
+  await freshAuth();
+  if (long) subscribe();
+  save(); scheduleReload(100);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") { hiddenAt = Date.now(); return; }
+  wake(hiddenAt > 0 && Date.now() - hiddenAt > 60e3);
+});
+addEventListener("pageshow", ev => { if (ev.persisted) wake(true); });
+addEventListener("online", () => { if (ORG) wake(true); });
 
 sb.auth.onAuthStateChange(ev => {
   if (ev === "PASSWORD_RECOVERY") { recovering = true; S.auth = { mode: "recover" }; ME = ORG = null; loading(false); showAuth(); }
