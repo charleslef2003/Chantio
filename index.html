@@ -4310,6 +4310,12 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .lbl-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .lbl-row .cl-link{font-size:.8rem;font-weight:700;color:var(--chantio);border:0}
 .lbl-row .cl-link:hover{text-decoration:underline}
+/* Fiche client : résumé de facturation */
+.cl-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.cl-sum-t{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line,rgba(255,255,255,.1))}
+.cl-sum-t span{font-size:.78rem;color:var(--muted)}.cl-sum-t b{font-size:1.05rem}
+.cl-sum-t.ok b{color:#84d51f}.cl-sum-t.warn b{color:#ffad5f}.cl-sum-t.late b{color:#ff6b7d}
+@media (max-width:520px){.cl-sum{grid-template-columns:1fr}}
 /* 2e contact du client */
 .cl-c2{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0;padding:12px 14px 14px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:12px}
 .cl-c2[hidden]{display:none}
@@ -7676,6 +7682,35 @@ function clientNotes(c) {
       : c.notes ? null : h("p", { class: "muted", style: "margin:8px 0 0" }, "Aucune note pour l'instant."));
 }
 
+/* Fiche client : ses factures (liées au client ou à un de ses projets) et ce qu'il doit */
+function clientInvoices(c, jobs) {
+  const pids = new Set(jobs.map(p => p.id));
+  const list = (D.invoices || []).filter(f => f.clientId === c.id || (f.jobId && pids.has(f.jobId))).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const live = list.filter(f => !["annulee", "brouillon"].includes(f.status));
+  const billed = r2(live.reduce((a, f) => a + qTotals(f).total, 0)), paid = r2(live.reduce((a, f) => a + invPaid(f), 0)), due = r2(live.reduce((a, f) => a + invBal(f), 0));
+  const late = live.filter(f => invKey(f) === "retard").length;
+  const tile = (k, v, cls) => h("div", { class: "cl-sum-t" + (cls ? " " + cls : "") }, h("span", null, k), h("b", null, v));
+  return h("section", { class: "panel" },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Facturation"), h("span", { class: "spacer" }),
+      h("button", { class: "btn primary sm", type: "button", onclick: () => {
+        S.invEdit = { ...newInvoice(), _new: true, clientId: c.id, clientName: c.name, email: c.email || "", phone: c.phone || "", address: c.address || "" };
+        location.hash = "#operations/factures/nouvelle"; } }, "+ Nouvelle facture")),
+    live.length ? h("div", { class: "cl-sum" }, tile("Facturé", money.format(billed)), tile("Reçu", money.format(paid), "ok"),
+      tile(late ? "Solde dû · " + late + " en retard" : "Solde dû", money.format(due), due > 0.005 ? (late ? "late" : "warn") : "ok")) : null,
+    list.length ? h("div", { class: "op-pllist" }, list.map(f => { const [sl, sc] = I_ST[invKey(f)] || I_ST.brouillon, bal = invBal(f), k = invKey(f);
+      return h("a", { class: "op-plrow", href: "#operations/factures/" + f.id }, h("span", { class: "pill " + sc }, sl), h("b", null, f.num), h("span", null, invTitle(f)),
+        h("small", null, money.format(qTotals(f).total) + (bal > 0.005 && !["brouillon", "annulee"].includes(k) && bal < qTotals(f).total - 0.005 ? " · reste " + money.format(bal) : ""))); }))
+      : h("p", { class: "note" }, "Aucune facture pour ce client."));
+}
+/* Fiche client : retours (come-back / call-back) sur ses projets */
+function clientCallbacks(c, jobs) {
+  const pids = new Set(jobs.map(p => p.id)), list = (D.callbacks || []).filter(x => pids.has(x.projectId)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  if (!list.length && !jobs.length) return null;
+  return h("section", { class: "panel" },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Retours clients"), list.some(x => x.status !== "regle") ? h("span", { class: "pill late" }, list.filter(x => x.status !== "regle").length + " à traiter") : null, h("span", { class: "spacer" }),
+      jobs.length ? h("button", { class: "btn sm", type: "button", onclick: () => openCallback({ projectId: (jobs.find(p => p.status !== "termine") || jobs[0]).id }) }, "+ Signaler un retour") : null),
+    list.length ? h("div", { class: "cb-list" }, list.map(cbRow)) : h("p", { class: "note" }, "Aucun retour pour ce client."));
+}
 /* Nom du client cliquable : ouvre sa fiche (avant, enregistre le document en cours si demandé) */
 function clientLink(c, label, before) {
   if (!c) return h("b", null, label);
@@ -7717,6 +7752,8 @@ function opClientFiche(id) {
       (D.quotes || []).some(q => q.clientId === c.id) ? h("div", { class: "op-pllist" }, D.quotes.filter(q => q.clientId === c.id).sort((a, b) => (b.date || "").localeCompare(a.date || "")).map(q => { const [sl, sc] = Q_ST[q.status] || Q_ST.brouillon;
         return h("a", { class: "op-plrow", href: "#operations/devis/" + q.id }, h("span", { class: "pill " + sc }, sl), h("b", null, q.num), h("span", null, qTitle(q)), h("small", null, money.format(qTotals(q).total))); }))
         : h("p", { class: "note" }, "Aucune soumission pour ce client.")),
+    edit ? clientInvoices(c, jobs) : null,
+    edit ? clientCallbacks(c, jobs) : null,
     edit ? h("div", { class: "row" }, h("span", { class: "spacer" }), confirmBtn("cl" + c.id, "Supprimer le client", () => {
       (c.photos || []).forEach(f => idb.del(cpKey(f.id)).catch(() => {}));
       D.projects.forEach(p => { if (p.clientId === c.id) { p.clientId = null; } }); D.clients = D.clients.filter(x => x.id !== c.id); save(); toast("Client supprimé (ses projets sont conservés)."); location.hash = "#operations/clients"; })) : null];
