@@ -4488,6 +4488,8 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .rt-adm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.rt-adm>span:first-child{font-size:.86rem;color:var(--muted)}.rt-adm .rc-in input{width:120px;flex:none}
 .ra-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .rto{padding:6px 10px}.op-filt .rto-sel{flex:0 1 auto;width:auto;max-width:100%}
+.rto-open{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:700;background:rgba(240,166,64,.14);color:#ffb862}
+.rto-rule{margin:6px 0 2px}
 .rto-sq{display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
 /* Rentabilité › Par type de recette */
 .rtt-l{display:grid;gap:6px;margin-top:10px}
@@ -7243,7 +7245,9 @@ function opProfit() {
   const years = [...new Set(rows.map(x => yearOf(x.p)))].sort().reverse();
   const base = rows.filter(x => okF(x.p, f) && (y === "tout" || yearOf(x.p) === y) && (!q || [x.p.code, x.p.name, jobClient(x.p)].join(" ").toLowerCase().includes(q)));
   /* Classement des types : profit réparti selon la part de chaque type dans le montant du projet */
-  const tAgg = {}; for (const x of base) { if (x.empty) continue; for (const t of x.tp) { const a = tAgg[t.id] ||= { id: t.id, name: t.name, n: 0, rev: 0, profit: 0, area: 0, areaProfit: 0 };
+  /* Seuls les projets complétés (bon de travail fermé) comptent dans les totaux et le classement : un projet en cours fausserait tout */
+  const isDone = x => !x.empty && x.p.status === "termine";
+  const tAgg = {}; for (const x of base) { if (!isDone(x)) continue; for (const t of x.tp) { const a = tAgg[t.id] ||= { id: t.id, name: t.name, n: 0, rev: 0, profit: 0, area: 0, areaProfit: 0 };
     a.n++; a.rev += x.P.rev * t.share; a.profit += x.P.profit * t.share; if (t.area > 0) { a.area += t.area; a.areaProfit += x.P.profit * t.share; } } }
   const types = Object.values(tAgg).map(a => ({ ...a, margin: a.rev > 0 ? Math.round(a.profit / a.rev * 1000) / 10 : null }));
   const sk = S.rtSort || "date", tps = t => t.area > 0 ? t.areaProfit / t.area : -1e9;
@@ -7252,14 +7256,14 @@ function opProfit() {
   const srt = { date: (a, b) => a.nd && b.nd ? a.nd.localeCompare(b.nd) : a.nd ? -1 : b.nd ? 1 : (b.ld || "").localeCompare(a.ld || ""), profit: (a, b) => b.P.profit - a.P.profit, margeh: (a, b) => (b.P.margin ?? -1e9) - (a.P.margin ?? -1e9), pi2: (a, b) => (b.perSq ?? -1e9) - (a.perSq ?? -1e9),
     marge: (a, b) => (a.P.margin ?? -1e9) - (b.P.margin ?? -1e9), recent: (a, b) => (b.p.endDate || b.p.startDate || "").localeCompare(a.p.endDate || a.p.startDate || "") }[sk] || ((a, b) => b.P.profit - a.P.profit);
   const list = base.filter(x => !ty || x.tp.some(t => t.id === ty)).sort((a, b) => (sk === "date" ? 0 : a.empty - b.empty) || srt(a, b));
-  const sum = k => r2(list.filter(x => !x.empty).reduce((a, x) => a + (k === "lab" ? x.P.lab.amt : k === "adm" ? x.P.adm.amt : x.P[k]), 0));
+  const sum = k => r2(list.filter(isDone).reduce((a, x) => a + (k === "lab" ? x.P.lab.amt : k === "adm" ? x.P.adm.amt : x.P[k]), 0));
   const T = { rev: sum("rev"), lab: sum("lab"), mat: sum("mat"), adm: sum("adm"), profit: sum("profit") }, M = T.rev > 0 ? Math.round(T.profit / T.rev * 1000) / 10 : null;
   const tile = (l, v, sub, cls) => h("div", { class: "cl-sum-t " + (cls || "") }, h("span", null, l), h("b", null, v), sub ? h("small", null, sub) : null);
   const setup = !mats().length && !costs().some(x => x.kind === "emp") && !qNum(costCfg().charges) && !admOn();
   const bar = h("div", { class: "row op-filt" },
     h("div", { class: "op-seg", role: "group", "aria-label": "Statut" }, F.map(([k, l]) => h("button", { type: "button", class: k === f ? "on" : null, "aria-pressed": String(k === f), onclick: () => { S.rtF = k; render(false); } }, l, h("small", null, rows.filter(x => okF(x.p, k) && (y === "tout" || yearOf(x.p) === y)).length)))),
     years.length > 1 ? h("select", { class: "btn rto-sel", "aria-label": "Année", onchange: ev => { S.rtY = ev.target.value; render(false); } }, h("option", { value: "tout" }, "Toutes les années"), years.map(v => h("option", { value: v, selected: v === y }, v))) : null,
-    types.length > 1 || ty ? h("select", { class: "btn rto-sel", "aria-label": "Type de recette", onchange: ev => { S.rtT = ev.target.value; render(false); } }, h("option", { value: "" }, "Tous les types"),
+    types.length || ty ? h("select", { class: "btn rto-sel", "aria-label": "Type de recette", onchange: ev => { S.rtT = ev.target.value; render(false); } }, h("option", { value: "" }, "Tous les types"),
       types.map(t => h("option", { value: t.id, selected: t.id === ty }, t.name + " (" + t.n + ")"))) : null,
     h("select", { class: "btn rto-sel", "aria-label": "Trier", onchange: ev => { S.rtSort = ev.target.value; render(false); } },
       [["date", "Par date : prochain projet d'abord"], ["profit", "Plus payants d'abord ($)"], ["margeh", "Meilleure marge d'abord (%)"], ["pi2", "Meilleur profit au pi² d'abord"], ["marge", "Marge la plus faible d'abord"], ["recent", "Plus récents d'abord"]].map(([v, l]) => h("option", { value: v, selected: sk === v }, l))),
@@ -7270,7 +7274,7 @@ function opProfit() {
     h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [rtoWhen(nd, ld, p), jobClient(p), p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : null].filter(Boolean).join(" · "))),
     h("span", { class: "rto-none" }, "Pas encore de chiffres : aucun revenu (soumission, facture ou valeur du contrat), aucune heure pointée ni matériau."))
   : h("a", { class: "rto-r", href: "#operations/jobs/" + p.id },
-    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [rtoWhen(nd, ld, p), jobClient(p), tp.filter(t => t.id).map(t => t.name).join(" + "), perSq != null && area > 0 ? nf.format(Math.round(area)) + " pi² · profit " + money.format(r2(perSq)) + " / pi²" : null, p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : null, P.lab.missing.length ? "⚠ coût / h manquant" : null].filter(Boolean).join(" · "))),
+    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [rtoWhen(nd, ld, p), jobClient(p), tp.filter(t => t.id).map(t => t.name).join(" + "), perSq != null && area > 0 ? nf.format(Math.round(area)) + " pi² · profit " + money.format(r2(perSq)) + " / pi²" : null, p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : null, P.lab.missing.length ? "⚠ coût / h manquant" : null].filter(Boolean).join(" · ")), p.status !== "termine" ? h("span", { class: "rto-open" }, "En cours · pas dans les totaux") : null),
     h("span", { class: "rto-v", "data-l": "Revenu" }, money.format(P.rev)),
     h("span", { class: "rto-v", "data-l": "Main-d'œuvre" }, money.format(P.lab.amt)),
     h("span", { class: "rto-v", "data-l": "Matériaux" }, money.format(P.mat)),
@@ -7281,11 +7285,13 @@ function opProfit() {
     setup ? h("div", { class: "info" }, "Pour des chiffres exacts, entrez d'abord le coût de l'heure de vos employés, vos matériaux et vos frais d'administration. ",
       h("a", { href: "#compte", onclick: () => { S.acct = "rentabilite"; } }, "Mon compte › Rentabilité ›")) : null,
     h("div", { class: "rt-sum rto-sum" },
-      (() => { const n = list.filter(x => !x.empty).length; return tile("Revenu", money.format(T.rev), n + " projet" + (n > 1 ? "s" : "") + " avec des chiffres · avant taxes"); })(),
+      (() => { const n = list.filter(isDone).length; return tile("Revenu", money.format(T.rev), n + " projet" + (n > 1 ? "s" : "") + " complété" + (n > 1 ? "s" : "") + " · avant taxes"); })(),
       tile("Main-d'œuvre", money.format(T.lab)), tile("Matériaux", money.format(T.mat)), tile("Frais d'admin.", money.format(T.adm)),
       tile(T.profit >= 0 ? "Profit" : "Perte", money.format(T.profit), M != null ? "marge moyenne " + pctTxt(M) : "", marginCls(M) || (T.profit < 0 ? "late" : ""))),
+    (() => { const open = list.filter(x => !x.empty && x.p.status !== "termine").length;
+      return h("p", { class: "note rto-rule" }, "Totaux et classement : seulement les projets complétés (bon de travail fermé), donc calculés à 100 %." + (open ? " " + open + " projet" + (open > 1 ? "s" : "") + " en cours " + (open > 1 ? "sont" : "est") + " dans la liste, mais pas dans les totaux." : "")); })(),
     bar,
-    types.length > 1 ? h("section", { class: "panel rtt" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Par type de recette"), h("small", { class: "note" }, (sk === "marge" ? "marge la plus faible d'abord" : sk === "pi2" ? "profit au pi² · du plus payant au moins payant" : sk === "profit" || sk === "date" ? "profit ($) · du plus payant au moins payant" : "marge (%) · du plus payant au moins payant") + " · cliquez pour filtrer"),
+    types.length ? h("section", { class: "panel rtt" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Par type de recette"), h("small", { class: "note" }, "projets complétés · " + (sk === "marge" ? "marge la plus faible d'abord" : sk === "pi2" ? "profit au pi² · du plus payant au moins payant" : sk === "profit" || sk === "date" ? "profit ($) · du plus payant au moins payant" : "marge (%) · du plus payant au moins payant") + " · cliquez pour filtrer"),
         ty ? [h("span", { class: "spacer" }), h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.rtT = ""; render(false); } }, "Voir tous les types")] : null),
       h("div", { class: "rtt-l" }, types.map((t, i) => h("button", { type: "button", class: "rtt-r" + (t.id === ty ? " on" : ""), "aria-pressed": String(t.id === ty), onclick: () => { S.rtT = t.id === ty ? "" : t.id; render(false); } },
         h("span", { class: "rtt-i" }, i + 1), h("span", { class: "rtt-n" }, h("b", null, t.name), h("small", null, t.n + " projet" + (t.n > 1 ? "s" : "") + " · revenu " + money.format(r2(t.rev)) + (t.area ? " · " + nf.format(Math.round(t.area)) + " pi²" : ""))),
