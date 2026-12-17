@@ -4488,6 +4488,16 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .rt-adm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.rt-adm>span:first-child{font-size:.86rem;color:var(--muted)}.rt-adm .rc-in input{width:120px;flex:none}
 .ra-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .rto{padding:6px 10px}.op-filt .rto-sel{flex:0 1 auto;width:auto;max-width:100%}
+.rto-sq{display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
+/* Rentabilité › Par type de recette */
+.rtt-l{display:grid;gap:6px;margin-top:10px}
+.rtt-r{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.035);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rtt-r:hover{background:rgba(255,255,255,.07)}.rtt-r.on{border-color:var(--chantio,#84d51f);background:rgba(132,213,31,.08)}
+.rtt-i{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:99px;background:rgba(255,255,255,.08);font-size:.78rem;font-weight:800}
+.rtt-n{flex:1;min-width:0}.rtt-n b{display:block}.rtt-n small{display:block;color:var(--muted);font-size:.78rem}
+.rtt-v{text-align:right;font-weight:700;color:#84d51f;font-variant-numeric:tabular-nums;white-space:nowrap}.rtt-v.neg{color:#ff6b7d}.rtt-v small{display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
+.rtt-r .pill{min-width:62px;text-align:center}
+@media (max-width:640px){.rtt-r{flex-wrap:wrap;gap:8px}.rtt-n{flex-basis:calc(100% - 40px)}.rtt-v{margin-left:32px;text-align:left}}
 .rto-r{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(5,minmax(0,1fr)) 76px;gap:10px;align-items:center;padding:11px 8px;border-top:1px solid var(--line,rgba(255,255,255,.08));color:inherit;text-decoration:none;border-radius:8px}
 .rto-r:not(.rto-h):hover{background:rgba(255,255,255,.04)}
 .rto-h{border-top:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:6px;padding-bottom:6px}
@@ -7209,16 +7219,39 @@ function projProfitPanel(p) {
     h("p", { class: "note rt-foot" }, "Revenu : valeur du projet avant taxes (factures, sinon soumission, sinon valeur du contrat). Main-d'œuvre : heures pointées × coût de l'heure de chaque employé. Frais d'administration : assurances, bureau, véhicules, logiciels… Visible par l'administrateur et le directeur opérations seulement."));
 }
 /* ---------- Chantio › Rentabilité : tous les projets d'un coup d'œil ---------- */
+/* Types de travaux (modèles / recettes) d'un projet, avec leur part du montant : sections de sa soumission, sinon de sa facture */
+function projTypes(p) {
+  const q = projQuote(p), src = q && q.status !== "refuse" ? q : projInvoices(p)[0], secs = (src?.sections || []).filter(x => x.templateId || x.title);
+  if (!secs.length) return [{ id: "", name: "Sans type", share: 1, area: 0 }];
+  const tot = secs.reduce((a, x) => a + secAmt(x), 0), by = {};
+  for (const x of secs) { const id = x.templateId || "t:" + lnkNorm(x.title), tp = x.templateId && (D.qtemplates || []).find(t => t.id === x.templateId);
+    const b = by[id] ||= { id, name: noEx(tp?.name || x.title || "Sans type"), share: 0, area: 0 };
+    b.share += tot > 0 ? secAmt(x) / tot : 1 / secs.length; if ((recOf(x.templateId)?.unit || "pi²") === "pi²") b.area += qNum(x.area); }
+  return Object.values(by);
+}
 function opProfit() {
-  const f = S.rtF || "tous", q = (S.rtQ || "").toLowerCase(), y = S.rtY || "tout";
+  const f = S.rtF || "tous", q = (S.rtQ || "").toLowerCase(), y = S.rtY || "tout", ty = S.rtT || "";
   const F = [["cours", "En cours"], ["termine", "Complétés"], ["tous", "Tous"]];
   const yearOf = p => (p.endDate || p.startDate || (p.completedAt ? iso(new Date(p.completedAt)) : "") || iso(new Date(p.createdAt || Date.now()))).slice(0, 4);
   const okF = (p, k) => k === "tous" || (k === "termine" ? p.status === "termine" : p.status !== "termine");
   /* Tous les projets (sauf ceux encore au stade de soumission) ; ceux sans aucun chiffre vont à la fin et ne comptent pas dans les totaux */
-  const rows = D.projects.filter(p => p.status !== "soumission").map(p => { const P = projProfit(p); return { p, P, empty: !(P.rev || P.lab.hours || P.mat) }; });
+  /* Dates : prochaine journée au calendrier (à venir) et dernière journée (passé) de chaque projet */
+  const pd = new Map(); for (const x of D.plans) { const d = pd.get(x.projectId) || { nx: "", la: "" }; if (x.date >= TODAY && (!d.nx || x.date < d.nx)) d.nx = x.date; if (x.date > d.la) d.la = x.date; pd.set(x.projectId, d); }
+  const rows = D.projects.filter(p => p.status !== "soumission").map(p => { const P = projProfit(p), tp = projTypes(p), ar = tp.reduce((a, x) => a + x.area, 0), d = pd.get(p.id) || {};
+    const nd = p.status === "termine" ? "" : d.nx || (p.startDate >= TODAY ? p.startDate : ""), ld = d.la || p.endDate || p.startDate || (p.completedAt ? iso(new Date(p.completedAt)) : "");
+    return { p, P, tp, area: ar, perSq: ar > 0 ? P.profit / ar : null, nd, ld, empty: !(P.rev || P.lab.hours || P.mat) }; });
   const years = [...new Set(rows.map(x => yearOf(x.p)))].sort().reverse();
-  const list = rows.filter(x => okF(x.p, f) && (y === "tout" || yearOf(x.p) === y) && (!q || [x.p.code, x.p.name, jobClient(x.p)].join(" ").toLowerCase().includes(q)))
-    .sort((a, b) => (a.empty - b.empty) || (S.rtSort === "marge" ? (a.P.margin ?? -1e9) - (b.P.margin ?? -1e9) : S.rtSort === "recent" ? (b.p.endDate || b.p.startDate || "").localeCompare(a.p.endDate || a.p.startDate || "") : b.P.profit - a.P.profit));
+  const base = rows.filter(x => okF(x.p, f) && (y === "tout" || yearOf(x.p) === y) && (!q || [x.p.code, x.p.name, jobClient(x.p)].join(" ").toLowerCase().includes(q)));
+  /* Classement des types : profit réparti selon la part de chaque type dans le montant du projet */
+  const tAgg = {}; for (const x of base) { if (x.empty) continue; for (const t of x.tp) { const a = tAgg[t.id] ||= { id: t.id, name: t.name, n: 0, rev: 0, profit: 0, area: 0, areaProfit: 0 };
+    a.n++; a.rev += x.P.rev * t.share; a.profit += x.P.profit * t.share; if (t.area > 0) { a.area += t.area; a.areaProfit += x.P.profit * t.share; } } }
+  const types = Object.values(tAgg).map(a => ({ ...a, margin: a.rev > 0 ? Math.round(a.profit / a.rev * 1000) / 10 : null }));
+  const sk = S.rtSort || "date", tps = t => t.area > 0 ? t.areaProfit / t.area : -1e9;
+  /* Les types suivent le même tri que les projets */
+  types.sort(sk === "profit" || sk === "date" ? (a, b) => b.profit - a.profit : sk === "pi2" ? (a, b) => tps(b) - tps(a) : sk === "marge" ? (a, b) => (a.margin ?? 1e9) - (b.margin ?? 1e9) : (a, b) => (b.margin ?? -1e9) - (a.margin ?? -1e9) || b.profit - a.profit);
+  const srt = { date: (a, b) => a.nd && b.nd ? a.nd.localeCompare(b.nd) : a.nd ? -1 : b.nd ? 1 : (b.ld || "").localeCompare(a.ld || ""), profit: (a, b) => b.P.profit - a.P.profit, margeh: (a, b) => (b.P.margin ?? -1e9) - (a.P.margin ?? -1e9), pi2: (a, b) => (b.perSq ?? -1e9) - (a.perSq ?? -1e9),
+    marge: (a, b) => (a.P.margin ?? -1e9) - (b.P.margin ?? -1e9), recent: (a, b) => (b.p.endDate || b.p.startDate || "").localeCompare(a.p.endDate || a.p.startDate || "") }[sk] || ((a, b) => b.P.profit - a.P.profit);
+  const list = base.filter(x => !ty || x.tp.some(t => t.id === ty)).sort((a, b) => (sk === "date" ? 0 : a.empty - b.empty) || srt(a, b));
   const sum = k => r2(list.filter(x => !x.empty).reduce((a, x) => a + (k === "lab" ? x.P.lab.amt : k === "adm" ? x.P.adm.amt : x.P[k]), 0));
   const T = { rev: sum("rev"), lab: sum("lab"), mat: sum("mat"), adm: sum("adm"), profit: sum("profit") }, M = T.rev > 0 ? Math.round(T.profit / T.rev * 1000) / 10 : null;
   const tile = (l, v, sub, cls) => h("div", { class: "cl-sum-t " + (cls || "") }, h("span", null, l), h("b", null, v), sub ? h("small", null, sub) : null);
@@ -7226,15 +7259,18 @@ function opProfit() {
   const bar = h("div", { class: "row op-filt" },
     h("div", { class: "op-seg", role: "group", "aria-label": "Statut" }, F.map(([k, l]) => h("button", { type: "button", class: k === f ? "on" : null, "aria-pressed": String(k === f), onclick: () => { S.rtF = k; render(false); } }, l, h("small", null, rows.filter(x => okF(x.p, k) && (y === "tout" || yearOf(x.p) === y)).length)))),
     years.length > 1 ? h("select", { class: "btn rto-sel", "aria-label": "Année", onchange: ev => { S.rtY = ev.target.value; render(false); } }, h("option", { value: "tout" }, "Toutes les années"), years.map(v => h("option", { value: v, selected: v === y }, v))) : null,
+    types.length > 1 || ty ? h("select", { class: "btn rto-sel", "aria-label": "Type de recette", onchange: ev => { S.rtT = ev.target.value; render(false); } }, h("option", { value: "" }, "Tous les types"),
+      types.map(t => h("option", { value: t.id, selected: t.id === ty }, t.name + " (" + t.n + ")"))) : null,
     h("select", { class: "btn rto-sel", "aria-label": "Trier", onchange: ev => { S.rtSort = ev.target.value; render(false); } },
-      [["profit", "Plus payants d'abord"], ["marge", "Marge la plus faible d'abord"], ["recent", "Plus récents d'abord"]].map(([v, l]) => h("option", { value: v, selected: (S.rtSort || "profit") === v }, l))),
+      [["date", "Par date : prochain projet d'abord"], ["profit", "Plus payants d'abord ($)"], ["margeh", "Meilleure marge d'abord (%)"], ["pi2", "Meilleur profit au pi² d'abord"], ["marge", "Marge la plus faible d'abord"], ["recent", "Plus récents d'abord"]].map(([v, l]) => h("option", { value: v, selected: sk === v }, l))),
     h("input", { type: "search", class: "op-q", placeholder: "Rechercher un projet ou un client…", value: S.rtQ || "", oninput: ev => { S.rtQ = ev.target.value; render(); } }),
     can.admin() || canCosts() ? h("a", { class: "btn", href: "#compte", onclick: () => { S.acct = "rentabilite"; } }, "Coûts et frais") : null);
-  const row = ({ p, P, empty }) => empty ? h("a", { class: "rto-r rto-empty", href: "#operations/jobs/" + p.id },
-    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [jobClient(p), p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : p.status === "termine" ? "complété" : null].filter(Boolean).join(" · "))),
+  const rtoWhen = (nd, ld, p) => nd ? (nd === TODAY ? "aujourd'hui" : "à venir le " + dMonth.format(parse(nd))) : ld ? (p.status === "termine" ? "complété" : "dernière journée") + " le " + dMonth.format(parse(ld)) : null;
+  const row = ({ p, P, empty, tp, area, perSq, nd, ld }) => empty ? h("a", { class: "rto-r rto-empty", href: "#operations/jobs/" + p.id },
+    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [rtoWhen(nd, ld, p), jobClient(p), p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : null].filter(Boolean).join(" · "))),
     h("span", { class: "rto-none" }, "Pas encore de chiffres : aucun revenu (soumission, facture ou valeur du contrat), aucune heure pointée ni matériau."))
   : h("a", { class: "rto-r", href: "#operations/jobs/" + p.id },
-    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [jobClient(p), p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : p.status === "termine" ? "complété" : null, P.lab.missing.length ? "⚠ coût / h manquant" : null].filter(Boolean).join(" · "))),
+    h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [rtoWhen(nd, ld, p), jobClient(p), tp.filter(t => t.id).map(t => t.name).join(" + "), perSq != null && area > 0 ? nf.format(Math.round(area)) + " pi² · profit " + money.format(r2(perSq)) + " / pi²" : null, p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : null, P.lab.missing.length ? "⚠ coût / h manquant" : null].filter(Boolean).join(" · "))),
     h("span", { class: "rto-v", "data-l": "Revenu" }, money.format(P.rev)),
     h("span", { class: "rto-v", "data-l": "Main-d'œuvre" }, money.format(P.lab.amt)),
     h("span", { class: "rto-v", "data-l": "Matériaux" }, money.format(P.mat)),
@@ -7249,6 +7285,12 @@ function opProfit() {
       tile("Main-d'œuvre", money.format(T.lab)), tile("Matériaux", money.format(T.mat)), tile("Frais d'admin.", money.format(T.adm)),
       tile(T.profit >= 0 ? "Profit" : "Perte", money.format(T.profit), M != null ? "marge moyenne " + pctTxt(M) : "", marginCls(M) || (T.profit < 0 ? "late" : ""))),
     bar,
+    types.length > 1 ? h("section", { class: "panel rtt" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Par type de recette"), h("small", { class: "note" }, (sk === "marge" ? "marge la plus faible d'abord" : sk === "pi2" ? "profit au pi² · du plus payant au moins payant" : sk === "profit" || sk === "date" ? "profit ($) · du plus payant au moins payant" : "marge (%) · du plus payant au moins payant") + " · cliquez pour filtrer"),
+        ty ? [h("span", { class: "spacer" }), h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.rtT = ""; render(false); } }, "Voir tous les types")] : null),
+      h("div", { class: "rtt-l" }, types.map((t, i) => h("button", { type: "button", class: "rtt-r" + (t.id === ty ? " on" : ""), "aria-pressed": String(t.id === ty), onclick: () => { S.rtT = t.id === ty ? "" : t.id; render(false); } },
+        h("span", { class: "rtt-i" }, i + 1), h("span", { class: "rtt-n" }, h("b", null, t.name), h("small", null, t.n + " projet" + (t.n > 1 ? "s" : "") + " · revenu " + money.format(r2(t.rev)) + (t.area ? " · " + nf.format(Math.round(t.area)) + " pi²" : ""))),
+        h("span", { class: "rtt-v" + (t.profit < 0 ? " neg" : "") }, money.format(r2(t.profit)), h("small", null, t.area ? money.format(r2(t.areaProfit / t.area)) + " / pi²" : "")),
+        t.margin != null ? h("span", { class: "pill " + (marginCls(t.margin) || "off") }, pctTxt(t.margin)) : h("span", { class: "pill off" }, "—"))))) : null,
     list.length ? h("div", { class: "panel rto" },
       h("div", { class: "rto-r rto-h" }, h("span", null, "Projet"), h("span", null, "Revenu"), h("span", null, "Main-d'œuvre"), h("span", null, "Matériaux"), h("span", null, "Frais admin."), h("span", null, "Profit"), h("span", null, "Marge")),
       list.map(row))
