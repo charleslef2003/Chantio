@@ -4513,6 +4513,14 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .inv-ml li b{text-align:right;white-space:nowrap}.inv-ml li small{grid-column:1/-1;color:var(--muted);font-size:.72rem}
 .inv-flk-t{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:.74rem;font-weight:700;background:rgba(132,213,31,.12);color:#a6e85a;white-space:nowrap}.inv-flk-t.miss{background:rgba(240,166,64,.14);color:#ffb862}
 .inv-n .inv-flk-t{margin:3px 0 2px}
+/* Mon projet › Matériel à apporter */
+.ej-kit-l{list-style:none;margin:6px 0;padding:0;display:grid;gap:5px}
+.ej-kit-r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);cursor:pointer}
+.ej-kit-r input{width:20px;height:20px;flex:none;accent-color:#84d51f}
+.ej-kit-r.on{opacity:.55}.ej-kit-r.on .ej-kit-n b{text-decoration:line-through}
+.ej-kit-n{flex:1;min-width:0}.ej-kit-n b{display:block}.ej-kit-n .inv-flk-t{margin:3px 0 0}
+.ej-kit-q{white-space:nowrap;font-size:1.02rem}
+.ej-kit-sub{margin:2px 0;font-size:.82rem}
 .inv-flk{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(132,213,31,.07)}
 .inv-flk>span{flex:1;min-width:0}.inv-flk small{display:block;color:var(--muted);font-size:.74rem}
 .inv-flk.edit{display:block;background:rgba(255,255,255,.04)}.inv-flk.miss{background:rgba(240,166,64,.1)}
@@ -6694,6 +6702,7 @@ function empJobBody(planId, me, inDlg) {
     sec("Adresse", h("p", { class: "ej-big" }, addr || "Aucune adresse"), itinBtns(j),
       j.lat != null ? opMap([{ lat: j.lat, lng: j.lng, color: "#84d51f", title: jobTitle(j) }], { label: "Emplacement du projet" }) : null),
     j.desc ? sec("Travaux à faire", h("p", { class: "ej-p" }, j.desc)) : null,
+    empKit(j, pl),
     (() => { const nr = notesRO(c, j), k = (c?.noteLog || []).length + (c?.notes ? 1 : 0) + (j.notes ? 1 : 0); return nr ? sec("Notes · " + k, h("div", { class: "cn" }, nr)) : null; })(),
     sec("Sur le projet" + (crew.length ? " · " + crew.length : ""), crew.length ? h("div", { class: "ej-crew" }, crew.map(id => { const s = shiftsOf(id, pl.date).find(x => x.pub !== false);
       return h("span", { class: "ej-mate" + (id === me.id ? " me" : "") },
@@ -8166,10 +8175,35 @@ function flakeFind(text) {
   }
   return color || size ? { color, size } : null;
 }
+/* Couleurs connues : noms courants de mélanges de flocons + couleurs déjà entrées à la main dans Chantio */
+const FLK_COLORS = ["gris tonnerre", "gris pâle", "gris foncé", "gris", "noir", "blanc", "beige", "brun", "bleu", "rouge", "vert", "sable", "charbon", "granite", "taupe", "crème", "ardoise", "domino", "nightfall", "gravel", "tidal wave", "shoreline", "outback", "coyote", "cabin fever", "saddle tan", "wombat", "glacier", "feather gray", "thunderstorm", "stone creek", "creekbed", "cappuccino", "mocha", "sandstone", "desert", "black tie", "cookies and cream", "smoke", "orbit", "nebula", "harbor", "pebble", "graphite", "tweed"];
+/* Mots qui décrivent les travaux, pas la couleur */
+const FLK_GEN = new Set(["garage", "garages", "plancher", "planchers", "sous", "sol", "sous-sol", "epoxy", "époxy", "polyaspartique", "polyurea", "residentiel", "résidentiel", "commercial", "industriel", "beton", "béton", "poli", "meulage", "flocons", "flocon", "flake", "flakes", "chips", "1", "jour", "double", "simple", "entrepot", "entrepôt", "atelier", "cuisine", "salle", "entree", "entrée", "terrasse", "balcon", "escalier", "escaliers", "systeme", "système", "complet", "refection", "réfection", "reparation", "réparation", "nouveau", "neuf", "maison", "chalet", "condo", "porte", "portes", "auto", "autos", "voitures", "mur", "murs", "et", "de", "du", "des", "la", "le", "les", "en", "avec", "pour", "a", "à"]);
+function flakeFromTitle(p) {
+  const name = noEx(p.name || ""); if (!name.trim()) return null;
+  const r = flakeFind(name); if (r?.color) return r;
+  const size = flakeSize(name), nn = " " + lnkNorm(name) + " ";
+  /* 1. une couleur connue (la plus longue d'abord) */
+  const known = [...new Set(FLK_COLORS.concat(D.projects.map(x => x.flake?.color).filter(Boolean).map(c => c.toLowerCase())))].sort((a, b) => b.length - a.length);
+  /* toutes les couleurs connues du titre (mélange « Beige / Brun » = 2 couleurs) */
+  let rest = nn; const hits = [];
+  for (const c of known) { const k = " " + lnkNorm(c) + " "; const i = rest.indexOf(k); if (i < 0) continue; hits.push([i, c]); rest = rest.slice(0, i) + " " + "_".repeat(k.length - 2) + " " + rest.slice(i + k.length); }
+  if (hits.length) { const pretty = c => { const pat = lnkNorm(c).split(" ").map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/e/g, "[eéèê]").replace(/a/g, "[aàâ]").replace(/i/g, "[iîï]").replace(/o/g, "[oô]").replace(/u/g, "[uùû]").replace(/c/g, "[cç]")).join("[^a-zA-Z0-9À-ÿ]+");
+      const m = name.match(new RegExp(pat, "i")); const s = m ? m[0] : c; return s.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" "); };
+    const cs = hits.sort((a, b) => a[0] - b[0]).map(x => pretty(x[1])); const c = cs.join(" / "); return { color: c, size }; }
+  /* 2. ce qui reste du titre une fois enlevés les mots de travaux, le client et la grosseur (ex. « Garage – Cabin Fever 1/4 ») */
+  const cl = new Set((lnkNorm(jobClient(p)) + " " + lnkNorm(jobAddr(p) || p.address || "")).split(" ").filter(Boolean));
+  const seg = name.split(/[–—·:|\/()]|\s-\s/).map(s => s.replace(/1\s*\/\s*(16|8|4|2)|[¼⅛½]|\d+(?:[.,]\d+)?\s*(mm|po|pouces?|pi2|pi²|")?/gi, " ").trim()).filter(Boolean);
+  for (const s of seg.reverse()) { const w = s.split(/\s+/).filter(x => !FLK_GEN.has(x.toLowerCase()) && !FLK_GEN.has(lnkNorm(x)) && !cl.has(lnkNorm(x)) && /[a-zà-ÿ]/i.test(x));
+    if (w.length && w.length <= 3 && w.length === s.split(/\s+/).filter(x => !FLK_GEN.has(x.toLowerCase()) && !FLK_GEN.has(lnkNorm(x))).length) { const c = w.join(" "); return { color: c.charAt(0).toUpperCase() + c.slice(1), size }; } }
+  return size ? { color: "", size } : null;
+}
 function flakeOf(p) {
   if (p.flake && (p.flake.color || p.flake.size)) return { ...p.flake, src: "entré à la main", manual: true };
   const q = projQuote(p), c = client(p.clientId);
-  const srcs = [["le nom du projet", p.name], ["la description du projet", p.desc], ["les notes du projet", p.notes],
+  const ft = flakeFromTitle(p);
+  if (ft?.color && ft.size) return { ...ft, src: "le titre du projet", manual: false };
+  const srcs = [["le titre du projet", ft ? (ft.color ? "flocons " + ft.color : "") + " " + (ft.size || "") : ""], ["la description du projet", p.desc], ["les notes du projet", p.notes],
     ["la soumission " + (q?.num || ""), q ? (q.sections || []).map(x => x.desc || "").join("\n") + "\n" + (q.notes || "") : ""],
     ["les notes du client", (c?.noteLog || []).filter(n => !n.jobId || n.jobId === p.id).map(n => n.text).join("\n")],
     ["le calendrier", D.plans.filter(x => x.projectId === p.id).map(x => x.note || "").join("\n")]];
@@ -8201,6 +8235,37 @@ function flakeBox(p, fl) {
     h("div", { class: "inv-flk-f" }, col, sz, h("button", { type: "button", class: "btn sm primary", onclick: ok }, "OK"),
       p.flake ? h("button", { type: "button", class: "btn sm ghost", onclick: () => { delete p.flake; p.updatedAt = Date.now(); S.flkEdit = null; save(); toast("Retour à la détection automatique."); render(false); } }, "Détection auto") : null,
       S.flkEdit === p.id && fl.color ? h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.flkEdit = null; render(false); } }, "Annuler") : null));
+}
+/* ---------- Matériel à apporter (fiche « Mon projet » des employés) ----------
+   Les employés n'ont pas accès aux coûts ni aux recettes : la gestion copie la liste dans le projet (p.kit = { items: [{ name, unit, qty, flake }], at })
+   chaque fois qu'elle ouvre Chantio. Aucun prix n'est copié. */
+function kitCalc(p) {
+  const J = jobMats(p), fl = flakeOf(p);
+  return J.mats.map(m => ({ name: noEx(m.name), unit: m.unit || "unité", qty: Math.ceil(r2(m.qty) - 0.001), flake: isFlake(m) && (fl.color || fl.size) ? flakeLbl(fl) : "" })).filter(x => x.qty > 0);
+}
+function syncKits() {
+  if (!canCosts()) return; let n = 0; const lim = iso(addDays(parse(TODAY), -7));
+  for (const p of D.projects) {
+    if (p.status === "termine" || !D.plans.some(x => x.projectId === p.id && x.date >= lim)) continue;
+    const items = kitCalc(p), was = JSON.stringify(p.kit?.items || []);
+    if (JSON.stringify(items) === was) continue;
+    if (items.length) p.kit = { items, at: Date.now() }; else delete p.kit; p.updatedAt = Date.now(); n++;
+  }
+  if (n) setTimeout(save, 0);
+}
+function empKit(j, pl) {
+  const items = j.kit?.items || []; if (!items.length) return null;
+  const key = "chantio-kit-" + pl.id, got = (() => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } })();
+  const n = items.filter((x, i) => got.includes(i)).length, all = n === items.length;
+  const box = h("section", { class: "ej-sec ej-kit" },
+    h("h4", { class: "ej-h" }, "Matériel à apporter · " + items.length),
+    h("p", { class: "ej-p muted ej-kit-sub" }, all ? "✓ Tout est dans le camion." : "Cochez au fur et à mesure que vous chargez le camion : " + n + " / " + items.length + "."),
+    h("ul", { class: "ej-kit-l" }, items.map((x, i) => h("li", null, h("label", { class: "ej-kit-r" + (got.includes(i) ? " on" : "") },
+      h("input", { type: "checkbox", checked: got.includes(i), onchange: ev => { const s = new Set(got); ev.target.checked ? s.add(i) : s.delete(i); try { localStorage.setItem(key, JSON.stringify([...s])); } catch {} EMPDLG ? EMPDLG.refill() : render(false); } }),
+      h("span", { class: "ej-kit-n" }, h("b", null, x.name), x.flake ? h("span", { class: "inv-flk-t" }, "🎨 " + x.flake) : null),
+      h("b", { class: "ej-kit-q" }, nf.format(x.qty) + " " + x.unit))))),
+    h("p", { class: "ej-p muted ej-kit-sub" }, "Quantités prévues pour tout le projet. Il manque quelque chose ? Avisez le bureau."));
+  return box;
 }
 function opInventory() {
   opData();
@@ -8273,7 +8338,7 @@ function opInventory() {
 const OP_GROUPS = [["Aperçu", ["bord", "rentab"]], ["Opérations", ["plan", "jobs", "equipes", "inventaire", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
 const OP_ICON = { inventaire: "catalogue", rentab: "rentabilite", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
 function vOps() {
-  opData();
+  opData(); syncKits();
   const tab = S.opTab || "plan", edit = can.manage();
   const lbl = Object.fromEntries(OP_TABS);
   /* Pastilles : seulement ce qui demande une action */
