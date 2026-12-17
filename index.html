@@ -4511,6 +4511,13 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .inv-ml{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
 .inv-ml li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.035)}
 .inv-ml li b{text-align:right;white-space:nowrap}.inv-ml li small{grid-column:1/-1;color:var(--muted);font-size:.72rem}
+.inv-flk-t{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:.74rem;font-weight:700;background:rgba(132,213,31,.12);color:#a6e85a;white-space:nowrap}.inv-flk-t.miss{background:rgba(240,166,64,.14);color:#ffb862}
+.inv-n .inv-flk-t{margin:3px 0 2px}
+.inv-flk{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(132,213,31,.07)}
+.inv-flk>span{flex:1;min-width:0}.inv-flk small{display:block;color:var(--muted);font-size:.74rem}
+.inv-flk.edit{display:block;background:rgba(255,255,255,.04)}.inv-flk.miss{background:rgba(240,166,64,.1)}
+.inv-flk p{margin:0 0 6px;font-size:.82rem;color:#ffb862}
+.inv-flk-f{display:flex;flex-wrap:wrap;gap:6px}.inv-flk-f input{flex:1 1 160px;min-width:0}.inv-flk-f select{flex:0 1 110px}
 .inv-note{margin:10px 0 0;font-size:.85rem;color:var(--muted)}.inv-note.warn{color:#ffb862}
 @media (max-width:760px){
   .inv-h{display:none}
@@ -8132,11 +8139,68 @@ function openCallback({ id, projectId } = {}) {
 /* ---------- Opérations › Inventaire : le matériel à prévoir pour les jobs de la semaine ----------
    Quantités = recette du type de travaux × superficie de la soumission du projet. Le matériel d'un job compte la semaine où il COMMENCE
    (on l'apporte au début), pour ne jamais compter deux fois un job qui dure plus d'une semaine. Stock : champ « stock » du matériau. */
+/* ---------- Flocons : couleur et grosseur lues dans le projet (description, notes, soumission, notes du client, calendrier) ----------
+   p.flake = { color, size } : entré à la main par le directeur, remplace la détection */
+const isFlake = m => /flake|flocon|chip|paillette/i.test(m?.name || "");
+const FLK_SIZES = ["1/16 po", "⅛ po", "¼ po", "½ po"];
+function flakeSize(s) {
+  const t = String(s || "").toLowerCase();
+  if (/1\s*\/\s*16|1\/16/.test(t)) return "1/16 po";
+  if (/1\s*\/\s*8\b|⅛|huiti[eè]me/.test(t)) return "⅛ po";
+  if (/1\s*\/\s*4\b|¼|quart de pouce/.test(t)) return "¼ po";
+  if (/1\s*\/\s*2\b|½|demi[- ]pouce/.test(t)) return "½ po";
+  const mm = t.match(/(\d+(?:[.,]\d+)?)\s*mm\b/); return mm ? mm[1].replace(".", ",") + " mm" : "";
+}
+const FLK_FILL = new Set(["de", "du", "des", "d", "la", "le", "les", "en", "couleur", "color", "colour", "style", "melange", "mélange", "blend", "taille", "grosseur", "format", "pleine", "plein", "couverture", "full", "broadcast", "complete", "complète", "complet", "legere", "légère", "partielle", "saupoudres", "saupoudrés", "po", "pouce", "pouces", "in", "flocons", "flocon", "flakes", "flake", "chips", "chip", "paillettes", "type", "modele", "modèle", "#"]);
+function flakeFind(text) {
+  const s = String(text || ""); if (!s.trim()) return null;
+  const re = /(flocons?|flakes?|chips?|paillettes?|couleur des flocons|couleur)\b/gi; let m, size = "", color = "";
+  while ((m = re.exec(s))) {
+    const win = s.slice(m.index, m.index + 90); size ||= flakeSize(win);
+    if (color) continue;
+    let rest = win.slice(m[0].length).split(/[\n,.;()!?–—|]|\s(?:sur|avec|et|pour|sauf|dans|au|aux|à|a|partout|incluant|puis|\+|-)\s|^\s*-\s/i)[0];
+    rest = rest.replace(/1\s*\/\s*(16|8|4|2)|[¼⅛½]|\d+(?:[.,]\d+)?\s*(mm|po|pouces?|")?/gi, " ").replace(/[:=]/g, " ");
+    const words = rest.split(/\s+/).filter(w => w && !FLK_FILL.has(w.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")) && !FLK_FILL.has(w.toLowerCase())).slice(0, 3);
+    const c = words.join(" ").trim();
+    if (c && c.length > 1 && !/^(divers|aucun|n\/?a|à|a|tbd|voir|selon|choix|client)$/i.test(c)) color = c.charAt(0).toUpperCase() + c.slice(1);
+  }
+  return color || size ? { color, size } : null;
+}
+function flakeOf(p) {
+  if (p.flake && (p.flake.color || p.flake.size)) return { ...p.flake, src: "entré à la main", manual: true };
+  const q = projQuote(p), c = client(p.clientId);
+  const srcs = [["le nom du projet", p.name], ["la description du projet", p.desc], ["les notes du projet", p.notes],
+    ["la soumission " + (q?.num || ""), q ? (q.sections || []).map(x => x.desc || "").join("\n") + "\n" + (q.notes || "") : ""],
+    ["les notes du client", (c?.noteLog || []).filter(n => !n.jobId || n.jobId === p.id).map(n => n.text).join("\n")],
+    ["le calendrier", D.plans.filter(x => x.projectId === p.id).map(x => x.note || "").join("\n")]];
+  let out = null;
+  for (const [lbl, txt] of srcs) { const r = flakeFind(txt); if (!r) continue;
+    if (!out) out = { color: r.color, size: r.size, src: lbl }; else { if (!out.color && r.color) { out.color = r.color; out.src += " + " + lbl; } if (!out.size && r.size) out.size = r.size; }
+    if (out.color && out.size) break; }
+  return out ? { ...out, manual: false } : { color: "", size: "", src: "", manual: false };
+}
+const flakeKey = v => lnkNorm(v?.color || "?") + "|" + (v?.size || "");
+const flakeLbl = v => (v?.color || "couleur à préciser") + (v?.size ? " · " + v.size : "");
 function jobMats(p) {
   const q = projQuote(p);
   if (q && q.status !== "refuse") { const f = qForecast(q); if (f.lines.length) return { mats: f.mats.filter(m => !m.byAmt && m.qty > 0), miss: f.miss.length, src: q }; }
   const F = fcOf(p.id); if (F?.mats?.length) return { mats: F.mats.filter(m => m.qty > 0), miss: 0, src: null };
   return { mats: [], miss: 0, src: q || null };
+}
+/* Couleur / grosseur des flocons d'un job : ce que Chantio a trouvé, et la correction à la main */
+function flakeBox(p, fl) {
+  const ed = S.flkEdit === p.id || !fl.color;
+  if (!ed) return h("div", { class: "inv-flk" }, h("span", null, "Flocons : ", h("b", null, flakeLbl(fl)), h("small", null, (fl.manual ? "entré à la main" : "trouvé dans " + fl.src) + (fl.size ? "" : " · grosseur pas indiquée"))),
+    h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.flkEdit = p.id; render(false); } }, "Modifier"));
+  const col = h("input", { type: "text", autocomplete: "off", placeholder: "Couleur (ex. Gris tonnerre, Domino…)", value: fl.color || "", "aria-label": "Couleur des flocons" });
+  const sz = h("select", { "aria-label": "Grosseur des flocons" }, h("option", { value: "" }, "Grosseur…"), FLK_SIZES.concat(fl.size && !FLK_SIZES.includes(fl.size) ? [fl.size] : []).map(v => h("option", { value: v, selected: v === fl.size }, v)));
+  const ok = () => { const c = col.value.trim(); if (!c) { col.focus(); return toast("Entrez la couleur des flocons."); } p.flake = { color: c.charAt(0).toUpperCase() + c.slice(1), size: sz.value }; p.updatedAt = Date.now(); S.flkEdit = null; save(); toast(jobTitle(p) + " : flocons " + flakeLbl(p.flake) + "."); render(false); };
+  col.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); ok(); } });
+  return h("div", { class: "inv-flk edit" + (fl.color ? "" : " miss") },
+    fl.color ? null : h("p", null, "⚠ Couleur des flocons pas trouvée dans le projet. Écrivez-la ici (ou dans la description du projet, ex. « flocons gris tonnerre ¼ »)."),
+    h("div", { class: "inv-flk-f" }, col, sz, h("button", { type: "button", class: "btn sm primary", onclick: ok }, "OK"),
+      p.flake ? h("button", { type: "button", class: "btn sm ghost", onclick: () => { delete p.flake; p.updatedAt = Date.now(); S.flkEdit = null; save(); toast("Retour à la détection automatique."); render(false); } }, "Détection auto") : null,
+      S.flkEdit === p.id && fl.color ? h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.flkEdit = null; render(false); } }, "Annuler") : null));
 }
 function opInventory() {
   opData();
@@ -8145,11 +8209,14 @@ function opInventory() {
   /* Jobs au calendrier cette semaine, avec leur 1re journée (toutes semaines confondues) */
   const byP = new Map(); for (const x of D.plans) { const p = proj(x.projectId); if (!p) continue; const b = byP.get(p.id) || { p, days: [], first: x.date }; b.days.push(x); if (x.date < b.first) b.first = x.date; byP.set(p.id, b); }
   const jobs = [...byP.values()].filter(b => b.days.some(x => x.date >= from && x.date <= to)).map(b => { const wk = b.days.filter(x => x.date >= from && x.date <= to).sort((a, c) => a.date.localeCompare(c.date));
-    return { ...b, wk, starts: b.first >= from, J: jobMats(b.p) }; }).sort((a, b) => a.wk[0].date.localeCompare(b.wk[0].date) || jobTitle(a.p).localeCompare(jobTitle(b.p)));
+    return { ...b, wk, starts: b.first >= from, J: jobMats(b.p), fl: flakeOf(b.p) }; }).sort((a, b) => a.wk[0].date.localeCompare(b.wk[0].date) || jobTitle(a.p).localeCompare(jobTitle(b.p)));
   const counted = jobs.filter(j => j.starts && j.J.mats.length), noRec = jobs.filter(j => j.starts && !j.J.mats.length), cont = jobs.filter(j => !j.starts);
   /* Total de la semaine par produit */
-  const tot = new Map(); for (const j of counted) for (const m of j.J.mats) { const t = tot.get(m.matId) || { matId: m.matId, name: m.name, unit: m.unit || "unité", cost: qNum(m.cost), qty: 0, jobs: [] }; t.qty += m.qty; t.jobs.push(j.p.code || noEx(j.p.name)); tot.set(m.matId, t); }
-  const lines = [...tot.values()].map(t => { const mt = costs().find(x => x.kind === "mat" && x.id === t.matId), need = Math.ceil(r2(t.qty) - 0.001), st = mt && mt.stock !== "" && mt.stock != null ? qNum(mt.stock) : null;
+  /* Flocons : une ligne par couleur / grosseur (lue dans chaque projet) */
+  const tot = new Map(); for (const j of counted) for (const m of j.J.mats) { const v = isFlake(m) ? j.fl : null, key = m.matId + (v ? "#" + flakeKey(v) : "");
+    const t = tot.get(key) || { key, matId: m.matId, name: m.name, unit: m.unit || "unité", cost: qNum(m.cost), qty: 0, jobs: [], v, vk: v ? flakeKey(v) : "" }; t.qty += m.qty; t.jobs.push(j.p.code || noEx(j.p.name)); tot.set(key, t); }
+  const stOf = (mt, vk) => { if (!mt) return null; const v = vk ? mt.stockV?.[vk] : mt.stock; return v !== "" && v != null ? qNum(v) : null; };
+  const lines = [...tot.values()].map(t => { const mt = costs().find(x => x.kind === "mat" && x.id === t.matId), need = Math.ceil(r2(t.qty) - 0.001), st = stOf(mt, t.vk);
     return { ...t, mt, need, stock: st, buy: st == null ? null : Math.max(0, Math.ceil(r2(need - st) - 0.001)) }; }).sort((a, b) => (b.buy || 0) - (a.buy || 0) || noEx(a.name).localeCompare(noEx(b.name)));
   const val = r2(lines.reduce((a, l) => a + l.need * l.cost, 0)), toBuy = lines.filter(l => l.buy > 0 || l.stock == null);
   const qtyTxt = (n, u) => nf.format(n) + " " + (u || "unité");
@@ -8161,7 +8228,7 @@ function opInventory() {
     from <= TODAY && TODAY <= to ? null : h("button", { class: "btn sm ghost", type: "button", onclick: () => go(TODAY) }, "Cette semaine")),
     h("span", { class: "spacer" }),
     lines.length ? h("button", { class: "btn", type: "button", onclick: () => {
-      const txt = "Matériel à prévoir — semaine du " + dbLabel(P, from, to) + "\n\n" + lines.map(l => "• " + noEx(l.name) + " : " + qtyTxt(l.buy != null ? l.buy : l.need, l.unit) + (l.buy != null ? " à commander (besoin " + nf.format(l.need) + ", stock " + nf.format(l.stock) + ")" : "")).join("\n")
+      const txt = "Matériel à prévoir — semaine du " + dbLabel(P, from, to) + "\n\n" + lines.map(l => "• " + noEx(l.name) + (l.v ? " — " + flakeLbl(l.v) : "") + " : " + qtyTxt(l.buy != null ? l.buy : l.need, l.unit) + (l.buy != null ? " à commander (besoin " + nf.format(l.need) + ", stock " + nf.format(l.stock) + ")" : "")).join("\n")
         + "\n\nJobs : " + counted.map(j => jobTitle(j.p) + " (" + dMonth.format(parse(j.first)) + ")").join(", ");
       navigator.clipboard?.writeText(txt).then(() => toast("Liste copiée : collez-la dans un courriel ou un texto à votre fournisseur."), () => toast("Impossible de copier la liste."));
     } }, "Copier la liste") : null);
@@ -8172,14 +8239,16 @@ function opInventory() {
     tile("À commander", nf.format(lines.filter(l => l.buy > 0).length), lines.some(l => l.stock == null) ? lines.filter(l => l.stock == null).length + " sans stock entré" : "selon votre stock", lines.some(l => l.buy > 0) ? "late" : null),
     tile("Valeur du matériel", money.format(val), "quantités arrondies · coût de votre liste"));
   /* 1. Total de la semaine */
-  const stockIn = l => l.mt ? h("input", { type: "text", inputmode: "decimal", autocomplete: "off", class: "inv-stock", placeholder: "?", value: l.stock == null ? "" : String(l.stock).replace(".", ","), "aria-label": "En stock : " + noEx(l.name),
-    onchange: ev => { const v = ev.target.value.trim(); l.mt.stock = v === "" ? "" : r2(Math.max(0, qNum(v))); l.mt.updatedAt = Date.now(); save(); toast(noEx(l.name) + " : " + (v === "" ? "stock effacé" : qtyTxt(l.mt.stock, l.unit) + " en stock") + "."); render(false); } }) : h("span", { class: "muted" }, "—");
+  const stockIn = l => l.mt ? h("input", { type: "text", inputmode: "decimal", autocomplete: "off", class: "inv-stock", placeholder: "?", value: l.stock == null ? "" : String(l.stock).replace(".", ","), "aria-label": "En stock : " + noEx(l.name) + (l.v ? " " + flakeLbl(l.v) : ""),
+    onchange: ev => { const v = ev.target.value.trim(), n = v === "" ? "" : r2(Math.max(0, qNum(v)));
+      if (l.vk) (l.mt.stockV ||= {})[l.vk] = n; else l.mt.stock = n; l.mt.updatedAt = Date.now(); save();
+      toast(noEx(l.name) + (l.v ? " " + flakeLbl(l.v) : "") + " : " + (v === "" ? "stock effacé" : qtyTxt(n, l.unit) + " en stock") + "."); render(false); } }) : h("span", { class: "muted" }, "—");
   const sumBox = h("section", { class: "panel inv-tot" },
     h("div", { class: "row" }, h("h3", { style: "margin:0" }, "① Total à prévoir cette semaine"), h("small", { class: "note" }, "entrez ce que vous avez en stock, Chantio calcule le reste")),
     lines.length ? h("div", { class: "inv-tbl" },
       h("div", { class: "inv-r inv-h" }, h("span", null, "Produit"), h("span", null, "Besoin"), h("span", null, "En stock"), h("span", null, "À commander")),
       lines.map(l => h("div", { class: "inv-r" + (l.buy > 0 ? " buy" : l.buy === 0 ? " ok" : "") },
-        h("span", { class: "inv-n" }, h("b", null, noEx(l.name)), h("small", null, "pour " + l.jobs.join(", ") + " · exact : " + nf.format(r2(l.qty)) + " · " + money.format(l.cost) + " / " + l.unit)),
+        h("span", { class: "inv-n" }, h("b", null, noEx(l.name)), l.v ? h("span", { class: "inv-flk-t" + (l.v.color ? "" : " miss") }, "🎨 " + flakeLbl(l.v)) : null, h("small", null, "pour " + l.jobs.join(", ") + " · exact : " + nf.format(r2(l.qty)) + " · " + money.format(l.cost) + " / " + l.unit)),
         h("span", { class: "inv-q", "data-l": "Besoin" }, h("span", null, h("b", null, nf.format(l.need)), " " + l.unit)),
         h("span", { class: "inv-q", "data-l": "En stock" }, h("span", null, stockIn(l), h("small", null, l.unit))),
         h("span", { class: "inv-q inv-buy", "data-l": "À commander" }, l.buy == null ? h("small", { class: "muted" }, "entrez le stock") : l.buy > 0 ? h("b", null, nf.format(l.buy) + " " + l.unit) : h("b", { class: "inv-okt" }, "✓ assez")))))
@@ -8191,7 +8260,7 @@ function opInventory() {
         h("div", { class: "inv-jt" }, h("a", { href: "#operations/jobs/" + j.p.id }, h("b", null, jobTitle(j.p))),
           h("small", null, [j.starts ? "Commence " + dFmt(j.first) : "Commencé le " + dMonth.format(parse(j.first)), tm ? tm.name : "", j.wk.length + " journée" + (j.wk.length > 1 ? "s" : "") + " cette semaine", jobClient(j.p), area ? nf.format(area) + " pi²" : ""].filter(Boolean).join(" · ")))),
       !j.starts ? h("p", { class: "inv-note" }, "Matériel déjà compté la semaine où ce job a commencé.")
-      : j.J.mats.length ? h("ul", { class: "inv-ml" }, j.J.mats.map(m => h("li", null, h("span", null, noEx(m.name)), h("b", null, qtyTxt(Math.ceil(r2(m.qty) - 0.001), m.unit)), h("small", null, m.fixed ? "fixe par job" : "exact " + nf.format(r2(m.qty))))))
+      : j.J.mats.length ? [h("ul", { class: "inv-ml" }, j.J.mats.map(m => h("li", null, h("span", null, noEx(m.name), isFlake(m) ? h("span", { class: "inv-flk-t" + (j.fl.color ? "" : " miss") }, "🎨 " + flakeLbl(j.fl)) : null), h("b", null, qtyTxt(Math.ceil(r2(m.qty) - 0.001), m.unit)), h("small", null, m.fixed ? "fixe par job" : "exact " + nf.format(r2(m.qty)))))), j.J.mats.some(isFlake) ? flakeBox(j.p, j.fl) : null]
       : h("p", { class: "inv-note warn" }, "⚠ Pas de quantités : ", j.J.src ? "le type de travaux de la soumission " + j.J.src.num + " n'a pas de recette avec des produits." : "aucune soumission liée à ce projet.", " ",
           h("a", { href: j.J.src ? "#compte" : "#operations/jobs/" + j.p.id, onclick: j.J.src ? () => { S.acct = "rentabilite"; } : null }, j.J.src ? "Ajouter une recette ›" : "Lier une soumission ›")));
   };
