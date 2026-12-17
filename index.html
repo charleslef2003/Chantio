@@ -1623,6 +1623,8 @@ Object.assign(EN, {
 "travaillées": "worked",
 "Travaillées": "Worked",
 "Travaux": "Work",
+"Opérations": "Operations",
+"Inventaire": "Inventory",
 "Aperçu": "Overview",
 "Ventes": "Sales",
 "Trop de tentatives. Réessayez dans quelques minutes.": "Too many attempts. Try again in a few minutes.",
@@ -4490,6 +4492,35 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .rto{padding:6px 10px}.op-filt .rto-sel{flex:0 1 auto;width:auto;max-width:100%}
 .rto-open{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:.7rem;font-weight:700;background:rgba(240,166,64,.14);color:#ffb862}
 .rto-rule{margin:6px 0 2px}
+/* Opérations › Inventaire */
+.inv-how{margin:0 0 6px}
+.inv-tbl{display:grid;gap:4px;margin-top:10px}
+.inv-r{display:grid;grid-template-columns:minmax(0,1fr) 110px 130px 140px;gap:10px;align-items:center;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.035);border-left:3px solid transparent}
+.inv-r.buy{border-left-color:#f0a640}.inv-r.ok{border-left-color:#84d51f}
+.inv-h{background:none;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:0;padding-bottom:0}
+.inv-h span:not(:first-child),.inv-q{text-align:right}
+.inv-n b{display:block}.inv-n small{display:block;color:var(--muted);font-size:.76rem}
+.inv-q{white-space:nowrap;font-variant-numeric:tabular-nums}.inv-q small{margin-left:4px;color:var(--muted);font-size:.76rem}
+.inv-stock{width:64px;text-align:right;padding:5px 8px}
+.inv-buy b{color:#ffb862;font-size:1.02rem}.inv-okt{color:#84d51f!important}
+.inv-jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.inv-job{padding:12px;border-radius:14px;background:var(--panel,rgba(255,255,255,.035));border:1px solid var(--line-2,rgba(255,255,255,.08))}
+.inv-job.cont{opacity:.7}
+.inv-jh{display:flex;gap:10px;align-items:flex-start}.inv-jh .op-dot{margin-top:6px}
+.inv-jt{min-width:0}.inv-jt a{color:inherit;text-decoration:none}.inv-jt a:hover b{text-decoration:underline}.inv-jt small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.inv-ml{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.inv-ml li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.035)}
+.inv-ml li b{text-align:right;white-space:nowrap}.inv-ml li small{grid-column:1/-1;color:var(--muted);font-size:.72rem}
+.inv-note{margin:10px 0 0;font-size:.85rem;color:var(--muted)}.inv-note.warn{color:#ffb862}
+@media (max-width:760px){
+  .inv-h{display:none}
+  .inv-r{grid-template-columns:1fr 1fr 1fr;row-gap:6px}
+  .inv-n{grid-column:1/-1}
+  .inv-q{text-align:left;display:flex;flex-direction:column;gap:2px}
+  .inv-q::before{content:attr(data-l);font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .inv-q small{margin-left:0}
+  .inv-jobs{grid-template-columns:minmax(0,1fr)}
+}
 .rto-sq{display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
 /* Rentabilité › Par type de recette */
 .rtt-l{display:grid;gap:6px;margin-top:10px}
@@ -6530,7 +6561,7 @@ function vSchedule() {
    La planification ne touche pas l'horaire des employés (fait à la main, synchro plus tard).
    Données : D.clients, D.projects (les jobs), D.teams, D.plans = [{ id, projectId, teamId, date, start, extra[], off[], note }]
    ===================================================================== */
-const OP_TABS = [["bord", "Tableau de bord"], ["rentab", "Rentabilité"], ["plan", "Calendrier"], ["retours", "Retours"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
+const OP_TABS = [["inventaire", "Inventaire"], ["bord", "Tableau de bord"], ["rentab", "Rentabilité"], ["plan", "Calendrier"], ["retours", "Retours"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
 const OP_COLORS = ["#84d51f", "#3fa7ff", "#ff9f43", "#b57bff", "#ff5d73", "#2ed3b7", "#ffd23f", "#9aa5b1"];
 const JOB_ST = { actif: ["Actif (en cours ou à planifier)", "st-cours"], saison: ["À planifier au printemps (saison prochaine)", "st-saison"], soumission: ["Soumission", "off"], pause: ["En pause", "off"], termine: ["Complété", "st-done"] };
 /* État affiché : En cours (au calendrier aujourd'hui), À venir (journées planifiées plus tard), À planifier (rien de prévu), Complétée */
@@ -8098,9 +8129,80 @@ function openCallback({ id, projectId } = {}) {
   document.body.append(dlg); dlg.showModal();
 }
 
+/* ---------- Opérations › Inventaire : le matériel à prévoir pour les jobs de la semaine ----------
+   Quantités = recette du type de travaux × superficie de la soumission du projet. Le matériel d'un job compte la semaine où il COMMENCE
+   (on l'apporte au début), pour ne jamais compter deux fois un job qui dure plus d'une semaine. Stock : champ « stock » du matériau. */
+function jobMats(p) {
+  const q = projQuote(p);
+  if (q && q.status !== "refuse") { const f = qForecast(q); if (f.lines.length) return { mats: f.mats.filter(m => !m.byAmt && m.qty > 0), miss: f.miss.length, src: q }; }
+  const F = fcOf(p.id); if (F?.mats?.length) return { mats: F.mats.filter(m => m.qty > 0), miss: 0, src: null };
+  return { mats: [], miss: 0, src: q || null };
+}
+function opInventory() {
+  opData();
+  const P = S.invP ||= { mode: "semaine", at: TODAY }, [from, to] = dbRange(P), go = at => { P.at = at; render(false); };
+  const dFmt = d => new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" }).format(parse(d));
+  /* Jobs au calendrier cette semaine, avec leur 1re journée (toutes semaines confondues) */
+  const byP = new Map(); for (const x of D.plans) { const p = proj(x.projectId); if (!p) continue; const b = byP.get(p.id) || { p, days: [], first: x.date }; b.days.push(x); if (x.date < b.first) b.first = x.date; byP.set(p.id, b); }
+  const jobs = [...byP.values()].filter(b => b.days.some(x => x.date >= from && x.date <= to)).map(b => { const wk = b.days.filter(x => x.date >= from && x.date <= to).sort((a, c) => a.date.localeCompare(c.date));
+    return { ...b, wk, starts: b.first >= from, J: jobMats(b.p) }; }).sort((a, b) => a.wk[0].date.localeCompare(b.wk[0].date) || jobTitle(a.p).localeCompare(jobTitle(b.p)));
+  const counted = jobs.filter(j => j.starts && j.J.mats.length), noRec = jobs.filter(j => j.starts && !j.J.mats.length), cont = jobs.filter(j => !j.starts);
+  /* Total de la semaine par produit */
+  const tot = new Map(); for (const j of counted) for (const m of j.J.mats) { const t = tot.get(m.matId) || { matId: m.matId, name: m.name, unit: m.unit || "unité", cost: qNum(m.cost), qty: 0, jobs: [] }; t.qty += m.qty; t.jobs.push(j.p.code || noEx(j.p.name)); tot.set(m.matId, t); }
+  const lines = [...tot.values()].map(t => { const mt = costs().find(x => x.kind === "mat" && x.id === t.matId), need = Math.ceil(r2(t.qty) - 0.001), st = mt && mt.stock !== "" && mt.stock != null ? qNum(mt.stock) : null;
+    return { ...t, mt, need, stock: st, buy: st == null ? null : Math.max(0, Math.ceil(r2(need - st) - 0.001)) }; }).sort((a, b) => (b.buy || 0) - (a.buy || 0) || noEx(a.name).localeCompare(noEx(b.name)));
+  const val = r2(lines.reduce((a, l) => a + l.need * l.cost, 0)), toBuy = lines.filter(l => l.buy > 0 || l.stock == null);
+  const qtyTxt = (n, u) => nf.format(n) + " " + (u || "unité");
+  /* Barre : semaine */
+  const bar = h("div", { class: "row op-filt db-bar" }, h("div", { class: "row db-nav" },
+    h("button", { class: "btn sm", type: "button", "aria-label": "Semaine précédente", onclick: () => go(dbShift(P, -1)) }, "‹"),
+    h("b", { class: "db-lbl" }, "Semaine du " + dbLabel(P, from, to)),
+    h("button", { class: "btn sm", type: "button", "aria-label": "Semaine suivante", onclick: () => go(dbShift(P, 1)) }, "›"),
+    from <= TODAY && TODAY <= to ? null : h("button", { class: "btn sm ghost", type: "button", onclick: () => go(TODAY) }, "Cette semaine")),
+    h("span", { class: "spacer" }),
+    lines.length ? h("button", { class: "btn", type: "button", onclick: () => {
+      const txt = "Matériel à prévoir — semaine du " + dbLabel(P, from, to) + "\n\n" + lines.map(l => "• " + noEx(l.name) + " : " + qtyTxt(l.buy != null ? l.buy : l.need, l.unit) + (l.buy != null ? " à commander (besoin " + nf.format(l.need) + ", stock " + nf.format(l.stock) + ")" : "")).join("\n")
+        + "\n\nJobs : " + counted.map(j => jobTitle(j.p) + " (" + dMonth.format(parse(j.first)) + ")").join(", ");
+      navigator.clipboard?.writeText(txt).then(() => toast("Liste copiée : collez-la dans un courriel ou un texto à votre fournisseur."), () => toast("Impossible de copier la liste."));
+    } }, "Copier la liste") : null);
+  const tile = (l, v, sub, cls) => h("div", { class: cls || null }, h("span", null, l), h("b", null, v), h("small", null, sub));
+  const tiles = h("div", { class: "q-tiles db-tiles" },
+    tile("Jobs qui commencent", nf.format(counted.length + noRec.length), cont.length ? "+ " + cont.length + " déjà commencé" + (cont.length > 1 ? "s" : "") + " avant" : "cette semaine"),
+    tile("Produits à prévoir", nf.format(lines.length), lines.length ? "pour " + counted.length + " job" + (counted.length > 1 ? "s" : "") : "aucun"),
+    tile("À commander", nf.format(lines.filter(l => l.buy > 0).length), lines.some(l => l.stock == null) ? lines.filter(l => l.stock == null).length + " sans stock entré" : "selon votre stock", lines.some(l => l.buy > 0) ? "late" : null),
+    tile("Valeur du matériel", money.format(val), "quantités arrondies · coût de votre liste"));
+  /* 1. Total de la semaine */
+  const stockIn = l => l.mt ? h("input", { type: "text", inputmode: "decimal", autocomplete: "off", class: "inv-stock", placeholder: "?", value: l.stock == null ? "" : String(l.stock).replace(".", ","), "aria-label": "En stock : " + noEx(l.name),
+    onchange: ev => { const v = ev.target.value.trim(); l.mt.stock = v === "" ? "" : r2(Math.max(0, qNum(v))); l.mt.updatedAt = Date.now(); save(); toast(noEx(l.name) + " : " + (v === "" ? "stock effacé" : qtyTxt(l.mt.stock, l.unit) + " en stock") + "."); render(false); } }) : h("span", { class: "muted" }, "—");
+  const sumBox = h("section", { class: "panel inv-tot" },
+    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "① Total à prévoir cette semaine"), h("small", { class: "note" }, "entrez ce que vous avez en stock, Chantio calcule le reste")),
+    lines.length ? h("div", { class: "inv-tbl" },
+      h("div", { class: "inv-r inv-h" }, h("span", null, "Produit"), h("span", null, "Besoin"), h("span", null, "En stock"), h("span", null, "À commander")),
+      lines.map(l => h("div", { class: "inv-r" + (l.buy > 0 ? " buy" : l.buy === 0 ? " ok" : "") },
+        h("span", { class: "inv-n" }, h("b", null, noEx(l.name)), h("small", null, "pour " + l.jobs.join(", ") + " · exact : " + nf.format(r2(l.qty)) + " · " + money.format(l.cost) + " / " + l.unit)),
+        h("span", { class: "inv-q", "data-l": "Besoin" }, h("span", null, h("b", null, nf.format(l.need)), " " + l.unit)),
+        h("span", { class: "inv-q", "data-l": "En stock" }, h("span", null, stockIn(l), h("small", null, l.unit))),
+        h("span", { class: "inv-q inv-buy", "data-l": "À commander" }, l.buy == null ? h("small", { class: "muted" }, "entrez le stock") : l.buy > 0 ? h("b", null, nf.format(l.buy) + " " + l.unit) : h("b", { class: "inv-okt" }, "✓ assez")))))
+      : h("p", { class: "muted", style: "margin:8px 0 0" }, noRec.length ? "Aucun produit à prévoir : les jobs qui commencent n'ont pas de recette (voir plus bas)." : jobs.length ? "Aucun job ne commence cette semaine : rien de nouveau à prévoir." : "Aucun job au calendrier cette semaine."));
+  /* 2. Par job */
+  const jobCard = j => { const tm = team(j.wk[0].teamId), area = projArea(j.p);
+    return h("article", { class: "inv-job" + (j.starts ? "" : " cont") },
+      h("div", { class: "inv-jh" }, h("span", { class: "op-dot", style: "--c:" + (tm ? tm.color : "#6b7280") }),
+        h("div", { class: "inv-jt" }, h("a", { href: "#operations/jobs/" + j.p.id }, h("b", null, jobTitle(j.p))),
+          h("small", null, [j.starts ? "Commence " + dFmt(j.first) : "Commencé le " + dMonth.format(parse(j.first)), tm ? tm.name : "", j.wk.length + " journée" + (j.wk.length > 1 ? "s" : "") + " cette semaine", jobClient(j.p), area ? nf.format(area) + " pi²" : ""].filter(Boolean).join(" · ")))),
+      !j.starts ? h("p", { class: "inv-note" }, "Matériel déjà compté la semaine où ce job a commencé.")
+      : j.J.mats.length ? h("ul", { class: "inv-ml" }, j.J.mats.map(m => h("li", null, h("span", null, noEx(m.name)), h("b", null, qtyTxt(Math.ceil(r2(m.qty) - 0.001), m.unit)), h("small", null, m.fixed ? "fixe par job" : "exact " + nf.format(r2(m.qty))))))
+      : h("p", { class: "inv-note warn" }, "⚠ Pas de quantités : ", j.J.src ? "le type de travaux de la soumission " + j.J.src.num + " n'a pas de recette avec des produits." : "aucune soumission liée à ce projet.", " ",
+          h("a", { href: j.J.src ? "#compte" : "#operations/jobs/" + j.p.id, onclick: j.J.src ? () => { S.acct = "rentabilite"; } : null }, j.J.src ? "Ajouter une recette ›" : "Lier une soumission ›")));
+  };
+  return [h("p", { class: "note inv-how" }, "Le matériel de chaque job vient de sa recette × la superficie de sa soumission. Il compte la semaine où le job commence (c'est là qu'on l'apporte)."),
+    bar, tiles, sumBox,
+    h("h3", { class: "db-sec" }, "② Détail par job"),
+    jobs.length ? h("div", { class: "inv-jobs" }, jobs.map(jobCard)) : emptyBox("Aucun job au calendrier cette semaine.")];
+}
 /* ---------- Vue principale ---------- */
-const OP_GROUPS = [["Aperçu", ["bord", "rentab"]], ["Travaux", ["plan", "jobs", "equipes", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
-const OP_ICON = { rentab: "rentabilite", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
+const OP_GROUPS = [["Aperçu", ["bord", "rentab"]], ["Opérations", ["plan", "jobs", "equipes", "inventaire", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
+const OP_ICON = { inventaire: "catalogue", rentab: "rentabilite", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
 function vOps() {
   opData();
   const tab = S.opTab || "plan", edit = can.manage();
@@ -8112,13 +8214,13 @@ function vOps() {
     return null;
   };
   const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_GROUPS.map(([g, ks]) => {
-    const shown = ks.filter(k => k === "rentab" ? canCosts() : !["factures", "bord", "retours"].includes(k) || edit); if (!shown.length) return null;
+    const shown = ks.filter(k => k === "rentab" || k === "inventaire" ? canCosts() : !["factures", "bord", "retours"].includes(k) || edit); if (!shown.length) return null;
     return h("div", { class: "op-tgrp op-tgrp-" + ["ap", "tr", "ve"][OP_GROUPS.findIndex(x => x[0] === g)], style: "--n:" + shown.length }, h("span", { class: "op-tgrp-h" }, g),
       h("div", { class: "op-tgrp-b" }, shown.map(k => { const b = badge(k);
         return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null, title: b ? b[1] : null },
           icon(OP_ICON[k]), h("span", null, lbl[k]), b ? h("small", { "aria-label": b[1] }, b[0]) : null); })));
   }));
-  const body = tab === "rentab" ? (!canCosts() ? emptyBox("La rentabilité est réservée à l'administrateur et au directeur opérations.") : opProfit()) : tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
+  const body = tab === "inventaire" ? (!canCosts() ? emptyBox("L'inventaire est réservé à l'administrateur et au directeur opérations.") : opInventory()) : tab === "rentab" ? (!canCosts() ? emptyBox("La rentabilité est réservée à l'administrateur et au directeur opérations.") : opProfit()) : tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
   /* Soumission ou facture ouverte : on garde l'écran pour le document (le lien « ‹ » ramène à la liste) */
   const doc = (tab === "devis" && S.opQuote && S.opQuote !== "modeles") || (tab === "factures" && S.opInv && edit);
   return doc ? [].concat(body) : [h("div", { class: "row op-head" }, h("h2", null, "Chantio")), tabs, ...[].concat(body)];
