@@ -4521,6 +4521,7 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .ej-kit-n{flex:1;min-width:0}.ej-kit-n b{display:block}.ej-kit-n .inv-flk-t{margin:3px 0 0}
 .ej-kit-q{white-space:nowrap;font-size:1.02rem}
 .ej-kit-sub{margin:2px 0;font-size:.82rem}
+.ej-kit-always{margin:6px 0 0;padding:7px 10px;border-radius:8px;background:rgba(240,166,64,.1);color:#ffcf8f;font-size:.76rem;line-height:1.4}.ej-kit-always b{color:#ffb862}
 .inv-flk{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(132,213,31,.07)}
 .inv-flk>span{flex:1;min-width:0}.inv-flk small{display:block;color:var(--muted);font-size:.74rem}
 .inv-flk.edit{display:block;background:rgba(255,255,255,.04)}.inv-flk.miss{background:rgba(240,166,64,.1)}
@@ -8264,7 +8265,8 @@ function empKit(j, pl) {
       h("input", { type: "checkbox", checked: got.includes(i), onchange: ev => { const s = new Set(got); ev.target.checked ? s.add(i) : s.delete(i); try { localStorage.setItem(key, JSON.stringify([...s])); } catch {} EMPDLG ? EMPDLG.refill() : render(false); } }),
       h("span", { class: "ej-kit-n" }, h("b", null, x.name), x.flake ? h("span", { class: "inv-flk-t" }, "🎨 " + x.flake) : null),
       h("b", { class: "ej-kit-q" }, nf.format(x.qty) + " " + x.unit))))),
-    h("p", { class: "ej-p muted ej-kit-sub" }, "Quantités prévues pour tout le projet. Il manque quelque chose ? Avisez le bureau."));
+    h("p", { class: "ej-p muted ej-kit-sub" }, "Quantités prévues pour tout le projet. Il manque quelque chose ? Avisez le bureau."),
+    h("p", { class: "ej-kit-always" }, h("b", null, "IMPORTANT : "), "toujours avoir dans le camion du crack filler, du PU, du béton, des rouleaux, des pinceaux, etc."));
   return box;
 }
 function opInventory() {
