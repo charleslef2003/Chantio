@@ -4948,10 +4948,13 @@ const roleVal = u => { const r = roleOfUser(u); return r ? "c:" + r.id : u?.role
 /* Dès qu'un rôle est créé sur un niveau (Gestion ou Employé), le rôle de base de ce niveau n'est plus proposé :
    on choisit seulement parmi les rôles créés (pas de doublon « Directeur opérations »). Administrateur reste toujours.
    Une personne qui a encore le rôle de base le garde affiché, marqué « à remplacer ». */
-const baseHidden = k => k !== "admin" && customRoles().some(r => r.base === k);
-const baseChoices = cur => Object.entries(ROLES).filter(([k]) => !baseHidden(k) || k === cur).map(([k, l]) => [k, baseHidden(k) ? l + " (rôle de base, à remplacer)" : l]);
-const roleChoices = u => [...baseChoices(u ? roleVal(u) : null), ...customRoles().map(r => ["c:" + r.id, r.name])];
-const roleDefault = () => baseHidden("employe") ? "c:" + customRoles().find(r => r.base === "employe").id : "employe";
+/* Les rôles d'origine (Directeur opérations, Employé) ne sont plus proposés : on choisit parmi les rôles créés.
+   Une personne qui a encore un rôle d'origine le garde affiché, marqué « à remplacer ».
+   Administrateur : proposé seulement dans le tableau des utilisateurs (pour nommer un autre administrateur). */
+const baseHidden = k => k !== "admin";
+const baseChoices = (cur, withAdmin) => Object.entries(ROLES).filter(([k]) => k === cur || (withAdmin && k === "admin")).map(([k, l]) => [k, baseHidden(k) ? l + " (rôle d'origine, à remplacer)" : l]);
+const roleChoices = (u, withAdmin) => [...baseChoices(u ? roleVal(u) : null, withAdmin), ...customRoles().map(r => ["c:" + r.id, r.name])];
+const roleDefault = () => { const r = customRoles().find(x => x.base === "employe") || customRoles()[0]; return r ? "c:" + r.id : ""; };
 /* Applique un choix de rôle (« admin », « employe », « c:<id> ») à un utilisateur ; ne sauvegarde pas */
 function setUserRole(u, val) {
   const m = ORG.settings.roleOf = { ...(SET().roleOf || {}) }, key = (u.email || "").toLowerCase();
@@ -4987,6 +4990,15 @@ function may(k) {
   const r = myRole(); if (!r) return !PERM_OFF_DIR.has(k);
   const v = r.perms?.[k]; return v === undefined ? !PERM_OFF_NEW.has(k) : !!v;
 }
+/* Rôles de niveau Employé : ce qu'il voit et peut faire dans la fiche de ses jobs (Mon horaire).
+   Tout est permis par défaut, sauf fermer le bon de travail (réservé aux chefs d'équipe tant que ce n'est pas coché). */
+const EPERMS = [["Fiche de job (Mon horaire)", [["ej.addr", "Voir l'adresse, la carte et l'itinéraire"], ["ej.travaux", "Voir les travaux à faire"], ["ej.kit", "Voir le matériel à apporter"],
+  ["ej.notes", "Voir les notes du client et du projet"], ["ej.crew", "Voir qui est sur le projet"], ["ej.client", "Voir la fiche du client (nom, téléphone, courriel, appeler, texto)"],
+  ["ej.photos", "Voir les documents et photos du client"], ["ej.log", "Ajouter des notes et des photos au journal du chantier"],
+  ["ej.close", "Fermer le bon de travail (en plus des chefs d'équipe, qui le peuvent toujours)"]]]];
+const EPERM_KEYS = EPERMS.flatMap(g => g[1].map(x => x[0])), EPERM_OFF = new Set(["ej.close"]);
+const ePermDef = (r, k) => r?.perms?.[k] ?? !EPERM_OFF.has(k);
+function mayJ(k) { if (!ME) return false; if (ME.role !== "employe") return true; return ePermDef(myRole(), k); }
 function need(k) { if (may(k)) return true; toast("Votre rôle ne permet pas de faire ça : " + (PERM_LBL[k] || k).toLowerCase() + "."); return false; }
 /* Lecture seule : désactive les champs et boutons d'un bloc */
 function roLock(el) { for (const e of [].concat(el)) if (e instanceof Element) { e.querySelectorAll("input,select,textarea,button").forEach(x => { x.disabled = true; }); e.classList.add("ro-lock"); } return el; }
@@ -6810,16 +6822,16 @@ function empJobBody(planId, me, inDlg) {
         fact("Arrivée", pl.start ? fmtClock(pl.start) : ""),
         all.length > 1 ? fact("Journée", (idx + 1) + " de " + all.length) : null)),
     pl.note ? sec("Note du bureau", h("p", { class: "ej-p" }, pl.note)) : null,
-    sec("Adresse", h("p", { class: "ej-big" }, addr || "Aucune adresse"), itinBtns(j),
+    !mayJ("ej.addr") ? null : sec("Adresse", h("p", { class: "ej-big" }, addr || "Aucune adresse"), itinBtns(j),
       j.lat != null ? opMap([{ lat: j.lat, lng: j.lng, color: "#84d51f", title: jobTitle(j) }], { label: "Emplacement du projet" }) : null),
-    j.desc ? sec("Travaux à faire", h("p", { class: "ej-p" }, j.desc)) : null,
-    empKit(j, pl),
-    (() => { const nr = notesRO(c, j), k = (c?.noteLog || []).length + (c?.notes ? 1 : 0) + (j.notes ? 1 : 0); return nr ? sec("Notes · " + k, h("div", { class: "cn" }, nr)) : null; })(),
-    sec("Sur le projet" + (crew.length ? " · " + crew.length : ""), crew.length ? h("div", { class: "ej-crew" }, crew.map(id => { const s = shiftsOf(id, pl.date).find(x => x.pub !== false);
+    j.desc && mayJ("ej.travaux") ? sec("Travaux à faire", h("p", { class: "ej-p" }, j.desc)) : null,
+    mayJ("ej.kit") ? empKit(j, pl) : null,
+    !mayJ("ej.notes") ? null : (() => { const nr = notesRO(c, j), k = (c?.noteLog || []).length + (c?.notes ? 1 : 0) + (j.notes ? 1 : 0); return nr ? sec("Notes · " + k, h("div", { class: "cn" }, nr)) : null; })(),
+    !mayJ("ej.crew") ? null : sec("Sur le projet" + (crew.length ? " · " + crew.length : ""), crew.length ? h("div", { class: "ej-crew" }, crew.map(id => { const s = shiftsOf(id, pl.date).find(x => x.pub !== false);
       return h("span", { class: "ej-mate" + (id === me.id ? " me" : "") },
         h("span", { class: "avatar" }, initials(empName(id))), h("span", { class: "ej-mate-n" }, noEx(empName(id)) + (id === me.id ? " (moi)" : ""), s ? h("small", { class: "ej-mate-h" }, shiftTxt(s)) : null),
         isChef(emp(id), pl) || CREW_CHEF.has(id) ? h("small", null, "chef") : null); })) : h("p", { class: "ej-p muted" }, "Personne d'autre pour l'instant.")),
-    sec("Client", c ? [
+    !mayJ("ej.client") ? null : sec("Client", c ? [
         h("div", { class: "ej-client" }, h("span", { class: "avatar big" }, initials(noEx(c.name))),
           h("div", null, h("b", null, noEx(c.name)), c.contact ? h("small", null, c.contact) : null)),
         tel || c.email ? h("div", { class: "ej-acts" },
@@ -6835,13 +6847,13 @@ function empJobBody(planId, me, inDlg) {
         cAddr ? h("div", { class: "ej-sub2" }, h("p", { class: "ej-p" }, cAddr), itinBtns({ address: cAddr })) : null,
         null]
       : h("p", { class: "ej-p muted" }, jobClient(j) || "Aucune fiche client pour ce projet.")),
-    c && (c.photos || []).length ? sec("Documents et photos du client · " + c.photos.length, clientPhotos(c, "grid")) : null,
-    (ME.role !== "employe" || isChef(me, pl)) ? empWorkOrder(j) : null,
+    c && mayJ("ej.photos") && (c.photos || []).length ? sec("Documents et photos du client · " + c.photos.length, clientPhotos(c, "grid")) : null,
+    (ME.role !== "employe" || isChef(me, pl) || myRole()?.perms?.["ej.close"] === true) ? empWorkOrder(j) : null,
     mine.length > 1 ? h("section", { class: "ej-sec" }, h("h4", { class: "ej-h" }, "Mes journées sur ce projet"),
       h("div", { class: "op-pllist" }, mine.map(x => h("a", { class: "op-plrow" + (x.date === TODAY ? " today" : "") + (x.id === pl.id ? " cur" : ""), href: "#horaire/job/" + encodeURIComponent(x.id), onclick: inDlg ? ev => { ev.preventDefault(); EMPDLG?.go(x.id); } : null },
         h("span", { class: "op-dot", style: "--c:" + teamColor(x.teamId) }), h("b", null, x.date === TODAY ? "Aujourd'hui" : dDay.format(parse(x.date))),
         h("span", null, (team(x.teamId)?.name || "") + (x.start ? " · " + fmtClock(x.start) : "")), h("small", null, x.date < TODAY ? "passée" : ""))))) : null,
-    h("div", { class: "ej-log" }, jobLog(j, "emp"))];
+    h("div", { class: "ej-log" }, jobLog(j, mayJ("ej.log") ? "emp" : true))];
 }
 /* Chef d'équipe : coché dans sa fiche employé, ou chef de l'équipe de cette journée (ou d'une équipe) */
 const isChef = (e, pl) => !!e && (e.chef === true || (pl && team(pl.teamId)?.leadId === e.id) || (D.teams || []).some(t => t.leadId === e.id));
@@ -11699,7 +11711,7 @@ function vEmployees() {
     showPay ? h("label", { class: "f" }, h("span", null, "Taux horaire ($) ", OPT()), h("input", { id: "m_rate", name: "m_rate", type: "number", min: "0", step: "0.01", value: ed?.rate || "" })) : null,
     (() => { const lu = ed ? linked(ed.id) : null, self = lu && lu.id === ME.id;
       return can.admin() ? h("label", { class: "f" }, h("span", null, "Rôle dans l'entreprise ", self ? h("span", { class: "hint" }, "(votre propre compte)") : REQ()),
-        h("select", { id: "m_role", name: "m_role", required: !self, value: lu ? roleVal(lu) : ed ? roleVal({ email: ed.email, role: "employe" }) : "", disabled: self },
+        h("select", { id: "m_role", name: "m_role", required: !self && customRoles().length > 0, value: lu ? roleVal(lu) : ed ? roleVal({ email: ed.email, role: "employe" }) : "", disabled: self },
           ((cur, D0) => [["", "— Choisir le rôle —"], ...baseChoices(cur).map(([k, l]) => [k, baseHidden(k) ? l : l + " : " + D0[k]]), ...customRoles().map(r => ["c:" + r.id, r.name])])(lu ? roleVal(lu) : ed ? roleVal({ email: ed.email, role: "employe" }) : null, { employe: "pointe ses heures, voit son portail", contremaitre: "tout, sauf paramètres, factures à approuver et accès", admin: "accès complet (paie, réglages)" }).map(([k, l]) => h("option", { value: k }, l)))) : null; })(),
     h("label", { class: "chk" }, h("input", { id: "m_active", name: "m_active", type: "checkbox", checked: ed ? ed.active !== false : true }), "Actif"),
     h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_chef", name: "m_chef", type: "checkbox", checked: !!ed?.chef }), "Chef d'équipe : peut fermer le bon de travail à la fin des travaux"),
@@ -12756,13 +12768,11 @@ function rolesSection() {
     fill(ed?.views);
     /* Permissions détaillées (niveau gestion) : une case par fonctionnalité */
     const pbox = h("div", { class: "role-perms" });
-    const pfill = () => pbox.replaceChildren(...(base !== "contremaitre"
-      ? [h("p", { class: "note", style: "margin:0" }, "Le niveau employé voit seulement ses propres heures, congés et factures : aucune permission de gestion à cocher.")]
-      : PERMS.map(([g, l]) => { const fs = h("fieldset", { class: "role-pg" });
+    const pfill = () => pbox.replaceChildren(...(base !== "contremaitre" ? EPERMS : PERMS).map(([g, l]) => { const fs = h("fieldset", { class: "role-pg" });
           const setAll = v => fs.querySelectorAll('input[name="rp"]').forEach(i => { i.checked = v; });
           fs.append(h("legend", null, h("b", null, g), h("button", { type: "button", class: "linkbtn", onclick: () => setAll(true) }, "Tout cocher"), h("button", { type: "button", class: "linkbtn", onclick: () => setAll(false) }, "Tout décocher")),
-            ...l.map(([k, txt]) => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "rp", value: k, checked: ed?.perms?.[k] ?? !PERM_OFF_NEW.has(k) }), txt)));
-          return fs; })));
+            ...l.map(([k, txt]) => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "rp", value: k, checked: base === "contremaitre" ? ed?.perms?.[k] ?? !PERM_OFF_NEW.has(k) : ed?.base === "employe" ? ePermDef(ed, k) : !EPERM_OFF.has(k) }), txt)));
+          return fs; }));
     pfill();
     const lvl = (k, title, desc) => h("label", { class: "role-lvl" }, h("input", { type: "radio", name: "r_base", value: k, checked: base === k, onchange: () => { base = k; fill(null); pfill(); } }), h("span", null, h("b", null, title), h("small", null, desc)));
     form = h("form", { class: "role-form", onsubmit: ev => {
@@ -12770,14 +12780,14 @@ function rolesSection() {
       if (!name) return toast("Donnez un nom au rôle.");
       if ([...Object.values(ROLES), ...roles.filter(r => r !== ed).map(r => r.name)].some(n => n.toLowerCase() === name.toLowerCase())) return toast("Un rôle porte déjà ce nom.");
       if (!views.length) return toast("Cochez au moins une section.");
-      const perms = base === "contremaitre" ? Object.fromEntries(PERM_KEYS.map(k => [k, !!f.querySelector('input[name="rp"][value="' + k + '"]')?.checked])) : undefined;
+      const perms = Object.fromEntries((base === "contremaitre" ? PERM_KEYS : EPERM_KEYS).map(k => [k, !!f.querySelector('input[name="rp"][value="' + k + '"]')?.checked]));
       const rec = { id: ed?.id || uid(), name, base, views, ...(perms ? { perms } : {}) };
       if (ed && ed.base !== base) A.users.filter(u => u.orgId === ORG.id && roleOf[(u.email || "").toLowerCase()] === ed.id).forEach(u => { u.role = base; });
       saveRoles(ed ? roles.map(r => r.id === ed.id ? rec : r) : [...roles, rec], ed ? "Rôle mis à jour." : "Rôle « " + name + " » créé. Attribuez-le dans la fiche de l'employé ou ci-dessous.");
     } },
       h("label", { class: "f" }, h("span", null, "Nom du rôle ", REQ()), h("input", { id: "r_name", name: "r_name", required: true, maxlength: "40", placeholder: "Ex. : Chef d'équipe, Secrétaire, Estimateur", value: ed?.name || "" })),
       h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Niveau d'accès"),
-        lvl("employe", "Employé", "Voit seulement ses propres heures, congés et factures."),
+        lvl("employe", "Employé", "Voit ses propres heures, congés et factures, et la fiche de ses jobs selon les cases cochées."),
         lvl("contremaitre", "Gestion", "Voit les données de l'équipe dans les sections cochées.")),
       h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Sections visibles"), box),
       h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Ce que ce rôle peut faire"), h("small", { class: "note", style: "display:block;margin:0 0 6px" }, "Cochez chaque fonctionnalité permise. Ce qui n'est pas coché est caché ou en lecture seule pour ce rôle."), pbox),
@@ -12788,7 +12798,7 @@ function rolesSection() {
   const list = roles.length ? h("div", { class: "role-list" }, roles.map(r => h("div", { class: "role-item" },
     h("div", { class: "role-head" }, h("b", null, r.name), h("span", { class: "pill " + (r.base === "employe" ? "off" : "act") }, BASE_LBL[r.base]), h("span", { class: "spacer" }), h("span", { class: "note" }, users(r) + " personne" + (users(r) > 1 ? "s" : ""))),
     h("div", { class: "role-tags" }, r.views.filter(v => !OFF_VIEWS.includes(v)).map(v => h("span", { class: "role-tag" }, secName(r, v)))),
-    r.base === "contremaitre" ? h("small", { class: "note" }, PERM_KEYS.filter(k => r.perms?.[k] ?? !PERM_OFF_NEW.has(k)).length + " permission(s) sur " + PERM_KEYS.length) : null,
+    h("small", { class: "note" }, r.base === "contremaitre" ? PERM_KEYS.filter(k => r.perms?.[k] ?? !PERM_OFF_NEW.has(k)).length + " permission(s) sur " + PERM_KEYS.length : EPERM_KEYS.filter(k => ePermDef(r, k)).length + " permission(s) sur " + EPERM_KEYS.length + " dans la fiche de job"),
     h("div", { class: "row", style: "gap:6px" },
       h("button", { class: "btn sm", type: "button", onclick: () => { S.roleEdit = r.id; render(false); } }, "Modifier"),
       confirmBtn("role" + r.id, "Supprimer", () => {
@@ -12801,8 +12811,11 @@ function rolesSection() {
 function aUsers() {
   const users = A.users.filter(u => u.orgId === ORG.id).sort((a, b) => a.name.localeCompare(b.name));
   const empOpts = sel => [h("option", { value: "" }, "— Aucune —"), ...D.employees.filter(e => e.active !== false).map(e => h("option", { value: e.id, selected: e.id === sel }, e.name))];
-  const form = h("form", { class: "grid", onsubmit: async ev => {
+  const form = !customRoles().length ? h("div", null, h("p", { class: "note", style: "margin:0 0 10px" }, "Aucun rôle créé pour l'instant. Créez d'abord un rôle (ex. Directeur opérations, Poseur) dans « Rôles » ci-dessus, puis invitez la personne avec ce rôle."),
+    h("button", { class: "btn primary", type: "button", onclick: () => { S.roleEdit = "new"; render(false); setTimeout(() => document.querySelector(".role-perms, #r_name")?.scrollIntoView({ block: "center" }), 50); } }, "+ Créer un rôle"))
+  : h("form", { class: "grid", onsubmit: async ev => {
     ev.preventDefault(); const f = ev.target, email = f.u_email.value.trim().toLowerCase();
+    if (!f.u_role.value) return toast("Choisissez un rôle.");
     if (!f.u_name.value.trim()) return toast("Le nom est requis.");
     if (!validEmail(email)) return toast("Ce courriel n'est pas valide.");
     if (A.users.some(u => u.email === email)) return toast("Ce courriel a déjà un compte.");
@@ -12814,7 +12827,7 @@ function aUsers() {
   } },
     h("label", { class: "f" }, "Nom", h("input", { id: "u_name", name: "u_name", required: true })),
     h("label", { class: "f" }, "Courriel", h("input", { id: "u_email", name: "u_email", type: "email", required: true })),
-    h("label", { class: "f" }, "Rôle", h("select", { id: "u_role", name: "u_role", value: roleDefault() }, roleChoices().map(([k, l]) => h("option", { value: k }, l)))),
+    h("label", { class: "f" }, "Rôle", h("select", { id: "u_role", name: "u_role", required: true, value: roleDefault() }, roleChoices().map(([k, l]) => h("option", { value: k }, l)))),
     h("label", { class: "f" }, "Fiche employé liée", h("select", { id: "u_emp", name: "u_emp" }, empOpts(null))),
     h("div", null, h("button", { class: "btn primary", type: "submit" }, "Créer l'accès")));
   const secret = h("p", { class: "note" }, "Les infos de connexion (lien, courriel, mot de passe temporaire) sont envoyées automatiquement par courriel. Retrouvez-les dans Courriels envoyés.");
@@ -12825,7 +12838,7 @@ function aUsers() {
       return h("tr", null,
         h("td", null, h("b", null, u.name), self ? h("span", { class: "pill act", style: "margin-left:6px" }, "Vous") : null),
         h("td", null, u.email),
-        h("td", null, h("select", { id: "role_" + u.id, "aria-label": "Rôle de " + u.name, disabled: self || lastAdmin, value: roleVal(u), onchange: ev => { setUserRole(u, ev.target.value); saveAccounts(); toast("Rôle mis à jour : " + roleName(u) + "."); render(false); } }, roleChoices(u).map(([k, l]) => h("option", { value: k }, l)))),
+        h("td", null, h("select", { id: "role_" + u.id, "aria-label": "Rôle de " + u.name, disabled: self || lastAdmin, value: roleVal(u), onchange: ev => { setUserRole(u, ev.target.value); saveAccounts(); toast("Rôle mis à jour : " + roleName(u) + "."); render(false); } }, roleChoices(u, true).map(([k, l]) => h("option", { value: k }, l)))),
         h("td", null, h("select", { id: "emp_" + u.id, "aria-label": "Fiche employé de " + u.name, onchange: ev => { u.employeeId = ev.target.value || null; saveAccounts(); toast("Fiche employé liée."); render(false); } }, empOpts(u.employeeId))),
         h("td", { class: "note" }, u.lastLogin ? new Date(u.lastLogin).toLocaleDateString(LOCALE) : "Jamais"),
         h("td", { style: "white-space:nowrap" }, self || u.demo ? null : [
@@ -12833,7 +12846,7 @@ function aUsers() {
           lastAdmin ? null : confirmBtn("u" + u.id, "Retirer", () => { A.users = A.users.filter(x => x.id !== u.id); saveAccounts(); toast("Accès retiré."); render(false); })]));
     }))));
   return [rolesSection(), section("Inviter une personne", "Chaque personne a son propre accès. Un employé lié à sa fiche peut saisir ses heures depuis son cellulaire.", form,
-      h("div", { class: "note", style: "margin-top:10px;display:grid;gap:2px" }, Object.entries(ROLE_DESC).filter(([k]) => !baseHidden(k)).map(([k, d]) => h("span", null, h("b", null, ROLES[k] + " : "), d)))), secret,
+      null), secret,
     section("Utilisateurs (" + users.length + ")", null, table)];
 }
 
@@ -13184,8 +13197,9 @@ let NOSECT = false;
 const sectOf = u => { const r = u.role === "contremaitre" ? roleOfUser(u) : null; return r ? [...r.views] : null; };
 /* Permissions détaillées du rôle : aussi appliquées par le serveur (supabase-permissions.sql) */
 let NOPERM = false;
-const permNorm = p => p ? Object.fromEntries(PERM_KEYS.map(k => [k, !!p[k]])) : null;
-const permOf = u => { const r = u.role === "contremaitre" ? roleOfUser(u) : null; return r ? Object.fromEntries(PERM_KEYS.map(k => [k, !!(r.perms?.[k] ?? !PERM_OFF_NEW.has(k))])) : null; };
+const permNorm = p => p ? Object.fromEntries(("ej.log" in p ? EPERM_KEYS : PERM_KEYS).map(k => [k, !!p[k]])) : null;
+const permOf = u => { const r = u.role !== "admin" ? roleOfUser(u) : null; if (!r) return null;
+  return r.base === "contremaitre" ? Object.fromEntries(PERM_KEYS.map(k => [k, !!(r.perms?.[k] ?? !PERM_OFF_NEW.has(k))])) : Object.fromEntries(EPERM_KEYS.map(k => [k, !!ePermDef(r, k)])); };
 const withSect = (u, row) => { const o = NOSECT ? row : { ...row, sections: sectOf(u) }; return NOPERM ? o : { ...o, perms: permOf(u) }; };
 const userRow = u => withSect(u, u.pending ? { email: u.email, name: u.name, role: u.role, employee_id: u.employeeId || null } : { role: u.role, employee_id: u.employeeId || null, name: u.name, phone: u.phone || "" });
 async function loadPeople(myId) {
