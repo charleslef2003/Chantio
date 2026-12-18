@@ -8352,7 +8352,7 @@ function kitCalc(p) {
   return J.mats.map(m => ({ name: noEx(m.name), unit: m.unit || "unité", qty: Math.ceil(r2(m.qty) - 0.001), flake: isFlake(m) && (fl.color || fl.size) ? flakeLbl(fl) : "" })).filter(x => x.qty > 0);
 }
 function syncKits() {
-  if (!canCosts()) return; let n = 0; const lim = iso(addDays(parse(TODAY), -7));
+  if (!canCosts() || !may("ops.jobs.edit")) return; let n = 0; const lim = iso(addDays(parse(TODAY), -7));
   for (const p of D.projects) {
     if (p.status === "termine" || !D.plans.some(x => x.projectId === p.id && x.date >= lim)) continue;
     const items = kitCalc(p), was = JSON.stringify(p.kit?.items || []);
@@ -13174,7 +13174,11 @@ const invToUser = i => ({ id: "inv-" + i.id, pending: true, orgId: i.org_id, rol
 /* Rôle personnalisé de niveau Directeur : ses sections sont aussi appliquées par le serveur (supabase-ameliorations.sql) */
 let NOSECT = false;
 const sectOf = u => { const r = u.role === "contremaitre" ? roleOfUser(u) : null; return r ? [...r.views] : null; };
-const withSect = (u, row) => NOSECT ? row : { ...row, sections: sectOf(u) };
+/* Permissions détaillées du rôle : aussi appliquées par le serveur (supabase-permissions.sql) */
+let NOPERM = false;
+const permNorm = p => p ? Object.fromEntries(PERM_KEYS.map(k => [k, !!p[k]])) : null;
+const permOf = u => { const r = u.role === "contremaitre" ? roleOfUser(u) : null; return r ? Object.fromEntries(PERM_KEYS.map(k => [k, !!(r.perms?.[k] ?? !PERM_OFF_NEW.has(k))])) : null; };
+const withSect = (u, row) => { const o = NOSECT ? row : { ...row, sections: sectOf(u) }; return NOPERM ? o : { ...o, perms: permOf(u) }; };
 const userRow = u => withSect(u, u.pending ? { email: u.email, name: u.name, role: u.role, employee_id: u.employeeId || null } : { role: u.role, employee_id: u.employeeId || null, name: u.name, phone: u.phone || "" });
 async function loadPeople(myId) {
   const { data: mem, error } = await sb.from("members").select("*").eq("org_id", ORG.id); if (error) throw error;
@@ -13182,8 +13186,10 @@ async function loadPeople(myId) {
   if (mem.find(m => m.user_id === myId)?.role === "admin") { const r = await sb.from("invites").select("*").eq("org_id", ORG.id); inv = r.data || []; }
   A = { orgs: [ORG], outbox: [], users: [...mem.map(toUser), ...inv.map(invToUser)] };
   /* Instantané = ce que le serveur a vraiment (sections comprises) : un écart sera envoyé par l'administrateur */
-  const srv = new Map([...mem.map(m => [m.user_id, m.sections]), ...inv.map(i => ["inv-" + i.id, i.sections])]);
-  USNAP = new Map(A.users.map(u => [u.id, JSON.stringify(NOSECT ? userRow(u) : { ...userRow(u), sections: srv.get(u.id) ?? null })]));
+  const srv = new Map([...mem.map(m => [m.user_id, m]), ...inv.map(i => ["inv-" + i.id, i])]);
+  USNAP = new Map(A.users.map(u => { const s = srv.get(u.id) || {}, o = { ...userRow(u) };
+    if (!NOSECT) o.sections = s.sections ?? null; if (!NOPERM) o.perms = permNorm(s.perms);
+    return [u.id, JSON.stringify(o)]; }));
   if (A.users.find(u => u.id === myId)?.role === "admin" && A.users.some(u => USNAP.get(u.id) !== JSON.stringify(userRow(u)))) setTimeout(() => saveAccounts(), 0);
 }
 async function pushAccounts(org, users, orgs) {
@@ -13204,6 +13210,13 @@ async function pushAccounts(org, users, orgs) {
       if (r.error) throw r.error; USNAP.delete(id);
     }
   } catch (e) {
+    /* Base pas encore à jour (colonne « perms » absente) : les permissions restent appliquées par l'application seulement */
+    if (!NOPERM && /perms/i.test((e && (e.message || "") + " " + (e.details || "")) || "")) {
+      NOPERM = true; console.warn("Chantio : permissions détaillées non appliquées par le serveur (lancez supabase-permissions.sql).", e);
+      if (can.admin()) toast("Permissions des rôles : lancez supabase-permissions.sql dans Supabase pour que le serveur les applique aussi.");
+      USNAP = new Map([...USNAP].map(([id, j]) => { try { const o = JSON.parse(j); delete o.perms; return [id, JSON.stringify(o)]; } catch (x) { return [id, j]; } }));
+      return pushAccounts(org, users, orgs);
+    }
     /* Base pas encore à jour (colonne « sections » absente) : on continue sans */
     if (!NOSECT && /sections/i.test((e && (e.message || "") + " " + (e.details || "")) || "")) {
       NOSECT = true; console.warn("Chantio : rôles par section non appliqués par le serveur (lancez supabase-ameliorations.sql).", e);
