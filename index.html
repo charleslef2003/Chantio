@@ -4945,7 +4945,13 @@ const roleOfUser = u => u && u.role !== "admin" ? customRoles().find(r => r.id =
 const myRole = () => roleOfUser(ME);
 const roleName = u => roleOfUser(u)?.name || ROLES[u?.role] || "—";
 const roleVal = u => { const r = roleOfUser(u); return r ? "c:" + r.id : u?.role || "employe"; };
-const roleChoices = () => [...Object.entries(ROLES), ...customRoles().map(r => ["c:" + r.id, r.name])];
+/* Dès qu'un rôle est créé sur un niveau (Gestion ou Employé), le rôle de base de ce niveau n'est plus proposé :
+   on choisit seulement parmi les rôles créés (pas de doublon « Directeur opérations »). Administrateur reste toujours.
+   Une personne qui a encore le rôle de base le garde affiché, marqué « à remplacer ». */
+const baseHidden = k => k !== "admin" && customRoles().some(r => r.base === k);
+const baseChoices = cur => Object.entries(ROLES).filter(([k]) => !baseHidden(k) || k === cur).map(([k, l]) => [k, baseHidden(k) ? l + " (rôle de base, à remplacer)" : l]);
+const roleChoices = u => [...baseChoices(u ? roleVal(u) : null), ...customRoles().map(r => ["c:" + r.id, r.name])];
+const roleDefault = () => baseHidden("employe") ? "c:" + customRoles().find(r => r.base === "employe").id : "employe";
 /* Applique un choix de rôle (« admin », « employe », « c:<id> ») à un utilisateur ; ne sauvegarde pas */
 function setUserRole(u, val) {
   const m = ORG.settings.roleOf = { ...(SET().roleOf || {}) }, key = (u.email || "").toLowerCase();
@@ -8399,8 +8405,10 @@ function invCalc(from, to) {
 const AI_CATS = [["vente", "Soumissions et relances clients", "📝"], ["factu", "Facturation et paiements", "💸"], ["plan", "Planification, équipes et retours clients", "📅"], ["inv", "Matériel et inventaire", "📦"], ["projet", "Suivi et fermeture des projets", "✅"], ["paie", "Heures et paie", "⏱"]];
 const AI_DEF = { vente: "admin", factu: "admin", paie: "admin", plan: "contremaitre", inv: "contremaitre", projet: "contremaitre" };
 const AI_PRE = { late: "factu", bill: "factu", idraft: "factu", exp: "vente", follow: "vente", qdraft: "vente", crew: "plan", cb: "plan", plan: "plan", free: "plan", buy: "inv", stock: "inv", flk: "inv", norec: "inv", close: "projet", hours: "paie" };
-const aiOwner = c => (SET().aiOwners || {})[c] || AI_DEF[c];
-const aiPostes = () => [["admin", ROLES.admin], ["contremaitre", ROLES.contremaitre], ...customRoles().filter(r => r.base !== "employe").map(r => ["c:" + r.id, r.name])];
+const aiOwner = c => { const o = (SET().aiOwners || {})[c] || AI_DEF[c]; if (aiPostes().some(([k]) => k === o)) return o;
+  /* Poste disparu (rôle de base remplacé ou rôle supprimé) : premier rôle de gestion créé, sinon l'administrateur */
+  const r = customRoles().find(x => x.base === "contremaitre"); return r ? "c:" + r.id : "admin"; };
+const aiPostes = () => [["admin", ROLES.admin], ...(baseHidden("contremaitre") && !aiPeople("contremaitre").length ? [] : [["contremaitre", ROLES.contremaitre]]), ...customRoles().filter(r => r.base !== "employe").map(r => ["c:" + r.id, r.name])];
 const aiPosteLbl = v => (aiPostes().find(([k]) => k === v) || [, "Administrateur"])[1];
 const aiPeople = v => A.users.filter(u => u.orgId === ORG?.id && roleVal(u) === v).map(u => noEx(u.name || "").split(" ")[0]).filter(Boolean);
 /* Tâche pour moi ? Un poste sans personne revient à l'administrateur */
@@ -11692,7 +11700,7 @@ function vEmployees() {
     (() => { const lu = ed ? linked(ed.id) : null, self = lu && lu.id === ME.id;
       return can.admin() ? h("label", { class: "f" }, h("span", null, "Rôle dans l'entreprise ", self ? h("span", { class: "hint" }, "(votre propre compte)") : REQ()),
         h("select", { id: "m_role", name: "m_role", required: !self, value: lu ? roleVal(lu) : ed ? roleVal({ email: ed.email, role: "employe" }) : "", disabled: self },
-          [["", "— Choisir le rôle —"], ["employe", "Employé : pointe ses heures, voit son portail"], ["contremaitre", "Directeur opérations : tout, sauf paramètres, factures à approuver et accès"], ["admin", "Administrateur : accès complet (paie, réglages)"], ...customRoles().map(r => ["c:" + r.id, r.name + " (rôle personnalisé)"])].map(([k, l]) => h("option", { value: k }, l)))) : null; })(),
+          ((cur, D0) => [["", "— Choisir le rôle —"], ...baseChoices(cur).map(([k, l]) => [k, baseHidden(k) ? l : l + " : " + D0[k]]), ...customRoles().map(r => ["c:" + r.id, r.name])])(lu ? roleVal(lu) : ed ? roleVal({ email: ed.email, role: "employe" }) : null, { employe: "pointe ses heures, voit son portail", contremaitre: "tout, sauf paramètres, factures à approuver et accès", admin: "accès complet (paie, réglages)" }).map(([k, l]) => h("option", { value: k }, l)))) : null; })(),
     h("label", { class: "chk" }, h("input", { id: "m_active", name: "m_active", type: "checkbox", checked: ed ? ed.active !== false : true }), "Actif"),
     h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_chef", name: "m_chef", type: "checkbox", checked: !!ed?.chef }), "Chef d'équipe : peut fermer le bon de travail à la fin des travaux"),
     canInvite ? h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "m_invite", name: "m_invite", type: "checkbox", checked: true }), "Créer son accès à l'app et lui envoyer l'invitation par courriel") : null,
@@ -12806,7 +12814,7 @@ function aUsers() {
   } },
     h("label", { class: "f" }, "Nom", h("input", { id: "u_name", name: "u_name", required: true })),
     h("label", { class: "f" }, "Courriel", h("input", { id: "u_email", name: "u_email", type: "email", required: true })),
-    h("label", { class: "f" }, "Rôle", h("select", { id: "u_role", name: "u_role", value: "employe" }, roleChoices().map(([k, l]) => h("option", { value: k }, l)))),
+    h("label", { class: "f" }, "Rôle", h("select", { id: "u_role", name: "u_role", value: roleDefault() }, roleChoices().map(([k, l]) => h("option", { value: k }, l)))),
     h("label", { class: "f" }, "Fiche employé liée", h("select", { id: "u_emp", name: "u_emp" }, empOpts(null))),
     h("div", null, h("button", { class: "btn primary", type: "submit" }, "Créer l'accès")));
   const secret = h("p", { class: "note" }, "Les infos de connexion (lien, courriel, mot de passe temporaire) sont envoyées automatiquement par courriel. Retrouvez-les dans Courriels envoyés.");
@@ -12817,7 +12825,7 @@ function aUsers() {
       return h("tr", null,
         h("td", null, h("b", null, u.name), self ? h("span", { class: "pill act", style: "margin-left:6px" }, "Vous") : null),
         h("td", null, u.email),
-        h("td", null, h("select", { id: "role_" + u.id, "aria-label": "Rôle de " + u.name, disabled: self || lastAdmin, value: roleVal(u), onchange: ev => { setUserRole(u, ev.target.value); saveAccounts(); toast("Rôle mis à jour : " + roleName(u) + "."); render(false); } }, roleChoices().map(([k, l]) => h("option", { value: k }, l)))),
+        h("td", null, h("select", { id: "role_" + u.id, "aria-label": "Rôle de " + u.name, disabled: self || lastAdmin, value: roleVal(u), onchange: ev => { setUserRole(u, ev.target.value); saveAccounts(); toast("Rôle mis à jour : " + roleName(u) + "."); render(false); } }, roleChoices(u).map(([k, l]) => h("option", { value: k }, l)))),
         h("td", null, h("select", { id: "emp_" + u.id, "aria-label": "Fiche employé de " + u.name, onchange: ev => { u.employeeId = ev.target.value || null; saveAccounts(); toast("Fiche employé liée."); render(false); } }, empOpts(u.employeeId))),
         h("td", { class: "note" }, u.lastLogin ? new Date(u.lastLogin).toLocaleDateString(LOCALE) : "Jamais"),
         h("td", { style: "white-space:nowrap" }, self || u.demo ? null : [
@@ -12825,7 +12833,7 @@ function aUsers() {
           lastAdmin ? null : confirmBtn("u" + u.id, "Retirer", () => { A.users = A.users.filter(x => x.id !== u.id); saveAccounts(); toast("Accès retiré."); render(false); })]));
     }))));
   return [rolesSection(), section("Inviter une personne", "Chaque personne a son propre accès. Un employé lié à sa fiche peut saisir ses heures depuis son cellulaire.", form,
-      h("div", { class: "note", style: "margin-top:10px;display:grid;gap:2px" }, Object.entries(ROLE_DESC).map(([k, d]) => h("span", null, h("b", null, ROLES[k] + " : "), d)))), secret,
+      h("div", { class: "note", style: "margin-top:10px;display:grid;gap:2px" }, Object.entries(ROLE_DESC).filter(([k]) => !baseHidden(k)).map(([k, d]) => h("span", null, h("b", null, ROLES[k] + " : "), d)))), secret,
     section("Utilisateurs (" + users.length + ")", null, table)];
 }
 
