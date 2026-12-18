@@ -8143,7 +8143,7 @@ function dbToday() {
   const qs = (D.quotes || []).filter(q => !q.archived), inv = (D.invoices || []).filter(f => f.status !== "annulee");
   const qDraft = qs.filter(q => q.status === "brouillon"), qWait = qs.filter(q => q.status === "envoye" && q.sentAt && now - q.sentAt > 7 * DAY);
   const iDraft = inv.filter(f => invKey(f) === "brouillon"), iLate = inv.filter(f => invKey(f) === "retard");
-  const toPlan = D.projects.filter(p => p.status === "actif" && !D.plans.some(x => x.projectId === p.id));
+  const toPlan = D.projects.filter(p => p.status === "actif" && jobKey(p) === "plan");
   const cbs = (D.callbacks || []).filter(c => c.status === "ouvert");
   const pend = (D.entries || []).filter(e => e.hours > 0 && e.status !== "approuve" && e.date < TODAY), pendEmp = new Set(pend.map(e => e.employeeId)).size;
   const sum = (l, f) => money.format(r2(l.reduce((a, x) => a + f(x), 0)));
@@ -8151,7 +8151,7 @@ function dbToday() {
     iLate.length && ["late", iLate.length, "facture" + (iLate.length > 1 ? "s" : "") + " en retard", sum(iLate, invBal) + " à recevoir", "#operations/factures"],
     cbs.length && ["late", cbs.length, "retour" + (cbs.length > 1 ? "s" : "") + " client à traiter", "pas encore planifié" + (cbs.length > 1 ? "s" : ""), "#operations/retours"],
     qWait.length && ["warn", qWait.length, "soumission" + (qWait.length > 1 ? "s" : "") + " à relancer", "envoyée" + (qWait.length > 1 ? "s" : "") + " il y a plus de 7 jours · " + sum(qWait, q => qTotals(q).net), "#operations/devis"],
-    toPlan.length && ["warn", toPlan.length, "projet" + (toPlan.length > 1 ? "s" : "") + " à planifier", "actif" + (toPlan.length > 1 ? "s" : "") + ", pas encore au calendrier", "#operations/plan"],
+    toPlan.length && ["warn", toPlan.length, "projet" + (toPlan.length > 1 ? "s" : "") + " à planifier", "actif" + (toPlan.length > 1 ? "s" : "") + ", rien de prévu au calendrier", "#operations/plan"],
     iDraft.length && ["", iDraft.length, "facture" + (iDraft.length > 1 ? "s" : "") + " à envoyer", "en brouillon · " + sum(iDraft, f => qTotals(f).net), "#operations/factures"],
     qDraft.length && ["", qDraft.length, "soumission" + (qDraft.length > 1 ? "s" : "") + " en brouillon", "pas encore envoyée" + (qDraft.length > 1 ? "s" : "") + " · " + sum(qDraft, q => qTotals(q).net), "#operations/devis"],
     pend.length && can.manage() && ["", nf.format(r2(pend.reduce((a, e) => a + e.hours, 0))) + " h", "à approuver", pendEmp + " employé" + (pendEmp > 1 ? "s" : "") + " · jours passés", "#semaine"]].filter(Boolean);
@@ -8414,12 +8414,41 @@ function invCalc(from, to) {
    Lit les soumissions, factures, calendrier, inventaire, retours et heures. « Fait » cache une tâche tant que rien ne change (3 jours max),
    « Demain » la remet au lendemain. Mémorisé sur cet appareil, par utilisateur. */
 /* Qui s'occupe de quoi : chaque type de tâche est attitré à un poste (rôle). L'administrateur voit tout ; les autres voient les tâches de leur poste. */
-const AI_CATS = [["vente", "Soumissions et relances clients", "📝"], ["factu", "Facturation et paiements", "💸"], ["plan", "Planification, équipes et retours clients", "📅"], ["inv", "Matériel et inventaire", "📦"], ["projet", "Suivi et fermeture des projets", "✅"], ["paie", "Heures et paie", "⏱"]];
-const AI_DEF = { vente: "admin", factu: "admin", paie: "admin", plan: "contremaitre", inv: "contremaitre", projet: "contremaitre" };
-const AI_PRE = { late: "factu", bill: "factu", idraft: "factu", exp: "vente", follow: "vente", qdraft: "vente", crew: "plan", cb: "plan", plan: "plan", free: "plan", buy: "inv", stock: "inv", flk: "inv", norec: "inv", close: "projet", hours: "paie" };
-const aiOwner = c => { const o = (SET().aiOwners || {})[c] || AI_DEF[c]; if (aiPostes().some(([k]) => k === o)) return o;
-  /* Poste disparu (rôle de base remplacé ou rôle supprimé) : premier rôle de gestion créé, sinon l'administrateur */
-  const r = customRoles().find(x => x.base === "contremaitre"); return r ? "c:" + r.id : "admin"; };
+const AI_CATS = [["vente", "Soumissions et relances clients", "📝"], ["factu", "Facturation et paiements", "💸"], ["plan", "Planification, équipes et retours clients", "📅"], ["inv", "Matériel et inventaire", "📦"], ["projet", "Suivi et fermeture des projets", "✅"], ["horaire", "Horaire des employés", "🗓"], ["paie", "Heures et paie", "⏱"], ["rh", "Congés et dépenses des employés", "🌴"]];
+const AI_DEF = { vente: "admin", factu: "admin", paie: "admin", rh: "admin", plan: "contremaitre", inv: "contremaitre", projet: "contremaitre", horaire: "contremaitre" };
+const AI_PRE = { late: "factu", bill: "factu", idraft: "factu", exp: "vente", follow: "vente", qdraft: "vente", crew: "plan", cb: "plan", plan: "plan", free: "plan", buy: "inv", stock: "inv", flk: "inv", norec: "inv", close: "projet", replan: "plan", hours: "paie", depask: "factu", depdue: "factu", shnext: "horaire", shmiss: "horaire", shpub: "horaire", leave: "rh", rcpt: "rh" };
+/* Attribution automatique : selon le NOM des rôles créés (ex. « Secrétaire » → facturation, « Estimateur » → soumissions,
+   « Directeur opérations » → planification). Le rôle doit aussi avoir la permission qui va avec. Le choix fait dans « Qui s'occupe de quoi » a priorité. */
+const AI_WORDS = {
+  vente: ["vente", "vendeur", "vendeuse", "estimat", "soumission", "represent", "commercial", "conseill", "sales", "developpement des affaires"],
+  factu: ["comptab", "factur", "finance", "tenue de livre", "secretaire", "adjoint", "administrati", "bureau", "reception", "comptes"],
+  paie: ["paie", "comptab", "ressources humaines", "rh", "secretaire", "adjoint", "administrati", "bureau"],
+  rh: ["ressources humaines", "rh", "talent", "operation", "directeur", "directrice", "secretaire", "adjoint"],
+  plan: ["operation", "planif", "coordo", "directeur", "directrice", "contremai", "superviseur", "gerant", "chef"],
+  horaire: ["horaire", "planif", "operation", "coordo", "directeur", "directrice", "contremai", "superviseur", "rh", "chef"],
+  inv: ["inventaire", "achat", "acheteu", "commande", "approvision", "entrepot", "magasin", "logisti", "operation", "directeur", "directrice", "chef"],
+  projet: ["projet", "chantier", "operation", "directeur", "directrice", "superviseur", "contremai", "chef"] };
+const AI_NEED = { vente: "ops.devis", factu: "ops.fact", paie: "hrs.approve", rh: "lv.approve", plan: "ops.plan.edit", horaire: "sched.edit", inv: "ops.inv", projet: "ops.jobs" };
+const aiNorm = s => " " + String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ") + " ";
+function aiGuess(c, loose) {
+  if (!loose) return aiGuess0(c, false) || aiGuess0(c, true);
+  return aiGuess0(c, true);
+}
+function aiGuess0(c, loose) {
+  let best = null, bs = 0;
+  for (const r of customRoles().filter(r => r.base === "contremaitre")) {
+    const k = AI_NEED[c]; if (!loose && k && !(r.perms?.[k] ?? !PERM_OFF_NEW.has(k))) continue;
+    const n = aiNorm(r.name), words = AI_WORDS[c] || [];
+    /* mot plus tôt dans la liste = plus spécifique = plus de points ; « rh » doit être un mot entier */
+    let s = 0; words.forEach((w, i) => { if (w.length <= 3 ? n.includes(" " + w + " ") : n.includes(w)) s = Math.max(s, words.length - i); });
+    if (s && aiPeople("c:" + r.id).length) s += .5;
+    if (s > bs) { bs = s; best = "c:" + r.id; }
+  }
+  return best;
+}
+const aiOwner = c => { const o = (SET().aiOwners || {})[c] || aiGuess(c) || AI_DEF[c]; if (aiPostes().some(([k]) => k === o)) return o;
+  /* Poste disparu (rôle de base remplacé ou rôle supprimé) et aucun rôle dont le nom correspond : l'administrateur */
+  return "admin"; };
 const aiPostes = () => [["admin", ROLES.admin], ...(baseHidden("contremaitre") && !aiPeople("contremaitre").length ? [] : [["contremaitre", ROLES.contremaitre]]), ...customRoles().filter(r => r.base !== "employe").map(r => ["c:" + r.id, r.name])];
 const aiPosteLbl = v => (aiPostes().find(([k]) => k === v) || [, "Administrateur"])[1];
 const aiPeople = v => A.users.filter(u => u.orgId === ORG?.id && roleVal(u) === v).map(u => noEx(u.name || "").split(" ")[0]).filter(Boolean);
@@ -8457,12 +8486,13 @@ function aiTasks() {
     for (const j of r.noRec.filter(j => j.p.status !== "termine" && j.first >= TODAY))
       add({ pri: 2, id: "norec-" + j.p.id, ic: "🧰", t: "Pas de liste de matériel pour " + jobTitle(j.p), why: "Commence " + wd(j.first) + ". Liez une soumission (avec une recette) pour que l'équipe sache quoi apporter.", href: "#operations/jobs/" + j.p.id, act: "Ouvrir le projet" });
   }
-  /* Projets à planifier */
-  for (const p of D.projects.filter(p => p.status === "actif" && !D.plans.some(x => x.projectId === p.id))) { const q = projQuote(p), ok = q?.status === "accepte";
+  /* Projets à planifier : actifs sans aucune journée, ou printemps arrivé (comme le calendrier) */
+  for (const p of D.projects.filter(p => (p.status === "actif" || (p.status === "saison" && (p.season || nextSpring()) + "-03-01" <= TODAY)) && !D.plans.some(x => x.projectId === p.id))) { const q = projQuote(p), ok = q?.status === "accepte";
     add({ pri: ok ? 1 : 2, id: "plan-" + p.id, ic: "📅", t: "Planifier " + jobTitle(p), why: (ok ? "Soumission " + q.num + " signée" + (q.acceptedAt ? " il y a " + aiPl(ago(q.acceptedAt), "jour") : "") + ", " : "") + "pas encore au calendrier.", act: "Planifier", fn: () => openPlan({ date: TODAY, projectId: p.id }) }); }
   /* Projets dont toutes les journées sont passées, encore « actif » */
   for (const p of D.projects.filter(p => p.status === "actif")) { const ds = D.plans.filter(x => x.projectId === p.id).map(x => x.date).sort(), last = ds[ds.length - 1];
-    if (last && last < TODAY) add({ pri: 2, id: "close-" + p.id, ic: "✅", t: "Fermer " + jobTitle(p) + " ?", why: "Dernière journée le " + dMonth.format(parse(last)) + ". Marquez-le terminé pour le facturer et le compter dans la rentabilité.", href: "#operations/jobs/" + p.id, act: "Ouvrir le projet", sig: last }); }
+    /* Même règle que l'onglet Projets : actif sans journée à venir = « À planifier » (la suite), ou à fermer si c'est fini */
+    if (last && last < TODAY) add({ pri: 2, id: "replan-" + p.id, ic: "📅", t: "Planifier la suite de " + jobTitle(p), why: "Dernière journée le " + dMonth.format(parse(last)) + ", rien de prévu après. Si les travaux sont finis, fermez plutôt le bon de travail pour le facturer.", act: "Planifier", fn: () => openPlan({ date: TODAY, projectId: p.id }), sig: last }); }
   /* Terminé mais pas facturé */
   for (const p of D.projects.filter(p => p.status === "termine" && !p.noBill && !projInvoices(p).length && (p.updatedAt || p.createdAt || 0) > now - 90 * DAY)) { const v = projVal(p);
     add({ pri: 1, id: "bill-" + p.id, ic: "🧾", t: "Facturer " + jobTitle(p), why: "Projet terminé, aucune facture." + (v ? " Valeur : " + money.format(v) + "." : ""), href: "#operations/jobs/" + p.id, act: "Ouvrir le projet" }); }
@@ -8479,6 +8509,36 @@ function aiTasks() {
   const pend = (D.entries || []).filter(e => e.hours > 0 && e.status !== "approuve" && e.date < TODAY);
   if (pend.length && can.manage()) { const n = new Set(pend.map(e => e.employeeId)).size, hrs = r2(pend.reduce((a, e) => a + e.hours, 0));
     add({ pri: 1, id: "hours", ic: "⏱", t: "Approuver les heures de " + aiPl(n, "employé"), why: fmtH(hrs) + " en attente (jours passés). La paie et la rentabilité en dépendent.", href: "#semaine", act: "Approuver", sig: hrs }); }
+  /* Dépôts : soumission signée qui demande un dépôt, mais aucune facture pour le réclamer */
+  for (const q of qs.filter(q => q.status === "accepte" && q.kind !== "facture")) { const tq = qTotals(q), j = proj(q.jobId);
+    if (!(tq.deposit > 0) || j?.status === "termine" || inv.some(f => f.quoteId === q.id || (j && f.jobId === j.id))) continue;
+    const first = j ? D.plans.filter(x => x.projectId === j.id).map(x => x.date).sort()[0] : null, soon = first && first <= iso(addDays(parse(TODAY), 7));
+    add({ pri: soon ? 0 : 1, id: "depask-" + q.id, ic: "💰", t: "Demander le dépôt de " + cName(q), why: "Soumission " + q.num + " signée · dépôt de " + money.format(tq.deposit) + " (" + nf.format(tq.depPct) + " %)" + (first ? " · travaux " + wd(first) : "") + ". Créez la facture de dépôt et envoyez-la.", href: "#operations/devis/" + encodeURIComponent(q.id), act: "Voir la soumission", tel: q.phone || client(q.clientId)?.phone || "" }); }
+  /* Dépôts envoyés mais pas encore reçus */
+  for (const f of inv.filter(f => f.status !== "brouillon" && invDepDue(f) > 0 && invKey(f) !== "retard")) { const j = proj(f.jobId) || D.projects.find(p => p.quoteId && p.quoteId === f.quoteId);
+    const first = j ? D.plans.filter(x => x.projectId === j.id && x.date >= TODAY).map(x => x.date).sort()[0] : null, a = f.sentAt ? ago(f.sentAt) : 0;
+    if (!first && a < 3) continue;
+    add({ pri: first && first <= iso(addDays(parse(TODAY), 3)) ? 0 : 1, id: "depdue-" + f.id, ic: "💰", t: "Dépôt pas encore reçu : " + cName(f), why: money.format(invDepDue(f)) + " à recevoir (facture " + f.num + ")" + (first ? " · travaux " + wd(first) : "") + (a ? " · envoyée il y a " + aiPl(a, "jour") : ""), href: "#operations/factures/" + encodeURIComponent(f.id), act: "Voir la facture", tel: f.phone || client(f.clientId)?.phone || "", sig: invDepDue(f) }); }
+  /* Horaire : employés placés sur des chantiers sans quart à l'horaire, quarts pas publiés, semaine prochaine à faire */
+  if (may("sched.edit")) {
+    const actE = new Set((D.employees || []).filter(e => e.active !== false).map(e => e.id)), dow = parse(TODAY).getDay();
+    for (const [k, at, lbl] of [["w0", TODAY, "cette semaine"], ["w1", iso(addDays(parse(TODAY), 7)), "la semaine prochaine"]]) {
+      const [from, to] = dbRange({ mode: "semaine", at }), lo = k === "w0" ? TODAY : from;
+      const pls = D.plans.filter(x => x.date >= lo && x.date <= to && proj(x.projectId));
+      const miss = new Set(); for (const pl of pls) for (const id of crewOf(pl)) if (actE.has(id) && !(D.shifts || []).some(s => s.employeeId === id && s.date === pl.date)) miss.add(id);
+      const unpub = (D.shifts || []).filter(s => s.date >= lo && s.date <= to && s.pub === false);
+      const any = (D.shifts || []).some(s => s.date >= from && s.date <= to);
+      if (k === "w1" && !any && actE.size) add({ pri: dow >= 4 || dow === 0 ? 1 : 2, id: "shnext-" + from, ic: "🗓", t: "Faire l'horaire de la semaine prochaine", why: "Aucun quart entré pour la semaine du " + dMonth.format(parse(from)) + (pls.length ? " · " + aiPl(pls.length, "journée") + " de chantier déjà au calendrier" : "") + ". Les employés le voient dans « Mon horaire ».", href: "#horaire", act: "Ouvrir l'horaire", sig: from });
+      else if (miss.size) add({ pri: k === "w0" ? 0 : 1, id: "shmiss-" + from, ic: "👷", t: "Horaire pas fait " + lbl + " pour " + aiPl(miss.size, "employé"), why: [...miss].slice(0, 4).map(id => noEx(empName(id)).split(" ")[0]).join(", ") + (miss.size > 4 ? "…" : "") + " : placé" + (miss.size > 1 ? "s" : "") + " sur un chantier, mais sans quart à l'horaire.", href: "#horaire", act: "Ouvrir l'horaire", sig: [...miss].sort().join() });
+      if (unpub.length) add({ pri: k === "w0" ? 0 : 1, id: "shpub-" + from, ic: "📣", t: "Publier l'horaire de " + lbl, why: aiPl(unpub.length, "quart") + " pas encore publié" + (unpub.length > 1 ? "s" : "") + " : les employés ne les voient pas.", href: "#horaire", act: "Publier", sig: unpub.length });
+    }
+  }
+  /* Congés à approuver */
+  if (may("lv.approve")) { const lv = (D.leaves || []).filter(l => l.status === "attente");
+    if (lv.length) add({ pri: lv.some(l => l.from <= iso(addDays(parse(TODAY), 7))) ? 0 : 1, id: "leave", ic: "🌴", t: "Répondre à " + aiPl(lv.length, "demande") + " de congé", why: lv.slice(0, 3).map(l => noEx(empName(l.employeeId)).split(" ")[0] + " (" + dMonth.format(parse(l.from)) + ")").join(", ") + (lv.length > 3 ? "…" : ""), href: "#conges", act: "Voir les congés", sig: lv.map(l => l.id).join() }); }
+  /* Dépenses (factures d'employés) à approuver */
+  if (may("rc.approve")) { const rc = (D.receipts || []).filter(r => r.status === "soumise");
+    if (rc.length) add({ pri: 1, id: "rcpt", ic: "🧾", t: "Approuver " + aiPl(rc.length, "dépense") + " d'employé", why: "Elles attendent avant d'être remboursées sur la paie.", href: "#factures", act: "Voir", sig: rc.length }); }
   /* Suggestion : journées libres la semaine prochaine */
   const [n0] = dbRange({ mode: "semaine", at: iso(addDays(parse(TODAY), 7)) });
   for (const tm of D.teams || []) { const free = [0, 1, 2, 3, 4].map(i => iso(addDays(parse(n0), i))).filter(d => !D.plans.some(x => x.date === d && x.teamId === tm.id));
@@ -8546,11 +8606,11 @@ function opAssistant() {
     h("span", { class: "spacer" }),
     can.admin() ? h("button", { type: "button", class: "btn sm ghost", "aria-expanded": String(!!S.aiCfg), onclick: () => { S.aiCfg = !S.aiCfg; render(false); } }, "⚙ Qui s'occupe de quoi") : null) : null;
   const cfg = can.admin() && S.aiCfg ? h("section", { class: "panel ai-cfg" }, h("h3", null, "Qui s'occupe de quoi"),
-    h("p", { class: "note" }, "Choisissez le poste responsable de chaque type de tâche. La personne à ce poste voit ses tâches dans son Assistant ; vous, comme administrateur, voyez tout. Pour créer un poste (ex. : Secrétaire, Estimateur), allez dans Mon compte › Utilisateurs et rôles."),
-    h("div", { class: "ai-cfg-l" }, AI_CATS.map(([c, l, ic]) => h("label", { class: "ai-cfg-r" }, h("span", null, ic + " " + l),
+    h("p", { class: "note" }, "Chantio attitre chaque type de tâche automatiquement selon le nom de vos rôles (ex. Secrétaire → facturation, Estimateur → soumissions, Directeur opérations → planification et horaire) et leurs permissions. Changez-le ici au besoin. La personne à ce poste voit ses tâches dans son Assistant ; vous, comme administrateur, voyez tout. Pour créer un poste (ex. : Secrétaire, Estimateur), allez dans Mon compte › Utilisateurs et rôles."),
+    h("div", { class: "ai-cfg-l" }, AI_CATS.map(([c, l, ic]) => h("label", { class: "ai-cfg-r" }, h("span", null, ic + " " + l, (SET().aiOwners || {})[c] ? null : h("small", { class: "note" }, " · auto")),
       h("select", { "aria-label": "Responsable : " + l, onchange: ev => { ORG.settings = { ...SET(), aiOwners: { ...(SET().aiOwners || {}), [c]: ev.target.value } }; saveAccounts(); toast(l + " → " + aiPosteLbl(ev.target.value) + "."); render(false); } },
         aiPostes().map(([k, n]) => h("option", { value: k, selected: aiOwner(c) === k }, n + (aiPeople(k).length ? " (" + aiPeople(k).join(", ") + ")" : " (personne)"))))))),
-    h("button", { type: "button", class: "linkbtn", onclick: () => { ORG.settings = { ...SET(), aiOwners: null }; saveAccounts(); toast("Responsables par défaut rétablis."); render(false); } }, "Rétablir par défaut")) : null;
+    h("button", { type: "button", class: "linkbtn", onclick: () => { ORG.settings = { ...SET(), aiOwners: null }; saveAccounts(); toast("Attribution automatique rétablie."); render(false); } }, "Rétablir l'attribution automatique")) : null;
   const G = [[0, "Urgent", "late"], [1, "Aujourd'hui", ""], [2, "Cette semaine", ""], [3, "Suggestions", "sug"]];
   return [head, filt, cfg, ...G.map(([p, l, c]) => { const L = vis.filter(t => t.pri === p); return L.length ? h("section", { class: "panel ai-g " + c }, h("h3", { class: "ai-gh" }, l, h("small", null, L.length)), h("ul", { class: "ai-l" }, L.map(card))) : null; }).filter(Boolean)];
 }
