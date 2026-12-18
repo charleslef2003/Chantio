@@ -8139,28 +8139,8 @@ function dbToday() {
         h("span", { class: "db-dj-m" }, h("b", null, jobTitle(p)), h("small", null, [tName(pl), pl.start ? "dès " + pl.start.replace(/^0/, "").replace(":00", " h").replace(":", " h ") : "", jobClient(p), (a => a.length > 1 ? a[a.length - 2] : a[0])((p.address || "").split(",").map(x => x.trim()))].filter(Boolean).join(" · "))),
         crew.length ? h("span", { class: "db-dj-c" }, crew.slice(0, 4).map(first).join(", ") + (crew.length > 4 ? " +" + (crew.length - 4) : "")) : null)); }))
     : h("p", { class: "muted", style: "margin:8px 0 0" }, "Rien au calendrier pour l'instant."));
-  /* À faire : seulement ce qui demande une action */
-  const qs = (D.quotes || []).filter(q => !q.archived), inv = (D.invoices || []).filter(f => f.status !== "annulee");
-  const qDraft = qs.filter(q => q.status === "brouillon"), qWait = qs.filter(q => q.status === "envoye" && q.sentAt && now - q.sentAt > 7 * DAY);
-  const iDraft = inv.filter(f => invKey(f) === "brouillon"), iLate = inv.filter(f => invKey(f) === "retard");
-  const toPlan = D.projects.filter(p => p.status === "actif" && jobKey(p) === "plan");
-  const cbs = (D.callbacks || []).filter(c => c.status === "ouvert");
-  const pend = (D.entries || []).filter(e => e.hours > 0 && e.status !== "approuve" && e.date < TODAY), pendEmp = new Set(pend.map(e => e.employeeId)).size;
-  const sum = (l, f) => money.format(r2(l.reduce((a, x) => a + f(x), 0)));
-  const todo = [
-    iLate.length && ["late", iLate.length, "facture" + (iLate.length > 1 ? "s" : "") + " en retard", sum(iLate, invBal) + " à recevoir", "#operations/factures"],
-    cbs.length && ["late", cbs.length, "retour" + (cbs.length > 1 ? "s" : "") + " client à traiter", "pas encore planifié" + (cbs.length > 1 ? "s" : ""), "#operations/retours"],
-    qWait.length && ["warn", qWait.length, "soumission" + (qWait.length > 1 ? "s" : "") + " à relancer", "envoyée" + (qWait.length > 1 ? "s" : "") + " il y a plus de 7 jours · " + sum(qWait, q => qTotals(q).net), "#operations/devis"],
-    toPlan.length && ["warn", toPlan.length, "projet" + (toPlan.length > 1 ? "s" : "") + " à planifier", "actif" + (toPlan.length > 1 ? "s" : "") + ", rien de prévu au calendrier", "#operations/plan"],
-    iDraft.length && ["", iDraft.length, "facture" + (iDraft.length > 1 ? "s" : "") + " à envoyer", "en brouillon · " + sum(iDraft, f => qTotals(f).net), "#operations/factures"],
-    qDraft.length && ["", qDraft.length, "soumission" + (qDraft.length > 1 ? "s" : "") + " en brouillon", "pas encore envoyée" + (qDraft.length > 1 ? "s" : "") + " · " + sum(qDraft, q => qTotals(q).net), "#operations/devis"],
-    pend.length && can.manage() && ["", nf.format(r2(pend.reduce((a, e) => a + e.hours, 0))) + " h", "à approuver", pendEmp + " employé" + (pendEmp > 1 ? "s" : "") + " · jours passés", "#semaine"]].filter(Boolean);
-  const todoBox = h("section", { class: "panel db-todo" },
-    h("div", { class: "row" }, h("h3", { style: "margin:0" }, "À faire"), todo.length ? h("small", { class: "note" }, todo.length + " point" + (todo.length > 1 ? "s" : "")) : null),
-    todo.length ? h("ul", { class: "db-tlist" }, todo.map(([cls, n, what, sub, href]) => h("li", null, h("a", { href, class: "db-t " + cls },
-      h("b", { class: "db-t-n" }, n), h("span", null, h("b", null, what), h("small", null, sub)), h("span", { class: "db-t-go", "aria-hidden": "true" }, "›")))))
-    : h("p", { class: "db-ok" }, "✓ Rien qui presse. Tout est à jour."));
-  return h("div", { class: "db-top" }, quick, h("div", { class: "db-grid" }, today, todoBox));
+  /* « À faire » retiré : l'Assistant (onglet Assistant) s'en occupe, attitré au bon poste */
+  return h("div", { class: "db-top" }, quick, today);
 }
 function opDash() {
   opData();
