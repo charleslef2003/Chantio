@@ -4513,6 +4513,53 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .inv-ml li b{text-align:right;white-space:nowrap}.inv-ml li small{grid-column:1/-1;color:var(--muted);font-size:.72rem}
 .inv-flk-t{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:.74rem;font-weight:700;background:rgba(132,213,31,.12);color:#a6e85a;white-space:nowrap}.inv-flk-t.miss{background:rgba(240,166,64,.14);color:#ffb862}
 .inv-n .inv-flk-t{margin:3px 0 2px}
+/* Onglet Chantio bien visible + Assistant */
+.ai-hero h2{margin:4px 0 6px}
+.ai-prog{display:grid;gap:6px;margin-top:4px}.ai-prog small{color:var(--muted)}
+.ai-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}.ai-bar i{display:block;height:100%;border-radius:99px;background:var(--accent,#84d51f);transition:width .4s}
+.ai-reset{margin-top:8px;font-size:.85rem}
+.ai-t{align-items:flex-start;transition:opacity .3s,transform .3s,max-height .35s .05s,padding .35s .05s,margin .35s .05s;overflow:hidden}
+.ai-t.gone{opacity:0;transform:translateX(40px);max-height:0!important;padding-top:0;padding-bottom:0;margin-top:-8px}
+.ai-chk{flex:none;width:26px;height:26px;margin-top:1px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:none;cursor:pointer;position:relative;transition:border-color .15s,background .15s}
+.ai-chk:hover{border-color:var(--accent,#84d51f)}
+.ai-t.gone .ai-chk{background:var(--accent,#84d51f);border-color:var(--accent,#84d51f)}
+.ai-t.gone .ai-chk::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#0b0f08;font-weight:800;font-size:.85rem}
+.ai-tt{display:flex;gap:8px;align-items:flex-start}.ai-tt b{line-height:1.35}.ai-tt .ai-ic{font-size:1.05rem;line-height:1.3}
+.ai-filt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0}
+.ai-fc{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;border:1px solid var(--line-2,rgba(255,255,255,.12));background:none;color:var(--ink);font:inherit;font-size:.86rem;cursor:pointer}
+.ai-fc small{color:var(--muted);font-weight:700}.ai-fc.on{border-color:var(--accent,#84d51f);background:rgba(132,213,31,.1)}
+.ai-own{display:inline-block;margin-top:6px;font-size:.76rem;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--muted)}.ai-own.me{color:var(--accent-text,#a6e85a)}
+.ai-who-me{margin:8px 0 0;font-size:.86rem;color:var(--muted)}
+.ai-cfg{margin-top:12px}.ai-cfg h3{margin:0 0 4px}.ai-cfg-l{display:grid;gap:8px;margin:10px 0}
+.ai-cfg-r{display:grid;grid-template-columns:1fr minmax(180px,280px);gap:10px;align-items:center}
+@media (max-width:640px){.ai-cfg-r{grid-template-columns:1fr}}
+.role-perms{display:grid;gap:10px}
+.role-pg{border:1px solid var(--line-2,rgba(255,255,255,.12));border-radius:10px;padding:8px 12px 10px;margin:0;display:grid;gap:4px}
+.role-pg legend{display:flex;gap:10px;align-items:center;padding:0 6px}.role-pg legend .linkbtn{font-size:.78rem}
+.ro-lock{position:relative}.ro-lock::before{content:"Lecture seule";position:absolute;top:10px;right:12px;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.more-bar-sub{margin:0 0 8px;color:var(--muted);font-size:.82rem}
+.more-bar-l{display:flex;flex-wrap:wrap;gap:6px}
+.more-bar-c{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;border:1px solid var(--line-2,rgba(255,255,255,.12));background:none;color:var(--ink);font:inherit;font-size:.86rem;cursor:pointer}
+.more-bar-c>b,.more-bar-c>span{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;background:rgba(255,255,255,.08)}
+.more-bar-c.on{border-color:var(--accent,#84d51f)}.more-bar-c.on>b{background:var(--accent,#84d51f);color:#0b0f08}
+.more-bar .linkbtn{margin-top:8px}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#a6e85a}
+.ai-badge svg.ic{width:16px;height:16px}
+.ai-hero{background:radial-gradient(120% 140% at 0% 0%,rgba(132,213,31,.16),transparent 60%),var(--panel);border:1px solid rgba(132,213,31,.3)}
+.ai-hero h3{margin:8px 0 4px;font-size:1.45rem}
+.ai-sum{margin:0 0 8px;font-size:1.02rem;line-height:1.5}
+.ai-hero .linkbtn{margin-left:4px}
+.ai-g{margin-top:12px}.ai-gh{display:flex;align-items:center;gap:8px;margin:0 0 8px}.ai-gh small{font-size:.75rem;color:var(--muted);font-weight:600}
+.ai-g.late{border-color:rgba(255,107,61,.35)}.ai-g.sug{opacity:.92}
+.ai-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ai-t{display:flex;gap:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.035);border-left:3px solid transparent}
+.ai-t.p0{border-left-color:#ff6b3d}.ai-t.p1{border-left-color:#f0a640}.ai-t.p2{border-left-color:#3fa7ff}.ai-t.p3{border-left-color:rgba(255,255,255,.18)}
+.ai-ic{font-size:1.3rem;line-height:1.3;flex:none}
+.ai-m{flex:1;min-width:0}.ai-m>b{display:block;line-height:1.35}.ai-m>small{display:block;color:var(--muted);margin-top:3px;line-height:1.4}
+.ai-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.ai-home{display:grid;gap:4px;margin:12px 0;text-decoration:none;color:inherit;background:radial-gradient(120% 140% at 0% 0%,rgba(132,213,31,.16),transparent 60%),var(--panel);border:1px solid rgba(132,213,31,.3)}
+.ai-home-t{font-size:1.15rem}.ai-home small{color:var(--muted)}.ai-go{color:#a6e85a;font-weight:700;font-size:.9rem;margin-top:4px}
+.ai-home:hover{border-color:rgba(132,213,31,.6)}
 /* Mon projet › Matériel à apporter */
 .ej-kit-l{list-style:none;margin:6px 0;padding:0;display:grid;gap:5px}
 .ej-kit-r{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);cursor:pointer}
@@ -4712,11 +4759,11 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
     <button class="side-close" id="sideClose" type="button" aria-label="Fermer le menu" title="Fermer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <nav class="tabs" id="tabs">
     <a href="#accueil" data-view="accueil"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg>Accueil</a>
+    <a href="#operations" data-view="operations"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.7A6.3 6.3 0 1 0 10 19.4"/><path class="ic-leaf" d="M11.6 19.8c0-4.5 2.9-7.2 7.8-7.6-.4 4.5-3.1 7-7.8 7.6z"/></svg>Chantio</a>
     <a href="#pointage" data-view="pointage"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M12 2v3"/></svg>Pointage</a>
     <a href="#semaine" data-view="semaine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h3"/><circle cx="16.5" cy="17.5" r="3.5"/><path d="M16.5 16v1.6l1 .8"/></svg>Présences</a>
     <a href="#horaire" data-view="horaire"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h3M7 17h3M14 14h3"/></svg>Horaire</a>
-    <a href="#operations" data-view="operations"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.4 7.7A6.3 6.3 0 1 0 10 19.4"/><path class="ic-leaf" d="M11.6 19.8c0-4.5 2.9-7.2 7.8-7.6-.4 4.5-3.1 7-7.8 7.6z"/></svg>Chantio</a>
-    <a href="#chantiers" data-view="chantiers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l7-5 7 5v10M10 21v-5h4v5"/></svg>Chantiers</a>
+   <a href="#chantiers" data-view="chantiers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l7-5 7 5v10M10 21v-5h4v5"/></svg>Chantiers</a>
     <a href="#employes" data-view="employes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.4 3.4 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.4 3 5.2"/></svg>Talents & Cultures</a>
     <a href="#rapports" data-view="rapports"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg>Rapports</a>
     <a href="#factures" data-view="factures"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Factures</a>
@@ -4910,6 +4957,40 @@ const can = {
   admin: () => ME && ME.role === "admin",
   view: v => !ME || OFF_VIEWS.includes(v) ? false : v === "compte" ? true : myRole() ? myRole().views.includes(v) && (v === "pointage" || (ME.role === "employe" && ["factures", "conges", "horaire"].includes(v)) ? !!emp(ME.employeeId) : true) : v === "pointage" ? !!emp(ME.employeeId) : ME.role === "employe" ? ["semaine", "documents", "compte"].includes(v) || (["factures", "conges", "horaire"].includes(v) && !!emp(ME.employeeId)) : true,
 };
+/* ---------- Permissions détaillées ----------
+   Chaque rôle personnalisé de niveau « gestion » coche ou décoche chaque fonctionnalité (SET().roles[].perms).
+   L'administrateur a tout. Le directeur opérations (rôle de base) a tout sauf PERM_OFF_DIR.
+   C'est l'application qui applique ces choix ; le serveur, lui, applique le niveau de base (employé / gestion). */
+const PERMS = [
+  ["Assistant", [["ai.all", "Voir les tâches de tous les postes (pas seulement les siennes)"]]],
+  ["Chantio · Aperçu", [["ops.bord", "Voir le tableau de bord"], ["ops.rentab", "Voir la rentabilité des projets et les coûts"], ["ops.rentab.edit", "Modifier la rentabilité : heures, matériaux utilisés, coûts et recettes"]]],
+  ["Chantio · Opérations", [["ops.plan", "Voir le calendrier"], ["ops.plan.edit", "Planifier, déplacer et retirer des journées"], ["ops.jobs", "Voir les projets"], ["ops.jobs.edit", "Créer et modifier des projets"],
+    ["ops.teams", "Voir les équipes"], ["ops.teams.edit", "Créer et modifier des équipes"], ["ops.inv", "Voir l'inventaire"], ["ops.inv.edit", "Entrer le stock et corriger la couleur des flocons"], ["ops.cb", "Voir les retours clients"], ["ops.cb.edit", "Créer et modifier des retours clients"]]],
+  ["Chantio · Ventes", [["ops.clients", "Voir les clients"], ["ops.clients.edit", "Créer et modifier des clients (notes, photos)"], ["ops.devis", "Voir les soumissions"], ["ops.devis.edit", "Créer et modifier des soumissions"],
+    ["ops.devis.send", "Envoyer des soumissions et les faire signer"], ["ops.devis.tpl", "Modifier les modèles de soumission"], ["ops.fact", "Voir la facturation"], ["ops.fact.edit", "Créer et modifier des factures"],
+    ["ops.fact.send", "Envoyer des factures et des rappels"], ["ops.fact.pay", "Enregistrer des paiements"]]],
+  ["Équipe, heures et paie", [["hrs.approve", "Approuver les heures"], ["hrs.edit", "Ajouter et modifier les heures des employés"], ["hrs.pay", "Voir les taux horaires et les montants de paie"], ["sched.edit", "Modifier l'horaire"],
+    ["emp.edit", "Ajouter et modifier des fiches d'employés"], ["lv.approve", "Approuver ou refuser les congés"], ["rc.approve", "Approuver les factures (dépenses) des employés"], ["docs.edit", "Ajouter et retirer des documents et formations"]]],
+];
+const PERM_KEYS = PERMS.flatMap(g => g[1].map(x => x[0])), PERM_LBL = Object.fromEntries(PERMS.flatMap(g => g[1]));
+const PERM_OFF_DIR = new Set(["ai.all", "rc.approve"]);
+/* Rôle personnalisé créé avant les permissions détaillées : ces accès sensibles restent fermés tant qu'on ne les coche pas */
+const PERM_OFF_NEW = new Set(["ai.all", "rc.approve", "ops.rentab", "ops.rentab.edit", "ops.inv", "ops.inv.edit", "sched.edit"]);
+function may(k) {
+  if (!ME) return false; if (ME.role === "admin") return true; if (ME.role === "employe") return false;
+  const r = myRole(); if (!r) return !PERM_OFF_DIR.has(k);
+  const v = r.perms?.[k]; return v === undefined ? !PERM_OFF_NEW.has(k) : !!v;
+}
+function need(k) { if (may(k)) return true; toast("Votre rôle ne permet pas de faire ça : " + (PERM_LBL[k] || k).toLowerCase() + "."); return false; }
+/* Lecture seule : désactive les champs et boutons d'un bloc */
+function roLock(el) { for (const e of [].concat(el)) if (e instanceof Element) { e.querySelectorAll("input,select,textarea,button").forEach(x => { x.disabled = true; }); e.classList.add("ro-lock"); } return el; }
+/* Heures : sans « Approuver les heures », les boutons d'approbation disparaissent et les pastilles de statut deviennent en lecture seule */
+function permSweep() {
+  if (!ME || ME.role === "employe" || may("hrs.approve") || !["semaine", "employes", "accueil"].includes(S.view)) return;
+  view.querySelectorAll("button").forEach(b => { const tx = (b.textContent || "").trim(), ti = b.getAttribute("title") || "";
+    if (/^(Approuver|Tout approuver)/.test(tx)) b.remove();
+    else if (/^(Approuver|Retirer l.approbation)/.test(ti)) { b.disabled = true; b.style.cursor = "default"; b.removeAttribute("title"); } });
+}
 function trialDaysLeft() { const p = ORG?.plan; if (!PLANS_ON || !p || p.id !== "essai") return null; return Math.max(0, Math.ceil((p.trialEnds - Date.now()) / 864e5)); }
 function applyBrand() {
   const c = "#77bd23"; /* couleur Chantio pour toutes les entreprises (choix de couleur retiré) */
@@ -5087,6 +5168,18 @@ async function startDemo(role = "admin") {
       data.quotesSeeded = true; lsSet(dataKey(org.id), JSON.stringify(data));
     }
   }
+  { /* Démo : matériel à apporter sur les jobs d'exemple (fiche « Mon projet » des employés), une seule fois */
+    const data = loadData(org.id);
+    if (!data.kitSeeded) {
+      const K = {
+        "J-201": [["Époxy kit 3 gal", "kit", 7, ""], ["Flake divers", "boîte", 8, "Gris · ¼ po"], ["Scellant polyaspartique 2 gal", "kit", 5, ""], ["Crack filler", "tube", 4, ""]],
+        "J-202": [["Polyaspartique pigmenté 2 gal", "kit", 3, ""], ["Crack filler", "tube", 3, ""], ["Additif antidérapant", "sac", 1, ""]],
+        "J-203": [["Densifiant lithium 5 gal", "chaudière", 2, ""], ["Protecteur anti-taches 1 gal", "gal", 3, ""], ["Disques diamant (50-100-200)", "jeu", 1, ""]],
+        "J-204": [["Époxy kit 3 gal", "kit", 2, ""], ["Flake divers", "boîte", 3, "Domino · ¼ po"], ["Scellant polyaspartique 2 gal", "kit", 2, ""]] };
+      for (const p of data.projects || []) { const k = K[p.code]; if (k && p.sample && !p.kit) p.kit = { items: k.map(([name, unit, qty, flake]) => ({ name, unit, qty, flake })), at: Date.now() }; }
+      data.kitSeeded = true; lsSet(dataKey(org.id), JSON.stringify(data));
+    }
+  }
   let u;
   if (role === "employe") {
     u = A.users.find(x => x.orgId === org.id && x.demoEmp);
@@ -5210,6 +5303,13 @@ function openMore() {
         h("div", { class: "more-who" }, h("b", null, ME.name), h("small", null, ORG.name)),
         h("button", { class: "more-x", type: "button", "aria-label": "Fermer", onclick: close }, "×")),
       groups.map(([t, vs]) => { const items = vs.map(tile).filter(Boolean); return items.length ? h("section", { class: "more-grp" }, h("h4", null, t), h("nav", { class: "more-list", "aria-label": t }, items)) : null; }),
+      (() => { const cur = barGet(), reopen = () => { const y = wrap.querySelector(".more-sheet").scrollTop; document.removeEventListener("keydown", onKey); wrap.remove(); openMore(); const n = document.querySelector("#moreSheet"); n?.classList.add("on"); const sh = n?.querySelector(".more-sheet"); if (sh) sh.scrollTop = y; };
+        return h("section", { class: "more-grp more-bar" }, h("h4", null, "Ma barre du bas"), h("p", { class: "more-bar-sub" }, "Touchez un onglet pour l'ajouter ou l'enlever (4 maximum)."),
+          h("div", { class: "more-bar-l" }, [...new Set(groups.flatMap(g => g[1]))].filter(barOk).map(v => { const i = cur.indexOf(v);
+            return h("button", { type: "button", class: "more-bar-c" + (i >= 0 ? " on" : ""), "aria-pressed": String(i >= 0), onclick: () => { let l = barGet();
+              if (i >= 0) { if (l.length <= 1) return toast("Gardez au moins un onglet."); l = l.filter(x => x !== v); } else { if (l.length >= 4) return toast("Maximum 4 onglets : enlevez-en un d'abord."); l = [...l, v]; }
+              barSet(l); reopen(); } }, i >= 0 ? h("b", null, i + 1) : h("span", null, "+"), barLbl(v)); })),
+          h("button", { type: "button", class: "linkbtn", onclick: () => { barSet(null); reopen(); } }, "Remettre par défaut")); })(),
       h("button", { class: "more-out", type: "button", onclick: () => { close(); logout(); toast("Vous êtes déconnecté."); } }, "Se déconnecter")));
   document.body.append(wrap); document.addEventListener("keydown", onKey);
   requestAnimationFrame(() => { wrap.classList.add("on"); wrap.querySelector(".more-x")?.focus({ preventScroll: true }); });
@@ -5227,20 +5327,23 @@ function renderChrome() {
   document.querySelectorAll("#tabs a").forEach(a => a.hidden = !can.view(a.dataset.view));
   const wl = document.querySelector('#tabs a[data-view="semaine"]'); wl.lastChild.textContent = can.manage() ? "Présences" : "Mes heures";
   VIEW_NAMES.semaine = can.manage() ? "Présences" : "Mes heures";
+  /* Gestion : l'Accueil devient l'Assistant (nom + icône) */
+  { const isAi = can.manage() && can.view("operations"), al = document.querySelector('#tabs a[data-view="accueil"]');
+    VIEW_NAMES.accueil = isAi ? "Assistant" : "Accueil";
+    if (al) { al.querySelector("svg")?.replaceWith(isAi ? icon("assistant") : (() => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "ic"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>'; return s; })());
+      [...al.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()).textContent = VIEW_NAMES.accueil; } }
   const hl = document.querySelector('#tabs a[data-view="horaire"]'); if (hl) hl.lastChild.textContent = VIEW_NAMES.horaire = can.manage() ? "Horaire" : "Mon horaire";
   document.body.classList.toggle("role-employe", ME.role === "employe");
   /* Barre du bas (téléphone) : selon le rôle */
   const bn = document.getElementById("bottomnav");
-  const bItems = (ME.role === "employe"
-    ? [["pointage", "Pointage"], ["horaire", "Horaire"], ["semaine", "Heures"], ["conges", "Congés"], ["factures", "Factures"], ["documents", "Librairie"]]
-    : [["accueil", "Accueil"], ["semaine", "Présences"], ["horaire", "Horaire"], ["employes", "Talents & Cultures"], ["conges", "Congés"], ["factures", "Factures"], ["pointage", "Pointage"], ["documents", "Librairie"]]).filter(([v]) => can.view(v)).slice(0, 4);
+  const bItems = barGet().map(v => [v, barLbl(v)]);
   const menuIc = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'; return s; };
   const libN = libTodo().total;
   const sideLib = document.querySelector('#tabs a[data-view="documents"]'); if (sideLib) { sideLib.querySelector(".nav-badge")?.remove(); if (libN) sideLib.append(h("span", { class: "nav-badge" }, libN)); }
   bn.replaceChildren(...bItems.map(([v, l]) => { const a = h("a", { href: "#" + v, "data-view": v }), src = document.querySelector('#tabs a[data-view="' + v + '"] svg'); if (src) a.append(src.cloneNode(true)); a.append(l); if (v === "documents" && libN) a.append(h("span", { class: "nav-badge", "aria-label": libN + " à consulter" }, libN)); return a; }),
     h("button", { type: "button", id: "bnMore", "aria-label": "Toutes les sections", "aria-haspopup": "dialog", onclick: () => openMore() }, menuIc(), "Plus",
       libN && !bItems.some(([v]) => v === "documents") ? h("span", { class: "nav-badge", "aria-hidden": "true" }, libN) : null));
-  bn.style.setProperty("--n", bn.children.length);
+  bn.style.setProperty("--n", bn.children.length); setTimeout(() => aiBadge(), 0);
   document.body.classList.add("tabs-ui");
   const chip = document.getElementById("planChip"), left = trialDaysLeft();
   chip.hidden = !PLANS_ON || !can.admin();
@@ -5261,7 +5364,7 @@ function render(keepForm = true) {
   document.querySelectorAll("#tabs a, #bottomnav a").forEach(a => a.dataset.view === S.view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.getElementById("bnMore")?.classList.toggle("cur", ![...document.querySelectorAll("#bottomnav a")].some(a => a.dataset.view === S.view));
   document.getElementById("crumb").textContent = VIEW_NAMES[S.view];
-  view.replaceChildren(...({ accueil: vHome, operations: vOps, horaire: vSchedule, conges: vLeaves, pointage: vPunch, documents: vDocs, factures: vReceipts, semaine: vWeek, chantiers: vProjects, employes: vEmployees, rapports: vReports, compte: vAccount }[S.view])().filter(Boolean));
+  view.replaceChildren(...({ accueil: vHome, operations: vOps, horaire: vSchedule, conges: vLeaves, pointage: vPunch, documents: vDocs, factures: vReceipts, semaine: vWeek, chantiers: vProjects, employes: vEmployees, rapports: vReports, compte: vAccount }[S.view])().filter(Boolean)); permSweep();
   for (const [id, v] of Object.entries(keep)) { const e = document.getElementById(id); if (!e || e.dataset.reset) continue; if (e.type === "checkbox") e.checked = v; else if (e.tagName !== "SELECT" || [...e.options].some(o => o.value === v)) e.value = v; }
   if (fid) document.getElementById(fid)?.focus({ preventScroll: true });
   if (CELL.dlg?.open) paintCell(); /* garde la fenêtre d'une case à jour */
@@ -5930,7 +6033,7 @@ function vReceipts() {
         h("span", { class: "pill " + (r.status === "traitee" ? "grn" : "yel") }, R_ST[r.status])),
       h("div", { class: "acts" },
         h("button", { class: "btn sm", type: "button", onclick: () => openReceipt(r) }, "Voir"),
-        can.admin() ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { r.status = r.status === "traitee" ? "soumise" : "traitee"; save(); render(); } }, r.status === "traitee" ? "Retirer l'approbation" : "Approuver") : null,
+        may("rc.approve") ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { r.status = r.status === "traitee" ? "soumise" : "traitee"; save(); render(); } }, r.status === "traitee" ? "Retirer l'approbation" : "Approuver") : null,
         canDel ? h("button", { class: "btn sm ghost danger", type: "button", onclick: () => askDeleteReceipt(r) }, "Supprimer") : r.status === "traitee" ? h("span", { class: "note", style: "align-self:center" }, "Approuvée : ne peut plus être supprimée") : null));
   };
   const groups = Object.keys(months).sort().reverse().map(m => {
@@ -6027,15 +6130,15 @@ function vDocs() {
       h("div", { class: "acts" },
         h("button", { class: "btn sm", type: "button", onclick: () => openDoc(d) }, "Ouvrir"),
         d.link ? null : h("button", { class: "btn sm", type: "button", onclick: () => openDoc(d, true) }, "Télécharger"),
-        mgr ? h("button", { class: "btn sm ghost", type: "button", title: "Choisir qui reçoit ce document", "aria-expanded": String(editing), onclick: () => { S.docEdit = editing ? null : d.id; render(true); } }, editing ? "Fermer" : "Destinataires") : null,
-        mgr ? confirmBtn("doc" + d.id, "Supprimer", () => deleteDoc(d)) : null)), editor].filter(Boolean);
+        mgr && may("docs.edit") ? h("button", { class: "btn sm ghost", type: "button", title: "Choisir qui reçoit ce document", "aria-expanded": String(editing), onclick: () => { S.docEdit = editing ? null : d.id; render(true); } }, editing ? "Fermer" : "Destinataires") : null,
+        mgr && may("docs.edit") ? confirmBtn("doc" + d.id, "Supprimer", () => deleteDoc(d)) : null)), editor].filter(Boolean);
   });
   const box = h("section", { class: "panel" },
     !visible.length ? emptyBox(isForm
         ? (mgr ? "Aucune formation pour l'instant. Déposez vos guides, présentations ou liens vidéo ci-dessus : vos employés les verront ici." : "Aucune formation pour l'instant. Les formations ajoutées par votre employeur apparaîtront ici.")
         : (mgr ? "Aucun document pour l'instant. Déposez vos fiches de sécurité, procédures et formulaires ci-dessus : vos employés les verront ici." : "Aucun document pour l'instant. Les documents déposés par votre employeur apparaîtront ici."))
       : list.length ? h("div", { class: "docs" }, rows) : h("p", { class: "muted", style: "margin:0" }, "Aucun" + (isForm ? "e formation" : " document") + " ne correspond à cette recherche."));
-  return [...head, upload, filters, box];
+  return [...head, may("docs.edit") ? upload : null, filters, box];
 }
 
 /* =====================================================================
@@ -6067,6 +6170,7 @@ function lvCalc() {
   o.classList.toggle("bad", !!(a && b && toMin(b) <= toMin(a)));
 }
 function decideLeave(l, status, reply) {
+  if (!need("lv.approve")) return;
   l.status = status; l.decidedBy = ME.id; l.decidedAt = Date.now(); if (reply) l.reply = reply; else delete l.reply;
   save(); S.lvRefuse = null;
   toast((status === "approuve" ? "Congé approuvé pour " : status === "refuse" ? "Demande refusée pour " : "Demande remise en attente pour ") + empName(l.employeeId) + ".");
@@ -6100,7 +6204,7 @@ function leaveCard(l, mgr) {
    D.shifts = [{ id, employeeId, date, start: "07:00", end: "15:30", note, by, createdAt, updatedAt }]
    Fin plus tôt que le début = quart de nuit qui finit le lendemain.
    ===================================================================== */
-const canSchedule = () => !!ME && (ME.role === "admin" || (ME.role === "contremaitre" && !myRole()));
+const canSchedule = () => may("sched.edit");
 
 /* =====================================================================
    NOTIFICATIONS PUSH : le téléphone de l'employé reçoit un avis même quand l'app est fermée.
@@ -6878,6 +6982,7 @@ function planRun(pl) {
   return ps.slice(a, b + 1);
 }
 function openPlan(preset = {}) {
+  if (!need("ops.plan.edit")) return;
   opData();
   const ex = preset.id ? D.plans.find(p => p.id === preset.id) : null;
   const st = { projectId: ex?.projectId || preset.projectId || "", teamId: ex ? ex.teamId || "" : preset.teamId || "", date: ex?.date || preset.date || TODAY, to: "", weekend: false,
@@ -6998,7 +7103,7 @@ function openPlan(preset = {}) {
 /* Fiche rapide d'une journée planifiée : détails de la job + client, sans quitter le calendrier */
 function openJobPeek(planId) {
   const pl = D.plans.find(x => x.id === planId); if (!pl) return;
-  const j = proj(pl.projectId), edit = can.manage();
+  const j = proj(pl.projectId), edit = may("ops.plan.edit");
   if (!j) return edit ? openPlan({ id: planId }) : null;
   const c = client(j.clientId), t = team(pl.teamId), crew = jobCrew(pl), addr = jobAddr(j), [sl, sc] = jobSt(j);
   const tel = (c?.phone || "").replace(/[^\d+]/g, "");
@@ -7172,10 +7277,11 @@ function projProfit(p) {
   return { rev, lab, us, mat, adm, cost, profit, margin: rev > 0 ? Math.round(profit / rev * 1000) / 10 : null };
 }
 /* Accès : administrateur et Directeur opérations seulement (pas les rôles personnalisés, jamais les employés). Même règle côté serveur. */
-const canCosts = () => !!ME && (ME.role === "admin" || (ME.role === "contremaitre" && !myRole()));
+const canCosts = () => may("ops.rentab");
 const pctTxt = n => nf.format(n) + " %";
 const marginCls = m => m == null ? "" : m >= 30 ? "ok" : m >= 10 ? "warn" : "late";
-function projProfitPanel(p) {
+function projProfitPanel(p) { const el = projProfitPanel0(p); return el && !may("ops.rentab.edit") ? roLock(el) : el; }
+function projProfitPanel0(p) {
   if (!canCosts()) return null;
   const P = projProfit(p), list = mats(), goSet = () => { S.acct = "rentabilite"; location.hash = "#compte"; };
   const F = fcOf(p.id) || fcLazy(p), pq = mid => (F?.mats || []).find(m => m.matId === mid)?.qty;
@@ -7316,7 +7422,7 @@ function opProfit() {
     h("select", { class: "btn rto-sel", "aria-label": "Trier", onchange: ev => { S.rtSort = ev.target.value; render(false); } },
       [["date", "Par date : prochain projet d'abord"], ["profit", "Plus payants d'abord ($)"], ["margeh", "Meilleure marge d'abord (%)"], ["pi2", "Meilleur profit au pi² d'abord"], ["marge", "Marge la plus faible d'abord"], ["recent", "Plus récents d'abord"]].map(([v, l]) => h("option", { value: v, selected: sk === v }, l))),
     h("input", { type: "search", class: "op-q", placeholder: "Rechercher un projet ou un client…", value: S.rtQ || "", oninput: ev => { S.rtQ = ev.target.value; render(); } }),
-    can.admin() || canCosts() ? h("a", { class: "btn", href: "#compte", onclick: () => { S.acct = "rentabilite"; } }, "Coûts et frais") : null);
+    may("ops.rentab.edit") ? h("a", { class: "btn", href: "#compte", onclick: () => { S.acct = "rentabilite"; } }, "Coûts et frais") : null);
   const rtoWhen = (nd, ld, p) => nd ? (nd === TODAY ? "aujourd'hui" : "à venir le " + dMonth.format(parse(nd))) : ld ? (p.status === "termine" ? "complété" : "dernière journée") + " le " + dMonth.format(parse(ld)) : null;
   const row = ({ p, P, empty, tp, area, perSq, nd, ld }) => empty ? h("a", { class: "rto-r rto-empty", href: "#operations/jobs/" + p.id },
     h("span", { class: "rto-n" }, h("b", null, jobTitle(p)), h("small", null, [rtoWhen(nd, ld, p), jobClient(p), p.status === "saison" ? "printemps" : p.status === "pause" ? "en pause" : null].filter(Boolean).join(" · "))),
@@ -8111,6 +8217,7 @@ function opCallbacks() {
           !s && !all.length ? h("p", { class: "note", style: "margin:6px 0 0" }, "Inscrivez ici les come-back sur un chantier et les call-back des clients. Ils sont liés au projet et à l'équipe, et comptent dans le tableau de bord.") : null)];
 }
 function openCallback({ id, projectId } = {}) {
+  if (!need("ops.cb.edit")) return;
   opData(); D.callbacks ||= [];
   const ed = id ? D.callbacks.find(c => c.id === id) : null; if (id && !ed) return toast("Ce retour n'existe plus.");
   const pid0 = ed?.projectId || projectId || "";
@@ -8224,9 +8331,9 @@ function jobMats(p) {
 }
 /* Couleur / grosseur des flocons d'un job : ce que Chantio a trouvé, et la correction à la main */
 function flakeBox(p, fl) {
-  const ed = S.flkEdit === p.id || !fl.color;
+  const okE = may("ops.inv.edit"), ed = okE && (S.flkEdit === p.id || !fl.color);
   if (!ed) return h("div", { class: "inv-flk" }, h("span", null, "Flocons : ", h("b", null, flakeLbl(fl)), h("small", null, (fl.manual ? "entré à la main" : "trouvé dans " + fl.src) + (fl.size ? "" : " · grosseur pas indiquée"))),
-    h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.flkEdit = p.id; render(false); } }, "Modifier"));
+    okE ? h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.flkEdit = p.id; render(false); } }, "Modifier") : null);
   const col = h("input", { type: "text", autocomplete: "off", placeholder: "Couleur (ex. Gris tonnerre, Domino…)", value: fl.color || "", "aria-label": "Couleur des flocons" });
   const sz = h("select", { "aria-label": "Grosseur des flocons" }, h("option", { value: "" }, "Grosseur…"), FLK_SIZES.concat(fl.size && !FLK_SIZES.includes(fl.size) ? [fl.size] : []).map(v => h("option", { value: v, selected: v === fl.size }, v)));
   const ok = () => { const c = col.value.trim(); if (!c) { col.focus(); return toast("Entrez la couleur des flocons."); } p.flake = { color: c.charAt(0).toUpperCase() + c.slice(1), size: sz.value }; p.updatedAt = Date.now(); S.flkEdit = null; save(); toast(jobTitle(p) + " : flocons " + flakeLbl(p.flake) + "."); render(false); };
@@ -8249,6 +8356,7 @@ function syncKits() {
   for (const p of D.projects) {
     if (p.status === "termine" || !D.plans.some(x => x.projectId === p.id && x.date >= lim)) continue;
     const items = kitCalc(p), was = JSON.stringify(p.kit?.items || []);
+    if (!items.length && p.sample && p.kit) continue;
     if (JSON.stringify(items) === was) continue;
     if (items.length) p.kit = { items, at: Date.now() }; else delete p.kit; p.updatedAt = Date.now(); n++;
   }
@@ -8269,10 +8377,7 @@ function empKit(j, pl) {
     h("p", { class: "ej-kit-always" }, h("b", null, "IMPORTANT : "), "toujours avoir dans le camion du crack filler, du PU, du béton, des rouleaux, des pinceaux, etc."));
   return box;
 }
-function opInventory() {
-  opData();
-  const P = S.invP ||= { mode: "semaine", at: TODAY }, [from, to] = dbRange(P), go = at => { P.at = at; render(false); };
-  const dFmt = d => new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" }).format(parse(d));
+function invCalc(from, to) {
   /* Jobs au calendrier cette semaine, avec leur 1re journée (toutes semaines confondues) */
   const byP = new Map(); for (const x of D.plans) { const p = proj(x.projectId); if (!p) continue; const b = byP.get(p.id) || { p, days: [], first: x.date }; b.days.push(x); if (x.date < b.first) b.first = x.date; byP.set(p.id, b); }
   const jobs = [...byP.values()].filter(b => b.days.some(x => x.date >= from && x.date <= to)).map(b => { const wk = b.days.filter(x => x.date >= from && x.date <= to).sort((a, c) => a.date.localeCompare(c.date));
@@ -8282,9 +8387,166 @@ function opInventory() {
   /* Flocons : une ligne par couleur / grosseur (lue dans chaque projet) */
   const tot = new Map(); for (const j of counted) for (const m of j.J.mats) { const v = isFlake(m) ? j.fl : null, key = m.matId + (v ? "#" + flakeKey(v) : "");
     const t = tot.get(key) || { key, matId: m.matId, name: m.name, unit: m.unit || "unité", cost: qNum(m.cost), qty: 0, jobs: [], v, vk: v ? flakeKey(v) : "" }; t.qty += m.qty; t.jobs.push(j.p.code || noEx(j.p.name)); tot.set(key, t); }
-  const stOf = (mt, vk) => { if (!mt) return null; const v = vk ? mt.stockV?.[vk] : mt.stock; return v !== "" && v != null ? qNum(v) : null; };
+    const stOf = (mt, vk) => { if (!mt) return null; const v = vk ? mt.stockV?.[vk] : mt.stock; return v !== "" && v != null ? qNum(v) : null; };
   const lines = [...tot.values()].map(t => { const mt = costs().find(x => x.kind === "mat" && x.id === t.matId), need = Math.ceil(r2(t.qty) - 0.001), st = stOf(mt, t.vk);
     return { ...t, mt, need, stock: st, buy: st == null ? null : Math.max(0, Math.ceil(r2(need - st) - 0.001)) }; }).sort((a, b) => (b.buy || 0) - (a.buy || 0) || noEx(a.name).localeCompare(noEx(b.name)));
+  return { jobs, counted, noRec, cont, lines };
+}
+/* ---------- Assistant Chantio : ce qu'il y a à faire, en ordre d'importance ----------
+   Lit les soumissions, factures, calendrier, inventaire, retours et heures. « Fait » cache une tâche tant que rien ne change (3 jours max),
+   « Demain » la remet au lendemain. Mémorisé sur cet appareil, par utilisateur. */
+/* Qui s'occupe de quoi : chaque type de tâche est attitré à un poste (rôle). L'administrateur voit tout ; les autres voient les tâches de leur poste. */
+const AI_CATS = [["vente", "Soumissions et relances clients", "📝"], ["factu", "Facturation et paiements", "💸"], ["plan", "Planification, équipes et retours clients", "📅"], ["inv", "Matériel et inventaire", "📦"], ["projet", "Suivi et fermeture des projets", "✅"], ["paie", "Heures et paie", "⏱"]];
+const AI_DEF = { vente: "admin", factu: "admin", paie: "admin", plan: "contremaitre", inv: "contremaitre", projet: "contremaitre" };
+const AI_PRE = { late: "factu", bill: "factu", idraft: "factu", exp: "vente", follow: "vente", qdraft: "vente", crew: "plan", cb: "plan", plan: "plan", free: "plan", buy: "inv", stock: "inv", flk: "inv", norec: "inv", close: "projet", hours: "paie" };
+const aiOwner = c => (SET().aiOwners || {})[c] || AI_DEF[c];
+const aiPostes = () => [["admin", ROLES.admin], ["contremaitre", ROLES.contremaitre], ...customRoles().filter(r => r.base !== "employe").map(r => ["c:" + r.id, r.name])];
+const aiPosteLbl = v => (aiPostes().find(([k]) => k === v) || [, "Administrateur"])[1];
+const aiPeople = v => A.users.filter(u => u.orgId === ORG?.id && roleVal(u) === v).map(u => noEx(u.name || "").split(" ")[0]).filter(Boolean);
+/* Tâche pour moi ? Un poste sans personne revient à l'administrateur */
+const aiMine = t => { const me = roleVal(ME); return t.own === me || (me === "admin" && !aiPeople(t.own).length); };
+const aiPl = (n, w) => n + " " + w + (n > 1 ? "s" : "");
+const AI_KEY = () => "chantio-ai-" + (ME?.id || "x");
+function aiStore() { try { return JSON.parse(localStorage.getItem(AI_KEY()) || "{}"); } catch { return {}; } }
+function aiPut(s) { try { localStorage.setItem(AI_KEY(), JSON.stringify(s)); } catch {} }
+function aiTasks() {
+  opData();
+  const DAY = 864e5, now = Date.now(), T = [], add = t => { const cat = AI_PRE[t.id.split("-")[0]] || "projet"; T.push({ ...t, cat, own: aiOwner(cat), sig: String(t.sig ?? "") }); };
+  const ago = ms => Math.max(1, Math.round((now - ms) / DAY)), between = (a, b) => Math.round((parse(b) - parse(a)) / DAY);
+  const tom = iso(addDays(parse(TODAY), 1)), wd = d => d === TODAY ? "aujourd'hui" : d === tom ? "demain" : dLong.format(parse(d));
+  const cName = x => noEx(x.clientName || client(x.clientId)?.name || jobClient(proj(x.jobId) || {}) || "le client");
+  const qs = (D.quotes || []).filter(q => !q.archived), inv = (D.invoices || []).filter(f => f.status !== "annulee");
+  /* Factures en retard */
+  for (const f of inv.filter(f => invKey(f) === "retard")) { const d = f.dueDate ? between(f.dueDate, TODAY) : 0, bal = invBal(f);
+    add({ pri: 0, id: "late-" + f.id, ic: "💸", t: "Relancer " + cName(f) + " : facture " + f.num + " en retard", why: (d > 0 ? aiPl(d, "jour") + " de retard · " : "") + money.format(bal) + " à recevoir", href: "#operations/factures/" + encodeURIComponent(f.id), act: "Voir la facture", tel: f.phone || client(f.clientId)?.phone || "", sig: bal }); }
+  /* Chantier aujourd'hui / demain sans personne */
+  for (const pl of D.plans.filter(x => (x.date === TODAY || x.date === tom) && proj(x.projectId) && !crewOf(x).length)) { const p = proj(pl.projectId);
+    add({ pri: 0, id: "crew-" + pl.id, ic: "👷", t: "Personne n'est assigné à " + jobTitle(p) + " " + wd(pl.date), why: "Choisissez une équipe ou des employés, sinon personne ne verra ce chantier dans son horaire.", act: "Assigner", fn: () => openPlan({ id: pl.id }) }); }
+  /* Retours clients */
+  for (const c of (D.callbacks || []).filter(c => c.status === "ouvert")) { const p = proj(c.projectId), a = c.createdAt ? ago(c.createdAt) : 0;
+    add({ pri: a > 3 ? 0 : 1, id: "cb-" + c.id, ic: "🔧", t: "Retour client à planifier" + (p ? " : " + jobTitle(p) : ""), why: [c.reason, a ? "ouvert depuis " + aiPl(a, "jour") : ""].filter(Boolean).join(" · "), act: "Ouvrir", fn: () => openCallback({ id: c.id }) }); }
+  /* Matériel : cette semaine et la semaine prochaine */
+  if (may("ops.inv")) for (const [k, at, pri, lbl] of [["w0", TODAY, 0, "cette semaine"], ["w1", iso(addDays(parse(TODAY), 7)), 2, "la semaine prochaine"]]) {
+    const [from, to] = dbRange({ mode: "semaine", at }), r = invCalc(from, to), buy = r.lines.filter(l => l.buy > 0), unk = r.lines.filter(l => l.stock == null);
+    const it = l => nf.format(l.buy ?? l.need) + " " + l.unit + " " + noEx(l.name) + (l.v ? " " + flakeLbl(l.v) : "");
+    const goInv = () => { S.invP = { mode: "semaine", at }; location.hash = "#operations/inventaire"; render(false); };
+    if (buy.length) add({ pri, id: "buy-" + from, ic: "📦", t: "Commander du matériel pour " + lbl, why: buy.slice(0, 3).map(it).join(", ") + (buy.length > 3 ? " et " + aiPl(buy.length - 3, "autre") : ""), act: "Voir l'inventaire", fn: goInv, sig: buy.map(it).join("|") });
+    if (unk.length) add({ pri: pri ? 3 : 1, id: "stock-" + from, ic: "📋", t: "Entrer votre stock pour " + lbl, why: aiPl(unk.length, "produit") + " sans stock entré : Chantio ne peut pas dire quoi commander.", act: "Entrer le stock", fn: goInv, sig: unk.length });
+    for (const j of r.counted.filter(j => j.J.mats.some(isFlake) && !j.fl.color && j.first >= TODAY))
+      add({ pri: pri ? 2 : 1, id: "flk-" + j.p.id, ic: "🎨", t: "Couleur des flocons à préciser : " + jobTitle(j.p), why: "Commence " + wd(j.first) + ". Écrivez la couleur dans le titre du projet (ex. « Garage Domino 1/4 ») ou dans l'Inventaire.", act: "Ouvrir l'inventaire", fn: goInv });
+    for (const j of r.noRec.filter(j => j.p.status !== "termine" && j.first >= TODAY))
+      add({ pri: 2, id: "norec-" + j.p.id, ic: "🧰", t: "Pas de liste de matériel pour " + jobTitle(j.p), why: "Commence " + wd(j.first) + ". Liez une soumission (avec une recette) pour que l'équipe sache quoi apporter.", href: "#operations/jobs/" + j.p.id, act: "Ouvrir le projet" });
+  }
+  /* Projets à planifier */
+  for (const p of D.projects.filter(p => p.status === "actif" && !D.plans.some(x => x.projectId === p.id))) { const q = projQuote(p), ok = q?.status === "accepte";
+    add({ pri: ok ? 1 : 2, id: "plan-" + p.id, ic: "📅", t: "Planifier " + jobTitle(p), why: (ok ? "Soumission " + q.num + " signée" + (q.acceptedAt ? " il y a " + aiPl(ago(q.acceptedAt), "jour") : "") + ", " : "") + "pas encore au calendrier.", act: "Planifier", fn: () => openPlan({ date: TODAY, projectId: p.id }) }); }
+  /* Projets dont toutes les journées sont passées, encore « actif » */
+  for (const p of D.projects.filter(p => p.status === "actif")) { const ds = D.plans.filter(x => x.projectId === p.id).map(x => x.date).sort(), last = ds[ds.length - 1];
+    if (last && last < TODAY) add({ pri: 2, id: "close-" + p.id, ic: "✅", t: "Fermer " + jobTitle(p) + " ?", why: "Dernière journée le " + dMonth.format(parse(last)) + ". Marquez-le terminé pour le facturer et le compter dans la rentabilité.", href: "#operations/jobs/" + p.id, act: "Ouvrir le projet", sig: last }); }
+  /* Terminé mais pas facturé */
+  for (const p of D.projects.filter(p => p.status === "termine" && !p.noBill && !projInvoices(p).length && (p.updatedAt || p.createdAt || 0) > now - 90 * DAY)) { const v = projVal(p);
+    add({ pri: 1, id: "bill-" + p.id, ic: "🧾", t: "Facturer " + jobTitle(p), why: "Projet terminé, aucune facture." + (v ? " Valeur : " + money.format(v) + "." : ""), href: "#operations/jobs/" + p.id, act: "Ouvrir le projet" }); }
+  /* Factures en brouillon */
+  for (const f of inv.filter(f => invKey(f) === "brouillon"))
+    add({ pri: 1, id: "idraft-" + f.id, ic: "✉️", t: "Envoyer la facture " + f.num + " à " + cName(f), why: "En brouillon · " + money.format(qTotals(f).net) + " avant taxes", href: "#operations/factures/" + encodeURIComponent(f.id), act: "Ouvrir" });
+  /* Soumissions à relancer / qui expirent / en brouillon */
+  for (const q of qs.filter(q => q.status === "envoye")) { const a = q.sentAt ? ago(q.sentAt) : 0, left = q.validUntil ? between(TODAY, q.validUntil) : 99, tel = q.phone || client(q.clientId)?.phone || "";
+    if (left >= 0 && left <= 5) add({ pri: 1, id: "exp-" + q.id, ic: "⏳", t: "La soumission " + q.num + " de " + cName(q) + " expire " + (left === 0 ? "aujourd'hui" : "dans " + aiPl(left, "jour")), why: money.format(qTotals(q).net) + " avant taxes. Un appel peut faire signer.", href: "#operations/devis/" + encodeURIComponent(q.id), act: "Voir", tel });
+    else if (a >= 5) add({ pri: a > 14 ? 2 : 1, id: "follow-" + q.id, ic: "📞", t: "Relancer " + cName(q) + " pour la soumission " + q.num, why: "Envoyée il y a " + aiPl(a, "jour") + " · " + money.format(qTotals(q).net) + " avant taxes", href: "#operations/devis/" + encodeURIComponent(q.id), act: "Voir", tel }); }
+  for (const q of qs.filter(q => q.status === "brouillon" && (q.updatedAt || q.createdAt || now) < now - 2 * DAY))
+    add({ pri: 2, id: "qdraft-" + q.id, ic: "📝", t: "Finir et envoyer la soumission " + q.num, why: cName(q) + " · " + money.format(qTotals(q).net) + " · en brouillon depuis " + aiPl(ago(q.updatedAt || q.createdAt), "jour"), href: "#operations/devis/" + encodeURIComponent(q.id), act: "Ouvrir" });
+  /* Heures à approuver */
+  const pend = (D.entries || []).filter(e => e.hours > 0 && e.status !== "approuve" && e.date < TODAY);
+  if (pend.length && can.manage()) { const n = new Set(pend.map(e => e.employeeId)).size, hrs = r2(pend.reduce((a, e) => a + e.hours, 0));
+    add({ pri: 1, id: "hours", ic: "⏱", t: "Approuver les heures de " + aiPl(n, "employé"), why: fmtH(hrs) + " en attente (jours passés). La paie et la rentabilité en dépendent.", href: "#semaine", act: "Approuver", sig: hrs }); }
+  /* Suggestion : journées libres la semaine prochaine */
+  const [n0] = dbRange({ mode: "semaine", at: iso(addDays(parse(TODAY), 7)) });
+  for (const tm of D.teams || []) { const free = [0, 1, 2, 3, 4].map(i => iso(addDays(parse(n0), i))).filter(d => !D.plans.some(x => x.date === d && x.teamId === tm.id));
+    if (free.length >= 2) add({ pri: 3, id: "free-" + tm.id + "-" + n0, ic: "🗓", t: tm.name + " a " + aiPl(free.length, "journée") + " libre" + (free.length > 1 ? "s" : "") + " la semaine prochaine", why: free.map(d => new Intl.DateTimeFormat(LOCALE, { weekday: "long" }).format(parse(d))).join(", ") + ". Bon moment pour un projet en attente ou un retour client.", href: "#operations/plan", act: "Calendrier", sig: free.join() }); }
+  return T.sort((a, b) => a.pri - b.pri);
+}
+function aiVisible(all, who) {
+  const s = aiStore(), d = s.done || {}, z = s.snooze || {};
+  who ||= may("ai.all") ? "all" : "mine";
+  return all.filter(t => who === "all" || (who === "mine" ? aiMine(t) : t.own === who)).filter(t => { const x = d[t.id]; if (x && x.sig === t.sig && x.at > Date.now() - 3 * 864e5) return false; return !(z[t.id] && z[t.id] > TODAY); });
+}
+function aiBadge(vis) {
+  if (!ME || !can.view("operations") || !can.manage()) return;
+  try { vis = aiVisible(aiTasks(), "mine"); } catch { return; }
+  const n = vis.filter(t => t.pri <= 1).length;
+  document.querySelectorAll('#tabs a[data-view="accueil"], #bottomnav a[data-view="accueil"]').forEach(a => { a.querySelector(".nav-badge")?.remove(); if (n) a.append(h("span", { class: "nav-badge", "aria-label": n + " tâche" + (n > 1 ? "s" : "") + " à faire" }, n)); });
+}
+function aiHomeCard() {
+  if (!can.view("operations") || !can.manage()) return null;
+  let v; try { v = aiVisible(aiTasks()); } catch { return null; }
+  const u = v.filter(t => t.pri === 0).length, d = v.filter(t => t.pri === 1).length;
+  return h("a", { class: "panel ai-home", href: "#operations/assistant" },
+    h("span", { class: "ai-badge" }, icon("assistant"), "Assistant Chantio"),
+    h("b", { class: "ai-home-t" }, !v.length ? "Tout est à jour ✓" : [u && aiPl(u, "urgence"), d && aiPl(d, "tâche") + " pour aujourd'hui", !u && !d && aiPl(v.length, "tâche") + " cette semaine"].filter(Boolean).join(" · ")),
+    v[0] ? h("small", null, "À faire en premier : " + v[0].t) : h("small", null, "Rien ne demande votre attention pour l'instant."),
+    h("span", { class: "ai-go" }, "Voir mes tâches ›"));
+}
+function opAssistant() {
+  const all = aiTasks(), adm = may("ai.all"), who = adm ? (S.aiWho || "all") : "mine", vis = aiVisible(all, who), hid = aiVisible(all.map(t => ({ ...t })), who).length, hidN = all.filter(t => who === "all" || (who === "mine" ? aiMine(t) : t.own === who)).length - vis.length; aiBadge();
+  const st = aiStore(), doneN = st.today?.d === TODAY ? st.today.n : 0;
+  const first = noEx(ME.name || "").split(" ")[0], hr = new Date().getHours(), hi = hr < 12 ? "Bon matin" : hr < 18 ? "Bonjour" : "Bonsoir";
+  const n = p => vis.filter(t => t.pri === p).length;
+  const parts = [n(0) && aiPl(n(0), "urgence"), n(1) && aiPl(n(1), "chose") + " à faire aujourd'hui", n(2) && aiPl(n(2), "chose") + " cette semaine"].filter(Boolean);
+  const list = parts.length > 1 ? parts.slice(0, -1).join(", ") + " et " + parts[parts.length - 1] : parts[0];
+  const sum = !vis.length ? "Tout est fait. Rien ne demande votre attention pour l'instant 🎉"
+    : (list ? "Vous avez " + list + "." : "Rien d'urgent : seulement " + aiPl(n(3), "suggestion") + ".") + " Je commencerais par : « " + vis[0].t + " ».";
+  /* « Fait » : la tâche glisse hors de la liste, puis la liste se refait */
+  const done = (t, li) => { const s = aiStore(); (s.done ||= {})[t.id] = { sig: t.sig, at: Date.now() }; s.today = { d: TODAY, n: (s.today?.d === TODAY ? s.today.n : 0) + 1 }; aiPut(s);
+    li.style.maxHeight = li.offsetHeight + "px"; li.classList.add("gone"); setTimeout(() => render(false), 380); };
+  const later = (t, li) => { const s = aiStore(); (s.snooze ||= {})[t.id] = iso(addDays(parse(TODAY), 1)); aiPut(s); toast("Je vous le rappelle demain.");
+    li.style.maxHeight = li.offsetHeight + "px"; li.classList.add("gone"); setTimeout(() => render(false), 380); };
+  const card = t => { const li = h("li", { class: "ai-t p" + t.pri });
+    li.append(
+      h("button", { type: "button", class: "ai-chk", title: "Marquer comme fait", "aria-label": "Fait : " + t.t, onclick: () => done(t, li) }),
+      h("div", { class: "ai-m" }, h("span", { class: "ai-tt" }, h("span", { class: "ai-ic", "aria-hidden": "true" }, t.ic), h("b", null, t.t)), t.why ? h("small", null, t.why) : null,
+        adm ? h("span", { class: "ai-own" + (aiMine(t) ? " me" : "") }, "👤 " + (aiMine(t) ? "Vous" + (t.own !== "admin" ? " (personne au poste " + aiPosteLbl(t.own) + ")" : "") : aiPosteLbl(t.own) + (aiPeople(t.own).length ? " · " + aiPeople(t.own).join(", ") : ""))) : null,
+        h("div", { class: "ai-a" },
+          t.fn ? h("button", { type: "button", class: "btn sm", onclick: t.fn }, t.act || "Ouvrir") : t.href ? h("a", { class: "btn sm", href: t.href }, t.act || "Ouvrir") : null,
+          t.tel ? h("a", { class: "btn sm", href: "tel:" + String(t.tel).replace(/[^\d+]/g, "") }, "📞 Appeler") : null,
+          t.pri > 0 ? h("button", { type: "button", class: "btn sm ghost", onclick: () => later(t, li) }, "Demain") : null)));
+    return li; };
+  const tot = doneN + vis.filter(t => t.pri <= 1).length, pct = tot ? Math.round(doneN / tot * 100) : 100;
+  const head = h("section", { class: "panel ai-hero" },
+    h("span", { class: "home-date" }, dLong.format(new Date()).replace(/^./, c => c.toUpperCase())),
+    h("h2", null, hi + (first ? " " + first : "")),
+    h("p", { class: "ai-sum" }, sum),
+    tot ? h("div", { class: "ai-prog" }, h("div", { class: "ai-bar" }, h("i", { style: "width:" + pct + "%" })), h("small", null, doneN ? aiPl(doneN, "tâche") + " faite" + (doneN > 1 ? "s" : "") + " aujourd'hui" : "Cochez ○ quand c'est fait : la tâche disparaît.")) : null,
+    hidN ? h("button", { type: "button", class: "linkbtn ai-reset", onclick: () => { const s = aiStore(); aiPut({ today: s.today }); render(false); } }, "Réafficher " + aiPl(hidN, "tâche") + " cachée" + (hidN > 1 ? "s" : "")) : null,
+    !adm ? h("p", { class: "ai-who-me" }, "Tâches de votre poste : ", h("b", null, aiPosteLbl(roleVal(ME)))) : null);
+  /* Administrateur : filtre par poste + réglage « qui s'occupe de quoi » */
+  const cntW = w => aiVisible(all, w).length;
+  const filt = adm ? h("div", { class: "ai-filt" },
+    [["all", "Toutes"], ["mine", "Les miennes"], ...aiPostes().filter(([k]) => k !== "admin" && AI_CATS.some(([c]) => aiOwner(c) === k))].map(([k, l]) =>
+      h("button", { type: "button", class: "ai-fc" + (who === k ? " on" : ""), "aria-pressed": String(who === k), onclick: () => { S.aiWho = k; render(false); } }, l, h("small", null, cntW(k)))),
+    h("span", { class: "spacer" }),
+    can.admin() ? h("button", { type: "button", class: "btn sm ghost", "aria-expanded": String(!!S.aiCfg), onclick: () => { S.aiCfg = !S.aiCfg; render(false); } }, "⚙ Qui s'occupe de quoi") : null) : null;
+  const cfg = can.admin() && S.aiCfg ? h("section", { class: "panel ai-cfg" }, h("h3", null, "Qui s'occupe de quoi"),
+    h("p", { class: "note" }, "Choisissez le poste responsable de chaque type de tâche. La personne à ce poste voit ses tâches dans son Assistant ; vous, comme administrateur, voyez tout. Pour créer un poste (ex. : Secrétaire, Estimateur), allez dans Mon compte › Utilisateurs et rôles."),
+    h("div", { class: "ai-cfg-l" }, AI_CATS.map(([c, l, ic]) => h("label", { class: "ai-cfg-r" }, h("span", null, ic + " " + l),
+      h("select", { "aria-label": "Responsable : " + l, onchange: ev => { ORG.settings = { ...SET(), aiOwners: { ...(SET().aiOwners || {}), [c]: ev.target.value } }; saveAccounts(); toast(l + " → " + aiPosteLbl(ev.target.value) + "."); render(false); } },
+        aiPostes().map(([k, n]) => h("option", { value: k, selected: aiOwner(c) === k }, n + (aiPeople(k).length ? " (" + aiPeople(k).join(", ") + ")" : " (personne)"))))))),
+    h("button", { type: "button", class: "linkbtn", onclick: () => { ORG.settings = { ...SET(), aiOwners: null }; saveAccounts(); toast("Responsables par défaut rétablis."); render(false); } }, "Rétablir par défaut")) : null;
+  const G = [[0, "Urgent", "late"], [1, "Aujourd'hui", ""], [2, "Cette semaine", ""], [3, "Suggestions", "sug"]];
+  return [head, filt, cfg, ...G.map(([p, l, c]) => { const L = vis.filter(t => t.pri === p); return L.length ? h("section", { class: "panel ai-g " + c }, h("h3", { class: "ai-gh" }, l, h("small", null, L.length)), h("ul", { class: "ai-l" }, L.map(card))) : null; }).filter(Boolean)];
+}
+/* ---------- Barre du bas (téléphone) : onglets favoris, choisis par chaque utilisateur ---------- */
+const BAR_KEY = () => "chantio-bar-" + (ME?.id || "x");
+const barDefault = () => ME.role === "employe" ? ["pointage", "horaire", "semaine", "conges"] : ["operations", "accueil", "horaire", "semaine"];
+const barLbl = v => ({ accueil: VIEW_NAMES.accueil || "Accueil", operations: "Chantio", semaine: can.manage() ? "Présences" : "Heures", horaire: "Horaire", employes: "Talents", conges: "Congés", factures: "Factures", pointage: "Pointage", documents: "Librairie", chantiers: "Chantiers", rapports: "Rapports", compte: "Compte" }[v] || v);
+const barOk = v => { const a = document.querySelector('#tabs a[data-view="' + v + '"]'); return !!a && can.view(v); };
+function barGet() { let l = null; try { l = JSON.parse(localStorage.getItem(BAR_KEY()) || "null"); } catch {} l = (Array.isArray(l) ? l : barDefault()).filter(barOk).slice(0, 4);
+  if (!l.length) l = barDefault().filter(barOk); return l; }
+function barSet(l) { try { l ? localStorage.setItem(BAR_KEY(), JSON.stringify(l)) : localStorage.removeItem(BAR_KEY()); } catch {} renderChrome(); }
+function opInventory() {
+  opData();
+  const P = S.invP ||= { mode: "semaine", at: TODAY }, [from, to] = dbRange(P), go = at => { P.at = at; render(false); };
+  const dFmt = d => new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" }).format(parse(d));
+  const { jobs, counted, noRec, cont, lines } = invCalc(from, to);
   const val = r2(lines.reduce((a, l) => a + l.need * l.cost, 0)), toBuy = lines.filter(l => l.buy > 0 || l.stock == null);
   const qtyTxt = (n, u) => nf.format(n) + " " + (u || "unité");
   /* Barre : semaine */
@@ -8306,7 +8568,7 @@ function opInventory() {
     tile("À commander", nf.format(lines.filter(l => l.buy > 0).length), lines.some(l => l.stock == null) ? lines.filter(l => l.stock == null).length + " sans stock entré" : "selon votre stock", lines.some(l => l.buy > 0) ? "late" : null),
     tile("Valeur du matériel", money.format(val), "quantités arrondies · coût de votre liste"));
   /* 1. Total de la semaine */
-  const stockIn = l => l.mt ? h("input", { type: "text", inputmode: "decimal", autocomplete: "off", class: "inv-stock", placeholder: "?", value: l.stock == null ? "" : String(l.stock).replace(".", ","), "aria-label": "En stock : " + noEx(l.name) + (l.v ? " " + flakeLbl(l.v) : ""),
+  const stockIn = l => l.mt ? h("input", { type: "text", inputmode: "decimal", autocomplete: "off", class: "inv-stock", placeholder: "?", value: l.stock == null ? "" : String(l.stock).replace(".", ","), "aria-label": "En stock : " + noEx(l.name) + (l.v ? " " + flakeLbl(l.v) : ""), disabled: !may("ops.inv.edit"),
     onchange: ev => { const v = ev.target.value.trim(), n = v === "" ? "" : r2(Math.max(0, qNum(v)));
       if (l.vk) (l.mt.stockV ||= {})[l.vk] = n; else l.mt.stock = n; l.mt.updatedAt = Date.now(); save();
       toast(noEx(l.name) + (l.v ? " " + flakeLbl(l.v) : "") + " : " + (v === "" ? "stock effacé" : qtyTxt(n, l.unit) + " en stock") + "."); render(false); } }) : h("span", { class: "muted" }, "—");
@@ -8338,11 +8600,14 @@ function opInventory() {
 }
 /* ---------- Vue principale ---------- */
 const OP_GROUPS = [["Aperçu", ["bord", "rentab"]], ["Opérations", ["plan", "jobs", "equipes", "inventaire", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
-const OP_ICON = { inventaire: "catalogue", rentab: "rentabilite", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
+const OP_ICON = { assistant: "assistant", inventaire: "catalogue", rentab: "rentabilite", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
 function vOps() {
   opData(); syncKits();
-  const tab = S.opTab || "plan", edit = can.manage();
-  const lbl = Object.fromEntries(OP_TABS);
+  const edit = can.manage(), lbl = Object.fromEntries(OP_TABS);
+  const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
+  const opOk = k => ME.role === "employe" ? ["plan", "jobs", "equipes", "clients", "devis"].includes(k) : may(OP_PERM[k]);
+  let tab = S.opTab || "plan"; if (!opOk(tab)) tab = OP_GROUPS.flatMap(g => g[1]).find(opOk) || null;
+  if (!tab) return [h("h2", null, "Chantio"), emptyBox("Votre rôle n'a accès à aucune section de Chantio. Demandez à l'administrateur.")];
   /* Pastilles : seulement ce qui demande une action */
   const badge = k => {
     if (k === "retours") { const n = (D.callbacks || []).filter(c => c.status !== "regle").length; return n ? [n, n + " retour" + (n > 1 ? "s" : "") + " client à traiter"] : null; }
@@ -8350,13 +8615,13 @@ function vOps() {
     return null;
   };
   const tabs = h("nav", { class: "op-tabs", "aria-label": "Sections de Chantio" }, OP_GROUPS.map(([g, ks]) => {
-    const shown = ks.filter(k => k === "rentab" || k === "inventaire" ? canCosts() : !["factures", "bord", "retours"].includes(k) || edit); if (!shown.length) return null;
+    const shown = ks.filter(opOk); if (!shown.length) return null;
     return h("div", { class: "op-tgrp op-tgrp-" + ["ap", "tr", "ve"][OP_GROUPS.findIndex(x => x[0] === g)], style: "--n:" + shown.length }, h("span", { class: "op-tgrp-h" }, g),
       h("div", { class: "op-tgrp-b" }, shown.map(k => { const b = badge(k);
         return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null, title: b ? b[1] : null },
           icon(OP_ICON[k]), h("span", null, lbl[k]), b ? h("small", { "aria-label": b[1] }, b[0]) : null); })));
   }));
-  const body = tab === "inventaire" ? (!canCosts() ? emptyBox("L'inventaire est réservé à l'administrateur et au directeur opérations.") : opInventory()) : tab === "rentab" ? (!canCosts() ? emptyBox("La rentabilité est réservée à l'administrateur et au directeur opérations.") : opProfit()) : tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
+  const body = tab === "inventaire" ? (!may("ops.inv") ? emptyBox("L'inventaire est réservé à l'administrateur et au directeur opérations.") : opInventory()) : tab === "rentab" ? (!canCosts() ? emptyBox("La rentabilité est réservée à l'administrateur et au directeur opérations.") : opProfit()) : tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
   /* Soumission ou facture ouverte : on garde l'écran pour le document (le lien « ‹ » ramène à la liste) */
   const doc = (tab === "devis" && S.opQuote && S.opQuote !== "modeles") || (tab === "factures" && S.opInv && edit);
   return doc ? [].concat(body) : [h("div", { class: "row op-head" }, h("h2", null, "Chantio")), tabs, ...[].concat(body)];
@@ -8365,7 +8630,7 @@ function vOps() {
 /* ---------- Calendrier : semaine (équipes × jours) ou mois ---------- */
 const MONTH_FMT = new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" });
 function opPlan() {
-  const edit = can.manage(), mode = S.opCal === "mois" ? "mois" : "semaine";
+  const edit = may("ops.plan.edit"), mode = S.opCal === "mois" ? "mois" : "semaine";
   S.opWeek ||= iso(addDays(parse(TODAY), -((parse(TODAY).getDay() + 6) % 7)));
   S.opMonth ||= TODAY.slice(0, 8) + "01";
   const ws = parse(S.opWeek), days = [...Array(7)].map((_, i) => addDays(ws, i)), keys = days.map(iso);
@@ -8632,7 +8897,7 @@ function jobForm(ed, preset = {}) {
         h("button", { class: "btn", type: "button", onclick: () => { S.opJobEdit = null; S.opJobPreset = null; render(false); } }, "Annuler"))));
 }
 function opJobs() {
-  const edit = can.manage(), f = S.opJobF || "actif", q = (S.opJobQ || "").toLowerCase();
+  const edit = may("ops.jobs.edit"), f = S.opJobF || "actif", q = (S.opJobQ || "").toLowerCase();
   const npMap = new Map(); // prochaine date planifiée de chaque projet, calculée une seule fois
   for (const x of D.plans) if (x.date >= TODAY) { const cur = npMap.get(x.projectId); if (!cur || x.date < cur.date) npMap.set(x.projectId, x); }
   const nextPlan = id => npMap.get(id);
@@ -8727,7 +8992,7 @@ function docLinks(p) {
     h("p", { class: "note", style: "margin:8px 0 0" }, "Les suggestions viennent du client, de l'adresse et du type de travaux. En liant, Chantio complète ce qui manque (client, adresse, prévu) sans rien envoyer au client."));
 }
 function opJobFiche(id) {
-  const p = proj(id), edit = can.manage();
+  const p = proj(id), edit = may("ops.jobs.edit");
   if (!p) return [h("a", { class: "op-back", href: "#operations/jobs" }, "‹ Projets"), emptyBox("Ce projet n'existe plus.")];
   if (S.opJobEdit === p.id) return [h("a", { class: "op-back", href: "#operations/jobs/" + p.id, onclick: () => { S.opJobEdit = null; } }, "‹ Retour au projet"), jobForm(p)];
   const c = client(p.clientId), [sl, sc] = jobSt(p);
@@ -8747,7 +9012,7 @@ function opJobFiche(id) {
           : h("button", { class: "btn sm done", type: "button", onclick: () => { p.prevStatus = p.status || "actif"; p.status = "termine"; p.completedAt = Date.now(); p.completedBy = ME.name || ""; save(); toast("Projet marqué comme complété."); render(false); } }, "✓ Marquer complété")) : null),
       h("h2", { class: "op-fiche-t" }, noEx(p.name)),
       p.status === "termine" && p.completedAt ? h("div", { class: "info ok-info" }, "✓ Bon de travail fermé le " + dMonth.format(new Date(p.completedAt)) + (p.completedBy ? " par " + p.completedBy : "") + ". Prêt pour la facturation.",
-        can.manage() ? (() => { const fs = projInvoices(p), f = fs.find(x => invKey(x) !== "payee") || fs[0];
+        may("ops.fact") ? (() => { const fs = projInvoices(p), f = fs.find(x => invKey(x) !== "payee") || fs[0];
           return h("div", { class: "row", style: "margin-top:8px;gap:8px" },
             f ? h("a", { class: "btn sm", href: "#operations/factures/" + f.id }, "Voir la facture " + f.num + (invKey(f) === "payee" ? " (payée)" : invKey(f) === "brouillon" ? " (brouillon, à envoyer)" : " · solde " + money.format(invBal(f))) + " ›")
               : h("button", { class: "btn sm primary", type: "button", onclick: () => invFromProject(p) }, "Créer la facture"),
@@ -8953,7 +9218,7 @@ function clRow(c, n, edit) {
         : h("p", { class: "note", style: "margin:0" }, "Aucun projet ni soumission pour ce client.")));
 }
 function opClients() {
-  const edit = can.manage(), q = (S.opClQ || "").toLowerCase();
+  const edit = may("ops.clients.edit"), q = (S.opClQ || "").toLowerCase();
   const nJobs = id => D.projects.filter(p => p.clientId === id && p.status !== "termine").length;
   const list = D.clients.filter(c => !q || [c.name, c.contact, c.phone, c.email, c.address].join(" ").toLowerCase().includes(q)).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
   return [S.opClEdit === "new" ? clientForm(null) : null,
@@ -9008,7 +9273,7 @@ const cpExt = f => ((f.name || "").match(/\.([a-z0-9]{1,5})$/i)?.[1] || "doc").t
 const cpSize = n => n > 1048576 ? nf.format(Math.round(n / 104857.6) / 10) + " Mo" : Math.max(1, Math.round(n / 1024)) + " Ko";
 /* Section « Documents et photos » du client. mode : "edit" (bureau, fiche client), "grid" (lecture : employé, fiche projet) */
 function clientPhotos(c, mode = "view") {
-  const all = [...(c?.photos || [])].sort((a, b) => (b.at || 0) - (a.at || 0)), edit = mode === "edit" && can.manage();
+  const all = [...(c?.photos || [])].sort((a, b) => (b.at || 0) - (a.at || 0)), edit = mode === "edit" && may("ops.clients.edit");
   if (!edit && !all.length) return null;
   const grid = mode === "grid", list = all.filter(f => f.img !== false), docs = all.filter(f => f.img === false);
   const pick = h("input", { type: "file", accept: "image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.dwg,.heic", multiple: true, hidden: true, onchange: async ev => {
@@ -9061,7 +9326,7 @@ function notesRO(c, j) {
   return out.length ? out : null;
 }
 function clientNotes(c, job) {
-  const edit = can.manage(), list = [...(c.noteLog || [])].sort((a, b) => (b.at || 0) - (a.at || 0));
+  const edit = may("ops.clients.edit"), list = [...(c.noteLog || [])].sort((a, b) => (b.at || 0) - (a.at || 0));
   const ta = h("textarea", { class: "cn-in", rows: 3, placeholder: "Écrire une note (ex. : appel le 12, préfère être joint le soir, code de la porte…)", "aria-label": "Nouvelle note" });
   const add = () => { const text = ta.value.trim(); if (!text) { ta.focus(); return toast("Écrivez la note d'abord."); }
     (c.noteLog ||= []).push({ id: uid(), at: Date.now(), by: ME.name || "", text, jobId: job?.id || null }); c.updatedAt = Date.now(); save(); toast("Note ajoutée."); render(false); };
@@ -9133,7 +9398,7 @@ function clientLink(c, label, before) {
     onkeydown: ev => { if (ev.key === "Enter" || ev.key === " ") go(ev); } }, label);
 }
 function opClientFiche(id) {
-  const c = client(id), edit = can.manage();
+  const c = client(id), edit = may("ops.clients.edit");
   if (!c) return [h("a", { class: "op-back", href: "#operations/clients" }, "‹ Clients"), emptyBox("Ce client n'existe plus.")];
   if (S.opClEdit === c.id) return [h("a", { class: "op-back", href: "#operations/clients/" + c.id, onclick: () => { S.opClEdit = null; } }, "‹ Retour au client"), clientForm(c)];
   const jobs = D.projects.filter(p => p.clientId === c.id).sort((a, b) => (a.status === "termine") - (b.status === "termine") || (b.startDate || "").localeCompare(a.startDate || ""));
@@ -9174,7 +9439,7 @@ function opClientFiche(id) {
 
 /* ---------- Équipes ---------- */
 function opTeams() {
-  const edit = can.manage(), ed = S.opTeamEdit && S.opTeamEdit !== "new" ? team(S.opTeamEdit) : null;
+  const edit = may("ops.teams.edit"), ed = S.opTeamEdit && S.opTeamEdit !== "new" ? team(S.opTeamEdit) : null;
   const emps = D.employees.filter(e => e.active !== false).sort((a, b) => a.name.localeCompare(b.name));
   const inTeams = id => D.teams.filter(t => t.members.includes(id) && t.id !== ed?.id).map(t => t.name);
   const form = S.opTeamEdit ? h("section", { class: "panel" }, h("h3", null, ed ? "Modifier · " + ed.name : "Nouvelle équipe"),
@@ -9323,7 +9588,7 @@ function openQuoteView(q) {
   dlg.append(h("div", { class: "qview-bar" },
       h("b", null, "Soumission " + q.num), h("span", { class: "spacer" }),
       h("button", { class: "btn sm", type: "button", onclick: () => printQuote(q) }, "Imprimer / PDF"),
-      can.manage() && q.status !== "accepte" ? h("button", { class: "btn primary sm", type: "button", onclick: () => { close(); openSign(q); } }, "Faire signer") : null,
+      may("ops.devis.send") && q.status !== "accepte" ? h("button", { class: "btn primary sm", type: "button", onclick: () => { close(); openSign(q); } }, "Faire signer") : null,
       h("button", { class: "more-x", type: "button", "aria-label": "Fermer", onclick: close }, "×")),
     h("div", { class: "qview-paper" }, quoteDoc(q)));
   dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
@@ -9332,6 +9597,7 @@ function openQuoteView(q) {
 
 /* ---------- Signature sur place ---------- */
 function openSign(q) {
+  if (!need("ops.devis.send")) return;
   const t = qTotals(q);
   if (!t.total) return toast("La soumission est vide : ajoutez au moins un service ou un produit.");
   const dlg = h("dialog", { class: "op-dlg qsign", "aria-label": "Signature du client" });
@@ -9596,7 +9862,7 @@ function invBillPanel(edit) {
 /* ---------- Liste ---------- */
 function opInvoices() {
   opData(); S.invEdit = null;
-  const edit = can.manage(), f = S.opIF || "impayees", s = (S.opIQ || "").toLowerCase(), all = D.invoices;
+  const edit = may("ops.fact.edit"), f = S.opIF || "impayees", s = (S.opIQ || "").toLowerCase(), all = D.invoices;
   const tb = new Set(invToBill().filter(x => x.f).map(x => x.f.id));
   const F = [["brouillon", "À envoyer"], ["impayees", "Impayées"], ["afacturer", "À facturer au complet"], ["payee", "Payées"], ["toutes", "Toutes"]];
   const ok = (x, k) => { const st = invKey(x); return k === "toutes" || (k === "afacturer" ? tb.has(x.id) : k === "impayees" ? ["envoyee", "partielle", "retard"].includes(st) : st === k); };
@@ -9695,6 +9961,7 @@ function deleteInvoice(x) {
 }
 /* Inscrire un paiement reçu */
 function openPayment(x, full) {
+  if (!need("ops.fact.pay")) return;
   const bal = invBal(x), nxP = planNext(x), sug = full ? bal : (invDepDue(x) || nxP?.left || bal); // montant proposé : le dépôt dû, sinon le versement dû, sinon le solde
   const dlg = h("dialog", { class: "op-dlg", "aria-label": "Paiement reçu – facture " + x.num }); const close = () => { dlg.close(); dlg.remove(); };
   dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => {
@@ -9732,7 +9999,7 @@ function openPayment(x, full) {
 /* ---------- Modifier une facture ---------- */
 function opInvoiceEdit(id) {
   opData();
-  const edit = can.manage(), back = h("a", { class: "op-back", href: "#operations/factures" }, "‹ Facturation");
+  const edit = may("ops.fact.edit"), back = h("a", { class: "op-back", href: "#operations/factures" }, "‹ Facturation");
   let saved = id === "nouvelle" ? null : invFind(id);
   if (id !== "nouvelle" && !saved) return [back, emptyBox("Cette facture n'existe plus.")];
   if (!edit || saved?.status === "annulee") return [back, h("section", { class: "panel" }, h("div", { class: "row" }, edit && client(saved.clientId) ? clientLink(client(saved.clientId), noEx(saved.clientName) || noEx(client(saved.clientId).name)) : null, h("span", { class: "spacer" }), h("button", { class: "btn sm", type: "button", onclick: () => printQuote(saved) }, "PDF / imprimer"),
@@ -9938,6 +10205,7 @@ function ccParse(v, main = "") {
   return { list };
 }
 function openInvoiceSend(f) {
+  if (!need("ops.fact.send")) return;
   if (!f.email || !validEmail(f.email)) return toast("Ajoutez un courriel valide pour le client (bouton « Ouvrir / modifier »).");
   if (!qTotals(f).total) return toast("La facture est vide : ajoutez au moins une ligne.");
   const list = iMails(); let tp = invMailFor(f);
@@ -10295,6 +10563,7 @@ function qmFilesBox(files, added) {
 }
 /* Fenêtre « Envoyer la soumission » : choisir le modèle, retoucher le texte, envoyer */
 function openQuoteSend(q) {
+  if (!need("ops.devis.send")) return;
   if (!q.email || !validEmail(q.email)) return toast("Ajoutez un courriel valide pour le client.");
   if (!qTotals(q).total) return toast("La soumission est vide : ajoutez au moins un service.");
   if (!q.shareToken) { q.shareToken = newShareToken(); save(); }
@@ -10489,7 +10758,7 @@ async function quoteSendFlow(q, signed, mail) {
 /* ---------- Liste ---------- */
 function opQuotes() {
   S.qEdit = null; S.qDraft = null;
-  const edit = can.manage(), f = S.opQF || "cours", s = (S.opQQ || "").toLowerCase();
+  const edit = may("ops.devis.edit"), f = S.opQF || "cours", s = (S.opQQ || "").toLowerCase();
   const F = [["cours", "En cours"], ["brouillon", "Brouillons"], ["envoye", "Envoyées"], ["accepte", "Acceptées"], ["refuse", "Refusées"], ["toutes", "Toutes"]];
   const ok = (x, k) => k === "toutes" || (k === "cours" ? ["brouillon", "envoye"].includes(x.status) : x.status === k);
   const list = D.quotes.filter(x => ok(x, f) && (!s || [x.num, noEx(x.clientName), x.address, ...(x.sections || []).map(y => y.title)].join(" ").toLowerCase().includes(s)))
@@ -10559,7 +10828,7 @@ function qRow(x, edit) {
 /* ---------- Monter une soumission ---------- */
 function opQuoteEdit(id) {
   opData();
-  const edit = can.manage(), back = h("a", { class: "op-back", href: "#operations/devis" }, "‹ Soumissions");
+  const edit = may("ops.devis.edit"), back = h("a", { class: "op-back", href: "#operations/devis" }, "‹ Soumissions");
   const saved = id === "nouveau" ? null : D.quotes.find(x => x.id === id);
   if (id !== "nouveau" && !saved) return [back, emptyBox("Cette soumission n'existe plus.")];
   if (saved && (saved.status === "accepte" || !edit)) return opQuoteRead(saved, back);
@@ -10695,8 +10964,8 @@ function opQuoteRead(q, back) {
       h("div", { class: "row" }, h("span", { class: "code" }, q.num), h("span", { class: "pill " + sc }, sl), client(q.clientId) ? clientLink(client(q.clientId), noEx(q.clientName) || noEx(client(q.clientId).name)) : null, h("span", { class: "spacer" }),
         h("button", { class: "btn sm", type: "button", onclick: () => openQuoteView(q) }, "Plein écran"),
         h("button", { class: "btn sm", type: "button", onclick: () => printQuote(q) }, "Imprimer / PDF"),
-        can.manage() && q.email ? h("button", { class: "btn sm", type: "button", onclick: () => quoteSendFlow(q, q.status === "accepte") }, "Renvoyer par courriel") : null,
-        can.manage() ? quoteMenuBtn(q) : null),
+        may("ops.devis.send") && q.email ? h("button", { class: "btn sm", type: "button", onclick: () => quoteSendFlow(q, q.status === "accepte") }, "Renvoyer par courriel") : null,
+        may("ops.devis.edit") ? quoteMenuBtn(q) : null),
       q.signature ? h("p", { class: "note", style: "margin:8px 0 0" }, (q.signature.by === "client" ? "✍ Signée en ligne par " : "Signée par ") + q.signature.name + " le " + qWhen(q.signature.at) + (q.signature.ip ? " (adresse IP " + q.signature.ip + ")" : "") + (q.sentAt ? " · copie envoyée à " + q.sentTo : "")) : null,
       j ? h("p", { style: "margin:8px 0 0" }, "Projet créé : ", h("a", { href: "#operations/jobs/" + j.id }, jobTitle(j)), " — ", h("a", { href: "#operations/plan" }, "la mettre au calendrier")) : null),
     h("div", { class: "qview-paper inline" }, quoteDoc(q))];
@@ -10705,7 +10974,7 @@ function opQuoteRead(q, back) {
 /* ---------- Modèles de service et produits ---------- */
 function opQuoteLib(inAcct) {
   opData();
-  const edit = can.manage(), back = inAcct ? null : h("a", { class: "op-back", href: "#operations/devis" }, "‹ Soumissions");
+  const edit = may("ops.devis.tpl"), back = inAcct ? null : h("a", { class: "op-back", href: "#operations/devis" }, "‹ Soumissions");
   if (!edit) return [back, emptyBox("Réservé à la gestion.")];
   const te = S.qtEdit === "new" ? {} : S.qtEdit ? D.qtemplates.find(x => x.id === S.qtEdit) : null;
   const tForm = te ? h("form", { class: "grid q-libform", onsubmit: ev => {
@@ -10726,7 +10995,7 @@ function opQuoteLib(inAcct) {
     tForm,
     D.qtemplates.length ? h("div", { class: "q-lib" }, D.qtemplates.map(x => h("div", { class: "q-lib-row" },
       h("div", null, h("b", null, x.name), h("small", null, (x.rate ? money.format(x.rate) + " suggéré · " : "") + (x.desc ? x.desc.split("\n").length + " étape(s)" : "sans description"))),
-      canCosts() ? h("button", { class: "btn sm ghost", type: "button", onclick: goRec(x.id) }, recOk(recOf(x.id)) ? "Coûts prévus" : "Décrire les coûts") : null,
+      may("ops.rentab.edit") ? h("button", { class: "btn sm ghost", type: "button", onclick: goRec(x.id) }, recOk(recOf(x.id)) ? "Coûts prévus" : "Décrire les coûts") : null,
       h("button", { class: "btn sm", type: "button", onclick: () => { S.qtEdit = x.id; render(false); scrollTo(0, 0); } }, "Modifier"),
       confirmBtn("tp" + x.id, "Supprimer", () => { D.qtemplates = D.qtemplates.filter(y => y.id !== x.id); save(); toast("Modèle supprimé."); render(false); })))) : te ? null : h("p", { class: "note" }, "Aucun modèle pour l'instant."));
   return [back, tpls];
@@ -10806,6 +11075,7 @@ function vLeaves() {
    ACCUEIL (gestionnaires) — l'heure, ce qui attend une approbation, qui travaille, qui est en congé
    ===================================================================== */
 function vHome() {
+  if (can.manage() && can.view("operations")) { opData(); return [...opAssistant(), livePanel()]; }
   D.leaves ||= [];
   const now = new Date(), first = (ME.name || "").split(" ")[0], hr = now.getHours();
   const pend = D.entries.filter(e => e.status !== "approuve"), byEmp = {};
@@ -10836,11 +11106,11 @@ function vHome() {
     onclick: () => { location.hash = "#employes/" + id; }, onkeydown: ev => { if (ev.key === "Enter") location.hash = "#employes/" + id; } },
     h("td", null, h("div", { class: "who" }, h("span", { class: "avatar" + (D.active[id] ? " on" : "") }, initials(empName(id))), h("div", { style: "min-width:0" }, h("b", null, empName(id)), h("div", { class: "note" }, b.from === b.to ? dMonth.format(parse(b.from)) : dMD.format(parse(b.from)) + " au " + dMonth.format(parse(b.to)))))),
     h("td", { class: "n" }, b.n), h("td", { class: "n" }, h("b", null, fmtHM(b.h))),
-    h("td", { class: "n", onclick: ev => ev.stopPropagation() }, h("button", { class: "btn sm", type: "button", onclick: () => {
+    h("td", { class: "n", onclick: ev => ev.stopPropagation() }, h("button", { class: "btn sm", type: "button", onclick: () => { if (!need("hrs.approve")) return;
       D.entries.forEach(e => { if (e.employeeId === id && e.status !== "approuve") { e.status = "approuve"; e.approvedBy = ME.id; } }); save(); toast("Heures approuvées pour " + empName(id) + "."); render(false); } }, "Approuver"))));
   const hoursPanel = h("section", { class: "panel" },
     h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Heures à approuver"), h("span", { class: "spacer" }),
-      pend.length > 1 && Object.keys(byEmp).length > 1 ? confirmBtn("home-all", "Tout approuver (" + pend.length + ")", () => { pend.forEach(e => { e.status = "approuve"; e.approvedBy = ME.id; }); save(); toast("Toutes les heures sont approuvées."); render(false); }, "btn sm primary") : null),
+      pend.length > 1 && Object.keys(byEmp).length > 1 ? confirmBtn("home-all", "Tout approuver (" + pend.length + ")", () => { if (!need("hrs.approve")) return; pend.forEach(e => { e.status = "approuve"; e.approvedBy = ME.id; }); save(); toast("Toutes les heures sont approuvées."); render(false); }, "btn sm primary") : null),
     rows.length ? h("div", { class: "tblwrap", style: "margin-top:10px" }, h("table", { class: "tsl" },
       h("thead", null, h("tr", null, h("th", null, "Employé"), h("th", { class: "n" }, "Entrées"), h("th", { class: "n" }, "Heures"), h("th", null, ""))), h("tbody", null, rows)))
       : h("p", { class: "muted", style: "margin:8px 0 0" }, "Tout est approuvé. Beau travail !"));
@@ -11003,7 +11273,7 @@ function vPayPeriod() {
     && (!F.apprb || r.pend.length));
   const sum = k => shown.reduce((s, r) => s + (typeof k === "function" ? k(r) : r[k]), 0);
   const tot = { punched: sum("punched"), manual: sum("manual"), leave: sum("leave"), reg: sum(r => r.p.reg), banked: sum(r => r.p.banked), taken: sum(r => r.p.taken), total: sum(r => r.p.total), cost: sum(r => r.p.cost), pend: sum(r => r.pend.length) };
-  const approve = list => { list.forEach(x => { x.status = "approuve"; x.approvedBy = ME.id; }); save(); render(false); };
+  const approve = list => { if (!need("hrs.approve")) return; list.forEach(x => { x.status = "approuve"; x.approvedBy = ME.id; }); save(); render(false); };
   const allPend = shown.flatMap(r => r.pend);
 
   /* Barre d'outils : période, recherche, approuver, exporter */
@@ -11093,7 +11363,7 @@ function vWeekGrid() {
 function entryForm(days) {
   const activeProj = D.projects.filter(p => p.status !== "termine");
   let activeEmp = D.employees.filter(e => e.active !== false);
-  if (!can.manage()) {
+  if (!may("hrs.edit")) {
     const mine = emp(ME.employeeId);
     if (!mine) return h("div", { class: "panel" }, h("h3", null, "Ajouter des heures"), emptyBox("Votre compte n'est lié à aucune fiche d'employé. Demandez à un administrateur de faire le lien dans Mon compte › Utilisateurs."));
     activeEmp = [mine];
@@ -11118,15 +11388,15 @@ function entryForm(days) {
     toast("Heures enregistrées : " + fmtH(hours) + " pour " + empName(f.f_emp.value) + ".");
     render(); document.getElementById("f_hours")?.focus();
   } },
-    h("label", { class: "f" }, "Employé", h("select", { id: "f_emp", name: "f_emp", required: true, disabled: !can.manage(), value: activeEmp.some(e => e.id === lastEmp) ? lastEmp : activeEmp[0].id }, activeEmp.map(e => h("option", { value: e.id }, e.name)))),
+    h("label", { class: "f" }, "Employé", h("select", { id: "f_emp", name: "f_emp", required: true, disabled: !may("hrs.edit"), value: activeEmp.some(e => e.id === lastEmp) ? lastEmp : activeEmp[0].id }, activeEmp.map(e => h("option", { value: e.id }, e.name)))),
     projOn() ? h("label", { class: "f" }, "Chantier", h("select", { id: "f_proj", name: "f_proj", required: true }, activeProj.map(p => h("option", { value: p.id }, (p.code ? p.code + " · " : "") + p.name)))) : null,
     h("label", { class: "f" }, "Date", h("input", { id: "f_date", name: "f_date", type: "date", required: true, value: inWeek ? TODAY : iso(days[0]) })),
     h("label", { class: "f" }, "Heures", h("input", { id: "f_hours", name: "f_hours", type: "number", step: String(step), min: String(step), max: "24", inputmode: "decimal", placeholder: "8", required: true })),
     h("label", { class: "f" }, "Note", h("input", { id: "f_note", name: "f_note", placeholder: "Optionnel" })),
     h("button", { class: "btn primary", type: "submit" }, "Enregistrer les heures"));
   // un select désactivé n'est pas envoyé : on garde la valeur via un champ caché
-  if (!can.manage()) { form.f_emp.disabled = false; form.f_emp.style.pointerEvents = "none"; form.f_emp.tabIndex = -1; form.f_emp.setAttribute("aria-readonly", "true"); }
-  return h("section", { class: "panel" }, h("h3", null, can.manage() ? "Ajouter des heures" : "Ajouter mes heures"), form);
+  if (!may("hrs.edit")) { form.f_emp.disabled = false; form.f_emp.style.pointerEvents = "none"; form.f_emp.tabIndex = -1; form.f_emp.setAttribute("aria-readonly", "true"); }
+  return h("section", { class: "panel" }, h("h3", null, may("hrs.edit") ? "Ajouter des heures" : "Ajouter mes heures"), form);
 }
 function weekGrid(days, wk, list) {
   const OT = SET().otLimit, dayTot = days.map(() => 0);
@@ -11143,7 +11413,7 @@ function weekGrid(days, wk, list) {
       h("td", { class: "n" }, h("b", null, fmtHM(tot))),
       h("td", { class: "n" }, ot ? h("span", { class: "pill bank" }, "+" + fmtHM(ot * bankRate())) : h("span", { class: "zero" }, "—")),
       h("td", { class: "n" }, !mine.length ? h("span", { class: "zero" }, "—") : pend.length
-        ? h("button", { class: "btn sm", type: "button", title: pend.length + " entrée(s) à approuver", onclick: () => { pend.forEach(e => { e.status = "approuve"; e.approvedBy = ME.id; }); save(); toast("Semaine approuvée pour " + empName(id) + "."); render(false); } }, "Approuver (" + pend.length + ")")
+        ? h("button", { class: "btn sm", type: "button", title: pend.length + " entrée(s) à approuver", onclick: () => { if (!need("hrs.approve")) return; pend.forEach(e => { e.status = "approuve"; e.approvedBy = ME.id; }); save(); toast("Semaine approuvée pour " + empName(id) + "."); render(false); } }, "Approuver (" + pend.length + ")")
         : h("span", { class: "pill grn" }, "Approuvé")));
   });
   return h("section", { class: "panel" },
@@ -11157,6 +11427,7 @@ function weekGrid(days, wk, list) {
 /* Fenêtre d'une case : les heures d'un employé pour une journée */
 const CELL = { dlg: null, eid: null, day: null };
 function openCell(eid, day) {
+  if (!may("hrs.edit") && eid !== ME?.employeeId) return toast("Votre rôle ne permet pas de modifier les heures des employés.");
   document.querySelector("dialog.mail")?.remove();
   Object.assign(CELL, { eid, day }); S.editEntry = null; S.confirmDel = null;
   const d = CELL.dlg = h("dialog", { class: "mail cell-dlg", "aria-label": "Heures de la journée" });
@@ -11173,7 +11444,7 @@ function cellCalc(f, day, step) {
 }
 function paintCell() {
   const d = CELL.dlg; if (!d) return;
-  const { eid, day } = CELL, admin = can.manage(), step = SET().step;
+  const { eid, day } = CELL, admin = may("hrs.edit"), step = SET().step;
   const list = D.entries.filter(e => e.employeeId === eid && e.date === day).sort((a, b) => (a.start || a.createdAt) - (b.start || b.createdAt));
   const tot = list.reduce((s, e) => s + e.hours, 0);
   const move = n => { CELL.day = iso(addDays(parse(CELL.day), n)); S.editEntry = null; S.confirmDel = null; paintCell(); };
@@ -11361,11 +11632,11 @@ const sinValid = s => { let sum = 0; for (let i = 0; i < 9; i++) { let d = Numbe
 
 /* ---------- Vue : Employés ---------- */
 function vEmployees() {
-  const ed = S.editEmp ? emp(S.editEmp) : null, showPay = can.manage(), showSin = can.admin(), showNas = showSin && SET().collectSin !== false;
+  const ed = S.editEmp ? emp(S.editEmp) : null, showPay = may("hrs.pay"), showSin = can.admin(), showNas = showSin && SET().collectSin !== false;
   const linked = id => A.users.find(u => u.orgId === ORG.id && u.employeeId === id);
   const canInvite = can.admin() && !(ed && linked(ed.id));
   /* Directeur opérations : peut supprimer un employé sans accès à l'app (les accès restent à l'administrateur) */
-  const canDelEmp = e => can.admin() || (can.manage() && !linked(e.id));
+  const canDelEmp = e => can.admin() || (may("emp.edit") && !linked(e.id));
   const invite = async (e, role = "employe") => {
     if (!validEmail(e.email || "")) return toast("Ajoutez un courriel valide à la fiche de " + e.name + ".");
     if (A.users.some(u => u.email === e.email)) return toast("Ce courriel a déjà un compte.");
@@ -11465,9 +11736,9 @@ function vEmployees() {
       h("div", { class: "tile" + (gPend ? " warn" : "") }, h("span", { class: "lbl" }, "Entrées à approuver"), h("b", { class: "num" }, gPend))),
     h("div", { class: "emp-list" }, cards.length ? cards : h("p", { class: "muted", style: "margin:8px 4px" }, "Aucun employé ne correspond à « " + S.empQ + " »."))]
     : emptyBox("Aucun employé pour l'instant. Ajoutez votre équipe avec le bouton ci-dessus.", can.admin() && !D.projects.length ? h("button", { class: "btn primary", onclick: loadSamples }, "Charger des exemples") : null);
-  const showForm = S.empForm || ed || !D.employees.length;
+  const showForm = may("emp.edit") && (S.empForm || ed || !D.employees.length);
   const head = h("div", { class: "row" }, h("h2", null, "Talents & Cultures"), h("span", { class: "spacer" }),
-    !showForm ? h("button", { class: "btn primary", type: "button", onclick: () => { S.empForm = true; S.editEmp = null; render(false); } }, "+ Ajouter un employé") : null);
+    !showForm && may("emp.edit") ? h("button", { class: "btn primary", type: "button", onclick: () => { S.empForm = true; S.editEmp = null; render(false); } }, "+ Ajouter un employé") : null);
   const formPanel = showForm ? h("section", { class: "panel" }, h("div", { class: "row", style: "margin-bottom:8px" }, h("h3", { style: "margin:0" }, ed ? "Modifier · " + ed.name : "Nouvel employé"), h("span", { class: "spacer" }),
     D.employees.length ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { const id = ed?.id; S.empForm = false; S.editEmp = null; if (!backToFiche(id)) render(false); } }, "Fermer") : null), form) : null;
   const tools = D.employees.length ? h("div", { class: "row" }, payNav(),
@@ -11650,7 +11921,7 @@ function adjBox(e) {
 }
 const userName = id => A.users.find(u => u.id === id)?.name || "";
 function vTimesheet(e, access) {
-  const admin = can.manage(), showPay = admin, [from, to] = payRange(), p = payCalc(e, from);
+  const admin = can.manage(), showPay = may("hrs.pay"), [from, to] = payRange(), p = payCalc(e, from);
   const others = [...D.employees].filter(x => x.active !== false || x.id === e.id).sort((a, b) => a.name.localeCompare(b.name)), idx = others.findIndex(x => x.id === e.id);
   const goEmp = d => { const n = others[(idx + d + others.length) % others.length]; S.editEntry = null; location.hash = "#employes/" + n.id; };
   const u = A.users.find(x => x.orgId === ORG.id && x.employeeId === e.id), live = D.active[e.id];
@@ -11690,10 +11961,10 @@ function vTimesheet(e, access) {
           showPay ? fk("Vacances à payer", e.rate ? fmtHM(vacBalance(e.id) / e.rate) : "—", "vac") : null));
     })(),
     canAdjust() ? adjBox(e) : null,
-    h("button", { class: "btn sm", type: "button", onclick: () => { S.tsEmp = null; S.editEmp = e.id; S.empForm = true; S.empBack = e.id; location.hash = "#employes"; } }, "Modifier la fiche"));
+    may("emp.edit") ? h("button", { class: "btn sm", type: "button", onclick: () => { S.tsEmp = null; S.editEmp = e.id; S.empForm = true; S.empBack = e.id; location.hash = "#employes"; } }, "Modifier la fiche") : null);
 
   const head = h("div", { class: "row" }, h("h2", { style: "margin:0" }, "Feuille de temps"), h("span", { class: "spacer" }),
-    h("button", { class: "btn primary", type: "button", disabled: !p.pending, onclick: () => { p.entries.forEach(x => { if (x.status !== "approuve") { x.status = "approuve"; x.approvedBy = ME.id; } }); save(); toast("Période approuvée pour " + e.name + "."); render(false); } }, p.pending ? "Approuver tout (" + p.pending + ")" : "Tout est approuvé"));
+    h("button", { class: "btn primary", type: "button", disabled: !p.pending, onclick: () => { if (!need("hrs.approve")) return; p.entries.forEach(x => { if (x.status !== "approuve") { x.status = "approuve"; x.approvedBy = ME.id; } }); save(); toast("Période approuvée pour " + e.name + "."); render(false); } }, p.pending ? "Approuver tout (" + p.pending + ")" : "Tout est approuvé"));
   /* En haut : 4 chiffres clairs. Le détail de la paie est replié dans « Voir le détail de la paie ». */
   const sumTiles = h("div", { class: "tiles t4" },
     h("div", { class: "tile" }, h("span", { class: "lbl" }, "Heures payables"), h("b", { class: "num" }, fmtHM(p.total)),
@@ -11819,7 +12090,7 @@ function csvCell(v) { const s = typeof v === "number" ? String(Math.round(v * 10
 function downloadBlob(name, blob) { const a = h("a", { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Fichier téléchargé : " + name); }
 function downloadCsv(name, rows) { downloadBlob(name, new Blob(["﻿" + rows.map(r => r.map(csvCell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" })); }
 function vReports() {
-  const R = computeReport(), r = S.rep, showPay = can.manage();
+  const R = computeReport(), r = S.rep, showPay = may("hrs.pay");
   const ctrl = h("section", { class: "panel" }, h("form", { class: "grid", onsubmit: ev => ev.preventDefault() },
     h("label", { class: "f" }, "Période", h("select", { id: "r_period", value: r.period, onchange: ev => {
       r.period = ev.target.value;
@@ -12004,6 +12275,7 @@ function aMail() {
 }
 
 const ICONS = {
+  assistant: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M5 15.5l.6 1.4 1.4.6-1.4.6L5 19.5l-.6-1.4-1.4-.6 1.4-.6z"/>',
   courriels: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
   securite: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
@@ -12020,7 +12292,7 @@ const ICONS = {
 ICONS.courriel = '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/><path d="M15 19l2 2 4-4"/>';
 const ACCT_TABS = [["profil", "Profil", () => true], ["securite", "Sécurité", () => true], ["courriel", "Courriel et agenda", can.manage], ["tickets", "Bugs et idées", () => true],
   ["entreprise", "Entreprise", can.admin], ["utilisateurs", "Utilisateurs et rôles", can.admin], ["parametres", "Heures et paie", can.admin], ["librairie", "Librairie", can.admin], ["abonnement", "Abonnement", () => PLANS_ON && can.admin()],
-  ["soumissions", "Soumissions", can.admin], ["facturation", "Facturation", can.admin], ["catalogue", "Produits et services", can.admin], ["rentabilite", "Rentabilité", canCosts], ["jobs", "Projets", can.admin]];
+  ["soumissions", "Soumissions", can.admin], ["facturation", "Facturation", can.admin], ["catalogue", "Produits et services", can.admin], ["rentabilite", "Rentabilité", () => may("ops.rentab.edit")], ["jobs", "Projets", can.admin]];
 const ACCT_GROUPS = [["Mon compte", ["profil", "securite", "courriel", "tickets"]], ["Entreprise", ["entreprise", "utilisateurs", "parametres", "librairie", "abonnement"]], ["Ventes", ["soumissions", "facturation", "catalogue", "rentabilite", "jobs"]]];
 ICONS.opRetour = '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>';
 ICONS.rentabilite = '<path d="M3 20h18"/><path d="M6 16l4-5 3 3 5-7"/><path d="M15 7h3v3"/>';
@@ -12474,13 +12746,24 @@ function rolesSection() {
     const box = h("div", { class: "role-secs" });
     const fill = keep => box.replaceChildren(...roleSections(base).map(([v, l]) => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "rs", value: v, checked: keep ? keep.includes(v) : true }), l)));
     fill(ed?.views);
-    const lvl = (k, title, desc) => h("label", { class: "role-lvl" }, h("input", { type: "radio", name: "r_base", value: k, checked: base === k, onchange: () => { base = k; fill(null); } }), h("span", null, h("b", null, title), h("small", null, desc)));
+    /* Permissions détaillées (niveau gestion) : une case par fonctionnalité */
+    const pbox = h("div", { class: "role-perms" });
+    const pfill = () => pbox.replaceChildren(...(base !== "contremaitre"
+      ? [h("p", { class: "note", style: "margin:0" }, "Le niveau employé voit seulement ses propres heures, congés et factures : aucune permission de gestion à cocher.")]
+      : PERMS.map(([g, l]) => { const fs = h("fieldset", { class: "role-pg" });
+          const setAll = v => fs.querySelectorAll('input[name="rp"]').forEach(i => { i.checked = v; });
+          fs.append(h("legend", null, h("b", null, g), h("button", { type: "button", class: "linkbtn", onclick: () => setAll(true) }, "Tout cocher"), h("button", { type: "button", class: "linkbtn", onclick: () => setAll(false) }, "Tout décocher")),
+            ...l.map(([k, txt]) => h("label", { class: "chk" }, h("input", { type: "checkbox", name: "rp", value: k, checked: ed?.perms?.[k] ?? !PERM_OFF_NEW.has(k) }), txt)));
+          return fs; })));
+    pfill();
+    const lvl = (k, title, desc) => h("label", { class: "role-lvl" }, h("input", { type: "radio", name: "r_base", value: k, checked: base === k, onchange: () => { base = k; fill(null); pfill(); } }), h("span", null, h("b", null, title), h("small", null, desc)));
     form = h("form", { class: "role-form", onsubmit: ev => {
       ev.preventDefault(); const f = ev.target, name = f.r_name.value.trim(), views = [...f.querySelectorAll('input[name="rs"]:checked')].map(i => i.value);
       if (!name) return toast("Donnez un nom au rôle.");
       if ([...Object.values(ROLES), ...roles.filter(r => r !== ed).map(r => r.name)].some(n => n.toLowerCase() === name.toLowerCase())) return toast("Un rôle porte déjà ce nom.");
       if (!views.length) return toast("Cochez au moins une section.");
-      const rec = { id: ed?.id || uid(), name, base, views };
+      const perms = base === "contremaitre" ? Object.fromEntries(PERM_KEYS.map(k => [k, !!f.querySelector('input[name="rp"][value="' + k + '"]')?.checked])) : undefined;
+      const rec = { id: ed?.id || uid(), name, base, views, ...(perms ? { perms } : {}) };
       if (ed && ed.base !== base) A.users.filter(u => u.orgId === ORG.id && roleOf[(u.email || "").toLowerCase()] === ed.id).forEach(u => { u.role = base; });
       saveRoles(ed ? roles.map(r => r.id === ed.id ? rec : r) : [...roles, rec], ed ? "Rôle mis à jour." : "Rôle « " + name + " » créé. Attribuez-le dans la fiche de l'employé ou ci-dessous.");
     } },
@@ -12489,6 +12772,7 @@ function rolesSection() {
         lvl("employe", "Employé", "Voit seulement ses propres heures, congés et factures."),
         lvl("contremaitre", "Gestion", "Voit les données de l'équipe dans les sections cochées.")),
       h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Sections visibles"), box),
+      h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Ce que ce rôle peut faire"), h("small", { class: "note", style: "display:block;margin:0 0 6px" }, "Cochez chaque fonctionnalité permise. Ce qui n'est pas coché est caché ou en lecture seule pour ce rôle."), pbox),
       h("p", { class: "note", style: "margin:0" }, "Les paramètres de l'entreprise, la paie et les utilisateurs restent réservés aux administrateurs."),
       h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer le rôle" : "Créer le rôle"), h("button", { class: "btn", type: "button", onclick: () => { S.roleEdit = null; render(false); } }, "Annuler")));
   }
@@ -12496,6 +12780,7 @@ function rolesSection() {
   const list = roles.length ? h("div", { class: "role-list" }, roles.map(r => h("div", { class: "role-item" },
     h("div", { class: "role-head" }, h("b", null, r.name), h("span", { class: "pill " + (r.base === "employe" ? "off" : "act") }, BASE_LBL[r.base]), h("span", { class: "spacer" }), h("span", { class: "note" }, users(r) + " personne" + (users(r) > 1 ? "s" : ""))),
     h("div", { class: "role-tags" }, r.views.filter(v => !OFF_VIEWS.includes(v)).map(v => h("span", { class: "role-tag" }, secName(r, v)))),
+    r.base === "contremaitre" ? h("small", { class: "note" }, PERM_KEYS.filter(k => r.perms?.[k] ?? !PERM_OFF_NEW.has(k)).length + " permission(s) sur " + PERM_KEYS.length) : null,
     h("div", { class: "row", style: "gap:6px" },
       h("button", { class: "btn sm", type: "button", onclick: () => { S.roleEdit = r.id; render(false); } }, "Modifier"),
       confirmBtn("role" + r.id, "Supprimer", () => {
