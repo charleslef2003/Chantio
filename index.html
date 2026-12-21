@@ -248,6 +248,23 @@ Object.assign(EN, {
 "Annuler la demande": "Cancel the request",
 "Annuler les changements": "Discard changes",
 "Aperçu de la facture": "Receipt preview",
+"Aperçu du reçu": "Receipt preview",
+"Aucun reçu ne correspond à ces filtres.": "No receipts match these filters.",
+"Aucun reçu pour l'instant. Les reçus scannés par vos employés apparaîtront ici, classés par mois.": "No receipts yet. Receipts scanned by your employees will appear here, sorted by month.",
+"Aucun reçu pour l'instant. Scannez vos reçus : ils seront classés par mois selon leur date.": "No receipts yet. Scan your receipts: they will be sorted by month based on their date.",
+"Ce reçu est approuvé : seul un administrateur peut le supprimer.": "This receipt is approved: only an administrator can delete it.",
+"Date du reçu": "Receipt date",
+"Enregistrer le reçu": "Save the receipt",
+"Reçu": "Receipt",
+"Reçus": "Receipts",
+"Reçu classé dans": "Receipt filed in",
+"Reçu lu automatiquement.": "Receipt read automatically.",
+"Reçu supprimé.": "Receipt deleted.",
+"Scanner un reçu": "Scan a receipt",
+"Nouveau reçu": "New receipt",
+"Supprimer le reçu": "Delete the receipt",
+"Dépenses des employés": "Employee expenses",
+"Mes dépenses": "My expenses",
 "Aperçu du logo": "Logo preview",
 "Appareil :": "Device:",
 "Applicateur": "Applicator",
@@ -4565,6 +4582,44 @@ body.nav-groups .op-tabs{display:none}
   body.nav-groups{--side-w:196px}
   body.nav-groups nav.tabs a{font-size:.8rem;gap:8px;padding:5px 8px;min-height:32px}
 }
+/* Listes en grille : une ligne ne doit jamais élargir la page */
+.db-dlist,.db-tlist,.pres-cards,.cb-list{grid-template-columns:minmax(0,1fr)}
+.cl-main b,.q-list .q-c-info{white-space:normal;overflow-wrap:anywhere}
+.pres-card{grid-template-columns:minmax(0,1fr)}.pres-who>span{min-width:0;overflow:hidden}.pres-who small{overflow:hidden;text-overflow:ellipsis}
+/* Filtres nombreux (soumissions, projets) : leur propre rangée, la recherche et les boutons en dessous */
+@media (min-width:701px){ .op-filt>.op-seg:has(>button:nth-child(6)){flex:0 0 100%;flex-wrap:wrap} }
+/* iPad et petits portables : moins de colonnes plutôt que des colonnes écrasées */
+@media (min-width:701px) and (max-width:1280px){
+  .cl-list:not(.q-list) .cl-head,.cl-list:not(.q-list) .cl-row{grid-template-columns:32px minmax(0,2fr) minmax(0,1.5fr) 112px 80px 34px}
+  .cl-list:not(.q-list) .cl-city{display:none}
+  .q-list:not(.i-list) .cl-head,.q-list:not(.i-list) .cl-row{grid-template-columns:56px minmax(0,1.7fr) 92px minmax(0,1.2fr) 104px 34px}
+  .q-list .q-c-city{display:none}
+  .i-list.q-list .cl-head,.i-list.q-list .cl-row{grid-template-columns:56px minmax(0,1.7fr) 116px minmax(0,1.2fr) 100px 34px}
+  .i-list .i-c-tot,.i-list .cl-head>span:nth-child(5){display:none}
+}
+@media (min-width:701px) and (max-width:1000px){
+  .cl-list:not(.q-list) .cl-head,.cl-list:not(.q-list) .cl-row{grid-template-columns:32px minmax(0,1fr) 112px 72px 34px}
+  .cl-list:not(.q-list) .cl-mail{display:none}
+  .q-list:not(.i-list) .cl-head,.q-list:not(.i-list) .cl-row{grid-template-columns:56px minmax(0,1fr) 92px 108px 34px}
+  .i-list.q-list .cl-head,.i-list.q-list .cl-row{grid-template-columns:56px minmax(0,1fr) 116px 104px 34px}
+  .q-list .q-c-info{display:none}
+}
+.sh-more>summary{cursor:pointer;font-weight:700;color:var(--warn);padding:8px 2px;list-style-position:inside}
+.tb-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-weight:700;font-size:.85rem;cursor:pointer;margin-right:8px}
+.tb-btn[hidden]{display:none}
+.tb-btn:hover{border-color:var(--line-2,rgba(255,255,255,.2))}
+.tb-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}
+.tb-new{background:var(--chantio);border-color:var(--chantio);color:#111}
+@media (max-width:640px){.tb-btn{width:38px;padding:0;justify-content:center;margin-right:6px}.tb-btn span{display:none}}
+.new-menu .i-menu-it{display:flex;align-items:center;gap:10px}.new-menu .i-menu-it svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+dialog.find-dlg{width:min(620px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 40px));padding:0;margin:64px auto auto;overflow:hidden}
+.find-box{display:grid;grid-template-rows:auto minmax(0,1fr);max-height:inherit;gap:8px;padding:12px}
+.find-top{display:flex;gap:8px;align-items:center}.find-in{flex:1;min-width:0;font-size:1rem}
+.find-res{overflow-y:auto;display:grid;align-content:start;gap:2px;max-height:min(520px,calc(100dvh - 140px))}
+.find-g{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:10px 8px 2px}
+.find-it{display:grid;gap:1px;text-align:left;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+.find-it small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.find-it:hover,.find-it:focus-visible{background:rgba(255,255,255,.07)}
 .aic{display:grid;gap:10px}.aic-h h3{margin:0}
 .aic-log{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;padding:2px}
 .aic-m{max-width:85%;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
@@ -4817,7 +4872,7 @@ body.nav-groups .op-tabs{display:none}
     <a href="#compte" data-view="compte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Mon profil</a>
   </nav>
   <div class="side-foot">
-    <a class="mecard" href="#compte" id="meCard"></a>
+    <a class="mecard" href="#compte/profil" id="meCard"></a>
     <div class="row"><button class="linkbtn" id="logoutBtn" type="button">Se déconnecter</button><span class="spacer"></span><span class="testtag">Test</span></div>
     <div class="powered">Propulsé par Chantio</div>
   </div>
@@ -4830,8 +4885,10 @@ body.nav-groups .op-tabs{display:none}
     <span class="brand-mini" id="brandMini"></span>
     <span class="crumb" id="crumb">Semaine</span>
     <span class="spacer"></span>
+    <button class="tb-btn" id="tbSearch" type="button" hidden aria-label="Rechercher" title="Rechercher (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Rechercher</span></button>
+    <button class="tb-btn tb-new" id="tbNew" type="button" hidden aria-haspopup="menu" aria-label="Nouveau" title="Créer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nouveau</span></button>
     <a class="planchip" id="planChip" href="#compte"></a>
-    <a class="avatar" id="topAvatar" href="#compte" title="Mon compte"></a>
+    <a class="avatar" id="topAvatar" href="#compte/profil" title="Mon profil"></a>
   </header>
   <main id="view"></main>
 </div>
@@ -4940,6 +4997,13 @@ const SET = () => ORG?.settings || defaultSettings();
 const weekStartOf = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return addDays(x, -((x.getDay() - SET().weekStart + 7) % 7)); };
 const weekWords = () => SET().weekStart === 0 ? "dimanche au samedi" : "lundi au dimanche";
 const TODAY = iso(new Date());
+/* « Aujourd'hui » est fixé à l'ouverture : au changement de journée, on recharge (jamais pendant une saisie ou une fenêtre ouverte) */
+function dayCheck() {
+  if (iso(new Date()) === TODAY || document.hidden || document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return;
+  if (!document.querySelector("#tabs a[aria-current]")) return;
+  location.reload();
+}
+setInterval(dayCheck, 60e3); addEventListener("visibilitychange", () => setTimeout(dayCheck, 1500));
 const nf = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 const money = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "CAD" });
 const fmtH = n => { const t = Math.round((Number(n) || 0) * 60), m = Math.abs(t), hh = Math.floor(m / 60), mm = m % 60; return (t < 0 ? "−" : "") + hh + " h" + (mm ? " " + String(mm).padStart(2, "0") : ""); };
@@ -4981,7 +5045,7 @@ const BRAND_PRESETS = ["#77bd23", "#0073ce", "#e8590c", "#c0261b", "#7a3fd1", "#
    Chaque rôle a un niveau de sécurité de base (employe ou contremaitre, appliqué aussi par le serveur)
    et la liste des sections visibles. Le lien personne → rôle est gardé par courriel dans SET().roleOf. */
 const ROLE_SECTIONS = {
-  employe: [["pointage", "Pointage"], ["horaire", "Mon horaire"], ["semaine", "Mes heures"], ["conges", "Congés"], ["factures", "Factures"], ["documents", "Librairie"]],
+  employe: [["pointage", "Pointage"], ["horaire", "Mon horaire"], ["semaine", "Mes heures"], ["conges", "Congés"], ["factures", "Dépenses"], ["documents", "Librairie"]],
   contremaitre: [["accueil", "Accueil"], ["operations", "Ventes et opérations (clients, soumissions, calendrier, projets…)"], ["horaire", "Horaire (lecture seule)"], ["semaine", "Présences"], ["employes", "Employés"], ["conges", "Congés"], ["factures", "Dépenses (reçus des employés)"], ["documents", "Librairie"], ["pointage", "Pointage (ses propres heures)"], ["chantiers", "Chantiers"], ["rapports", "Rapports"]],
 };
 const roleSections = base => ROLE_SECTIONS[base].filter(([v]) => !OFF_VIEWS.includes(v));
@@ -5505,8 +5569,20 @@ function payHours(grossMin, takenMin = 0) {
   const net = Math.max(0, Math.round((grossMin - unpaid) / ps) * ps);
   return { unpaid, paidBreak: r ? r.paid : 0, minutes: net, hours: hx(net / 60) };
 }
-/* Minimum payé par journée pointée (rappel au travail) : SET().minPay heures, 3 par défaut ; 0 = désactivé */
+/* Minimum payé à chaque présence au travail (art. 58) : SET().minPay heures, 3 par défaut ; 0 = désactivé */
 const minPayH = () => { const v = SET().minPay; return v === undefined || v === null ? 3 : Number(v) || 0; };
+const MIN_NOTE = /( · )?Minimum de [^·]*travaillées\)/;
+const minNote = worked => "Minimum de " + nf.format(minPayH()) + " h payé (" + fmtH(worked) + " travaillées)";
+/* Une présence : des punchs séparés de 1 h 30 ou moins (dîner, changement de projet) comptent ensemble. Renvoie les autres punchs de la présence. */
+const PRESENCE_GAP = 90;
+function samePresence(eid, start, end, skip) {
+  let lo = start, hi = end; const out = [];
+  let rest = D.entries.filter(x => x !== skip && x.employeeId === eid && x.source === "pointage" && x.start && x.end);
+  for (let more = true; more;) { more = false; rest = rest.filter(x => {
+    if (clockMin(hi, x.start) > PRESENCE_GAP || clockMin(x.end, lo) > PRESENCE_GAP) return true;
+    out.push(x); lo = Math.min(lo, x.start); hi = Math.max(hi, x.end); more = true; return false; }); }
+  return out;
+}
 const onBreak = a => (a.breaks || []).some(b => !b.e);
 const LONG_SHIFT_H = 14;
 /* Positions GPS d'un pointage : liens Google Maps « Entrée » et « Sortie » */
@@ -5658,6 +5734,7 @@ async function punchIn(eid, projectId) {
   if (D.active[eid]) return toast("Déjà pointé.");
   projectId ||= schedProj(eid, TODAY, Date.now());
   const loc = await getLoc();
+  if (D.active[eid]) return;
   D.active[eid] = { projectId, start: Date.now(), breaks: [], loc, by: ME.id }; save();
   toast("Punch in à " + fmtT(Date.now()) + " — bonne journée !"); render(false);
 }
@@ -5667,7 +5744,9 @@ function toggleBreak(eid) {
   save(); render(false);
 }
 async function punchOut(eid, { activity = "", note = "", silent = false } = {}) {
-  const a = D.active[eid]; if (!a) return null; const now = Date.now();
+  const a0 = D.active[eid]; if (!a0) return null; const now = Date.now();
+  const outLoc = clockMin(a0.start, now) >= PUNCH_MIN ? await getLoc() : null;
+  const a = D.active[eid]; if (!a) return null;
   (a.breaks || []).forEach(b => { if (!b.e) b.e = now; });
   const taken = (a.breaks || []).reduce((s, b) => s + clockMin(b.s, b.e || now), 0), ph = payHours(clockMin(a.start, now), taken), hours = ph.minutes >= PUNCH_MIN ? ph.hours : 0;
   delete D.active[eid];
@@ -5675,12 +5754,14 @@ async function punchOut(eid, { activity = "", note = "", silent = false } = {}) 
   /* Quart anormalement long (oubli de punch out ?) : toujours à approuver, avec un avertissement */
   const long = now - a.start > LONG_SHIFT_H * 3.6e6;
   if (long) note = (note ? note + " · " : "") + "À vérifier : pointage de plus de " + LONG_SHIFT_H + " h (oubli de punch out ?)";
-  /* Journée de moins de X h : complétée au minimum (une seule fois par jour, en tenant compte des autres punchs de la journée) */
+  /* Présence de moins de X h : complétée au minimum */
   let minAdd = 0; const mp = minPayH(), dKey = iso(new Date(a.start));
-  if (hours > 0 && mp > 0) { const before = D.entries.filter(x => x.employeeId === eid && x.date === dKey && x.source === "pointage").reduce((s, x) => s + (x.hours || 0), 0);
-    if (before + hours < mp) { minAdd = hx(mp - before - hours); note = (note ? note + " · " : "") + "Minimum de " + nf.format(mp) + " h payé (" + fmtH(hours) + " travaillées)"; } }
+  if (hours > 0 && mp > 0) { const same = samePresence(eid, a.start, now);
+    /* Un complément déjà ajouté plus tôt dans la même présence est recalculé (sinon elle était payée en trop) */
+    same.filter(x => x.minAdd && x.status !== "approuve").forEach(x => { x.hours = x.workedH ?? hx(x.hours - x.minAdd); delete x.minAdd; delete x.workedH; x.note = String(x.note || "").replace(MIN_NOTE, ""); });
+    const before = same.reduce((s, x) => s + (x.hours || 0), 0);
+    if (before + hours < mp) { minAdd = hx(mp - before - hours); note = (note ? note + " · " : "") + minNote(hours); } }
   if (hours > 0) {
-    const outLoc = await getLoc();
     entry = { id: uid(), employeeId: eid, projectId: a.projectId || schedProj(eid, dKey, a.start), date: dKey, hours: hx(hours + minAdd), workedH: minAdd ? hours : undefined, minAdd: minAdd || undefined, start: a.start, end: now,
       breakMin: Math.round(taken), unpaidMin: ph.unpaid, activity, note, source: "pointage", gps: !!SET().gps, locIn: a.loc || null, locOut: outLoc,
       /* Un punch n'est jamais approuvé tout seul : il attend toujours l'approbation d'un administrateur ou d'un contremaître */
@@ -5970,7 +6051,7 @@ async function scanReceipt(dr) {
     const found = ["vendor", "date", "pay", "amount"].filter(k => dr.guess[k] != null && dr.guess[k] !== "").length;
     dr.scan = found ? "ok" : "rien";
     applyGuess(dr.guess);
-  } catch (e) { console.warn("Lecture facture :", e); if (S.rcptDraft === dr) dr.scan = "echec"; }
+  } catch (e) { console.warn("Lecture reçu :", e); if (S.rcptDraft === dr) dr.scan = "echec"; }
   finally { if (w) w.terminate().catch(() => {}); }
   if (S.rcptDraft === dr && S.view === "factures") render(true);
 }
@@ -5990,29 +6071,29 @@ async function pickReceipt(file) {
 async function saveReceipt(f) {
   const dr = S.rcptDraft; if (!dr) return;
   const date = f.r_date.value, today = iso(new Date());
-  if (!date) return toast("Indiquez la date de la facture.");
-  if (date > today) return toast("La date de la facture ne peut pas être dans le futur.");
+  if (!date) return toast("Indiquez la date du reçu.");
+  if (date > today) return toast("La date du reçu ne peut pas être dans le futur.");
   const raw = f.r_amount.value.replace(/[\s$]/g, "").replace(",", "."), amount = raw ? Number(raw) : null;
   if (raw && !(amount >= 0)) return toast("Le montant n'est pas valide.");
   const eid = can.manage() ? f.r_emp.value : ME.employeeId;
   if (!eid) return toast("Choisissez l'employé.");
   const r = { id: uid(), employeeId: eid, by: ME.id, date, amount, vendor: f.r_vendor.value.trim(), pay: f.r_pay.value, note: f.r_note.value.trim(), status: "soumise", type: dr.type, size: dr.blob.size, name: dr.name, thumb: dr.thumb, createdAt: Date.now() };
-  try { await idb.put(rKey(r.id), dr.blob); } catch (e) { return toast("Impossible d'enregistrer la facture : espace insuffisant dans ce navigateur."); }
+  try { await idb.put(rKey(r.id), dr.blob); } catch (e) { return toast("Impossible d'enregistrer le reçu : espace insuffisant dans ce navigateur."); }
   (D.receipts ||= []).push(r); save(); clearDraft();
   f.querySelectorAll("input").forEach(i => i.dataset.reset = "1");
   const fd = fromIso(date); S.rcptMonth = new Date(fd.getFullYear(), fd.getMonth(), 1);
-  toast("Facture classée dans " + monthFmt.format(fd) + "."); render(false);
+  toast("Reçu classé dans " + monthFmt.format(fd) + "."); render(false);
 }
 async function openReceipt(r) {
   let blob; try { blob = await idb.get(rKey(r.id)); } catch (e) {}
   if (!blob) return toast("Image introuvable dans ce navigateur.");
-  const url = URL.createObjectURL(blob), fname = "facture-" + r.date + (r.vendor ? "-" + r.vendor.replace(/[^\w-]+/g, "-").toLowerCase() : "") + (r.type === "application/pdf" ? ".pdf" : ".jpg");
+  const url = URL.createObjectURL(blob), fname = "recu-" + r.date + (r.vendor ? "-" + r.vendor.replace(/[^\w-]+/g, "-").toLowerCase() : "") + (r.type === "application/pdf" ? ".pdf" : ".jpg");
   if (r.type === "application/pdf") { const a = h("a", { href: url, target: "_blank", rel: "noopener" }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return; }
   document.querySelector("dialog.mail")?.remove();
-  const d = h("dialog", { class: "mail", "aria-label": "Facture" },
-    h("div", { class: "mail-head" }, h("div", { class: "mail-subj" }, (r.vendor || "Facture") + (r.amount != null ? " · " + money.format(r.amount) : "")),
+  const d = h("dialog", { class: "mail", "aria-label": "Reçu" },
+    h("div", { class: "mail-head" }, h("div", { class: "mail-subj" }, (r.vendor || "Reçu") + (r.amount != null ? " · " + money.format(r.amount) : "")),
       h("div", null, rDay.format(fromIso(r.date)) + " " + r.date.slice(0, 4) + " · " + empName(r.employeeId) + (r.pay ? " · " + r.pay : ""))),
-    h("div", { class: "mail-body rview" }, h("img", { src: url, alt: "Photo de la facture" })),
+    h("div", { class: "mail-body rview" }, h("img", { src: url, alt: "Photo du reçu" })),
     h("div", { class: "mail-foot" }, h("span", { style: "flex:1" }),
       h("button", { class: "btn", type: "button", onclick: () => downloadBlob(fname, blob) }, "Télécharger"),
       h("button", { class: "btn primary", type: "button", onclick: () => d.close() }, "Fermer")));
@@ -6022,25 +6103,25 @@ async function openReceipt(r) {
 function askDeleteReceipt(r) {
   document.querySelector("dialog.mail")?.remove();
   const ok = r.status === "traitee";
-  const d = h("dialog", { class: "mail", "aria-label": "Supprimer la facture" },
-    h("div", { class: "mail-head" }, h("div", { class: "mail-subj" }, "Supprimer cette facture ?")),
+  const d = h("dialog", { class: "mail", "aria-label": "Supprimer le reçu" },
+    h("div", { class: "mail-head" }, h("div", { class: "mail-subj" }, "Supprimer ce reçu ?")),
     h("div", { class: "mail-body", style: "white-space:normal;display:grid;gap:10px" },
       h("div", { class: "rc st-" + r.status, style: "border:0;padding-top:4px;padding-bottom:4px" },
         safeThumb(r.thumb) ? h("span", { class: "th", style: "background-image:url(\"" + safeThumb(r.thumb) + "\")" }) : h("span", { class: "th ftype pdf" }, "PDF"),
-        h("div", { style: "min-width:0" }, h("div", { class: "t" }, rDay.format(fromIso(r.date)) + " " + r.date.slice(0, 4) + " · " + (r.vendor || "Facture")),
+        h("div", { style: "min-width:0" }, h("div", { class: "t" }, rDay.format(fromIso(r.date)) + " " + r.date.slice(0, 4) + " · " + (r.vendor || "Reçu")),
           h("div", { class: "meta" }, h("span", null, empName(r.employeeId)), r.note ? h("span", null, r.note) : null)),
         h("div", { class: "amt" }, h("b", null, r.amount != null ? money.format(r.amount) : "—"), h("span", { class: "pill " + (ok ? "grn" : "yel") }, R_ST[r.status]))),
-      ok ? h("div", { class: "info", style: "background:var(--warn-soft);color:var(--warn)" }, h("b", null, "Attention : "), "cette facture est déjà approuvée. Elle disparaîtra aussi des totaux et des exports.") : null,
+      ok ? h("div", { class: "info", style: "background:var(--warn-soft);color:var(--warn)" }, h("b", null, "Attention : "), "ce reçu est déjà approuvé. Il disparaîtra aussi des totaux et des exports.") : null,
       h("p", { style: "margin:0" }, "La photo et les informations seront supprimées ", h("b", null, "définitivement"), ".")),
     h("div", { class: "mail-foot" }, h("span", { style: "flex:1" }),
       h("button", { class: "btn ghost", type: "button", onclick: () => d.close() }, "Annuler"),
-      h("button", { class: "btn danger solid", type: "button", onclick: () => { d.close(); deleteReceipt(r); } }, "Supprimer la facture")));
+      h("button", { class: "btn danger solid", type: "button", onclick: () => { d.close(); deleteReceipt(r); } }, "Supprimer le reçu")));
   d.addEventListener("close", () => d.remove());
   document.body.append(d); d.showModal(); d.querySelector(".btn.ghost").focus();
 }
 async function deleteReceipt(r) {
-  if (!can.admin() && r.status === "traitee") return toast("Cette facture est approuvée : seul un administrateur peut la supprimer.");
-  D.receipts = D.receipts.filter(x => x.id !== r.id); save(); try { await idb.del(rKey(r.id)); } catch (e) {} toast("Facture supprimée."); render(false); }
+  if (!can.admin() && r.status === "traitee") return toast("Ce reçu est approuvé : seul un administrateur peut le supprimer.");
+  D.receipts = D.receipts.filter(x => x.id !== r.id); save(); try { await idb.del(rKey(r.id)); } catch (e) {} toast("Reçu supprimé."); render(false); }
 
 function vReceipts() {
   const mgr = can.manage(), mine = emp(ME.employeeId);
@@ -6066,10 +6147,10 @@ function vReceipts() {
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
   const mTot = list.reduce((s, r) => s + (r.amount || 0), 0), pend = list.filter(r => r.status === "soumise").length;
   const rtiles = h("div", { class: "tiles t3" },
-    h("div", { class: "tile" }, h("span", { class: "lbl" }, "Factures"), h("b", { class: "num" }, list.length)),
+    h("div", { class: "tile" }, h("span", { class: "lbl" }, "Reçus"), h("b", { class: "num" }, list.length)),
     h("div", { class: "tile" }, h("span", { class: "lbl" }, "Montant total"), h("b", { class: "num" }, money.format(mTot))),
     h("div", { class: "tile" + (pend ? " warn" : "") }, h("span", { class: "lbl" }, "Non approuvées"), h("b", { class: "num" }, pend)));
-  const head = h("div", { class: "row" }, h("h2", null, mgr ? "Dépenses des employés" : "Mes dépenses"), h("span", { class: "spacer" }), h("span", { class: "muted" }, all.length + " facture" + (all.length > 1 ? "s" : "")));
+  const head = h("div", { class: "row" }, h("h2", null, mgr ? "Dépenses des employés" : "Mes dépenses"), h("span", { class: "spacer" }), h("span", { class: "muted" }, all.length + " reçu" + (all.length > 1 ? "s" : "")));
 
   const cam = h("input", { type: "file", accept: "image/*", capture: "environment", hidden: true, onchange: ev => { pickReceipt(ev.target.files[0]); ev.target.value = ""; } });
   const pick = h("input", { type: "file", accept: "image/*,application/pdf", hidden: true, onchange: ev => { pickReceipt(ev.target.files[0]); ev.target.value = ""; } });
@@ -6078,19 +6159,19 @@ function vReceipts() {
   const dr = S.rcptDraft;
   if (!dr) {
     capture = h("section", { class: "panel" }, h("div", { class: "snap" },
-      h("button", { class: "btn primary big", type: "button", onclick: () => cam.click() }, camIc(), "Scanner une facture"),
+      h("button", { class: "btn primary big", type: "button", onclick: () => cam.click() }, camIc(), "Scanner un reçu"),
       h("button", { class: "linkbtn", type: "button", onclick: () => pick.click() }, "ou choisir une photo / un PDF déjà sur l'appareil"),
-      h("span", { class: "note" }, "Placez la facture à plat, bien éclairée, et cadrez-la au complet."), cam, pick));
+      h("span", { class: "note" }, "Placez le reçu à plat, bien éclairé, et cadrez-le au complet."), cam, pick));
   } else {
     const emps = D.employees.filter(e => e.active !== false || e.id === ME.employeeId);
     const vendors = [...new Set((D.receipts || []).map(r => r.vendor).filter(Boolean))].sort();
-    const prev = dr.url ? h("img", { src: dr.url, alt: "Aperçu de la facture" }) : h("div", { class: "ftype pdf", style: "width:88px;height:104px;font-size:.9rem" }, "PDF");
-    capture = h("section", { class: "panel" }, h("h3", null, "Nouvelle facture"),
+    const prev = dr.url ? h("img", { src: dr.url, alt: "Aperçu du reçu" }) : h("div", { class: "ftype pdf", style: "width:88px;height:104px;font-size:.9rem" }, "PDF");
+    capture = h("section", { class: "panel" }, h("h3", null, "Nouveau reçu"),
       h("div", { class: "rprev" }, prev,
         h("form", { class: "grid", oninput: ev => { ev.target.dataset.touched = "1"; }, onsubmit: ev => { ev.preventDefault(); saveReceipt(ev.target); } },
           dr.scan ? h("div", { class: "info scan-" + dr.scan, style: "grid-column:1/-1" },
-            dr.scan === "lecture" ? [h("span", { class: "spin", "aria-hidden": "true" }), "Lecture de la facture… ", h("b", { id: "r_scan_pct" }, (dr.pct || 0) + " %"), h("span", { class: "muted" }, " Vous pouvez déjà remplir les champs.")]
-              : dr.scan === "ok" ? [h("b", null, "Facture lue automatiquement. "), "Vérifiez les champs avant d'enregistrer."]
+            dr.scan === "lecture" ? [h("span", { class: "spin", "aria-hidden": "true" }), "Lecture du reçu… ", h("b", { id: "r_scan_pct" }, (dr.pct || 0) + " %"), h("span", { class: "muted" }, " Vous pouvez déjà remplir les champs.")]
+              : dr.scan === "ok" ? [h("b", null, "Reçu lu automatiquement. "), "Vérifiez les champs avant d'enregistrer."]
               : dr.scan === "rien" ? "La photo n'a pas pu être lue clairement. Remplissez les champs à la main."
               : "Lecture automatique non disponible (connexion internet requise). Remplissez les champs à la main.") : null,
           h("label", { class: "f" }, "Fournisseur", h("input", { id: "r_vendor", name: "r_vendor", list: "r_vendors", autocomplete: "off", placeholder: "Ex. : Rona, Home Depot, Ultramar", value: dr.guess?.vendor || "" })),
@@ -6101,7 +6182,7 @@ function vReceipts() {
           mgr ? h("label", { class: "f" }, "Employé", h("select", { id: "r_emp", name: "r_emp", required: true, value: mine ? mine.id : "" }, h("option", { value: "" }, "— Choisir —"), emps.map(e => h("option", { value: e.id }, e.name)))) : null,
           h("label", { class: "f", style: "grid-column:1/-1" }, "Note (optionnel)", h("input", { id: "r_note", name: "r_note", autocomplete: "off", placeholder: "Ex. : essence camion, matériel chantier Laval" })),
           h("div", { class: "row", style: "grid-column:1/-1" },
-            h("button", { class: "btn primary", type: "submit" }, "Enregistrer la facture"),
+            h("button", { class: "btn primary", type: "submit" }, "Enregistrer le reçu"),
             h("button", { class: "btn", type: "button", onclick: () => (dr.url ? cam : pick).click() }, "Reprendre"),
             h("button", { class: "btn ghost", type: "button", onclick: () => { clearDraft(); render(false); } }, "Annuler"), cam, pick))));
   }
@@ -6112,17 +6193,17 @@ function vReceipts() {
     h("div", { class: "chips", role: "group", "aria-label": "Statut" },
       [["", "Toutes"], ["soumise", "Non approuvées"], ["traitee", "Approuvées"]].map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.rcptSt === k), onclick: () => { S.rcptSt = k; render(); } }, l))),
     h("span", { class: "spacer" }),
-    list.length ? h("button", { class: "btn sm", type: "button", onclick: () => downloadCsv(byMonth ? "factures-" + mKey + ".csv" : "factures.csv", [["Date de la facture", "Mois", "Employé", "Fournisseur", "Mode de paiement", "Montant", "Statut", "Note", "Ajoutée le"],
+    list.length ? h("button", { class: "btn sm", type: "button", onclick: () => downloadCsv(byMonth ? "recus-" + mKey + ".csv" : "recus.csv", [["Date du reçu", "Mois", "Employé", "Fournisseur", "Mode de paiement", "Montant", "Statut", "Note", "Ajoutée le"],
       ...list.map(r => [r.date, r.date.slice(0, 7), empName(r.employeeId), r.vendor, r.pay || "", r.amount ?? "", R_ST[r.status], r.note, new Date(r.createdAt).toLocaleDateString("fr-CA")])]) }, "Exporter (CSV)") : null) : null;
 
   const months = {}; list.forEach(r => (months[r.date.slice(0, 7)] ||= []).push(r));
   const row = r => {
     const own = r.employeeId === ME.employeeId, canDel = can.admin() || ((can.manage() || own) && r.status === "soumise");
     return h("div", { class: "rc st-" + r.status },
-      safeThumb(r.thumb) ? h("button", { class: "th", type: "button", "aria-label": "Voir la facture", style: "background-image:url(\"" + safeThumb(r.thumb) + "\")", onclick: () => openReceipt(r) })
+      safeThumb(r.thumb) ? h("button", { class: "th", type: "button", "aria-label": "Voir le reçu", style: "background-image:url(\"" + safeThumb(r.thumb) + "\")", onclick: () => openReceipt(r) })
         : h("button", { class: "th ftype pdf", type: "button", "aria-label": "Ouvrir le PDF", onclick: () => openReceipt(r) }, "PDF"),
       h("div", { style: "min-width:0" },
-        h("div", { class: "t" }, rDay.format(fromIso(r.date)) + " · " + (r.vendor || "Facture")),
+        h("div", { class: "t" }, rDay.format(fromIso(r.date)) + " · " + (r.vendor || "Reçu")),
         h("div", { class: "meta" }, mgr ? h("span", null, empName(r.employeeId)) : null, r.pay ? h("span", null, r.pay) : null, r.note ? h("span", null, r.note) : null)),
       h("div", { class: "amt" }, h("b", null, r.amount != null ? money.format(r.amount) : "—"),
         h("span", { class: "pill " + (r.status === "traitee" ? "grn" : "yel") }, R_ST[r.status])),
@@ -6135,11 +6216,11 @@ function vReceipts() {
     const rs = months[m], tot = rs.reduce((s, r) => s + (r.amount || 0), 0);
     return h("section", { class: "panel" },
       h("div", { class: "mhead" }, h("h3", null, monthFmt.format(fromIso(m + "-01"))), h("span", { class: "spacer" }),
-        h("span", { class: "muted" }, rs.length + " facture" + (rs.length > 1 ? "s" : "") + " · ", h("b", { class: "num", style: "color:var(--ink)" }, money.format(tot)))),
+        h("span", { class: "muted" }, rs.length + " reçu" + (rs.length > 1 ? "s" : "") + " · ", h("b", { class: "num", style: "color:var(--ink)" }, money.format(tot)))),
       rs.map(row));
   });
-  const body = !all.length ? h("section", { class: "panel" }, emptyBox(mgr ? "Aucune facture pour l'instant. Les factures scannées par vos employés apparaîtront ici, classées par mois." : "Aucune facture pour l'instant. Scannez vos factures : elles seront classées par mois selon leur date."))
-    : !list.length ? h("section", { class: "panel" }, h("p", { class: "muted", style: "margin:0;text-align:center" }, byMonth ? (future ? "Mois à venir : aucune facture pour l'instant." : "Aucune facture en " + monthFmt.format(rm) + (S.rcptEmp || S.rcptSt ? " avec ces filtres." : ".")) : "Aucune facture ne correspond à ces filtres.")) : groups;
+  const body = !all.length ? h("section", { class: "panel" }, emptyBox(mgr ? "Aucun reçu pour l'instant. Les reçus scannés par vos employés apparaîtront ici, classés par mois." : "Aucun reçu pour l'instant. Scannez vos reçus : ils seront classés par mois selon leur date."))
+    : !list.length ? h("section", { class: "panel" }, h("p", { class: "muted", style: "margin:0;text-align:center" }, byMonth ? (future ? "Mois à venir : aucun reçu pour l'instant." : "Aucun reçu en " + monthFmt.format(rm) + (S.rcptEmp || S.rcptSt ? " avec ces filtres." : ".")) : "Aucun reçu ne correspond à ces filtres.")) : groups;
   const fine = h("p", { class: "note" }, "Version de test : les photos restent dans ce navigateur. En production, elles seront envoyées au bureau automatiquement.");
   return [head, mine || mgr ? capture : null, all.length ? rnav : null, all.length ? rtiles : null, filters, ...[body].flat(), fine];
 }
@@ -6585,10 +6666,10 @@ function shCalBar(keys, emps, open) {
       nNew ? h("label", { class: "f" }, h("span", null, "Début ", h("span", { class: "hint" }, "(si le projet n'a pas d'heure)")), h("input", { type: "time", step: "900", value: S.shPrep.start, onchange: ev => S.shPrep.start = ev.target.value })) : null,
       nNew ? h("label", { class: "f" }, "Fin", h("input", { type: "time", step: "900", value: S.shPrep.end, onchange: ev => S.shPrep.end = ev.target.value })) : null,
       h("button", { class: "btn primary", type: "button", onclick: prep }, "Préparer l'horaire à partir du calendrier")) : null,
-    doubles.length || stale.length || nobody.length ? h("ul", { class: "sh-cal-list" },
+    (n => !n ? null : (ul => n > 3 ? h("details", { class: "sh-more", open: S.shMore ? "" : null, ontoggle: ev => { S.shMore = ev.target.open; } }, h("summary", null, "⚠ " + n + " points à régler (cliquez pour voir)"), ul) : ul)(h("ul", { class: "sh-cal-list" },
       doubles.map(x => row("warn", who(x.e) + " — " + dd(x.k) + " : placé sur " + x.pls.length + " projets (" + x.pls.map(p => proj(p.projectId)?.code || noEx(proj(p.projectId)?.name)).join(", ") + ")", "Choisir le projet", () => open(x.e.id, x.k, shiftsOf(x.e.id, x.k)[0]?.id))),
       stale.map(x => row("warn", who(x.e) + " — " + dd(x.k) + " : le projet de son quart a changé au calendrier", "Revoir", () => open(x.e.id, x.k, x.s.id))),
-      nobody.map(p => row("", jobTitle(proj(p.projectId)) + " — " + dd(p.date) + " : aucun employé à l'horaire", "Placer des employés", () => openStaffJob(p.id)))) : null);
+      nobody.map(p => row("", jobTitle(proj(p.projectId)) + " — " + dd(p.date) + " : aucun employé à l'horaire", "Placer des employés", () => openStaffJob(p.id))))))(doubles.length + stale.length + nobody.length));
 }
 /* Placer plusieurs gars d'un coup sur une journée de job : crée leurs quarts (brouillon) reliés à la job */
 function openStaffJob(planId) {
@@ -7539,6 +7620,7 @@ function opProfit() {
       tile(T.profit >= 0 ? "Profit" : "Perte", money.format(T.profit), M != null ? "marge moyenne " + pctTxt(M) : "", marginCls(M) || (T.profit < 0 ? "late" : ""))),
     (() => { const open = list.filter(x => !x.empty && x.p.status !== "termine").length;
       return h("p", { class: "note rto-rule" }, "Totaux et classement : seulement les projets complétés (bon de travail fermé), donc calculés à 100 %." + (open ? " " + open + " projet" + (open > 1 ? "s" : "") + " en cours " + (open > 1 ? "sont" : "est") + " dans la liste, mais pas dans les totaux." : "")); })(),
+    (() => { const z = list.filter(x => isDone(x) && !x.P?.rev && !projProfit(x.p).rev).length; return z ? h("p", { class: "note fc-warn" }, "⚠ " + z + " projet" + (z > 1 ? "s complétés sans revenu" : " complété sans revenu") + " : le résultat paraît en perte. Liez une soumission, une facture ou entrez la valeur du contrat.") : null; })(),
     bar,
     types.length ? h("section", { class: "panel rtt" }, h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Par type de recette"), h("small", { class: "note" }, "projets complétés · " + (sk === "marge" ? "marge la plus faible d'abord" : sk === "pi2" ? "profit au pi² · du plus payant au moins payant" : sk === "profit" || sk === "date" ? "profit ($) · du plus payant au moins payant" : "marge (%) · du plus payant au moins payant") + " · cliquez pour filtrer"),
         ty ? [h("span", { class: "spacer" }), h("button", { type: "button", class: "btn sm ghost", onclick: () => { S.rtT = ""; render(false); } }, "Voir tous les types")] : null),
@@ -8898,6 +8980,7 @@ function buildNav() {
   const nav = document.getElementById("tabs"); NAV_ORIG ||= [...nav.querySelectorAll(":scope > a[data-view]")];
   nav.querySelectorAll(".nav-x").forEach(x => x.remove());
   const on = navGroupsOn(); document.body.classList.toggle("nav-groups", on);
+  for (const id of ["tbSearch", "tbNew"]) { const b = document.getElementById(id); if (b) b.hidden = !on; }
   NAV_ORIG.forEach(a => { a.classList.toggle("nav-hide", on && ["operations", "compte"].includes(a.dataset.view)); nav.append(a); });
   for (const v of ["factures", "employes", "rapports", "pointage"]) { const a = NAV_ORIG.find(x => x.dataset.view === v); if (a) navSetLbl(a, on ? NAV_LBL[v] : VIEW_NAMES[v]); }
   if (on) { const a = NAV_ORIG.find(x => x.dataset.view === "semaine"); if (a) navSetLbl(a, NAV_LBL.semaine); }
@@ -8912,6 +8995,52 @@ function buildNav() {
   const fN = (D.invoices || []).filter(f => ["brouillon", "retard"].includes(invKey(f))).length, rN = (D.callbacks || []).filter(c => c.status !== "regle").length;
   for (const [k, n] of [["operations/factures", fN], ["operations/retours", rN]]) { const a = nav.querySelector('a[data-nav="' + k + '"]'); if (a && n) a.append(h("span", { class: "nav-badge" }, n)); }
 }
+/* ---------- Recherche partout et « + Nouveau » (barre du haut, gestion) ---------- */
+const findNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function findAll(q) {
+  const words = findNorm(q).split(/\s+/).filter(Boolean); if (!words.length) return [];
+  const hit = (...v) => { const hay = findNorm(v.join(" ")), digits = hay.replace(/\D/g, ""); return words.every(w => hay.includes(w) || (/^[\d-]{4,}$/.test(w) && digits.includes(w.replace(/-/g, "")))); };
+  const out = [], add = (grp, list, map) => { const r = list.filter(x => hit(...map(x).keys)).slice(0, 6).map(x => ({ grp, ...map(x) })); out.push(...r); };
+  if (navOk("operations/clients")) add("Clients", D.clients || [], c => ({ keys: [c.name, c.contact, c.phone, c.email, c.address], t: noEx(c.name), s: [c.phone, cityOf(c.address || "")].filter(Boolean).join(" · "), go: "#operations/clients/" + c.id }));
+  if (navOk("operations/jobs")) add("Projets", D.projects || [], p => ({ keys: [p.code, p.name, p.client, p.address], t: jobTitle(p), s: [jobClient(p), p.address].filter(Boolean).join(" · "), go: "#operations/jobs/" + p.id }));
+  if (navOk("operations/devis")) add("Soumissions", D.quotes || [], x => ({ keys: [x.num, x.clientName, x.address, x.phone], t: x.num + " · " + noEx(x.clientName || "Client à préciser"), s: money.format(qTotals(x).total), go: "#operations/devis/" + encodeURIComponent(x.id) }));
+  if (navOk("operations/factures")) add("Factures", D.invoices || [], x => ({ keys: [x.num, x.clientName, x.address, x.phone], t: x.num + " · " + noEx(x.clientName || "Client à préciser"), s: money.format(qTotals(x).total), go: "#operations/factures/" + encodeURIComponent(x.id) }));
+  if (can.view("employes")) add("Employés", D.employees || [], e => ({ keys: [e.name, e.phone, e.email, e.title], t: noEx(e.name), s: e.title || "", go: "#employes/" + e.id }));
+  return out;
+}
+function openSearch() {
+  if (document.querySelector("dialog.find-dlg")) return;
+  const res = h("div", { class: "find-res", role: "listbox" }), inp = h("input", { type: "search", class: "find-in", placeholder: "Client, projet, soumission, facture, employé…", "aria-label": "Rechercher partout", autocomplete: "off" });
+  const d = h("dialog", { class: "op-dlg find-dlg", "aria-label": "Recherche" });
+  const close = () => { d.close(); d.remove(); }, go = hash => { close(); if (location.hash === hash) route(); else location.hash = hash; };
+  const paint = () => { const list = findAll(inp.value); let last = "";
+    res.replaceChildren(...(list.length ? list.flatMap(x => [x.grp !== last ? h("div", { class: "find-g" }, last = x.grp) : null,
+      h("button", { type: "button", class: "find-it", onclick: () => go(x.go) }, h("b", null, x.t), x.s ? h("small", null, x.s) : null)]).filter(Boolean)
+      : [h("p", { class: "note", style: "margin:8px 4px" }, inp.value.trim() ? "Rien trouvé." : "Tapez un nom, un numéro (J-201, S-001), une adresse ou un téléphone.")])); };
+  inp.addEventListener("input", paint);
+  inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); res.querySelector(".find-it")?.click(); } else if (ev.key === "ArrowDown") { ev.preventDefault(); res.querySelector(".find-it")?.focus(); } });
+  res.addEventListener("keydown", ev => { if (!/Arrow(Up|Down)/.test(ev.key)) return; ev.preventDefault(); const l = [...res.querySelectorAll(".find-it")], i = l.indexOf(document.activeElement); (ev.key === "ArrowDown" ? l[i + 1] : i > 0 ? l[i - 1] : inp)?.focus(); });
+  d.addEventListener("close", () => d.remove()); d.addEventListener("click", ev => { if (ev.target === d) close(); });
+  d.append(h("div", { class: "find-box" }, h("div", { class: "find-top" }, inp, h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")), res));
+  document.body.append(d); paint(); d.showModal(); inp.focus();
+}
+function openNewMenu(btn) {
+  const old = document.querySelector(".new-menu"); if (old) return old.remove();
+  const go = hash => () => { if (location.hash === hash) route(); else location.hash = hash; };
+  const items = [["operations/devis", "Soumission", go("#operations/devis/nouveau")], ["operations/clients", "Client", () => { S.opClEdit = "new"; go("#operations/clients")(); setTimeout(() => document.getElementById("c_first")?.focus(), 80); }],
+    ["operations/jobs", "Projet", () => { S.opJobEdit = "new"; go("#operations/jobs")(); setTimeout(() => document.getElementById("j_name")?.focus(), 80); }],
+    ["operations/plan", "Journée au calendrier", () => openPlan({ date: TODAY })], ["operations/factures", "Facture", go("#operations/factures/nouvelle")],
+    ["operations/retours", "Retour client", () => openCallback()]].filter(x => navOk(x[0]) && can.manage("operations"));
+  const m = h("div", { class: "i-menu new-menu", role: "menu" }, items.map(([k, l, fn]) => h("button", { type: "button", class: "i-menu-it", role: "menuitem", onclick: () => { close(); fn(); } }, navIcon(k), l)));
+  const out = ev => { if (ev.type === "keydown") { if (ev.key === "Escape") close(); return; } if (!m.contains(ev.target) && !btn.contains(ev.target)) close(); };
+  const close = () => { m.remove(); document.removeEventListener("click", out, true); document.removeEventListener("keydown", out, true); };
+  document.body.append(m); const r = btn.getBoundingClientRect();
+  m.style.top = r.bottom + 6 + "px"; m.style.right = Math.max(8, innerWidth - r.right) + "px";
+  document.addEventListener("click", out, true); document.addEventListener("keydown", out, true); m.querySelector("button")?.focus();
+}
+document.getElementById("tbSearch")?.addEventListener("click", openSearch);
+document.getElementById("tbNew")?.addEventListener("click", ev => openNewMenu(ev.currentTarget));
+document.addEventListener("keydown", ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k" && navGroupsOn()) { ev.preventDefault(); openSearch(); } });
 const OP_ICON = { assistant: "assistant", inventaire: "catalogue", rentab: "rentabilite", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
 function vOps() {
   opData(); syncKits();
@@ -11414,7 +11543,7 @@ function vHome() {
   const tiles = h("div", { class: "tiles" },
     tile("#employes", "Heures à approuver", fmtH(pendH), pend.length + " entrée" + (pend.length > 1 ? "s" : "") + " · " + Object.keys(byEmp).length + " employé" + (Object.keys(byEmp).length > 1 ? "s" : ""), pend.length ? "warn" : ""),
     tile("#conges", "Demandes de congé", lvP.length, lvP.length ? "à traiter" : "aucune en attente", lvP.length ? "warn" : ""),
-    can.view("factures") ? tile("#factures", "Factures à approuver", rc, rc ? "photos reçues" : "tout est traité", rc ? "warn" : "") : null,
+    can.view("factures") ? tile("#factures", "Dépenses à approuver", rc, rc ? "photos reçues" : "tout est traité", rc ? "warn" : "") : null,
     tile("#semaine", "Au travail maintenant", act, "sur " + D.employees.filter(e => e.active !== false).length + " employés"));
 
   const rows = Object.entries(byEmp).sort((a, b) => empName(a[0]).localeCompare(empName(b[0]))).map(([id, b]) => h("tr", { class: "click", tabindex: "0", title: "Ouvrir la feuille de temps",
@@ -11849,13 +11978,19 @@ function entryEditor(e) {
     const brk = Math.max(0, Number(f.x_brk.value) || 0), ph = payHours((end - start) / 6e4, brk);
     return { start, end, breakMin: brk, unpaidMin: ph.unpaid, hours: ph.hours };
   };
-  const form = h("form", { class: "grid", style: "padding:6px 0", oninput: ev => { const r = calc(ev.currentTarget); if (r) ev.currentTarget.x_hours.value = r2(r.hours); }, onsubmit: ev => {
-    ev.preventDefault(); const f = ev.target, r = calc(f), hours = r ? r.hours : Number(String(f.x_hours.value).replace(",", "."));
+  const mp = minPayH(), isPunch = e.source === "pointage" && mp > 0;
+  /* Complément du minimum pour cette présence (0 si décoché ou déjà assez d'heures) */
+  const topUp = (f, r) => !isPunch || !r || !(r.hours > 0) || !f.x_min?.checked ? 0
+    : Math.max(0, hx(mp - samePresence(e.employeeId, r.start, r.end, e).reduce((s, x) => s + (x.hours || 0), 0) - r.hours));
+  const form = h("form", { class: "grid", style: "padding:6px 0", oninput: ev => { const f = ev.currentTarget, r = calc(f); if (!r) return; f.x_hours.value = r2(r.hours + topUp(f, r)); if (f.x_min) f.x_min.closest("label").hidden = !(r.hours < mp); }, onsubmit: ev => {
+    ev.preventDefault(); const f = ev.target, r = calc(f), added = topUp(f, r), hours = r ? hx(r.hours + added) : Number(String(f.x_hours.value).replace(",", "."));
     if (!f.x_date.value) return toast("Choisissez une date.");
     if (!(hours > 0 && hours <= 24)) return toast("Le total doit être entre " + nf.format(step) + " et 24 heures. Vérifiez l'entrée, la sortie et la pause.");
     const before = { date: e.date, start: e.start || null, end: e.end || null, breakMin: e.breakMin || 0, hours: e.hours, projectId: e.projectId || null, note: e.note || "" };
     Object.assign(e, { date: f.x_date.value, hours, breakMin: r ? r.breakMin : Number(f.x_brk.value) || 0, projectId: f.x_proj ? f.x_proj.value || null : e.projectId || null, note: f.x_note.value.trim() });
     if (r) { e.start = r.start; e.end = r.end; e.unpaidMin = r.unpaidMin; } else { delete e.start; delete e.end; delete e.unpaidMin; }
+    if (isPunch && r) { e.note = e.note.replace(MIN_NOTE, "").trim();
+      if (added) { e.workedH = r.hours; e.minAdd = added; e.note = (e.note ? e.note + " · " : "") + minNote(r.hours); } else { delete e.workedH; delete e.minAdd; } }
     (e.edits ||= []).push({ by: ME.id, at: Date.now(), before });
     save(); S.editEntry = null; toast("Heures modifiées : " + fmtH(hours) + " pour " + empName(e.employeeId) + "."); render(false);
   } },
@@ -11866,6 +12001,7 @@ function entryEditor(e) {
     h("label", { class: "f" }, h("span", null, "Total (h) ", h("span", { class: "hint" }, "calculé si entrée et sortie")), h("input", { name: "x_hours", id: "x_hours", type: "number", min: "0", step: "any", value: r2(e.hours) })),
     projOn() ? h("label", { class: "f" }, "Chantier", h("select", { name: "x_proj", id: "x_proj", value: e.projectId || "" }, h("option", { value: "" }, "Sans chantier"), D.projects.map(p => h("option", { value: p.id }, (p.code ? p.code + " · " : "") + p.name)))) : null,
     h("label", { class: "f" }, "Note", h("input", { name: "x_note", id: "x_note", value: e.note || "" })),
+    isPunch ? h("label", { class: "chk", style: "grid-column:1/-1", hidden: !(e.minAdd || e.hours < mp) }, h("input", { type: "checkbox", name: "x_min", checked: !!e.minAdd || e.hours >= mp }), "Payer le minimum de " + nf.format(mp) + " h (décochez s'il est parti de lui-même ou en cas fortuit)") : null,
     h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer la correction"), h("button", { class: "btn", type: "button", onclick: () => { S.editEntry = null; render(false); } }, "Annuler"),
       h("span", { class: "spacer" }),
       confirmBtn("x" + e.id, "Supprimer ces heures", () => { D.entries = D.entries.filter(x => x.id !== e.id); S.editEntry = null; save(); toast(fmtH(e.hours) + " supprimées pour " + empName(e.employeeId) + "."); render(false); })));
@@ -13014,8 +13150,8 @@ function aSettings() {
     h("label", { class: "f" }, "Heures entrées à la main, par tranche de", h("select", { id: "t_step", value: String(s.step) }, [["0.25", "15 minutes"], ["0.5", "30 minutes"], ["1", "1 heure"]].map(([v, l]) => h("option", { value: v }, l)))),
     h("div", { class: "min-pay", style: "grid-column:1/-1" },
       h("div", { class: "row", style: "gap:8px;align-items:center;flex-wrap:wrap" }, h("label", { class: "chk", style: "margin:0" }, h("input", { id: "t_minon", type: "checkbox", checked: minPayH() > 0 }), h("b", null, "Payer un minimum de")),
-        h("input", { id: "t_min", type: "number", min: "0.5", max: "8", step: "0.5", value: minPayH() || 3, inputmode: "decimal", style: "width:70px", "aria-label": "Minimum d'heures payées" }), h("b", null, "h par journée pointée")),
-      h("p", { class: "note", style: "margin:4px 0 0" }, "Loi sur les normes du travail (art. 58) : l'employé qui se présente au travail et travaille moins de 3 heures a droit à 3 heures de salaire. Le punch out complète la journée au minimum et l'indique dans la note. Vous pouvez corriger l'entrée avant de l'approuver (ex. horaire prévu de moins de 3 h ou force majeure).")),
+        h("input", { id: "t_min", type: "number", min: "0.5", max: "8", step: "0.5", value: minPayH() || 3, inputmode: "decimal", style: "width:70px", "aria-label": "Minimum d'heures payées" }), h("b", null, "h à chaque présence au travail")),
+      h("p", { class: "note", style: "margin:4px 0 0" }, "Loi sur les normes du travail (art. 58) : l'employé qui se présente au travail et travaille moins de 3 heures a droit à 3 heures de salaire. Le punch out complète la présence au minimum et l'indique dans la note. Deux punchs séparés de 1 h 30 ou moins (dîner, changement de projet) comptent comme une seule présence. Si l'employé est parti de lui-même ou en cas fortuit, modifiez l'entrée et décochez « Payer le minimum ».")),
     h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "t_appr", type: "checkbox", checked: s.requireApproval }), "Les heures entrées à la main par les employés doivent être approuvées (les punchs sont toujours à approuver)"),
     h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "t_gps", type: "checkbox", checked: s.gps }), "Enregistrer la position GPS au punch in et au punch out (l'employé est averti à l'écran)"),
     h("h3", { style: "grid-column:1/-1;margin:10px 0 0" }, "Demandes de congé"),
