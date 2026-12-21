@@ -1685,6 +1685,12 @@ Object.assign(EN, {
 "Voici la soumission": "Here is the quote",
 "Voir": "View",
 "Voir l'accueil": "View home",
+"Voir les tâches": "View tasks",
+"Tâches": "Tasks",
+"Nouvelle tâche": "New task",
+"Faites récemment": "Recently done",
+"Remettre": "Put back",
+"Plus tard et suggestions": "Later and suggestions",
 "Voir la facture": "View the receipt",
 "Voir le projet": "View the project",
 "Voir le détail de la paie et des vacances": "See payroll and vacation details",
@@ -4554,7 +4560,16 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .role-pg{border:1px solid var(--line-2,rgba(255,255,255,.12));border-radius:10px;padding:8px 12px 10px;margin:0;display:grid;gap:4px}
 .role-pg legend{display:flex;gap:10px;align-items:center;padding:0 6px}.role-pg legend .linkbtn{font-size:.78rem}
 /* Parler à l'Assistant */
-.ai-recent{margin:8px 0 0;font-size:.85rem;opacity:.8}.ai-recent small{opacity:.75}
+.cmark.cmark-g{display:inline-grid;width:17px;height:17px;margin-right:6px;vertical-align:-4px}
+.tk-add h3{margin:0 0 8px}.tk-add form{display:grid;gap:8px}.tk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tk-row .aic-in{flex:1 1 200px;min-width:0;width:auto}.tk-row select,.tk-row input[type=date]{flex:1 1 150px;width:auto;min-width:0}
+.ai-who{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+label.ai-own{display:inline-flex;align-items:center;gap:4px;margin-bottom:0}
+.ai-own select{width:auto;max-width:230px;min-height:0;border:0;background:transparent;color:inherit;font:inherit;padding:0;cursor:pointer}
+.ai-own select option{background:#1d1f1c;color:#f1f1ee}
+.ai-lost{color:#f0a640;font-size:.8rem;margin:6px 0 0}
+.ai-done{margin-top:12px}.ai-done summary{cursor:pointer;font-weight:700}.ai-done ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ai-done li{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ai-done small{color:var(--muted)}
 .cell-pj{display:block;font-size:.68rem;font-weight:500;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px;margin:1px auto 0}
 .pres-pj{display:block;font-size:.75rem;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .min-pay .chk{flex-wrap:wrap;align-items:center}
@@ -5047,7 +5062,7 @@ const BRAND_PRESETS = ["#77bd23", "#0073ce", "#e8590c", "#c0261b", "#7a3fd1", "#
    et la liste des sections visibles. Le lien personne → rôle est gardé par courriel dans SET().roleOf. */
 const ROLE_SECTIONS = {
   employe: [["pointage", "Pointage"], ["horaire", "Mon horaire"], ["semaine", "Mes heures"], ["conges", "Congés"], ["factures", "Dépenses"], ["documents", "Librairie"]],
-  contremaitre: [["accueil", "Accueil"], ["operations", "Ventes et opérations (clients, soumissions, calendrier, projets…)"], ["horaire", "Horaire (lecture seule)"], ["semaine", "Présences"], ["employes", "Employés"], ["conges", "Congés"], ["factures", "Dépenses (reçus des employés)"], ["documents", "Librairie"], ["pointage", "Pointage (ses propres heures)"], ["chantiers", "Chantiers"], ["rapports", "Rapports"]],
+  contremaitre: [["accueil", "Tâches"], ["operations", "Ventes et Chantio (clients, soumissions, calendrier, projets…)"], ["horaire", "Horaire (lecture seule)"], ["semaine", "Présences"], ["employes", "Employés"], ["conges", "Congés"], ["factures", "Dépenses (reçus des employés)"], ["documents", "Librairie"], ["pointage", "Pointage (ses propres heures)"], ["chantiers", "Chantiers"], ["rapports", "Rapports"]],
 };
 const roleSections = base => ROLE_SECTIONS[base].filter(([v]) => !OFF_VIEWS.includes(v));
 const customRoles = () => SET().roles || [];
@@ -5081,9 +5096,9 @@ const can = {
    L'administrateur a tout. Le directeur opérations (rôle de base) a tout sauf PERM_OFF_DIR.
    C'est l'application qui applique ces choix ; le serveur, lui, applique le niveau de base (employé / gestion). */
 const PERMS = [
-  ["Assistant", [["ai.all", "Voir les tâches de tous les postes (pas seulement les siennes)"]]],
+  ["Tâches", [["ai.all", "Voir les tâches de tous les postes (pas seulement les siennes)"]]],
   ["Chantio · Aperçu", [["ops.bord", "Voir le tableau de bord"], ["ops.rentab", "Voir la rentabilité des projets et les coûts"], ["ops.rentab.edit", "Modifier la rentabilité : heures, matériaux utilisés, coûts et recettes"]]],
-  ["Chantio · Opérations", [["ops.plan", "Voir le calendrier"], ["ops.plan.edit", "Planifier, déplacer et retirer des journées"], ["ops.jobs", "Voir les projets"], ["ops.jobs.edit", "Créer et modifier des projets"],
+  ["Chantio", [["ops.plan", "Voir le calendrier"], ["ops.plan.edit", "Planifier, déplacer et retirer des journées"], ["ops.jobs", "Voir les projets"], ["ops.jobs.edit", "Créer et modifier des projets"],
     ["ops.teams", "Voir les équipes"], ["ops.teams.edit", "Créer et modifier des équipes"], ["ops.inv", "Voir l'inventaire"], ["ops.inv.edit", "Entrer le stock et corriger la couleur des flocons"], ["ops.cb", "Voir les retours clients"], ["ops.cb.edit", "Créer et modifier des retours clients"]]],
   ["Chantio · Ventes", [["ops.clients", "Voir les clients"], ["ops.clients.edit", "Créer et modifier des clients (notes, photos)"], ["ops.devis", "Voir les soumissions"], ["ops.devis.edit", "Créer et modifier des soumissions"],
     ["ops.devis.send", "Envoyer des soumissions et les faire signer"], ["ops.devis.tpl", "Modifier les modèles de soumission"], ["ops.fact", "Voir la facturation"], ["ops.fact.edit", "Créer et modifier des factures"],
@@ -5393,7 +5408,7 @@ function appNotices() {
     if (last && nt) items.push({ cls: "warn", t: nt > 1 ? nt + " nouveaux tickets" : "Nouveau ticket", d: "Bugs et idées envoyés par votre équipe.", b: "Voir", on: () => { S.acct = "tickets"; S.tkFilt = "ouverts"; go("compte")(); } }); }
   if (can.manage() && can.view("accueil")) {
     const late = Object.entries(D.active || {}).filter(([id, x]) => x && id !== eid && now - x.start > 12 * 36e5).map(([id]) => empName(id));
-    if (late.length) items.push({ cls: "warn", t: late.length > 1 ? late.length + " punchs ouverts depuis plus de 12 h" : "Punch ouvert depuis plus de 12 h", d: late.join(", ") + " : sortie probablement oubliée.", b: "Voir l'accueil", on: go("accueil") });
+    if (late.length) items.push({ cls: "warn", t: late.length > 1 ? late.length + " punchs ouverts depuis plus de 12 h" : "Punch ouvert depuis plus de 12 h", d: late.join(", ") + " : sortie probablement oubliée.", b: "Voir les tâches", on: go("accueil") });
   }
   if (!items.length) return;
   document.getElementById("noticeStack")?.remove();
@@ -5431,7 +5446,7 @@ function openMore() {
       h("div", { class: "more-head" }, h("span", { class: "avatar" }, initials(ME.name)),
         h("div", { class: "more-who" }, h("b", null, ME.name), h("small", null, ORG.name)),
         h("button", { class: "more-x", type: "button", "aria-label": "Fermer", onclick: close }, "×")),
-      groups.map(([t, vs]) => { const items = vs.map(tile).filter(Boolean); return items.length ? h("section", { class: "more-grp" }, h("h4", null, t), h("nav", { class: "more-list", "aria-label": t }, items)) : null; }),
+      groups.map(([t, vs]) => { const items = vs.map(tile).filter(Boolean); return items.length ? h("section", { class: "more-grp" }, h("h4", null, t === "Chantio" ? chantioMark() : null, t), h("nav", { class: "more-list", "aria-label": t }, items)) : null; }),
       (() => { const cur = barGet(), reopen = () => { const y = wrap.querySelector(".more-sheet").scrollTop; document.removeEventListener("keydown", onKey); wrap.remove(); openMore(); const n = document.querySelector("#moreSheet"); n?.classList.add("on"); const sh = n?.querySelector(".more-sheet"); if (sh) sh.scrollTop = y; };
         return h("section", { class: "more-grp more-bar" }, h("h4", null, "Ma barre du bas"), h("p", { class: "more-bar-sub" }, "Touchez un onglet pour l'ajouter ou l'enlever (4 maximum)."),
           h("div", { class: "more-bar-l" }, [...new Set(groups.flatMap(g => g[1]))].filter(barOk).map(v => { const i = cur.indexOf(v);
@@ -5456,10 +5471,10 @@ function renderChrome() {
   document.querySelectorAll("#tabs a").forEach(a => a.hidden = !can.view(a.dataset.view));
   const wl = document.querySelector('#tabs a[data-view="semaine"]'); wl.lastChild.textContent = can.manage() ? "Présences" : "Mes heures";
   VIEW_NAMES.semaine = can.manage() ? "Présences" : "Mes heures";
-  /* Gestion : l'Accueil devient l'Assistant (nom + icône) */
+  /* Gestion : l'Accueil devient « Tâches » (nom + icône) */
   { const isAi = can.manage() && can.view("operations"), al = document.querySelector('#tabs a[data-view="accueil"]');
-    VIEW_NAMES.accueil = isAi ? "Assistant" : "Accueil";
-    if (al) { al.querySelector("svg")?.replaceWith(isAi ? icon("assistant") : (() => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "ic"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>'; return s; })());
+    VIEW_NAMES.accueil = isAi ? "Tâches" : "Accueil";
+    if (al) { al.querySelector("svg")?.replaceWith(isAi ? icon("taches") : (() => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "ic"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>'; return s; })());
       [...al.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()).textContent = VIEW_NAMES.accueil; } }
   const hl = document.querySelector('#tabs a[data-view="horaire"]'); if (hl) hl.lastChild.textContent = VIEW_NAMES.horaire = can.manage() ? "Horaire" : "Mon horaire";
   try { buildNav(); } catch (e) { console.warn(e); }
@@ -8362,7 +8377,7 @@ function dbToday() {
         h("span", { class: "db-dj-m" }, h("b", null, jobTitle(p)), h("small", null, [tName(pl), pl.start ? "dès " + pl.start.replace(/^0/, "").replace(":00", " h").replace(":", " h ") : "", jobClient(p), (a => a.length > 1 ? a[a.length - 2] : a[0])((p.address || "").split(",").map(x => x.trim()))].filter(Boolean).join(" · "))),
         crew.length ? h("span", { class: "db-dj-c" }, crew.slice(0, 4).map(first).join(", ") + (crew.length > 4 ? " +" + (crew.length - 4) : "")) : null)); }))
     : h("p", { class: "muted", style: "margin:8px 0 0" }, "Rien au calendrier pour l'instant."));
-  /* « À faire » retiré : l'Assistant (onglet Assistant) s'en occupe, attitré au bon poste */
+  /* « À faire » retiré : la page Tâches s'en occupe, attitré au bon poste */
   return h("div", { class: "db-top" }, quick, today);
 }
 function opDash() {
@@ -8654,7 +8669,21 @@ const aiOwner = c => { const o = (SET().aiOwners || {})[c] || aiGuess(c) || AI_D
   return "admin"; };
 const aiPostes = () => [["admin", ROLES.admin], ...(baseHidden("contremaitre") && !aiPeople("contremaitre").length ? [] : [["contremaitre", ROLES.contremaitre]]), ...customRoles().filter(r => r.base !== "employe").map(r => ["c:" + r.id, r.name])];
 const aiPosteLbl = v => (aiPostes().find(([k]) => k === v) || [, "Administrateur"])[1];
-const aiPeople = v => A.users.filter(u => u.orgId === ORG?.id && roleVal(u) === v).map(u => noEx(u.name || "").split(" ")[0]).filter(Boolean);
+/* Une invitation pas encore acceptée ne compte pas : cette personne ne voit encore rien */
+const aiPeople = v => A.users.filter(u => u.orgId === ORG?.id && !u.pending && roleVal(u) === v).map(u => noEx(u.name || "").split(" ")[0]).filter(Boolean);
+/* Pourquoi un poste ne peut pas recevoir une tâche de ce type ("" = il peut) */
+function aiWhyNot(v, cat, need) {
+  if (v === "admin") return "";
+  if (!aiPeople(v).length) return "personne à ce poste";
+  const r = v.startsWith("c:") ? customRoles().find(x => "c:" + x.id === v) : null, k = need || AI_NEED[cat];
+  if (r && !["accueil", "operations"].every(s => (r.views || []).includes(s))) return "ce rôle n'a pas accès aux tâches";
+  if (k && !(r ? r.perms?.[k] ?? !PERM_OFF_NEW.has(k) : !PERM_OFF_DIR.has(k))) return "ce rôle n'a pas la permission";
+  return "";
+}
+/* Une tâche que le poste prévu ne peut pas faire revient à l'administrateur : elle ne disparaît jamais */
+function aiAssign(cat, wanted, need) { const v = wanted || aiOwner(cat), lost = aiWhyNot(v, cat, need); return lost ? { own: "admin", from: v, lost } : { own: v }; }
+/* Le serveur refuse la zone des tâches (supabase-assistant.sql pas lancé) : elles restent sur l'appareil */
+let AI_LOCAL = false;
 /* Tâche pour moi ? Un poste sans personne revient à l'administrateur */
 const aiMine = t => { const me = roleVal(ME); return t.own === me || (me === "admin" && !aiPeople(t.own).length); };
 const aiPl = (n, w) => n + " " + w + (n > 1 ? "s" : "");
@@ -8663,7 +8692,7 @@ function aiStore() { try { return JSON.parse(localStorage.getItem(AI_KEY()) || "
 function aiPut(s) { try { localStorage.setItem(AI_KEY(), JSON.stringify(s)); } catch {} }
 function aiTasks() {
   opData();
-  const DAY = 864e5, now = Date.now(), T = [], add = t => { const cat = t.cat || AI_PRE[t.id.split("-")[0]] || "projet"; T.push({ ...t, cat, own: t.own || aiOwner(cat), sig: String(t.sig ?? "") }); };
+  const DAY = 864e5, now = Date.now(), T = [], ov = aiOverrides(), known = new Set(aiPostes().map(([k]) => k)), add = t => { const cat = t.cat || AI_PRE[t.id.split("-")[0]] || "projet", o = known.has(ov[t.id]?.owner) ? ov[t.id].owner : null; T.push({ ...t, cat, ...aiAssign(t.free ? null : cat, o || t.own, t.need), ov: !!o, sig: String(t.sig ?? "") }); };
   const ago = ms => Math.max(1, Math.round((now - ms) / DAY)), between = (a, b) => Math.round((parse(b) - parse(a)) / DAY);
   const tom = iso(addDays(parse(TODAY), 1)), wd = d => d === TODAY ? "aujourd'hui" : d === tom ? "demain" : dLong.format(parse(d));
   const cName = x => noEx(x.clientName || client(x.clientId)?.name || jobClient(proj(x.jobId) || {}) || "le client");
@@ -8696,9 +8725,16 @@ function aiTasks() {
   for (const p of D.projects.filter(p => p.status === "actif")) { const ds = D.plans.filter(x => x.projectId === p.id).map(x => x.date).sort(), last = ds[ds.length - 1];
     /* Même règle que l'onglet Projets : actif sans journée à venir = « À planifier » (la suite), ou à fermer si c'est fini */
     if (last && last < TODAY) add({ pri: 2, id: "replan-" + p.id, ic: "📅", t: "Planifier la suite de " + jobTitle(p), why: "Dernière journée le " + dMonth.format(parse(last)) + ", rien de prévu après. Si les travaux sont finis, fermez plutôt le bon de travail pour le facturer.", act: "Planifier", fn: () => openPlan({ date: TODAY, projectId: p.id }), sig: last }); }
-  /* Terminé mais pas facturé */
-  for (const p of D.projects.filter(p => p.status === "termine" && !p.noBill && !projInvoices(p).length && (p.updatedAt || p.createdAt || 0) > now - 90 * DAY)) { const v = projVal(p);
+  /* Terminé mais pas facturé : les vieux sont regroupés en une seule tâche, aucun n'est oublié */
+  const noBill = D.projects.filter(p => p.status === "termine" && !p.noBill && !projInvoices(p).length), fresh = p => (p.completedAt || p.updatedAt || p.createdAt || 0) > now - 90 * DAY;
+  for (const p of noBill.filter(fresh)) { const v = projVal(p);
     add({ pri: 1, id: "bill-" + p.id, ic: "🧾", t: "Facturer " + jobTitle(p), why: "Projet terminé, aucune facture." + (v ? " Valeur : " + money.format(v) + "." : ""), href: "#operations/jobs/" + p.id, act: "Ouvrir le projet" }); }
+  const oldBill = noBill.filter(p => !fresh(p));
+  if (oldBill.length) add({ pri: 2, id: "billold", cat: "factu", ic: "🧾", t: aiPl(oldBill.length, "vieux projet") + " terminé" + (oldBill.length > 1 ? "s" : "") + " sans facture", why: "Facturez-les, ou marquez « Pas à facturer » pour les retirer.", act: "Voir la liste", fn: () => { S.opIF = "afacturer"; S.opInv = null; location.hash = "#operations/factures"; }, sig: oldBill.length });
+  /* Travaux terminés mais solde jamais demandé */
+  const solde = new Set();
+  for (const { p, f, why } of invToBill()) { if ((why !== "balance" && why !== "deponly") || invKey(f) === "retard") continue; solde.add(f.id);
+    add({ pri: 1, id: "solde-" + f.id, cat: "factu", ic: "💵", t: "Envoyer le solde à " + cName(f), why: "Travaux terminés (" + jobTitle(p) + ") · " + money.format(invBal(f)) + " à recevoir, facture " + f.num, href: "#operations/factures/" + encodeURIComponent(f.id), act: "Voir la facture", tel: f.phone || client(f.clientId)?.phone || "", sig: invBal(f) }); }
   /* Factures en brouillon */
   for (const f of inv.filter(f => invKey(f) === "brouillon"))
     add({ pri: 1, id: "idraft-" + f.id, ic: "✉️", t: "Envoyer la facture " + f.num + " à " + cName(f), why: "En brouillon · " + money.format(qTotals(f).net) + " avant taxes", href: "#operations/factures/" + encodeURIComponent(f.id), act: "Ouvrir" });
@@ -8715,7 +8751,7 @@ function aiTasks() {
     const first = j ? D.plans.filter(x => x.projectId === j.id).map(x => x.date).sort()[0] : null, soon = first && first <= iso(addDays(parse(TODAY), 7));
     add({ pri: soon ? 0 : 1, id: "depask-" + q.id, ic: "💰", t: "Demander le dépôt de " + cName(q), why: "Soumission " + q.num + " signée · dépôt de " + money.format(tq.deposit) + " (" + nf.format(tq.depPct) + " %)" + (first ? " · travaux " + wd(first) : "") + ". Créez la facture de dépôt et envoyez-la.", href: "#operations/devis/" + encodeURIComponent(q.id), act: "Voir la soumission", tel: q.phone || client(q.clientId)?.phone || "" }); }
   /* Dépôts envoyés mais pas encore reçus */
-  for (const f of inv.filter(f => f.status !== "brouillon" && invDepDue(f) > 0 && invKey(f) !== "retard")) { const j = proj(f.jobId) || D.projects.find(p => p.quoteId && p.quoteId === f.quoteId);
+  for (const f of inv.filter(f => f.status !== "brouillon" && invDepDue(f) > 0 && invKey(f) !== "retard" && !solde.has(f.id))) { const j = proj(f.jobId) || D.projects.find(p => p.quoteId && p.quoteId === f.quoteId);
     const first = j ? D.plans.filter(x => x.projectId === j.id && x.date >= TODAY).map(x => x.date).sort()[0] : null, a = f.sentAt ? ago(f.sentAt) : 0;
     if (!first && a < 3) continue;
     add({ pri: first && first <= iso(addDays(parse(TODAY), 3)) ? 0 : 1, id: "depdue-" + f.id, ic: "💰", t: "Dépôt pas encore reçu : " + cName(f), why: money.format(invDepDue(f)) + " à recevoir (facture " + f.num + ")" + (first ? " · travaux " + wd(first) : "") + (a ? " · envoyée il y a " + aiPl(a, "jour") : ""), href: "#operations/factures/" + encodeURIComponent(f.id), act: "Voir la facture", tel: f.phone || client(f.clientId)?.phone || "", sig: invDepDue(f) }); }
@@ -8738,12 +8774,22 @@ function aiTasks() {
     if (lv.length) add({ pri: lv.some(l => l.from <= iso(addDays(parse(TODAY), 7))) ? 0 : 1, id: "leave", ic: "🌴", t: "Répondre à " + aiPl(lv.length, "demande") + " de congé", why: lv.slice(0, 3).map(l => noEx(empName(l.employeeId)).split(" ")[0] + " (" + dMonth.format(parse(l.from)) + ")").join(", ") + (lv.length > 3 ? "…" : ""), href: "#conges", act: "Voir les congés", sig: lv.map(l => l.id).join() }); }
   /* Dépenses (factures d'employés) à approuver */
   if (may("rc.approve")) { const rc = (D.receipts || []).filter(r => r.status === "soumise");
-    if (rc.length) add({ pri: 1, id: "rcpt", ic: "🧾", t: "Approuver " + aiPl(rc.length, "dépense") + " d'employé", why: "Elles attendent avant d'être remboursées sur la paie.", href: "#factures", act: "Voir", sig: rc.length }); }
+    if (rc.length) add({ pri: 1, id: "rcpt", need: "rc.approve", ic: "🧾", t: "Approuver " + aiPl(rc.length, "dépense") + " d'employé", why: "Elles attendent avant d'être remboursées sur la paie.", href: "#factures", act: "Voir", sig: rc.length }); }
   /* Tâches ajoutées (écrites, dictées ou par l'IA) */
-  for (const x of (D.todos || []).filter(x => !x.done && x.kind !== "done")) { const own = x.owner && aiPostes().some(([k]) => k === x.owner) ? x.owner : null;
-    const pri = x.due && x.due <= TODAY ? 0 : x.due && x.due <= tom ? 1 : x.pri ?? 2;
-    add({ pri: Math.min(3, Math.max(0, pri)), id: "todo-" + x.id, cat: x.cat || "projet", own, ic: "📌", t: x.title,
+  for (const x of (D.todos || []).filter(x => !x.done && !x.kind)) { const own = x.owner && known.has(x.owner) ? x.owner : null;
+    const pri = x.due && x.due <= TODAY ? 0 : x.due && x.due <= tom ? 1 : x.pri ?? (x.due && x.due > iso(addDays(parse(TODAY), 7)) ? 3 : 2);
+    add({ pri: Math.min(3, Math.max(0, pri)), id: "todo-" + x.id, cat: x.cat || "projet", own, free: !!own, ic: "📌", t: x.title,
       why: [x.details, x.due ? "Pour " + wd(x.due) + (x.due < TODAY ? " (en retard)" : "") : "", x.byName ? "ajoutée par " + x.byName : ""].filter(Boolean).join(" · "), sig: x.id }); }
+  /* Punch jamais fermé */
+  for (const [eid, a] of Object.entries(D.active || {})) { if (!a?.start || !emp(eid)) continue; const d = iso(new Date(a.start)); if (d >= TODAY && now - a.start < 12 * 36e5) continue;
+    add({ pri: 0, id: "punch-" + eid, cat: "paie", ic: "⏰", t: "Punch pas fermé : " + noEx(empName(eid)), why: "Ouvert depuis " + wd(d) + ". Fermez-le avec la bonne heure, sinon ses heures seront fausses.", href: "#semaine", act: "Voir les présences", sig: a.start }); }
+  /* Retour client « planifié » sans journée à venir : réglé ou à replanifier ? */
+  for (const c of (D.callbacks || []).filter(c => c.status === "planifie" && !D.plans.some(x => x.projectId === c.projectId && x.date >= TODAY))) { const p = proj(c.projectId);
+    add({ pri: 1, id: "cbdone-" + c.id, cat: "plan", ic: "🔧", t: "Fermer ou replanifier un retour client" + (p ? " : " + jobTitle(p) : ""), why: "Marqué planifié, mais aucune journée à venir au calendrier.", act: "Ouvrir", fn: () => openCallback({ id: c.id }) }); }
+  const paused = D.projects.filter(p => p.status === "pause");
+  if (paused.length) add({ pri: 3, id: "pause", cat: "projet", ic: "⏸", t: aiPl(paused.length, "projet") + " en pause : à reprendre ou à fermer", why: paused.slice(0, 3).map(jobTitle).join(", ") + (paused.length > 3 ? "…" : ""), href: "#operations/jobs", act: "Voir les projets", sig: paused.length });
+  const tickets = can.admin() ? (D.tickets || []).filter(x => x.status === "nouveau" && x.by !== ME.id) : [];
+  if (tickets.length) add({ pri: 1, id: "ticket", own: "admin", cat: "projet", ic: "🎫", t: "Répondre à " + aiPl(tickets.length, "ticket"), why: tickets.slice(0, 3).map(x => x.title).join(", "), href: "#compte/tickets", act: "Voir les tickets", sig: tickets.map(x => x.id).join() });
   /* Suggestion : journées libres la semaine prochaine */
   const [n0] = dbRange({ mode: "semaine", at: iso(addDays(parse(TODAY), 7)) });
   for (const tm of D.teams || []) { const free = [0, 1, 2, 3, 4].map(i => iso(addDays(parse(n0), i))).filter(d => !D.plans.some(x => x.date === d && x.teamId === tm.id));
@@ -8759,6 +8805,13 @@ function aiMarkDone(t) {
   D.todos.push({ id: uid(), kind: "done", task: t.id, sig: String(t.sig ?? ""), title: t.t, by: ME.id, byName: noEx(ME.name || "").split(" ")[0], at: Date.now() });
   save();
 }
+/* Attribution changée à la main par l'administrateur (tâches automatiques) */
+const aiOverrides = () => { const m = {}; for (const x of D.todos || []) if (x.kind === "own" && (!m[x.task] || m[x.task].at < x.at)) m[x.task] = x; return m; };
+function aiReassign(t, v) {
+  if (t.id.startsWith("todo-")) { const x = (D.todos || []).find(y => "todo-" + y.id === t.id); if (x) { x.owner = v || null; x.updatedAt = Date.now(); } }
+  else { D.todos = (D.todos || []).filter(x => !(x.kind === "own" && x.task === t.id)); if (v) D.todos.push({ id: uid(), kind: "own", task: t.id, owner: v, by: ME.id, at: Date.now() }); }
+  save();
+}
 function aiVisible(all, who) {
   const s = aiStore(), d = s.done || {}, z = s.snooze || {}, sh = aiSharedDone(), lim = Date.now() - 3 * 864e5;
   who ||= may("ai.all") ? "all" : "mine";
@@ -8770,35 +8823,32 @@ function aiBadge(vis) {
   const n = vis.filter(t => t.pri <= 1).length;
   document.querySelectorAll('#tabs a[data-view="accueil"], #bottomnav a[data-view="accueil"]').forEach(a => { a.querySelector(".nav-badge")?.remove(); if (n) a.append(h("span", { class: "nav-badge", "aria-label": n + " tâche" + (n > 1 ? "s" : "") + " à faire" }, n)); });
 }
-function aiHomeCard() {
-  if (!can.view("operations") || !can.manage()) return null;
-  let v; try { v = aiVisible(aiTasks()); } catch { return null; }
-  const u = v.filter(t => t.pri === 0).length, d = v.filter(t => t.pri === 1).length;
-  return h("a", { class: "panel ai-home", href: "#operations/assistant" },
-    h("span", { class: "ai-badge" }, icon("assistant"), "Assistant Chantio"),
-    h("b", { class: "ai-home-t" }, !v.length ? "Tout est à jour ✓" : [u && aiPl(u, "urgence"), d && aiPl(d, "tâche") + " pour aujourd'hui", !u && !d && aiPl(v.length, "tâche") + " cette semaine"].filter(Boolean).join(" · ")),
-    v[0] ? h("small", null, "À faire en premier : " + v[0].t) : h("small", null, "Rien ne demande votre attention pour l'instant."),
-    h("span", { class: "ai-go" }, "Voir mes tâches ›"));
-}
 function opAssistant() {
   const all = aiTasks(), adm = may("ai.all"), who = adm ? (S.aiWho || "all") : "mine", vis = aiVisible(all, who), hid = aiVisible(all.map(t => ({ ...t })), who).length, hidN = all.filter(t => who === "all" || (who === "mine" ? aiMine(t) : t.own === who)).length - vis.length; aiBadge();
   const st = aiStore(), doneN = st.today?.d === TODAY ? st.today.n : 0;
   const first = noEx(ME.name || "").split(" ")[0], hr = new Date().getHours(), hi = hr < 12 ? "Bon matin" : hr < 18 ? "Bonjour" : "Bonsoir";
   const n = p => vis.filter(t => t.pri === p).length;
-  const parts = [n(0) && aiPl(n(0), "urgence"), n(1) && aiPl(n(1), "chose") + " à faire aujourd'hui", n(2) && aiPl(n(2), "chose") + " cette semaine"].filter(Boolean);
+  const parts = [n(0) && aiPl(n(0), "urgence"), n(1) && aiPl(n(1), "tâche") + " à faire aujourd'hui", n(2) && aiPl(n(2), "tâche") + " cette semaine"].filter(Boolean);
   const list = parts.length > 1 ? parts.slice(0, -1).join(", ") + " et " + parts[parts.length - 1] : parts[0];
   const sum = !vis.length ? "Tout est fait. Rien ne demande votre attention pour l'instant 🎉"
-    : (list ? "Vous avez " + list + "." : "Rien d'urgent : seulement " + aiPl(n(3), "suggestion") + ".") + " Je commencerais par : « " + vis[0].t + " ».";
+    : (list ? "Vous avez " + list + "." : "Rien d'urgent : seulement " + aiPl(n(3), "suggestion") + ".") + " À faire en premier : « " + vis[0].t + " ».";
   /* « Fait » : la tâche glisse hors de la liste, puis la liste se refait */
   const done = (t, li) => { aiMarkDone(t); const s = aiStore(); s.today = { d: TODAY, n: (s.today?.d === TODAY ? s.today.n : 0) + 1 }; aiPut(s);
     li.style.maxHeight = li.offsetHeight + "px"; li.classList.add("gone"); setTimeout(() => render(false), 380); };
   const later = (t, li) => { const s = aiStore(); (s.snooze ||= {})[t.id] = iso(addDays(parse(TODAY), 1)); aiPut(s); toast("Je vous le rappelle demain.");
     li.style.maxHeight = li.offsetHeight + "px"; li.classList.add("gone"); setTimeout(() => render(false), 380); };
+  const whoLbl = (k, n) => k === roleVal(ME) ? "Vous" : n + (aiPeople(k).length ? " · " + aiPeople(k).join(", ") : "");
+  const ownBox = t => { if (!adm) return null;
+    const opts = aiPostes().filter(([k]) => k === t.own || !aiWhyNot(k, t.free === undefined ? t.cat : null, t.need)), cls = "ai-own" + (aiMine(t) ? " me" : "");
+    return h("div", { class: "ai-who" }, opts.length < 2 && !t.ov ? h("span", { class: cls }, "👤 " + whoLbl(t.own, aiPosteLbl(t.own)))
+      : h("label", { class: cls }, "👤", h("select", { "aria-label": "Responsable : " + t.t, onchange: ev => { const v = ev.target.value; aiReassign(t, v); toast(v ? "Tâche attribuée à " + aiPosteLbl(v) + "." : "Attribution automatique."); render(false); } },
+          opts.map(([k, n]) => h("option", { value: k, selected: k === t.own }, whoLbl(k, n))), t.ov ? h("option", { value: "" }, "↺ Automatique") : null)),
+      t.from ? h("small", { class: "ai-lost" }, "⚠ Prévue pour " + aiPosteLbl(t.from) + " : " + t.lost + ".") : null); };
   const card = t => { const li = h("li", { class: "ai-t p" + t.pri });
     li.append(
       h("button", { type: "button", class: "ai-chk", title: "Marquer comme fait", "aria-label": "Fait : " + t.t, onclick: () => done(t, li) }),
       h("div", { class: "ai-m" }, h("span", { class: "ai-tt" }, h("span", { class: "ai-ic", "aria-hidden": "true" }, t.ic), h("b", null, t.t)), t.why ? h("small", null, t.why) : null,
-        adm ? h("span", { class: "ai-own" + (aiMine(t) ? " me" : "") }, "👤 " + (aiMine(t) ? "Vous" + (t.own !== "admin" ? " (personne au poste " + aiPosteLbl(t.own) + ")" : "") : aiPosteLbl(t.own) + (aiPeople(t.own).length ? " · " + aiPeople(t.own).join(", ") : ""))) : null,
+        ownBox(t),
         h("div", { class: "ai-a" },
           t.fn ? h("button", { type: "button", class: "btn sm", onclick: t.fn }, t.act || "Ouvrir") : t.href ? h("a", { class: "btn sm", href: t.href }, t.act || "Ouvrir") : null,
           t.tel ? h("a", { class: "btn sm", href: "tel:" + String(t.tel).replace(/[^\d+]/g, "") }, "📞 Appeler") : null,
@@ -8812,34 +8862,27 @@ function opAssistant() {
     tot ? h("div", { class: "ai-prog" }, h("div", { class: "ai-bar" }, h("i", { style: "width:" + pct + "%" })), h("small", null, doneN ? aiPl(doneN, "tâche") + " faite" + (doneN > 1 ? "s" : "") + " aujourd'hui" : "Cochez ○ quand c'est fait : la tâche disparaît.")) : null,
     hidN ? h("button", { type: "button", class: "linkbtn ai-reset", onclick: () => { const s = aiStore(); aiPut({ today: s.today }); const ids = new Set(all.map(t => t.id)), n0 = (D.todos || []).length;
       D.todos = (D.todos || []).filter(x => !(x.kind === "done" && ids.has(x.task))); if (D.todos.length !== n0) save(); render(false); } }, "Réafficher " + aiPl(hidN, "tâche") + " cachée" + (hidN > 1 ? "s" : "")) : null,
-    (() => { const r = (D.todos || []).filter(x => (x.kind === "done" ? x.at : x.done && x.doneAt) > Date.now() - 864e5).sort((a, b) => (b.at || b.doneAt) - (a.at || a.doneAt)).slice(0, 4);
-      return r.length ? h("p", { class: "ai-recent" }, "✓ Cochées récemment : ", r.map((x, i) => [i ? ", " : "", "« " + (x.title || "") + " »", h("small", null, " par " + (x.by === ME.id || x.doneBy === ME.name ? "vous" : (x.byName && x.kind === "done" ? x.byName : noEx(x.doneBy || "").split(" ")[0] || "?")))])) : null; })(),
+    AI_LOCAL ? h("p", { class: "ai-lost" }, "⚠ Les tâches ajoutées ou cochées restent sur cet appareil : les autres ne les voient pas. Lancez supabase-assistant.sql dans Supabase.") : null,
     !adm ? h("p", { class: "ai-who-me" }, "Tâches de votre poste : ", h("b", null, aiPosteLbl(roleVal(ME)))) : null);
   /* Administrateur : filtre par poste + réglage « qui s'occupe de quoi » */
   const cntW = w => aiVisible(all, w).length;
   const filt = adm ? h("div", { class: "ai-filt" },
-    [["all", "Toutes"], ["mine", "Les miennes"], ...aiPostes().filter(([k]) => k !== "admin" && AI_CATS.some(([c]) => aiOwner(c) === k))].map(([k, l]) =>
+    [["all", "Toutes"], ["mine", "Les miennes"], ...aiPostes().filter(([k]) => k !== "admin" && (AI_CATS.some(([c]) => aiOwner(c) === k) || all.some(t => t.own === k)))].map(([k, l]) =>
       h("button", { type: "button", class: "ai-fc" + (who === k ? " on" : ""), "aria-pressed": String(who === k), onclick: () => { S.aiWho = k; render(false); } }, l, h("small", null, cntW(k)))),
     h("span", { class: "spacer" }),
     can.admin() ? h("button", { type: "button", class: "btn sm ghost", "aria-expanded": String(!!S.aiCfg), onclick: () => { S.aiCfg = !S.aiCfg; render(false); } }, "⚙ Qui s'occupe de quoi") : null) : null;
   const cfg = can.admin() && S.aiCfg ? h("section", { class: "panel ai-cfg" }, h("h3", null, "Qui s'occupe de quoi"),
-    h("p", { class: "note" }, "Chantio attitre chaque type de tâche automatiquement selon le nom de vos rôles (ex. Secrétaire → facturation, Estimateur → soumissions, Directeur opérations → planification et horaire) et leurs permissions. Changez-le ici au besoin. La personne à ce poste voit ses tâches dans son Assistant ; vous, comme administrateur, voyez tout. Pour créer un poste (ex. : Secrétaire, Estimateur), allez dans Paramètres › Utilisateurs et rôles."),
+    h("p", { class: "note" }, "Chantio attitre chaque type de tâche automatiquement selon le nom de vos rôles (ex. Secrétaire → facturation, Estimateur → soumissions, Directeur opérations → planification et horaire) et leurs permissions. Changez-le ici au besoin. La personne à ce poste voit ses tâches dans « Tâches » ; vous, comme administrateur, voyez tout. Si le poste est vide ou n'a pas la permission, la tâche vous revient. Pour créer un poste (ex. : Secrétaire, Estimateur), allez dans Paramètres › Utilisateurs et rôles."),
     h("div", { class: "ai-cfg-l" }, AI_CATS.map(([c, l, ic]) => h("label", { class: "ai-cfg-r" }, h("span", null, ic + " " + l, (SET().aiOwners || {})[c] ? null : h("small", { class: "note" }, " · auto")),
       h("select", { "aria-label": "Responsable : " + l, onchange: ev => { ORG.settings = { ...SET(), aiOwners: { ...(SET().aiOwners || {}), [c]: ev.target.value } }; saveAccounts(); toast(l + " → " + aiPosteLbl(ev.target.value) + "."); render(false); } },
-        aiPostes().map(([k, n]) => h("option", { value: k, selected: aiOwner(c) === k }, n + (aiPeople(k).length ? " (" + aiPeople(k).join(", ") + ")" : " (personne)"))))))),
+        aiPostes().map(([k, n]) => h("option", { value: k, selected: aiOwner(c) === k }, n + (aiPeople(k).length ? " (" + aiPeople(k).join(", ") + ")" : " (personne)")))),
+      aiWhyNot(aiOwner(c), c) ? h("small", { class: "ai-lost", style: "grid-column:1/-1" }, "⚠ Ces tâches vous reviennent : " + aiWhyNot(aiOwner(c), c) + ".") : null))),
     h("button", { type: "button", class: "linkbtn", onclick: () => { ORG.settings = { ...SET(), aiOwners: null }; saveAccounts(); toast("Attribution automatique rétablie."); render(false); } }, "Rétablir l'attribution automatique")) : null;
-  const G = [[0, "Urgent", "late"], [1, "Aujourd'hui", ""], [2, "Cette semaine", ""], [3, "Suggestions", "sug"]];
-  return [head, aiChatBox(), filt, cfg, ...G.map(([p, l, c]) => { const L = vis.filter(t => t.pri === p); return L.length ? h("section", { class: "panel ai-g " + c }, h("h3", { class: "ai-gh" }, l, h("small", null, L.length)), h("ul", { class: "ai-l" }, L.map(card))) : null; }).filter(Boolean)];
+  const G = [[0, "Urgent", "late"], [1, "Aujourd'hui", ""], [2, "Cette semaine", ""], [3, "Plus tard et suggestions", "sug"]];
+  return [head, aiAddBox(), filt, cfg, ...G.map(([p, l, c]) => { const L = vis.filter(t => t.pri === p); return L.length ? h("section", { class: "panel ai-g " + c }, h("h3", { class: "ai-gh" }, l, h("small", null, L.length)), h("ul", { class: "ai-l" }, L.map(card))) : null; }), aiDoneBox()].filter(Boolean);
 }
-/* ---------- Parler à l'Assistant : écrire ou dicter ; l'IA (fonction Supabase « assistant-ia ») répond et ajoute des tâches ----------
-   Sans IA (démo, ou fonction pas encore installée) : la phrase devient une tâche, avec la date et le poste reconnus. */
-const AIC_KEY = () => "chantio-aichat-" + (ME?.id || "x");
-function aiMsgs() { if (!S.aiMsgs) { try { S.aiMsgs = JSON.parse(sessionStorage.getItem(AIC_KEY()) || "[]"); } catch { S.aiMsgs = []; } } return S.aiMsgs; }
-function aiMsgsSave() { try { sessionStorage.setItem(AIC_KEY(), JSON.stringify(S.aiMsgs.slice(-30))); } catch {} }
-let aiAsk = null, AIREC = null;
-const AI_TARGETS = { assistant: "#accueil", tableau: "#operations/bord", calendrier: "#operations/plan", projets: "#operations/jobs", equipes: "#operations/equipes", inventaire: "#operations/inventaire", retours: "#operations/retours",
-  clients: "#operations/clients", soumissions: "#operations/devis", factures: "#operations/factures", horaire: "#horaire", presences: "#semaine", employes: "#employes", conges: "#conges", depenses: "#factures", librairie: "#documents" };
-function aiTodoDone(id) { if (!String(id).startsWith("todo-")) return; const x = (D.todos || []).find(y => "todo-" + y.id === id); if (x && !x.done) { Object.assign(x, { done: true, doneAt: Date.now(), doneBy: ME.name || "" }); save(); } }
+/* ---------- Nouvelle tâche : on écrit ou on dicte ; le poste et la date sont reconnus dans la phrase ---------- */
+let AIREC = null;function aiTodoDone(id) { if (!String(id).startsWith("todo-")) return; const x = (D.todos || []).find(y => "todo-" + y.id === id); if (x && !x.done) { Object.assign(x, { done: true, doneAt: Date.now(), doneBy: ME.name || "" }); save(); } }
 function aiGuessCat(s) { const n = aiNorm(s);
   for (const [c, w] of [["factu", ["factur", "depot", "paiement", "payer", "encaiss"]], ["vente", ["soumission", "relanc", "estim", "prix"]], ["horaire", ["horaire", "quart"]], ["paie", ["heures", "paie", "punch"]],
     ["rh", ["conge", "vacance", "depense"]], ["inv", ["commander", "stock", "materiel", "inventaire", "flocon", "achat", "fournisseur"]], ["plan", ["planif", "calendrier", "equipe", "retour client"]]])
@@ -8862,94 +8905,41 @@ function aiLocalActs(text) {
   title = (title || text).replace(/\s+/g, " ").slice(0, 160); title = title.charAt(0).toUpperCase() + title.slice(1);
   return [{ type: "add_task", title, details: null, cat: aiGuessCat(text), due: aiDue(text), pri: /urgent|vite|tout de suite|asap/i.test(text) ? 0 : null, owner, task_id: null, target: null }];
 }
-/* Ce que l'IA reçoit : seulement ce que la personne a le droit de voir (pas de taux, NAS, courriels ni téléphones) */
-function aiContext() {
-  const L = [], tasks = aiVisible(aiTasks(), may("ai.all") ? "all" : "mine").slice(0, 40), cn = x => noEx(x.clientName || client(x.clientId)?.name || "");
-  L.push("Date : " + TODAY + " (" + new Intl.DateTimeFormat("fr-CA", { weekday: "long" }).format(parse(TODAY)) + ")");
-  L.push("Personne : " + noEx(ME.name || "") + " · poste : " + aiPosteLbl(roleVal(ME)) + " (" + roleVal(ME) + ")");
-  L.push("Postes (owner) : " + aiPostes().map(([k, n]) => k + " = " + n + (aiPeople(k).length ? " [" + aiPeople(k).join(", ") + "]" : "")).join(" ; "));
-  L.push("", "Tâches ouvertes (id | priorité 0-3 | titre | détail | poste) :");
-  tasks.forEach(t => L.push("- " + t.id + " | " + t.pri + " | " + t.t + " | " + (t.why || "") + " | " + aiPosteLbl(t.own)));
-  if (may("ops.jobs")) { L.push("", "Projets pas terminés :");
-    D.projects.filter(p => p.status !== "termine").slice(0, 60).forEach(p => { const ds = D.plans.filter(x => x.projectId === p.id).map(x => x.date).sort(), nx = ds.find(d => d >= TODAY);
-      L.push("- " + jobTitle(p) + " | client : " + noEx(jobClient(p) || "") + " | état : " + (JOB_VIEW[jobKey(p)]?.[0] || p.status) + (nx ? " | prochaine journée " + nx : "") + (ds.length ? " | " + ds.length + " journée(s) au calendrier" : "")); }); }
-  if (may("ops.devis")) { L.push("", "Soumissions récentes :");
-    (D.quotes || []).filter(q => !q.archived && q.kind !== "facture").slice(-30).forEach(q => L.push("- " + q.num + " | " + cn(q) + " | " + qSt(q) + " | " + money.format(qTotals(q).net) + " avant taxes" + (q.sentAt ? " | envoyée le " + iso(new Date(q.sentAt)) : ""))); }
-  if (may("ops.fact")) { L.push("", "Factures pas payées :");
-    (D.invoices || []).filter(f => !["payee", "annulee"].includes(invKey(f))).slice(-30).forEach(f => L.push("- " + f.num + " | " + cn(f) + " | " + invKey(f) + " | solde " + money.format(invBal(f)) + (f.dueDate ? " | échéance " + f.dueDate : ""))); }
-  L.push("", "Équipes : " + (D.teams || []).map(tm => tm.name + " (" + (tm.members || []).map(id => noEx(empName(id)).split(" ")[0]).join(", ") + ")").join(" ; "));
-  L.push("Employés actifs : " + (D.employees || []).filter(e => e.active !== false).map(e => noEx(e.name)).join(", "));
-  return L.join("\n").slice(0, 38000);
-}
-function aiApply(acts) {
-  const out = [], vis = aiTasks(); let ch = false;
-  for (const a of Array.isArray(acts) ? acts : []) {
-    if (a?.type === "add_task" && a.title && can.manage()) {
-      const cat = AI_CATS.some(([c]) => c === a.cat) ? a.cat : aiGuessCat(a.title + " " + (a.details || ""));
-      const owner = a.owner && aiPostes().some(([k]) => k === a.owner) ? a.owner : null, due = /^\d{4}-\d{2}-\d{2}$/.test(a.due || "") ? a.due : null;
-      const x = { id: uid(), title: String(a.title).slice(0, 160), details: a.details ? String(a.details).slice(0, 500) : "", cat, owner, due, pri: Number.isInteger(a.pri) ? Math.min(3, Math.max(0, a.pri)) : null,
-        by: ME.id, byName: noEx(ME.name || "").split(" ")[0], createdAt: Date.now() };
-      (D.todos ||= []).push(x); ch = true;
-      out.push("📌 " + x.title + (due ? " · " + dMonth.format(parse(due)) : "") + " → " + aiPosteLbl(owner || aiOwner(cat)));
-    } else if (a?.type === "complete_task" && a.task_id) {
-      const tk = vis.find(y => y.id === a.task_id); if (!tk) continue;
-      aiMarkDone(tk);
-      out.push("✓ " + tk.t);
-    } else if (a?.type === "open" && AI_TARGETS[a.target]) out.push({ go: AI_TARGETS[a.target] });
-  }
-  if (ch) save();
-  return out;
-}
-/* Sans IA : une question reçoit un court résumé ; le reste devient une tâche */
-function aiLocalReply(text) {
-  if (/\?\s*$/.test(text) || /^(quoi|qu.est|qu.y|c.est quoi|r[ée]sum)/i.test(text.trim())) {
-    const v = aiVisible(aiTasks(), may("ai.all") ? "all" : "mine").slice(0, 3);
-    return { reply: v.length ? "Voici ce qui presse : " + v.map(t => "« " + t.t + " »").join(", ") + "." : "Rien ne presse pour l'instant.", actions: [] };
-  }
-  return { reply: "C'est noté.", actions: aiLocalActs(text) };
-}
-async function aiSend(text) {
-  text = String(text || "").trim(); if (!text || S.aiBusy) return;
-  const M = aiMsgs(); M.push({ role: "user", text }); S.aiBusy = true; aiMsgsSave(); render(false);
-  let r = null, err = false;
-  try {
-    if (aiAsk) r = await aiAsk(M.filter(m => !m.err).map(m => ({ role: m.role, content: m.text })), aiContext());
-    if (!aiAsk || r?.missing) { const l = aiLocalReply(text); r = { ...l, reply: l.reply + (r?.missing ? " (L'IA n'est pas encore installée dans Supabase : j'ai ajouté votre phrase comme tâche.)" : "") }; }
-    else if (r?.error) { err = true; r = { reply: "Je ne peux pas répondre pour l'instant : " + r.error, actions: [] }; }
-  } catch (e) { err = true; r = { reply: "Je ne peux pas répondre pour l'instant : " + (e?.message || e), actions: [] }; }
-  const done = aiApply(r?.actions);
-  M.push({ role: "assistant", text: r?.reply || "…", acts: done.filter(x => typeof x === "string"), err });
-  S.aiBusy = false; aiMsgsSave(); render(false);
-  const go = done.find(x => x && x.go); if (go) location.hash = go.go;
-}
-function aiChatBox() {
+function aiAddBox() {
   if (!can.manage()) return null;
-  const M = aiMsgs(), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const fit = () => { ta.style.height = "auto"; ta.style.height = Math.min(140, ta.scrollHeight) + "px"; };
-  const go = () => { const v = ta.value; if (!v.trim()) return; S.aiDraft = ""; ta.value = ""; aiSend(v); };
-  const ta = h("textarea", { class: "aic-in", rows: 1, maxlength: "2000", placeholder: "Écrivez ou parlez à l'Assistant…", "aria-label": "Message à l'Assistant", value: S.aiDraft || "",
-    oninput: ev => { S.aiDraft = ev.target.value; fit(); }, onkeydown: ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); go(); } } });
-  /* Dicter : le texte apparaît pendant qu'on parle, puis part tout seul */
-  const mic = SR ? h("button", { type: "button", class: "aic-mic", "aria-label": "Parler à l'Assistant", title: "Parler", onclick: () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const inp = h("input", { id: "tk_t", type: "text", class: "aic-in", maxlength: "300", autocomplete: "off", placeholder: "Ex. : Appeler Tremblay pour le dépôt vendredi", "aria-label": "Nouvelle tâche" });
+  const who = h("select", { id: "tk_who", "aria-label": "Pour qui" }, h("option", { value: "" }, "Pour qui : automatique"),
+    aiPostes().map(([k, n]) => h("option", { value: k }, k === roleVal(ME) ? "Moi" : n + (aiPeople(k).length ? " · " + aiPeople(k).join(", ") : " (personne)"))));
+  const due = h("input", { id: "tk_due", type: "date", "aria-label": "Pour quand", title: "Pour quand (facultatif)" });
+  const add = ev => { ev.preventDefault(); const v = inp.value.trim(); if (!v) return inp.focus();
+    const a = aiLocalActs(v)[0], owner = who.value || a.owner, when = due.value || a.due, res = aiAssign(owner ? null : a.cat, owner);
+    (D.todos ||= []).push({ id: uid(), title: a.title, details: "", cat: a.cat, owner, due: when, pri: a.pri, by: ME.id, byName: noEx(ME.name || "").split(" ")[0], createdAt: Date.now() });
+    inp.value = who.value = due.value = ""; save();
+    toast("Tâche ajoutée pour " + (res.own === roleVal(ME) ? "vous" : aiPosteLbl(res.own)) + (when ? " · " + dMonth.format(parse(when)) : "") + (res.lost ? " (" + aiPosteLbl(res.from) + " : " + res.lost + ")" : "") + ".");
+    render(false); setTimeout(() => document.getElementById("tk_t")?.focus(), 0); };
+  const mic = SR ? h("button", { type: "button", class: "aic-mic", "aria-label": "Dicter la tâche", title: "Dicter", onclick: () => {
     if (AIREC) { AIREC.stop(); return; }
-    const r = new SR(), base = ta.value.trim(); let heard = false;
+    const r = new SR(), base = inp.value.trim();
     r.lang = String(LOCALE || "fr-CA").startsWith("en") ? "en-CA" : "fr-CA"; r.interimResults = true; r.continuous = false;
-    r.onresult = e => { let s = ""; for (const x of e.results) s += x[0].transcript; heard = true; ta.value = (base ? base + " " : "") + s.trim(); S.aiDraft = ta.value; fit(); };
-    r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("Autorisez le micro pour parler à l'Assistant."); else if (e.error !== "aborted" && e.error !== "no-speech") toast("Je n'ai pas bien entendu. Réessayez."); };
-    r.onend = () => { AIREC = null; mic.classList.remove("on"); mic.setAttribute("aria-pressed", "false"); if (heard && ta.value.trim()) go(); };
+    r.onresult = e => { let s = ""; for (const x of e.results) s += x[0].transcript; inp.value = (base ? base + " " : "") + s.trim(); };
+    r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("Autorisez le micro pour dicter."); else if (e.error !== "aborted" && e.error !== "no-speech") toast("Je n'ai pas bien entendu. Réessayez."); };
+    r.onend = () => { AIREC = null; mic.classList.remove("on"); mic.setAttribute("aria-pressed", "false"); };
     try { r.start(); AIREC = r; mic.classList.add("on"); mic.setAttribute("aria-pressed", "true"); } catch (e) { toast("Le micro n'est pas disponible."); }
   } }, "🎤") : null;
-  const log = M.length ? h("div", { class: "aic-log", "aria-live": "polite" }, M.slice(-14).map(m => h("div", { class: "aic-m " + m.role + (m.err ? " err" : "") }, h("p", null, m.text),
-      (m.acts || []).length ? h("div", { class: "aic-acts" }, m.acts.map(a => h("span", { class: "aic-act" }, a))) : null)),
-    S.aiBusy ? h("div", { class: "aic-m assistant busy" }, h("p", null, "Je réfléchis…")) : null) : null;
-  const box = h("section", { class: "panel aic" },
-    h("div", { class: "row aic-h" }, h("h3", null, "💬 Parler à l'Assistant"), h("span", { class: "spacer" }),
-      M.length ? h("button", { type: "button", class: "linkbtn", onclick: () => { S.aiMsgs = []; aiMsgsSave(); render(false); } }, "Effacer la conversation") : null),
-    log,
-    h("div", { class: "aic-row" }, ta, mic, h("button", { type: "button", class: "btn primary aic-send", disabled: !!S.aiBusy, "aria-label": "Envoyer", onclick: go }, "➤")),
-    M.length ? null : h("small", { class: "note" }, (SR ? "Appuyez sur 🎤 et parlez, ou écrivez. " : "Écrivez (sur téléphone, le micro du clavier permet de dicter). ") + "Ex. : « Ajoute une tâche pour la secrétaire : appeler Tremblay pour le dépôt vendredi », « Qu'est-ce qui presse aujourd'hui ? »"));
-  setTimeout(() => { fit(); const l = box.querySelector(".aic-log"); if (l) l.scrollTop = l.scrollHeight; }, 0);
-  return box;
+  return h("section", { class: "panel tk-add" }, h("h3", null, "Nouvelle tâche"),
+    h("form", { onsubmit: add }, h("div", { class: "tk-row" }, inp, mic), h("div", { class: "tk-row" }, who, due, h("button", { type: "submit", class: "btn primary" }, "Ajouter"))));
+}
+/* Faites depuis 7 jours : une coche par erreur se répare ici */
+function aiDoneBox() {
+  const lim = Date.now() - 7 * 864e5, at = x => x.kind === "done" ? x.at : x.doneAt;
+  const r = (D.todos || []).filter(x => (x.kind === "done" || (!x.kind && x.done)) && at(x) > lim).sort((a, b) => at(b) - at(a)).slice(0, 15);
+  if (!r.length) return null;
+  const by = x => (x.kind === "done" ? x.by === ME.id : x.doneBy === ME.name) ? "vous" : noEx((x.kind === "done" ? x.byName : x.doneBy) || "?").split(" ")[0];
+  return h("details", { class: "panel ai-done", open: !!S.aiDoneOpen, ontoggle: ev => { S.aiDoneOpen = ev.target.open; } },
+    h("summary", null, "✓ Faites récemment (" + r.length + ")"),
+    h("ul", null, r.map(x => h("li", null, h("span", null, x.title || "Tâche", h("small", null, " · " + by(x) + ", " + dMonth.format(new Date(at(x))))),
+      h("button", { type: "button", class: "linkbtn", onclick: () => { if (x.kind === "done") D.todos = D.todos.filter(y => y !== x); else { x.done = false; delete x.doneAt; delete x.doneBy; x.updatedAt = Date.now(); } save(); toast("Tâche remise dans la liste."); render(false); } }, "Remettre")))));
 }
 /* ---------- Barre du bas (téléphone) : onglets favoris, choisis par chaque utilisateur ---------- */
 const BAR_KEY = () => "chantio-bar-" + (ME?.id || "x");
@@ -9016,15 +9006,17 @@ function opInventory() {
     jobs.length ? h("div", { class: "inv-jobs" }, jobs.map(jobCard)) : emptyBox("Aucun job au calendrier cette semaine.")];
 }
 /* ---------- Vue principale ---------- */
-const OP_GROUPS = [["Aperçu", ["bord", "rentab"]], ["Opérations", ["plan", "jobs", "equipes", "inventaire", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
+const OP_GROUPS = [["Aperçu", ["bord", "rentab"]], ["Chantio", ["plan", "jobs", "equipes", "inventaire", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
 /* ---------- Menu principal en groupes (gestion) : Ventes, Opérations, Équipe ; Paramètres et Mon profil en bas ---------- */
 const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
 const opOk = k => ME.role === "employe" ? ["plan", "jobs", "equipes", "clients", "devis"].includes(k) : may(OP_PERM[k]);
 const ACCT_ME = ["profil", "securite", "courriel", "tickets"];
 const navGroupsOn = () => !!ME && ME.role !== "employe" && can.manage();
 const NAV_GROUPS = [["Général", ["accueil", "operations/bord", "operations/rentab"]], ["Ventes", ["operations/clients", "operations/devis", "operations/factures"]],
-  ["Opérations", ["operations/plan", "operations/jobs", "operations/equipes", "operations/inventaire", "operations/retours", "chantiers"]],
+  ["Chantio", ["operations/plan", "operations/jobs", "operations/equipes", "operations/inventaire", "operations/retours", "chantiers"]],
   ["Équipe", ["horaire", "semaine", "conges", "factures", "employes", "documents", "rapports", "pointage"]], ["Compte", ["compte/parametres", "compte/profil"]]];
+/* Petit logo Chantio (le C et la feuille) devant le titre du groupe */
+const chantioMark = () => { const s = h("span", { class: "cmark cmark-g", "aria-hidden": "true" }); s.innerHTML = '<svg viewBox="0 0 64 64"><path class="c" d="M41 20.5A15.5 15.5 0 1 0 27 50"/><path class="leaf" d="M31 51c0-11.5 7.5-18.5 20-19.5-1 11.5-8 18-20 19.5z"/></svg>'; return s; };
 const NAV_LBL = { "operations/bord": "Tableau de bord", "operations/rentab": "Rentabilité", "operations/clients": "Clients", "operations/devis": "Soumissions", "operations/factures": "Facturation",
   "operations/plan": "Calendrier", "operations/jobs": "Projets", "operations/equipes": "Équipes", "operations/inventaire": "Inventaire", "operations/retours": "Retours clients",
   semaine: "Présences et punchs", factures: "Dépenses", employes: "Employés", rapports: "Rapports d'heures", pointage: "Mon pointage", "compte/parametres": "Paramètres", "compte/profil": "Mon profil" };
@@ -9050,7 +9042,7 @@ function buildNav() {
   if (on) { const a = NAV_ORIG.find(x => x.dataset.view === "semaine"); if (a) navSetLbl(a, NAV_LBL.semaine); }
   if (!on) return;
   for (const [g, ks] of NAV_GROUPS) { const items = ks.filter(navOk); if (!items.length) continue;
-    if (g !== "Général") nav.append(h("span", { class: "nav-x nav-g" }, g === "Compte" ? "" : g));
+    if (g !== "Général") nav.append(h("span", { class: "nav-x nav-g" }, g === "Chantio" ? chantioMark() : null, g === "Compte" ? "" : g));
     for (const k of items) {
       const st = !k.includes("/") && NAV_ORIG.find(x => x.dataset.view === k);
       if (st) { nav.append(st); continue; }
@@ -12843,6 +12835,7 @@ function aMail() {
 }
 
 const ICONS = {
+  taches: '<path d="M3.5 6l1.6 1.6L8.3 4.4M3.5 12l1.6 1.6 3.2-3.2M3.5 18l1.6 1.6 3.2-3.2M12 6.5h9M12 12.5h9M12 18.5h9"/>',
   assistant: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M5 15.5l.6 1.4 1.4.6-1.4.6L5 19.5l-.6-1.4-1.4-.6 1.4-.6z"/>',
   courriels: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
@@ -13643,7 +13636,7 @@ const LGROUPS = [
   { key: "q", colls: Q_COLLS, off: false, msg: "Les soumissions ne sont pas encore activées sur le serveur : elles restent sur cet appareil. Lancez supabase-soumissions.sql dans Supabase." },
   { key: "inv", colls: ["invoices"], off: false, msg: "La facturation n'est pas encore activée sur le serveur : les factures restent sur cet appareil. Lancez supabase-factures.sql dans Supabase." },
   { key: "cb", colls: ["callbacks"], off: false, msg: "Les retours clients ne sont pas encore activés sur le serveur : ils restent sur cet appareil. Lancez supabase-retours.sql dans Supabase." },
-  { key: "todo", colls: ["todos"], off: false, msg: "Les tâches de l'Assistant ne sont pas encore activées sur le serveur : elles restent sur cet appareil. Lancez supabase-assistant.sql dans Supabase." },
+  { key: "todo", colls: ["todos"], off: false, msg: "Les tâches ajoutées ne sont pas encore activées sur le serveur : elles restent sur cet appareil. Lancez supabase-assistant.sql dans Supabase." },
   { key: "cost", colls: ["costs"], off: false, msg: "La rentabilité n'est pas encore activée sur le serveur : vos coûts restent sur cet appareil. Lancez supabase-rentabilite.sql dans Supabase." },
 ];
 const grpOf = c => LGROUPS.find(g => g.colls.includes(c));
@@ -13763,7 +13756,7 @@ async function pushChanges() {
       const cand = LGROUPS.filter(g => !g.off && up.some(x => g.colls.includes(x.row.coll)));
       const g = cand.find(g => g.colls.some(c => String(e.message || "").includes(c))) || (cand.length === 1 ? cand[0] : null) || cand[cand.length - 1];
       if (g) {
-        g.off = true; keepGrpLocal(g); console.warn("Chantio : groupe « " + g.key + " » non envoyé.", e);
+        g.off = true; keepGrpLocal(g); console.warn("Chantio : groupe « " + g.key + " » non envoyé.", e); if (g.key === "todo") AI_LOCAL = true;
         toast(g.msg); busy = busy.then(pushChanges); return;
       }
     }
@@ -13907,13 +13900,6 @@ giveAccess = async function (u, kind) {
   /* Envoi manuel : le lien doit contenir le code secret de l'invitation */
   try { const { data } = await sb.from("invites").select("token").eq("id", u.id.slice(4)).single(); u._tok = data?.token || ""; } catch (e) {}
   showInvite(u, false, why); return true;
-};
-/* ---------- Assistant IA : fonction Supabase « assistant-ia » (Claude) ---------- */
-aiAsk = async (messages, context) => {
-  const { data, error } = await invokeFn("assistant-ia", { body: { messages, context } });
-  if (error) { let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.error || b?.message || msg; } catch (e) {}
-    return fnMissing(error, msg) ? { missing: true } : { error: msg }; }
-  return data || { error: "réponse vide" };
 };
 /* ---------- Soumissions : envoi par courriel (fonction Supabase « send-quote ») ----------
    Le serveur relit la soumission enregistrée et bâtit lui-même le courriel : on enregistre donc d'abord. */
