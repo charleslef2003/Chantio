@@ -4942,7 +4942,7 @@ const weekWords = () => SET().weekStart === 0 ? "dimanche au samedi" : "lundi au
 const TODAY = iso(new Date());
 const nf = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 const money = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "CAD" });
-const fmtH = n => nf.format(n) + " h";
+const fmtH = n => { const t = Math.round((Number(n) || 0) * 60), m = Math.abs(t), hh = Math.floor(m / 60), mm = m % 60; return (t < 0 ? "−" : "") + hh + " h" + (mm ? " " + String(mm).padStart(2, "0") : ""); };
 const dShort = new Intl.DateTimeFormat(LOCALE, { weekday: "short", day: "numeric" });
 const dLong = new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" });
 const dMonth = new Intl.DateTimeFormat(LOCALE, { day: "numeric", month: "short", year: "numeric" });
@@ -5491,10 +5491,19 @@ const DEFAULT_BREAKS = [{ max: 4, paid: 15, unpaid: 0 }, { max: 6, paid: 30, unp
 const breakRules = () => SET().breakRules || DEFAULT_BREAKS;
 const breaksOn = () => SET().breakRulesOn !== false;
 const breakRule = grossMin => { const r = breakRules(); return r.find(x => x.max != null && grossMin <= x.max * 60) || r[r.length - 1]; };
+/* Arrondi des punchs (Paramètres › Heures et paie) : 1 = à la minute près (défaut), 5 ou 15 = au plus proche */
+const punchStep = () => [1, 5, 15].includes(Number(SET().punchStep)) ? Number(SET().punchStep) : 1;
+/* Heures exactes : on garde 6 décimales (8 h 07 = 8,116667 h) pour que les totaux tombent juste à la minute */
+const hx = n => Math.round((Number(n) || 0) * 1e6) / 1e6;
+/* Minutes pointées entre deux heures : à la minute de l'horloge (7 h 03 min 40 s compte comme 7 h 03) */
+const clockMin = (a, b) => Math.max(0, Math.floor(b / 6e4) - Math.floor(a / 6e4));
+const PUNCH_MIN = 5; /* moins de 5 minutes : punch par erreur, rien n'est enregistré */
 function payHours(grossMin, takenMin = 0) {
-  const step = SET().step, r = breaksOn() ? breakRule(grossMin) : null;
+  grossMin = Math.max(0, Math.round(grossMin)); takenMin = Math.max(0, Math.round(takenMin));
+  const ps = punchStep(), r = breaksOn() ? breakRule(grossMin) : null;
   const unpaid = Math.min(grossMin, r ? Math.max(r.unpaid, takenMin - r.paid) : takenMin);
-  return { unpaid: Math.round(unpaid), paidBreak: r ? r.paid : 0, hours: Math.max(0, Math.round(Math.round((grossMin - unpaid) / 60 / step) * step * 100) / 100) };
+  const net = Math.max(0, Math.round((grossMin - unpaid) / ps) * ps);
+  return { unpaid, paidBreak: r ? r.paid : 0, minutes: net, hours: hx(net / 60) };
 }
 /* Minimum payé par journée pointée (rappel au travail) : SET().minPay heures, 3 par défaut ; 0 = désactivé */
 const minPayH = () => { const v = SET().minPay; return v === undefined || v === null ? 3 : Number(v) || 0; };
@@ -5660,7 +5669,7 @@ function toggleBreak(eid) {
 async function punchOut(eid, { activity = "", note = "", silent = false } = {}) {
   const a = D.active[eid]; if (!a) return null; const now = Date.now();
   (a.breaks || []).forEach(b => { if (!b.e) b.e = now; });
-  const taken = breakMs(a, now) / 60000, ph = payHours((now - a.start) / 60000, taken), hours = ph.hours;
+  const taken = (a.breaks || []).reduce((s, b) => s + clockMin(b.s, b.e || now), 0), ph = payHours(clockMin(a.start, now), taken), hours = ph.minutes >= PUNCH_MIN ? ph.hours : 0;
   delete D.active[eid];
   let entry = null;
   /* Quart anormalement long (oubli de punch out ?) : toujours à approuver, avec un avertissement */
@@ -5669,17 +5678,17 @@ async function punchOut(eid, { activity = "", note = "", silent = false } = {}) 
   /* Journée de moins de X h : complétée au minimum (une seule fois par jour, en tenant compte des autres punchs de la journée) */
   let minAdd = 0; const mp = minPayH(), dKey = iso(new Date(a.start));
   if (hours > 0 && mp > 0) { const before = D.entries.filter(x => x.employeeId === eid && x.date === dKey && x.source === "pointage").reduce((s, x) => s + (x.hours || 0), 0);
-    if (before + hours < mp) { minAdd = r2(mp - before - hours); note = (note ? note + " · " : "") + "Minimum de " + nf.format(mp) + " h payé (" + fmtH(hours) + " travaillées)"; } }
+    if (before + hours < mp) { minAdd = hx(mp - before - hours); note = (note ? note + " · " : "") + "Minimum de " + nf.format(mp) + " h payé (" + fmtH(hours) + " travaillées)"; } }
   if (hours > 0) {
     const outLoc = await getLoc();
-    entry = { id: uid(), employeeId: eid, projectId: a.projectId || schedProj(eid, dKey, a.start), date: dKey, hours: r2(hours + minAdd), workedH: minAdd ? hours : undefined, minAdd: minAdd || undefined, start: a.start, end: now,
+    entry = { id: uid(), employeeId: eid, projectId: a.projectId || schedProj(eid, dKey, a.start), date: dKey, hours: hx(hours + minAdd), workedH: minAdd ? hours : undefined, minAdd: minAdd || undefined, start: a.start, end: now,
       breakMin: Math.round(taken), unpaidMin: ph.unpaid, activity, note, source: "pointage", gps: !!SET().gps, locIn: a.loc || null, locOut: outLoc,
       /* Un punch n'est jamais approuvé tout seul : il attend toujours l'approbation d'un administrateur ou d'un contremaître */
       status: "soumis", createdBy: ME.id, createdAt: now };
     D.entries.push(entry);
   }
   save();
-  if (!silent) toast(entry ? "Punch out : " + fmtH(entry.hours) + " enregistrées." : "Moins de " + Math.round(SET().step * 60) + " minutes : rien n'a été enregistré.");
+  if (!silent) toast(entry ? "Punch out : " + fmtH(entry.hours) + " enregistrées." : "Moins de " + PUNCH_MIN + " minutes : rien n'a été enregistré (punch par erreur ?).");
   return entry;
 }
 
@@ -11774,7 +11783,7 @@ function paintCell() {
         admin ? confirmBtn("c" + e.id, "Supprimer", () => { D.entries = D.entries.filter(x => x.id !== e.id); save(); toast("Entrée supprimée."); render(false); }) : null));
   });
   const add = h("form", { class: "grid cell-add",
-    oninput: ev => { const f = ev.currentTarget, r = cellCalc(f, CELL.day, step); if (r && ev.target.name !== "c_hours") f.c_hours.value = r.hours; },
+    oninput: ev => { const f = ev.currentTarget, r = cellCalc(f, CELL.day, step); if (r && ev.target.name !== "c_hours") f.c_hours.value = r2(r.hours); },
     onsubmit: ev => {
       ev.preventDefault(); const f = ev.target, r = cellCalc(f, CELL.day, step), hours = r ? r.hours : Number(String(f.c_hours.value).replace(",", "."));
       if (!(hours > 0 && hours <= 24)) return toast(r ? "Vérifiez l'entrée, la sortie et la pause : le total doit être entre " + nf.format(step) + " et 24 h." : "Entrez l'heure d'entrée et de sortie, ou un nombre d'heures.");
@@ -11786,7 +11795,7 @@ function paintCell() {
     h("label", { class: "f" }, "Entrée", h("input", { name: "c_in", type: "time" })),
     h("label", { class: "f" }, "Sortie", h("input", { name: "c_out", type: "time" })),
     h("label", { class: "f" }, h("span", null, "Pauses prises ", h("span", { class: "hint" }, "(min, optionnel)")), h("input", { name: "c_brk", type: "number", min: "0", step: "5", placeholder: "0", inputmode: "numeric" })),
-    h("label", { class: "f" }, h("span", null, "Heures ", h("span", { class: "hint" }, "(calculé)")), h("input", { name: "c_hours", type: "number", min: String(step), max: "24", step: String(step), inputmode: "decimal", placeholder: "8" })),
+    h("label", { class: "f" }, h("span", null, "Heures ", h("span", { class: "hint" }, "(calculé)")), h("input", { name: "c_hours", type: "number", min: "0.01", max: "24", step: "any", inputmode: "decimal", placeholder: "8" })),
     h("label", { class: "f", style: "grid-column:1/-1" }, "Note", h("input", { name: "c_note", placeholder: "Optionnel" })),
     h("div", { style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Ajouter les heures")));
   d.replaceChildren(
@@ -11840,7 +11849,7 @@ function entryEditor(e) {
     const brk = Math.max(0, Number(f.x_brk.value) || 0), ph = payHours((end - start) / 6e4, brk);
     return { start, end, breakMin: brk, unpaidMin: ph.unpaid, hours: ph.hours };
   };
-  const form = h("form", { class: "grid", style: "padding:6px 0", oninput: ev => { const r = calc(ev.currentTarget); if (r) ev.currentTarget.x_hours.value = r.hours; }, onsubmit: ev => {
+  const form = h("form", { class: "grid", style: "padding:6px 0", oninput: ev => { const r = calc(ev.currentTarget); if (r) ev.currentTarget.x_hours.value = r2(r.hours); }, onsubmit: ev => {
     ev.preventDefault(); const f = ev.target, r = calc(f), hours = r ? r.hours : Number(String(f.x_hours.value).replace(",", "."));
     if (!f.x_date.value) return toast("Choisissez une date.");
     if (!(hours > 0 && hours <= 24)) return toast("Le total doit être entre " + nf.format(step) + " et 24 heures. Vérifiez l'entrée, la sortie et la pause.");
@@ -11854,7 +11863,7 @@ function entryEditor(e) {
     h("label", { class: "f" }, "Entrée", h("input", { name: "x_in", id: "x_in", type: "time", value: e.start ? toHM(e.start) : "" })),
     h("label", { class: "f" }, "Sortie", h("input", { name: "x_out", id: "x_out", type: "time", value: e.end ? toHM(e.end) : "" })),
     h("label", { class: "f" }, "Pauses prises (min)", h("input", { name: "x_brk", id: "x_brk", type: "number", min: "0", step: "5", value: e.breakMin || 0 })),
-    h("label", { class: "f" }, h("span", null, "Total (h) ", h("span", { class: "hint" }, "calculé si entrée et sortie")), h("input", { name: "x_hours", id: "x_hours", type: "number", min: "0", step: String(step), value: e.hours })),
+    h("label", { class: "f" }, h("span", null, "Total (h) ", h("span", { class: "hint" }, "calculé si entrée et sortie")), h("input", { name: "x_hours", id: "x_hours", type: "number", min: "0", step: "any", value: r2(e.hours) })),
     projOn() ? h("label", { class: "f" }, "Chantier", h("select", { name: "x_proj", id: "x_proj", value: e.projectId || "" }, h("option", { value: "" }, "Sans chantier"), D.projects.map(p => h("option", { value: p.id }, (p.code ? p.code + " · " : "") + p.name)))) : null,
     h("label", { class: "f" }, "Note", h("input", { name: "x_note", id: "x_note", value: e.note || "" })),
     h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer la correction"), h("button", { class: "btn", type: "button", onclick: () => { S.editEntry = null; render(false); } }, "Annuler"),
@@ -12989,7 +12998,7 @@ function aSettings() {
     const pw = Number(f.t_payw.value) === 1 ? 1 : 2, anc = f.t_payanc.value;
     if (pw === 2 && !anc) return toast("Choisissez la date de début d'une période de paie.");
     const mpv = f.t_minon.checked ? Math.min(8, Math.max(0.5, Number(String(f.t_min.value).replace(",", ".")) || 3)) : 0;
-    ORG.settings = { ...s, minPay: mpv, payWeeks: pw, payAnchor: pw === 2 ? anc : (s.payAnchor || ""), weekStart: Number(f.t_week.value), otLimit: ot, otRate: rate, bankRate: Number(f.t_bank.value), vacRate: Number(f.t_vac.value), step: Number(f.t_step.value), requireApproval: f.t_appr.checked, gps: f.t_gps.checked,
+    ORG.settings = { ...s, punchStep: Number(f.t_pstep.value) || 1, minPay: mpv, payWeeks: pw, payAnchor: pw === 2 ? anc : (s.payAnchor || ""), weekStart: Number(f.t_week.value), otLimit: ot, otRate: rate, bankRate: Number(f.t_bank.value), vacRate: Number(f.t_vac.value), step: Number(f.t_step.value), requireApproval: f.t_appr.checked, gps: f.t_gps.checked,
       breakRulesOn: f.br_on.checked, breakRules: br, lvNoticeVac: Number(f.t_lvvac.value) || 0, lvNoticeOther: Number(f.t_lvoth.value) || 0 };
     saveAccounts(); S.week = weekStartOf(S.week); S.payStart = null; toast("Paramètres enregistrés."); render();
   } },
@@ -13001,7 +13010,8 @@ function aSettings() {
     h("label", { class: "f" }, h("span", null, "Banque d'heures après ", h("span", { class: "hint" }, "(h / semaine)")), h("input", { id: "t_ot", type: "number", min: "1", max: "80", step: "0.5", value: s.otLimit })),
     h("label", { class: "f" }, "Chaque heure au-delà donne", h("select", { id: "t_bank", value: String(s.bankRate ?? 1) }, [["1", "1 h en banque"], ["1.5", "1,5 h en banque (normes du travail)"]].map(([v, l]) => h("option", { value: v }, l)))),
     h("label", { class: "f" }, h("span", null, "Paie de vacances ", h("span", { class: "hint" }, "(% du salaire brut)")), h("select", { id: "t_vac", value: String(s.vacRate ?? 4) }, [["4", "4 % (moins de 3 ans)"], ["6", "6 % (3 ans et plus)"]].map(([v, l]) => h("option", { value: v }, l)))),
-    h("label", { class: "f" }, "Saisie des heures par tranche de", h("select", { id: "t_step", value: String(s.step) }, [["0.25", "15 minutes"], ["0.5", "30 minutes"], ["1", "1 heure"]].map(([v, l]) => h("option", { value: v }, l)))),
+    h("label", { class: "f" }, "Calcul des punchs", h("select", { id: "t_pstep", value: String(punchStep()) }, [["1", "À la minute près"], ["5", "Aux 5 minutes les plus proches"], ["15", "Aux 15 minutes les plus proches"]].map(([v, l]) => h("option", { value: v }, l)))),
+    h("label", { class: "f" }, "Heures entrées à la main, par tranche de", h("select", { id: "t_step", value: String(s.step) }, [["0.25", "15 minutes"], ["0.5", "30 minutes"], ["1", "1 heure"]].map(([v, l]) => h("option", { value: v }, l)))),
     h("div", { class: "min-pay", style: "grid-column:1/-1" },
       h("div", { class: "row", style: "gap:8px;align-items:center;flex-wrap:wrap" }, h("label", { class: "chk", style: "margin:0" }, h("input", { id: "t_minon", type: "checkbox", checked: minPayH() > 0 }), h("b", null, "Payer un minimum de")),
         h("input", { id: "t_min", type: "number", min: "0.5", max: "8", step: "0.5", value: minPayH() || 3, inputmode: "decimal", style: "width:70px", "aria-label": "Minimum d'heures payées" }), h("b", null, "h par journée pointée")),
