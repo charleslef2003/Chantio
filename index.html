@@ -4541,6 +4541,8 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .cell-pj{display:block;font-size:.68rem;font-weight:500;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px;margin:1px auto 0}
 .pres-pj{display:block;font-size:.75rem;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .min-pay .chk{flex-wrap:wrap;align-items:center}
+.ts-pj{font-size:.78rem;font-weight:500;opacity:.8;margin-top:3px;white-space:normal;max-width:220px;line-height:1.25}
+.mh-pj{display:block;font-size:.8rem;opacity:.8;margin-top:1px}
 .aic{display:grid;gap:10px}.aic-h h3{margin:0}
 .aic-log{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;padding:2px}
 .aic-m{max-width:85%;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
@@ -5605,8 +5607,21 @@ function getLoc() {
   return new Promise(res => { if (!SET().gps || !navigator.geolocation) return res(null);
     navigator.geolocation.getCurrentPosition(p => res({ lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy) }), () => res(null), { timeout: 8000, maximumAge: 60000 }); });
 }
+/* Projet d'un punch : celui choisi, sinon celui de l'horaire de l'employé ce jour-là
+   (quart publié lié à une journée de job, le plus proche de l'heure du punch ; sinon son équipe au calendrier) */
+function schedProj(eid, date, atMs) {
+  const at = atMs ? new Date(atMs).getHours() * 60 + new Date(atMs).getMinutes() : null;
+  const sh = (D.shifts || []).filter(s => s.employeeId === eid && s.date === date && s.pub !== false && s.planId)
+    .map(s => ({ pl: (D.plans || []).find(p => p.id === s.planId), m: toMin(s.start) })).filter(x => x.pl?.projectId);
+  if (sh.length) { if (at != null) sh.sort((a, b) => Math.abs(a.m - at) - Math.abs(b.m - at)); return sh[0].pl.projectId; }
+  const pl = (D.plans || []).find(p => p.date === date && p.projectId && crewOf(p).includes(eid));
+  return pl ? pl.projectId : null;
+}
+const entryProj = e => e.projectId || (e.source === "pointage" ? schedProj(e.employeeId, e.date, e.start) : null);
+const liveProj = eid => { const a = D.active?.[eid]; return a ? a.projectId || schedProj(eid, iso(new Date(a.start)), a.start) : null; };
 async function punchIn(eid, projectId) {
   if (D.active[eid]) return toast("Déjà pointé.");
+  projectId ||= schedProj(eid, TODAY, Date.now());
   const loc = await getLoc();
   D.active[eid] = { projectId, start: Date.now(), breaks: [], loc, by: ME.id }; save();
   toast("Punch in à " + fmtT(Date.now()) + " — bonne journée !"); render(false);
@@ -5631,7 +5646,7 @@ async function punchOut(eid, { activity = "", note = "", silent = false } = {}) 
     if (before + hours < mp) { minAdd = r2(mp - before - hours); note = (note ? note + " · " : "") + "Minimum de " + nf.format(mp) + " h payé (" + fmtH(hours) + " travaillées)"; } }
   if (hours > 0) {
     const outLoc = await getLoc();
-    entry = { id: uid(), employeeId: eid, projectId: a.projectId, date: dKey, hours: r2(hours + minAdd), workedH: minAdd ? hours : undefined, minAdd: minAdd || undefined, start: a.start, end: now,
+    entry = { id: uid(), employeeId: eid, projectId: a.projectId || schedProj(eid, dKey, a.start), date: dKey, hours: r2(hours + minAdd), workedH: minAdd ? hours : undefined, minAdd: minAdd || undefined, start: a.start, end: now,
       breakMin: Math.round(taken), unpaidMin: ph.unpaid, activity, note, source: "pointage", gps: !!SET().gps, locIn: a.loc || null, locOut: outLoc,
       /* Un punch n'est jamais approuvé tout seul : il attend toujours l'approbation d'un administrateur ou d'un contremaître */
       status: "soumis", createdBy: ME.id, createdAt: now };
@@ -5730,7 +5745,7 @@ function livePanel() {
     act.length ? h("div", { class: "livegrid", style: "margin-top:12px" }, act.map(([eid, a]) => h("div", { class: "live" },
       h("div", { class: "row" }, h("span", { class: "dot" + (onBreak(a) ? " p" : "") }), h("b", null, empName(eid)), h("span", { class: "spacer" }), h("span", { class: "note" }, onBreak(a) ? "En pause" : "Depuis " + (iso(new Date(a.start)) === TODAY ? fmtT(a.start) : dMD.format(new Date(a.start)) + " " + fmtT(a.start)))),
       Date.now() - a.start > 12 * 3.6e6 ? h("span", { class: "pill warn", style: "justify-self:start" }, "Pointé depuis plus de 12 h : oubli de punch out ?") : null,
-      projOn() && a.projectId ? h("div", { class: "note" }, projLabel(a.projectId)) : null,
+      liveProj(eid) ? h("div", { class: "note" }, projLabel(liveProj(eid))) : null,
       h("div", { class: "row" }, h("b", { class: "num", "data-live-start": eid }, durTxt(workedMs(a))), h("span", { class: "spacer" }),
         a.loc ? h("a", { class: "btn sm ghost", href: mapUrl(a.loc), target: "_blank", rel: "noopener", title: "Position au punch in (± " + a.loc.acc + " m)" }, "📍 Position") : SET().gps ? h("span", { class: "note" }, "Position non disponible") : null,
         confirmBtn("po" + eid, "Punch out", async () => { const e = await punchOut(eid, { note: "Fermé par " + ME.name }); render(); }, "btn sm")))))
@@ -8506,10 +8521,7 @@ function aiTasks() {
   /* Factures en brouillon */
   for (const f of inv.filter(f => invKey(f) === "brouillon"))
     add({ pri: 1, id: "idraft-" + f.id, ic: "✉️", t: "Envoyer la facture " + f.num + " à " + cName(f), why: "En brouillon · " + money.format(qTotals(f).net) + " avant taxes", href: "#operations/factures/" + encodeURIComponent(f.id), act: "Ouvrir" });
-  /* Soumissions à relancer / qui expirent / en brouillon */
-  for (const q of qs.filter(q => qSt(q) === "envoye")) { const a = q.sentAt ? ago(q.sentAt) : 0, left = q.validUntil ? between(TODAY, q.validUntil) : 99, tel = q.phone || client(q.clientId)?.phone || "";
-    if (left >= 0 && left <= 5) add({ pri: 1, id: "exp-" + q.id, ic: "⏳", t: "La soumission " + q.num + " de " + cName(q) + " expire " + (left === 0 ? "aujourd'hui" : "dans " + aiPl(left, "jour")), why: money.format(qTotals(q).net) + " avant taxes. Un appel peut faire signer.", href: "#operations/devis/" + encodeURIComponent(q.id), act: "Voir", tel });
-    else if (a >= 5) add({ pri: a > 14 ? 2 : 1, id: "follow-" + q.id, ic: "📞", t: "Relancer " + cName(q) + " pour la soumission " + q.num, why: "Envoyée il y a " + aiPl(a, "jour") + " · " + money.format(qTotals(q).net) + " avant taxes", href: "#operations/devis/" + encodeURIComponent(q.id), act: "Voir", tel }); }
+  /* Suivi des soumissions envoyées (relances, expiration) : retiré, fait dans le CRM de l'entreprise. Reste : brouillons à finir. */
   for (const q of qs.filter(q => q.status === "brouillon" && (q.updatedAt || q.createdAt || now) < now - 2 * DAY))
     add({ pri: 2, id: "qdraft-" + q.id, ic: "📝", t: "Finir et envoyer la soumission " + q.num, why: cName(q) + " · " + money.format(qTotals(q).net) + " · en brouillon depuis " + aiPl(ago(q.updatedAt || q.createdAt), "jour"), href: "#operations/devis/" + encodeURIComponent(q.id), act: "Ouvrir" });
   /* Heures à approuver */
@@ -11435,6 +11447,7 @@ function vMyHours() {
       return h("li", { class: "mh-day" + (isToday ? " today" : "") + (live ? " is-live" : "") }, date,
         h("div", { class: "mh-mid" },
           h("span", { class: "mh-wd" }, wd, isToday ? h("span", { class: "mh-tag act" }, "Aujourd'hui") : null),
+          (() => { const ps = [...new Set([...list.map(entryProj), live ? live.projectId || schedProj(ME.employeeId, key, live.start) : null].filter(Boolean))]; return ps.length ? h("span", { class: "mh-pj" }, "📍 " + ps.map(projLabel).join(" · ")) : null; })(),
           times.length ? h("span", { class: "mh-time" }, times.join("  ·  ")) : null,
           notesEl.length ? h("div", { class: "mh-notes" }, notesEl) : null),
         live && !tot ? h("span", { class: "mh-hrs mh-live" }, h("i", { class: "mh-dot" }), "En cours") : h("span", { class: "mh-hrs" }, hh(tot), live ? h("small", null, "+ en cours") : null));
@@ -11539,8 +11552,8 @@ function vPayPeriod() {
   /* Tableau par employé */
   const dash = v => v ? fmtHM(v) : h("span", { class: "zero" }, "—");
   const who = r => h("span", { class: "pres-who" }, h("span", { class: "avatar sm" + (r.live ? " " + (r.live === "pause" ? "brk" : "on") : "") }, initials(r.e.name)),
-    h("span", { style: "min-width:0" }, h("b", null, r.e.name.replace(/^Exemple – /, "")), r.live ? h("small", { class: r.live === "pause" ? "st-brk" : "st-on" }, (r.live === "pause" ? "En pause" : "Au travail") + (D.active[r.e.id]?.projectId ? " · " + projLabel(D.active[r.e.id].projectId) : "")) : null,
-      (() => { const ps = [...new Set(r.p.entries.map(x => x.projectId).filter(Boolean))]; return ps.length ? h("small", { class: "pres-pj", title: ps.map(projLabel).join("\n") }, "📍 " + ps.slice(0, 3).map(projShort).join(", ") + (ps.length > 3 ? " +" + (ps.length - 3) : "")) : null; })()));
+    h("span", { style: "min-width:0" }, h("b", null, r.e.name.replace(/^Exemple – /, "")), r.live ? h("small", { class: r.live === "pause" ? "st-brk" : "st-on" }, (r.live === "pause" ? "En pause" : "Au travail") + (liveProj(r.e.id) ? " · " + projLabel(liveProj(r.e.id)) : "")) : null,
+      (() => { const ps = [...new Set(r.p.entries.map(entryProj).filter(Boolean))]; return ps.length ? h("small", { class: "pres-pj", title: ps.map(projLabel).join("\n") }, "📍 " + ps.slice(0, 3).map(projShort).join(", ") + (ps.length > 3 ? " +" + (ps.length - 3) : "")) : null; })()));
   const status = r => r.pend.length
     ? h("button", { class: "btn sm", type: "button", title: r.pend.length + " entrée(s) à approuver", onclick: ev => { ev.stopPropagation(); approve(r.pend); toast("Heures approuvées pour " + r.e.name + "."); } }, "Approuver (" + r.pend.length + ")")
     : r.p.entries.length ? h("span", { class: "pill grn" }, "Approuvé") : h("span", { class: "zero" }, "—");
@@ -11632,7 +11645,7 @@ function weekGrid(days, wk, list) {
   const OT = SET().otLimit, dayTot = days.map(() => 0);
   const rows = list.map(({ id }) => {
     const mine = wk.filter(e => e.employeeId === id);
-    const per = days.map((d, i) => { const k = iso(d), es = mine.filter(e => e.date === k), s = es.reduce((a, e) => a + e.hours, 0); dayTot[i] += s; return { k, s, n: es.length, pend: es.some(e => e.status !== "approuve"), pj: [...new Set(es.map(e => e.projectId).filter(Boolean))] }; });
+    const per = days.map((d, i) => { const k = iso(d), es = mine.filter(e => e.date === k), s = es.reduce((a, e) => a + e.hours, 0); dayTot[i] += s; return { k, s, n: es.length, pend: es.some(e => e.status !== "approuve"), pj: [...new Set(es.map(entryProj).filter(Boolean))] }; });
     const tot = per.reduce((a, b) => a + b.s, 0), ot = Math.max(0, tot - OT), pend = mine.filter(e => e.status !== "approuve");
     const live = D.active[id];
     return h("tr", null,
@@ -11736,9 +11749,9 @@ function weekDetail(wk) {
         h("td", { style: "white-space:nowrap" }, dLong.format(parse(e.date))),
         h("td", null, empName(e.employeeId)),
         h("td", { class: "num", style: "white-space:nowrap" }, e.start ? hm(e.start) + " – " + hm(e.end) : h("span", { class: "muted" }, "Saisie manuelle"), e.breakMin ? h("div", { class: "note" }, "Pause " + e.breakMin + " min") : null, locLinks(e)),
-        h("td", null, e.projectId ? projLabel(e.projectId) : null, e.note ? h("div", { class: "note" }, e.note) : null,
+        h("td", null, entryProj(e) ? [projLabel(entryProj(e)), e.projectId ? null : h("small", { class: "muted" }, " (selon l'horaire)")] : null, e.note ? h("div", { class: "note" }, e.note) : null,
           e.edits?.length ? h("div", { class: "note", style: "color:var(--warn)" }, "Modifié par " + (editor?.name || "un administrateur") + " le " + dMonth.format(new Date(e.edits.at(-1).at))) : null,
-          !e.projectId && !e.note && !e.edits?.length ? h("span", { class: "muted" }, "—") : null),
+          !entryProj(e) && !e.note && !e.edits?.length ? h("span", { class: "muted" }, "—") : null),
         h("td", { class: "n" }, h("b", null, nf.format(e.hours))),
         h("td", null, h("button", { class: "btn sm ghost", title: "Changer le statut", onclick: () => { e.status = e.status === "approuve" ? "soumis" : "approuve"; save(); render(); } }, pill)),
         h("td", { style: "white-space:nowrap" }, admin ? [
@@ -12239,7 +12252,8 @@ function vTimesheet(e, access) {
         const editor = x.edits?.length ? A.users.find(v => v.id === x.edits.at(-1).by) : null;
         const ok = x.status === "approuve";
         wRows.push(h("tr", { class: (isToday ? "today-row " : "") + (S.editEntry === x.id ? "sel" : "") },
-          j === 0 ? dayLbl : h("td"),
+          (() => { const pid = entryProj(x), pj = pid ? h("div", { class: "ts-pj", title: projLabel(pid) + (x.projectId ? "" : " (selon l'horaire)") }, "📍 " + projLabel(pid)) : null;
+            return j === 0 ? (dayLbl.append(...[pj].filter(Boolean)), dayLbl) : h("td", { class: "ts-day" }, pj); })(),
           h("td", { class: "num" }, h("div", { style: "white-space:nowrap" }, x.start ? hm(x.start) + " – " + hm(x.end) : h("span", { class: "muted" }, "Saisie manuelle")),
             (x.unpaidMin ?? x.breakMin) ? h("div", { class: "note" }, (x.unpaidMin ?? x.breakMin) + " min de pause non payée") : null,
             locLinks(x),
