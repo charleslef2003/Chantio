@@ -4939,7 +4939,7 @@ function saveAccounts() { if (!lsSet(ACC_KEY, JSON.stringify(A))) toast("Impossi
 const dataKey = id => "ops-saas-data-" + id;
 function loadData(orgId) { try { const r = lsGet(dataKey(orgId)); return r ? Object.assign(blankData(), JSON.parse(r)) : blankData(); } catch (e) { return blankData(); } }
 let D = blankData(), ME = null, ORG = null;
-function save() { if (!lsSet(dataKey(ORG.id), JSON.stringify(D))) toast("Impossible d'enregistrer dans ce navigateur (espace plein ?)."); }
+function save() { invDueSync(); if (!lsSet(dataKey(ORG.id), JSON.stringify(D))) toast("Impossible d'enregistrer dans ce navigateur (espace plein ?)."); }
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 function randomPw() { const c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const a = new Uint32Array(10); crypto.getRandomValues(a); return [...a].map(n => c[n % c.length]).join(""); }
 async function hashPw(pw, salt) {
@@ -10240,12 +10240,49 @@ function invKey(f) {
   return paid > 0 ? "partielle" : "envoyee";
 }
 const invTitle = f => (f.sections || []).map(x => x.title).filter(Boolean).concat((f.items || []).slice(0, 1).map(x => x.name)).filter(Boolean).slice(0, 2).join(" + ") || "Facture " + f.num;
+/* ---------- Échéance d'une facture ----------
+   Elle part de la dernière journée de travaux planifiée (projet de la facture, ou ceux de la soumission),
+   plus le délai de paiement. Sans travaux planifiés : date de la facture plus le délai.
+   f.terms = délai en jours (un brouillon suit le réglage) ; f.dueManual = date entrée à la main, jamais recalculée. */
+function invWorkEnd(f) {
+  const q = f.quoteId && (D.quotes || []).find(x => x.id === f.quoteId);
+  const jobs = D.projects.filter(p => p.id === f.jobId || (q && (p.id === q.jobId || p.quoteId === q.id)));
+  const ids = new Set(jobs.map(p => p.id));
+  let days = (D.plans || []).filter(p => ids.has(p.projectId)).map(p => p.date);
+  if (!days.length) days = jobs.map(p => p.endDate).filter(Boolean);
+  return days.sort().pop() || "";
+}
+const invDueFor = (f, n) => { const end = invWorkEnd(f); return end ? iso(addDays(parse(end), n)) : n ? iso(addDays(parse(f.date || TODAY), n)) : ""; };
+const invTerm = f => f.status === "brouillon" ? invDays() : f.terms ?? invDays();
+/* Met à jour les échéances quand le calendrier ou les réglages changent. Renvoie le nombre de factures modifiées. */
+function invDueSync() {
+  if (!ORG || !ME || !may("ops.fact.edit")) return 0;
+  let n = 0;
+  for (const f of D.invoices || []) {
+    if (f.plan || f.dueManual || f.status === "annulee" || (f.jobId && !proj(f.jobId)) || invKey(f) === "payee") continue;
+    if (f.terms === undefined) {
+      /* Facture d'avant : une date qui ne correspond à aucun délai habituel avait été entrée à la main */
+      const d = f.dueDate && f.date ? Math.round((parse(f.dueDate) - parse(f.date)) / 864e5) : 0;
+      if (![invDays(), 0, 7, 15, 30, 45, 60, 90].includes(d)) { f.dueManual = true; continue; }
+      f.terms = d;
+    }
+    if (f.status === "brouillon") f.terms = invDays();
+    const due = invDueFor(f, f.terms), old = f.dueDate || "";
+    if (due === old) continue;
+    /* Travaux repoussés : les rappels recommencent à la nouvelle échéance */
+    if (old && due > old && due >= TODAY && (f.reminders || []).length) { f.remHist = [...(f.remHist || []), ...f.reminders]; f.reminders = []; }
+    f.dueDate = due; n++;
+  }
+  return n;
+}
 function newInvoice(src = {}) {
   const c = client(src.clientId);
-  return { id: uid(), kind: "facture", num: nextInvNum(), quoteId: src.quoteId || null, quoteNum: src.quoteNum || "", jobId: src.jobId || null,
+  const f = { id: uid(), kind: "facture", num: nextInvNum(), quoteId: src.quoteId || null, quoteNum: src.quoteNum || "", jobId: src.jobId || null,
     clientId: c?.id || src.clientId || null, clientName: src.clientName || c?.name || "", email: src.email || c?.email || "", phone: src.phone || c?.phone || "", address: src.address || c?.address || "",
-    date: TODAY, dueDate: invDays() ? iso(addDays(parse(TODAY), invDays())) : "", status: "brouillon", taxes: src.taxes ?? true, discount: src.discount || 0, discType: src.discType || "$", discPct: src.discPct || 0,
+    date: TODAY, dueDate: "", terms: invDays(), status: "brouillon", taxes: src.taxes ?? true, discount: src.discount || 0, discType: src.discType || "$", discPct: src.discPct || 0,
     sections: JSON.parse(JSON.stringify(src.sections || [])), items: JSON.parse(JSON.stringify(src.items || [])), notes: "", payments: [], createdAt: Date.now(), updatedAt: Date.now() };
+  f.dueDate = invDueFor(f, f.terms);
+  return f;
 }
 /* Appelé quand la soumission est acceptée (sur place ou en ligne) : une seule facture par soumission */
 function quoteMakeInvoice(q) {
@@ -10296,7 +10333,7 @@ function invNextRem(f, a = invAuto()) {
   const j = f.jobId && proj(f.jobId);
   if (!invDepDue(f) && qNum(f.deposit?.amount) > 0 && j && j.status !== "termine") return null; /* dépôt payé : le solde est payable à la fin des travaux */
   const rs = f.reminders || []; if (rs.length >= a.max) return null;
-  const base = [f.dueDate || "", tsDay(f.sentAt)].sort().pop(); /* échéance, ou date d'envoi si plus tard (payable sur réception, solde envoyé après coup) */
+  const base = [invDepDue(f) ? "" : f.dueDate || "", tsDay(f.sentAt)].sort().pop(); /* échéance, ou date d'envoi si plus tard ; un dépôt est dû dès l'envoi */
   return rs.length ? iso(addDays(new Date(rs[rs.length - 1].at), a.every)) : iso(addDays(parse(base), a.first));
 }
 function invRemNote(f) {
@@ -10369,6 +10406,7 @@ function invBillPanel(edit) {
 /* ---------- Liste ---------- */
 function opInvoices() {
   opData(); S.invEdit = null;
+  if (invDueSync()) save();
   const edit = may("ops.fact.edit"), f = S.opIF || "impayees", s = (S.opIQ || "").toLowerCase(), all = D.invoices;
   const tb = new Set(invToBill().filter(x => x.f).map(x => x.f.id));
   const F = [["brouillon", "À envoyer"], ["impayees", "Impayées"], ["afacturer", "À facturer au complet"], ["payee", "Payées"], ["toutes", "Toutes"]];
@@ -10506,6 +10544,7 @@ function openPayment(x, full) {
 /* ---------- Modifier une facture ---------- */
 function opInvoiceEdit(id) {
   opData();
+  if (invDueSync()) save();
   const edit = may("ops.fact.edit"), back = h("a", { class: "op-back", href: "#operations/factures" }, "‹ Facturation");
   let saved = id === "nouvelle" ? null : invFind(id);
   if (id !== "nouvelle" && !saved) return [back, emptyBox("Cette facture n'existe plus.")];
@@ -10516,6 +10555,11 @@ function opInvoiceEdit(id) {
   if (!S.invEdit || S.invEdit.id !== (saved?.id || S.invEdit.id) || (!saved && !S.invEdit._new)) S.invEdit = saved ? JSON.parse(JSON.stringify(saved)) : { ...newInvoice(), _new: true };
   if (saved) Object.assign(S.invEdit, JSON.parse(JSON.stringify({ payments: saved.payments || [], status: saved.status, sentAt: saved.sentAt ?? null, sentTo: saved.sentTo ?? null, shareToken: saved.shareToken ?? null, reminders: saved.reminders || [], remErr: saved.remErr ?? null, noAuto: !!saved.noAuto })));
   const st = S.invEdit;
+  /* Échéance automatique : suit la date, les travaux planifiés et le délai */
+  if (!st.plan && !st.dueManual && st.status !== "annulee" && invKey(st) !== "payee") st.dueDate = invDueFor(st, invTerm(st));
+  const workEnd = invWorkEnd(st);
+  const dueWhy = st.dueManual ? "Entrée à la main" + (st.dueDate ? "" : " : payable sur réception")
+    : (workEnd ? "Fin des travaux (" + qDate(workEnd) + ")" : "Aucuns travaux planifiés : date de la facture") + (invTerm(st) ? " + " + invTerm(st) + " jours" : workEnd ? ", payable sur réception" : " : payable sur réception");
   /* Redessine après que le curseur a changé de champ, puis le remet au même endroit */
   const re = () => setTimeout(() => { const a = document.activeElement, key = a?.dataset?.f || a?.id; render(false); if (key) (document.querySelector('[data-f="' + key + '"]') || document.getElementById(key))?.focus(); }, 0);
   const upd = (o, k, num) => ev => { o[k] = num ? qNum(ev.target.value) : ev.target.value; st._dirty = true; if (num) re(); };
@@ -10551,7 +10595,8 @@ function opInvoiceEdit(id) {
       h("label", { class: "f", style: "grid-column:1/-1" }, "Adresse des travaux", h("input", { id: "i_addr", value: st.address || "", onchange: upd(st, "address") })),
       h("label", { class: "f" }, "Numéro", h("input", { id: "i_num", value: st.num, maxlength: "20", onchange: upd(st, "num") })),
       h("label", { class: "f" }, "Date de la facture", h("input", { id: "i_date", type: "date", value: st.date, onchange: ev => { st.date = ev.target.value || TODAY; st._dirty = true; re(); } })),
-      h("label", { class: "f" }, h("span", null, "Échéance ", h("span", { class: "hint" }, "(vide = payable sur réception)")), st.plan ? h("input", { id: "i_due", type: "text", disabled: true, value: "Selon l'échéancier du financement" }) : h("input", { id: "i_due", type: "date", value: st.dueDate || "", onchange: upd(st, "dueDate") }))));
+      h("div", { class: "i-due-f" }, h("label", { class: "f" }, "Échéance", st.plan ? h("input", { id: "i_due", type: "text", disabled: true, value: "Selon l'échéancier du financement" }) : h("input", { id: "i_due", type: "date", value: st.dueDate || "", onchange: ev => { st.dueDate = ev.target.value; st.dueManual = true; st._dirty = true; re(); } })),
+        st.plan ? null : h("small", { class: "note" }, dueWhy, st.dueManual ? [" · ", h("button", { class: "linkbtn", type: "button", onclick: () => { st.dueManual = false; st.terms = invDays(); st._dirty = true; re(); } }, "Calculer automatiquement")] : null))));
   const secRow = (x, i) => h("div", { class: "i-line" },
     h("div", { class: "i-l-main" }, h("input", { "data-f": "s" + i + "t", "aria-label": "Service", placeholder: "Service (ex. Époxy flocons – garage)", value: x.title || "", onchange: upd(x, "title") }),
       h("textarea", { "data-f": "s" + i + "d", "aria-label": "Description", rows: 2, placeholder: "Description (facultatif)", onchange: upd(x, "desc") }, x.desc || "")),
@@ -10625,7 +10670,7 @@ function opInvoiceEdit(id) {
   const finPanel = k === "annulee" ? null : h("section", { class: "panel i-plan" },
     h("label", { class: "chk i-plan-on" }, h("input", { type: "checkbox", id: "i_plan", checked: !!pl, onchange: ev => {
         st.plan = ev.target.checked ? { n: 12, every: "mois", start: iso(addDays(parse(st.date || TODAY), 30)) } : null;
-        if (!st.plan && saved?.plan) st.dueDate = invDays() ? iso(addDays(parse(st.date || TODAY), invDays())) : "";
+        if (!st.plan && saved?.plan) { st.dueManual = false; st.terms = invDays(); st.dueDate = invDueFor(st, st.terms); }
         st._dirty = true; re(); } }),
       h("span", null, h("b", null, "Financement interne"), h("small", null, " · le client paie le solde en plusieurs versements, sans intérêts"))),
     pl ? [
@@ -10749,7 +10794,7 @@ function openInvoiceSend(f) {
 /* Paramètres › Soumissions : réglages des factures */
 function invSettingsSection() {
   const s = SET();
-  return section("Réglages des factures", "Numérotation, délai de paiement et façon de vous payer. Ces infos paraissent sur chaque facture.",
+  return section("Réglages des factures", "Numérotation, délai de paiement et façon de vous payer. L'échéance se calcule à partir de la dernière journée de travaux planifiée au calendrier, plus le délai.",
     h("form", { class: "grid", onsubmit: ev => {
       ev.preventDefault(); const f = ev.target;
       const pre = f.is_pre.value.trim().toUpperCase(), start = Number(f.is_start.value), days = f.is_days.value === "autre" ? Number(f.is_days2.value) : Number(f.is_days.value);
@@ -13726,7 +13771,7 @@ async function pushChanges() {
     handleErr(e, () => { busy = busy.then(pushChanges); });
   }
 }
-save = function () { if (ORG) busy = busy.then(pushChanges).catch(e => console.warn(e)); };
+save = function () { invDueSync(); if (ORG) busy = busy.then(pushChanges).catch(e => console.warn(e)); };
 
 /* ---------- Entreprise et utilisateurs ---------- */
 const orgRow = o => ({ name: o.name, neq: o.neq || "", address: o.address || "", phone: o.phone || "", logo: o.logo || "", brand: o.brand || "#77bd23", settings: o.settings || {}, plan: o.plan || {} });
