@@ -4536,6 +4536,23 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .role-perms{display:grid;gap:10px}
 .role-pg{border:1px solid var(--line-2,rgba(255,255,255,.12));border-radius:10px;padding:8px 12px 10px;margin:0;display:grid;gap:4px}
 .role-pg legend{display:flex;gap:10px;align-items:center;padding:0 6px}.role-pg legend .linkbtn{font-size:.78rem}
+/* Parler à l'Assistant */
+.aic{display:grid;gap:10px}.aic-h h3{margin:0}
+.aic-log{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;padding:2px}
+.aic-m{max-width:85%;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.aic-m p{margin:0;white-space:pre-wrap;line-height:1.4}
+.aic-m.user{align-self:flex-end;background:#77bd23;color:#0b1200;border-bottom-right-radius:4px}
+.aic-m.assistant{align-self:flex-start;border-bottom-left-radius:4px}
+.aic-m.err{outline:1px solid #e5484d}
+.aic-m.busy p{animation:aicb 1s infinite}
+@keyframes aicb{50%{opacity:.35}}
+.aic-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.aic-act{font-size:.8rem;padding:3px 9px;border-radius:999px;background:rgba(119,189,35,.16)}
+.aic-row{display:flex;gap:8px;align-items:flex-end}
+.aic-in{flex:1;resize:none;overflow:hidden;min-height:44px;max-height:140px;font:inherit;padding:11px 12px;border-radius:12px}
+.aic-mic{flex:none;width:46px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;font-size:1.15rem;cursor:pointer}
+.aic-mic.on{background:#e5484d;border-color:#e5484d;animation:aicb 1.2s infinite}
+.aic-send{flex:none;height:44px;min-width:46px}
 .ro-lock{position:relative}.ro-lock::before{content:"Lecture seule";position:absolute;top:10px;right:12px;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .more-bar-sub{margin:0 0 8px;color:var(--muted);font-size:.82rem}
 .more-bar-l{display:flex;flex-wrap:wrap;gap:6px}
@@ -4818,7 +4835,7 @@ const PRODUCT = "Chantio";
 /* La démo est générique : aucun logo d'entreprise intégré au code. */
 const DEMO_LOGO = "", DEMO_LOGO_URL = "-";
 const ACC_KEY = "ops-saas-accounts-v1", SES_KEY = "ops-saas-session", OLD_KEY = "ops-chantier-v1";
-const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [], callbacks: [], costs: [] });
+const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [], callbacks: [], costs: [], todos: [] });
 /* Fichiers des documents : gardés dans IndexedDB (plus d'espace que localStorage) */
 const idb = (() => {
   let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("ops-saas-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -6726,7 +6743,7 @@ function noteMove(j) {
   (c.noteLog ||= []).push({ id: uid(), at: j.createdAt || Date.now(), by: "", text: j.notes.trim(), jobId: j.id }); c.updatedAt = Date.now();
   j.notes = ""; j.updatedAt = Date.now(); return true;
 }
-const opData = () => { D.costs ||= []; D.invoices ||= []; D.callbacks ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
+const opData = () => { D.costs ||= []; D.todos ||= []; D.invoices ||= []; D.callbacks ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
   /* Factures créées avant le dépôt sur facture : reprendre le dépôt de leur soumission */
   D.invoices.forEach(f => { if (f.deposit !== undefined || !f.quoteId) return; const q = D.quotes.find(y => y.id === f.quoteId), t = q && qTotals(q); f.deposit = t?.deposit > 0 ? { pct: t.depPct, amount: t.deposit } : null; });
   /* Anciennes « Notes internes » de projet : déplacées dans les notes du client (bureau seulement) */
@@ -8440,7 +8457,7 @@ function aiStore() { try { return JSON.parse(localStorage.getItem(AI_KEY()) || "
 function aiPut(s) { try { localStorage.setItem(AI_KEY(), JSON.stringify(s)); } catch {} }
 function aiTasks() {
   opData();
-  const DAY = 864e5, now = Date.now(), T = [], add = t => { const cat = AI_PRE[t.id.split("-")[0]] || "projet"; T.push({ ...t, cat, own: aiOwner(cat), sig: String(t.sig ?? "") }); };
+  const DAY = 864e5, now = Date.now(), T = [], add = t => { const cat = t.cat || AI_PRE[t.id.split("-")[0]] || "projet"; T.push({ ...t, cat, own: t.own || aiOwner(cat), sig: String(t.sig ?? "") }); };
   const ago = ms => Math.max(1, Math.round((now - ms) / DAY)), between = (a, b) => Math.round((parse(b) - parse(a)) / DAY);
   const tom = iso(addDays(parse(TODAY), 1)), wd = d => d === TODAY ? "aujourd'hui" : d === tom ? "demain" : dLong.format(parse(d));
   const cName = x => noEx(x.clientName || client(x.clientId)?.name || jobClient(proj(x.jobId) || {}) || "le client");
@@ -8480,7 +8497,7 @@ function aiTasks() {
   for (const f of inv.filter(f => invKey(f) === "brouillon"))
     add({ pri: 1, id: "idraft-" + f.id, ic: "✉️", t: "Envoyer la facture " + f.num + " à " + cName(f), why: "En brouillon · " + money.format(qTotals(f).net) + " avant taxes", href: "#operations/factures/" + encodeURIComponent(f.id), act: "Ouvrir" });
   /* Soumissions à relancer / qui expirent / en brouillon */
-  for (const q of qs.filter(q => q.status === "envoye")) { const a = q.sentAt ? ago(q.sentAt) : 0, left = q.validUntil ? between(TODAY, q.validUntil) : 99, tel = q.phone || client(q.clientId)?.phone || "";
+  for (const q of qs.filter(q => qSt(q) === "envoye")) { const a = q.sentAt ? ago(q.sentAt) : 0, left = q.validUntil ? between(TODAY, q.validUntil) : 99, tel = q.phone || client(q.clientId)?.phone || "";
     if (left >= 0 && left <= 5) add({ pri: 1, id: "exp-" + q.id, ic: "⏳", t: "La soumission " + q.num + " de " + cName(q) + " expire " + (left === 0 ? "aujourd'hui" : "dans " + aiPl(left, "jour")), why: money.format(qTotals(q).net) + " avant taxes. Un appel peut faire signer.", href: "#operations/devis/" + encodeURIComponent(q.id), act: "Voir", tel });
     else if (a >= 5) add({ pri: a > 14 ? 2 : 1, id: "follow-" + q.id, ic: "📞", t: "Relancer " + cName(q) + " pour la soumission " + q.num, why: "Envoyée il y a " + aiPl(a, "jour") + " · " + money.format(qTotals(q).net) + " avant taxes", href: "#operations/devis/" + encodeURIComponent(q.id), act: "Voir", tel }); }
   for (const q of qs.filter(q => q.status === "brouillon" && (q.updatedAt || q.createdAt || now) < now - 2 * DAY))
@@ -8519,6 +8536,11 @@ function aiTasks() {
   /* Dépenses (factures d'employés) à approuver */
   if (may("rc.approve")) { const rc = (D.receipts || []).filter(r => r.status === "soumise");
     if (rc.length) add({ pri: 1, id: "rcpt", ic: "🧾", t: "Approuver " + aiPl(rc.length, "dépense") + " d'employé", why: "Elles attendent avant d'être remboursées sur la paie.", href: "#factures", act: "Voir", sig: rc.length }); }
+  /* Tâches ajoutées (écrites, dictées ou par l'IA) */
+  for (const x of (D.todos || []).filter(x => !x.done)) { const own = x.owner && aiPostes().some(([k]) => k === x.owner) ? x.owner : null;
+    const pri = x.due && x.due <= TODAY ? 0 : x.due && x.due <= tom ? 1 : x.pri ?? 2;
+    add({ pri: Math.min(3, Math.max(0, pri)), id: "todo-" + x.id, cat: x.cat || "projet", own, ic: "📌", t: x.title,
+      why: [x.details, x.due ? "Pour " + wd(x.due) + (x.due < TODAY ? " (en retard)" : "") : "", x.byName ? "ajoutée par " + x.byName : ""].filter(Boolean).join(" · "), sig: x.id }); }
   /* Suggestion : journées libres la semaine prochaine */
   const [n0] = dbRange({ mode: "semaine", at: iso(addDays(parse(TODAY), 7)) });
   for (const tm of D.teams || []) { const free = [0, 1, 2, 3, 4].map(i => iso(addDays(parse(n0), i))).filter(d => !D.plans.some(x => x.date === d && x.teamId === tm.id));
@@ -8556,7 +8578,7 @@ function opAssistant() {
   const sum = !vis.length ? "Tout est fait. Rien ne demande votre attention pour l'instant 🎉"
     : (list ? "Vous avez " + list + "." : "Rien d'urgent : seulement " + aiPl(n(3), "suggestion") + ".") + " Je commencerais par : « " + vis[0].t + " ».";
   /* « Fait » : la tâche glisse hors de la liste, puis la liste se refait */
-  const done = (t, li) => { const s = aiStore(); (s.done ||= {})[t.id] = { sig: t.sig, at: Date.now() }; s.today = { d: TODAY, n: (s.today?.d === TODAY ? s.today.n : 0) + 1 }; aiPut(s);
+  const done = (t, li) => { aiTodoDone(t.id); const s = aiStore(); (s.done ||= {})[t.id] = { sig: t.sig, at: Date.now() }; s.today = { d: TODAY, n: (s.today?.d === TODAY ? s.today.n : 0) + 1 }; aiPut(s);
     li.style.maxHeight = li.offsetHeight + "px"; li.classList.add("gone"); setTimeout(() => render(false), 380); };
   const later = (t, li) => { const s = aiStore(); (s.snooze ||= {})[t.id] = iso(addDays(parse(TODAY), 1)); aiPut(s); toast("Je vous le rappelle demain.");
     li.style.maxHeight = li.offsetHeight + "px"; li.classList.add("gone"); setTimeout(() => render(false), 380); };
@@ -8592,7 +8614,127 @@ function opAssistant() {
         aiPostes().map(([k, n]) => h("option", { value: k, selected: aiOwner(c) === k }, n + (aiPeople(k).length ? " (" + aiPeople(k).join(", ") + ")" : " (personne)"))))))),
     h("button", { type: "button", class: "linkbtn", onclick: () => { ORG.settings = { ...SET(), aiOwners: null }; saveAccounts(); toast("Attribution automatique rétablie."); render(false); } }, "Rétablir l'attribution automatique")) : null;
   const G = [[0, "Urgent", "late"], [1, "Aujourd'hui", ""], [2, "Cette semaine", ""], [3, "Suggestions", "sug"]];
-  return [head, filt, cfg, ...G.map(([p, l, c]) => { const L = vis.filter(t => t.pri === p); return L.length ? h("section", { class: "panel ai-g " + c }, h("h3", { class: "ai-gh" }, l, h("small", null, L.length)), h("ul", { class: "ai-l" }, L.map(card))) : null; }).filter(Boolean)];
+  return [head, aiChatBox(), filt, cfg, ...G.map(([p, l, c]) => { const L = vis.filter(t => t.pri === p); return L.length ? h("section", { class: "panel ai-g " + c }, h("h3", { class: "ai-gh" }, l, h("small", null, L.length)), h("ul", { class: "ai-l" }, L.map(card))) : null; }).filter(Boolean)];
+}
+/* ---------- Parler à l'Assistant : écrire ou dicter ; l'IA (fonction Supabase « assistant-ia ») répond et ajoute des tâches ----------
+   Sans IA (démo, ou fonction pas encore installée) : la phrase devient une tâche, avec la date et le poste reconnus. */
+const AIC_KEY = () => "chantio-aichat-" + (ME?.id || "x");
+function aiMsgs() { if (!S.aiMsgs) { try { S.aiMsgs = JSON.parse(sessionStorage.getItem(AIC_KEY()) || "[]"); } catch { S.aiMsgs = []; } } return S.aiMsgs; }
+function aiMsgsSave() { try { sessionStorage.setItem(AIC_KEY(), JSON.stringify(S.aiMsgs.slice(-30))); } catch {} }
+let aiAsk = null, AIREC = null;
+const AI_TARGETS = { assistant: "#accueil", tableau: "#operations/bord", calendrier: "#operations/plan", projets: "#operations/jobs", equipes: "#operations/equipes", inventaire: "#operations/inventaire", retours: "#operations/retours",
+  clients: "#operations/clients", soumissions: "#operations/devis", factures: "#operations/factures", horaire: "#horaire", presences: "#semaine", employes: "#employes", conges: "#conges", depenses: "#factures", librairie: "#documents" };
+function aiTodoDone(id) { if (!String(id).startsWith("todo-")) return; const x = (D.todos || []).find(y => "todo-" + y.id === id); if (x && !x.done) { Object.assign(x, { done: true, doneAt: Date.now(), doneBy: ME.name || "" }); save(); } }
+function aiGuessCat(s) { const n = aiNorm(s);
+  for (const [c, w] of [["factu", ["factur", "depot", "paiement", "payer", "encaiss"]], ["vente", ["soumission", "relanc", "estim", "prix"]], ["horaire", ["horaire", "quart"]], ["paie", ["heures", "paie", "punch"]],
+    ["rh", ["conge", "vacance", "depense"]], ["inv", ["commander", "stock", "materiel", "inventaire", "flocon", "achat", "fournisseur"]], ["plan", ["planif", "calendrier", "equipe", "retour client"]]])
+    if (w.some(x => n.includes(x))) return c;
+  return "projet"; }
+/* Date dite en mots : aujourd'hui, demain, après-demain, lundi… dimanche, semaine prochaine */
+function aiDue(s) { const n = aiNorm(s), d0 = parse(TODAY);
+  if (n.includes(" apres demain ")) return iso(addDays(d0, 2));
+  if (n.includes(" demain ")) return iso(addDays(d0, 1));
+  if (n.includes(" aujourd hui ") || n.includes(" ce soir ") || n.includes(" tantot ")) return TODAY;
+  const days = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], i = days.findIndex(x => n.includes(" " + x + " "));
+  if (i >= 0) { let k = (i - d0.getDay() + 7) % 7 || 7; return iso(addDays(d0, k)); }
+  if (n.includes(" semaine prochaine ")) return iso(addDays(d0, ((1 - d0.getDay() + 7) % 7) || 7));
+  return null; }
+function aiLocalActs(text) {
+  const n = aiNorm(text); let owner = null;
+  for (const [k, l] of aiPostes()) if (k !== "admin" && n.includes(aiNorm(l).trim())) owner = k;
+  if (!owner) for (const [k] of aiPostes()) if (aiPeople(k).some(p => n.includes(" " + aiNorm(p).trim() + " "))) owner = k;
+  let title = text.trim().replace(/^(ajoute[rz]?|cr[ée]e[rz]?)\s+(une\s+)?t[âa]che\s*(pour\s+[^:]+)?:?\s*/i, "").replace(/^(rappelle[- ]moi|n.oublie pas|il faut|faut|note)\s+(de\s+|d.|que\s+)?/i, "").trim();
+  title = (title || text).replace(/\s+/g, " ").slice(0, 160); title = title.charAt(0).toUpperCase() + title.slice(1);
+  return [{ type: "add_task", title, details: null, cat: aiGuessCat(text), due: aiDue(text), pri: /urgent|vite|tout de suite|asap/i.test(text) ? 0 : null, owner, task_id: null, target: null }];
+}
+/* Ce que l'IA reçoit : seulement ce que la personne a le droit de voir (pas de taux, NAS, courriels ni téléphones) */
+function aiContext() {
+  const L = [], tasks = aiVisible(aiTasks(), may("ai.all") ? "all" : "mine").slice(0, 40), cn = x => noEx(x.clientName || client(x.clientId)?.name || "");
+  L.push("Date : " + TODAY + " (" + new Intl.DateTimeFormat("fr-CA", { weekday: "long" }).format(parse(TODAY)) + ")");
+  L.push("Personne : " + noEx(ME.name || "") + " · poste : " + aiPosteLbl(roleVal(ME)) + " (" + roleVal(ME) + ")");
+  L.push("Postes (owner) : " + aiPostes().map(([k, n]) => k + " = " + n + (aiPeople(k).length ? " [" + aiPeople(k).join(", ") + "]" : "")).join(" ; "));
+  L.push("", "Tâches ouvertes (id | priorité 0-3 | titre | détail | poste) :");
+  tasks.forEach(t => L.push("- " + t.id + " | " + t.pri + " | " + t.t + " | " + (t.why || "") + " | " + aiPosteLbl(t.own)));
+  if (may("ops.jobs")) { L.push("", "Projets pas terminés :");
+    D.projects.filter(p => p.status !== "termine").slice(0, 60).forEach(p => { const ds = D.plans.filter(x => x.projectId === p.id).map(x => x.date).sort(), nx = ds.find(d => d >= TODAY);
+      L.push("- " + jobTitle(p) + " | client : " + noEx(jobClient(p) || "") + " | état : " + (JOB_VIEW[jobKey(p)]?.[0] || p.status) + (nx ? " | prochaine journée " + nx : "") + (ds.length ? " | " + ds.length + " journée(s) au calendrier" : "")); }); }
+  if (may("ops.devis")) { L.push("", "Soumissions récentes :");
+    (D.quotes || []).filter(q => !q.archived && q.kind !== "facture").slice(-30).forEach(q => L.push("- " + q.num + " | " + cn(q) + " | " + qSt(q) + " | " + money.format(qTotals(q).net) + " avant taxes" + (q.sentAt ? " | envoyée le " + iso(new Date(q.sentAt)) : ""))); }
+  if (may("ops.fact")) { L.push("", "Factures pas payées :");
+    (D.invoices || []).filter(f => !["payee", "annulee"].includes(invKey(f))).slice(-30).forEach(f => L.push("- " + f.num + " | " + cn(f) + " | " + invKey(f) + " | solde " + money.format(invBal(f)) + (f.dueDate ? " | échéance " + f.dueDate : ""))); }
+  L.push("", "Équipes : " + (D.teams || []).map(tm => tm.name + " (" + (tm.members || []).map(id => noEx(empName(id)).split(" ")[0]).join(", ") + ")").join(" ; "));
+  L.push("Employés actifs : " + (D.employees || []).filter(e => e.active !== false).map(e => noEx(e.name)).join(", "));
+  return L.join("\n").slice(0, 38000);
+}
+function aiApply(acts) {
+  const out = [], vis = aiTasks(); let ch = false;
+  for (const a of Array.isArray(acts) ? acts : []) {
+    if (a?.type === "add_task" && a.title && can.manage()) {
+      const cat = AI_CATS.some(([c]) => c === a.cat) ? a.cat : aiGuessCat(a.title + " " + (a.details || ""));
+      const owner = a.owner && aiPostes().some(([k]) => k === a.owner) ? a.owner : null, due = /^\d{4}-\d{2}-\d{2}$/.test(a.due || "") ? a.due : null;
+      const x = { id: uid(), title: String(a.title).slice(0, 160), details: a.details ? String(a.details).slice(0, 500) : "", cat, owner, due, pri: Number.isInteger(a.pri) ? Math.min(3, Math.max(0, a.pri)) : null,
+        by: ME.id, byName: noEx(ME.name || "").split(" ")[0], createdAt: Date.now() };
+      (D.todos ||= []).push(x); ch = true;
+      out.push("📌 " + x.title + (due ? " · " + dMonth.format(parse(due)) : "") + " → " + aiPosteLbl(owner || aiOwner(cat)));
+    } else if (a?.type === "complete_task" && a.task_id) {
+      const tk = vis.find(y => y.id === a.task_id); if (!tk) continue;
+      if (tk.id.startsWith("todo-")) aiTodoDone(tk.id); else { const s = aiStore(); (s.done ||= {})[tk.id] = { sig: tk.sig, at: Date.now() }; aiPut(s); }
+      out.push("✓ " + tk.t);
+    } else if (a?.type === "open" && AI_TARGETS[a.target]) out.push({ go: AI_TARGETS[a.target] });
+  }
+  if (ch) save();
+  return out;
+}
+/* Sans IA : une question reçoit un court résumé ; le reste devient une tâche */
+function aiLocalReply(text) {
+  if (/\?\s*$/.test(text) || /^(quoi|qu.est|qu.y|c.est quoi|r[ée]sum)/i.test(text.trim())) {
+    const v = aiVisible(aiTasks(), may("ai.all") ? "all" : "mine").slice(0, 3);
+    return { reply: v.length ? "Voici ce qui presse : " + v.map(t => "« " + t.t + " »").join(", ") + "." : "Rien ne presse pour l'instant.", actions: [] };
+  }
+  return { reply: "C'est noté.", actions: aiLocalActs(text) };
+}
+async function aiSend(text) {
+  text = String(text || "").trim(); if (!text || S.aiBusy) return;
+  const M = aiMsgs(); M.push({ role: "user", text }); S.aiBusy = true; aiMsgsSave(); render(false);
+  let r = null, err = false;
+  try {
+    if (aiAsk) r = await aiAsk(M.filter(m => !m.err).map(m => ({ role: m.role, content: m.text })), aiContext());
+    if (!aiAsk || r?.missing) { const l = aiLocalReply(text); r = { ...l, reply: l.reply + (r?.missing ? " (L'IA n'est pas encore installée dans Supabase : j'ai ajouté votre phrase comme tâche.)" : "") }; }
+    else if (r?.error) { err = true; r = { reply: "Je ne peux pas répondre pour l'instant : " + r.error, actions: [] }; }
+  } catch (e) { err = true; r = { reply: "Je ne peux pas répondre pour l'instant : " + (e?.message || e), actions: [] }; }
+  const done = aiApply(r?.actions);
+  M.push({ role: "assistant", text: r?.reply || "…", acts: done.filter(x => typeof x === "string"), err });
+  S.aiBusy = false; aiMsgsSave(); render(false);
+  const go = done.find(x => x && x.go); if (go) location.hash = go.go;
+}
+function aiChatBox() {
+  if (!can.manage()) return null;
+  const M = aiMsgs(), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const fit = () => { ta.style.height = "auto"; ta.style.height = Math.min(140, ta.scrollHeight) + "px"; };
+  const go = () => { const v = ta.value; if (!v.trim()) return; S.aiDraft = ""; ta.value = ""; aiSend(v); };
+  const ta = h("textarea", { class: "aic-in", rows: 1, maxlength: "2000", placeholder: "Écrivez ou parlez à l'Assistant…", "aria-label": "Message à l'Assistant", value: S.aiDraft || "",
+    oninput: ev => { S.aiDraft = ev.target.value; fit(); }, onkeydown: ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); go(); } } });
+  /* Dicter : le texte apparaît pendant qu'on parle, puis part tout seul */
+  const mic = SR ? h("button", { type: "button", class: "aic-mic", "aria-label": "Parler à l'Assistant", title: "Parler", onclick: () => {
+    if (AIREC) { AIREC.stop(); return; }
+    const r = new SR(), base = ta.value.trim(); let heard = false;
+    r.lang = String(LOCALE || "fr-CA").startsWith("en") ? "en-CA" : "fr-CA"; r.interimResults = true; r.continuous = false;
+    r.onresult = e => { let s = ""; for (const x of e.results) s += x[0].transcript; heard = true; ta.value = (base ? base + " " : "") + s.trim(); S.aiDraft = ta.value; fit(); };
+    r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("Autorisez le micro pour parler à l'Assistant."); else if (e.error !== "aborted" && e.error !== "no-speech") toast("Je n'ai pas bien entendu. Réessayez."); };
+    r.onend = () => { AIREC = null; mic.classList.remove("on"); mic.setAttribute("aria-pressed", "false"); if (heard && ta.value.trim()) go(); };
+    try { r.start(); AIREC = r; mic.classList.add("on"); mic.setAttribute("aria-pressed", "true"); } catch (e) { toast("Le micro n'est pas disponible."); }
+  } }, "🎤") : null;
+  const log = M.length ? h("div", { class: "aic-log", "aria-live": "polite" }, M.slice(-14).map(m => h("div", { class: "aic-m " + m.role + (m.err ? " err" : "") }, h("p", null, m.text),
+      (m.acts || []).length ? h("div", { class: "aic-acts" }, m.acts.map(a => h("span", { class: "aic-act" }, a))) : null)),
+    S.aiBusy ? h("div", { class: "aic-m assistant busy" }, h("p", null, "Je réfléchis…")) : null) : null;
+  const box = h("section", { class: "panel aic" },
+    h("div", { class: "row aic-h" }, h("h3", null, "💬 Parler à l'Assistant"), h("span", { class: "spacer" }),
+      M.length ? h("button", { type: "button", class: "linkbtn", onclick: () => { S.aiMsgs = []; aiMsgsSave(); render(false); } }, "Effacer la conversation") : null),
+    log,
+    h("div", { class: "aic-row" }, ta, mic, h("button", { type: "button", class: "btn primary aic-send", disabled: !!S.aiBusy, "aria-label": "Envoyer", onclick: go }, "➤")),
+    M.length ? null : h("small", { class: "note" }, (SR ? "Appuyez sur 🎤 et parlez, ou écrivez. " : "Écrivez (sur téléphone, le micro du clavier permet de dicter). ") + "Ex. : « Ajoute une tâche pour la secrétaire : appeler Tremblay pour le dépôt vendredi », « Qu'est-ce qui presse aujourd'hui ? »"));
+  setTimeout(() => { fit(); const l = box.querySelector(".aic-log"); if (l) l.scrollTop = l.scrollHeight; }, 0);
+  return box;
 }
 /* ---------- Barre du bas (téléphone) : onglets favoris, choisis par chaque utilisateur ---------- */
 const BAR_KEY = () => "chantio-bar-" + (ME?.id || "x");
@@ -9032,7 +9174,7 @@ function docLinks(p) {
   const q = projQuote(p), fs = projInvoices(p);
   const qFree = D.quotes.filter(x => x.id !== q?.id && x.status !== "refuse" && !(x.jobId && proj(x.jobId)) && !D.projects.some(j => j.quoteId === x.id));
   const fFree = D.invoices.filter(x => x.status !== "annulee" && !(x.jobId && proj(x.jobId)) && !fs.includes(x));
-  const qSel = q ? null : lnkPick(qFree, p, "Soumission à lier", x => x.num + " · " + (noEx(x.clientName) || "sans client") + " · " + money.format(qTotals(x).net) + " · " + (Q_ST[x.status] || ["?"])[0]);
+  const qSel = q ? null : lnkPick(qFree, p, "Soumission à lier", x => x.num + " · " + (noEx(x.clientName) || "sans client") + " · " + money.format(qTotals(x).net) + " · " + (Q_ST[qSt(x)] || ["?"])[0]);
   const fSel = lnkPick(fFree, p, "Facture à lier", x => x.num + " · " + (noEx(x.clientName) || "sans client") + " · " + money.format(qTotals(x).net) + (x.date ? " · " + qDate(x.date) : ""));
   const done = (what, fill) => { save(); toast(what + " liée à " + jobTitle(p) + "." + (fill.length ? " Complété : " + fill.join(", ") + "." : "")); render(false); };
   const row = (href, main, sub, onUnlink) => h("li", { class: "rt-row" }, h("div", null, h("a", { href }, h("b", null, main)), h("small", null, sub)),
@@ -9041,7 +9183,7 @@ function docLinks(p) {
     h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Soumission et factures"), h("span", { class: "spacer" }),
       !q ? h("button", { class: "btn sm", type: "button", onclick: () => { S.qDraft = null; S.qEdit = null; S.qPreset = { clientId: p.clientId, jobId: p.id }; location.hash = "#operations/devis/nouveau"; } }, "+ Nouvelle soumission") : null),
     h("div", { class: "rt-blk" }, h("div", { class: "rt-h" }, h("h4", null, "Soumission")),
-      q ? h("ul", { class: "rt-list" }, row("#operations/devis/" + q.id, q.num + " · " + money.format(qTotals(q).net) + " avant taxes", (Q_ST[q.status] || ["?"])[0] + (q.date ? " · " + qDate(q.date) : ""),
+      q ? h("ul", { class: "rt-list" }, row("#operations/devis/" + q.id, q.num + " · " + money.format(qTotals(q).net) + " avant taxes", (Q_ST[qSt(q)] || ["?"])[0] + (q.date ? " · " + qDate(q.date) : ""),
           () => qDlg("Délier la soumission " + q.num + " ?", "Elle reste dans Soumissions, mais ne compte plus pour ce projet (valeur, prévu, rentabilité).", "Délier", false, () => { if (q.jobId === p.id) q.jobId = null; if (p.quoteId === q.id) p.quoteId = null; q.updatedAt = p.updatedAt = Date.now(); save(); toast("Soumission " + q.num + " déliée."); render(false); })))
       : h("div", { class: "rt-add lk-add" }, qSel, h("button", { type: "button", class: "btn primary", onclick: () => { const x = qFree.find(y => y.id === qSel.value); if (!x) { qSel.focus(); return toast("Choisissez une soumission."); } done("Soumission " + x.num, linkQuote(x, p)); } }, "Lier"))),
     h("div", { class: "rt-blk" }, h("div", { class: "rt-h" }, h("h4", null, "Factures"), fs.length ? h("b", null, money.format(r2(fs.reduce((a, f) => a + qTotals(f).net, 0)))) : null),
@@ -9274,7 +9416,7 @@ function clRow(c, n, edit) {
         c.notes ? h("div", { class: "wide" }, h("span", null, "Notes"), h("p", null, c.notes)) : null),
       jobs.length || qs.length ? h("div", { class: "cl-links" },
         jobs.map(p => { const [sl, sc] = jobSt(p); return h("a", { href: "#operations/jobs/" + p.id }, h("span", { class: "pill " + sc }, sl), h("b", null, jobTitle(p)), h("small", null, p.startDate ? dMonth.format(parse(p.startDate)) : "")); }),
-        qs.map(q => { const [sl, sc] = Q_ST[q.status] || Q_ST.brouillon; return h("a", { href: "#operations/devis/" + q.id }, h("span", { class: "pill " + sc }, sl), h("b", null, q.num), h("span", { class: "note" }, qTitle(q)), h("small", null, money.format(qTotals(q).total))); }))
+        qs.map(q => { const [sl, sc] = Q_ST[qSt(q)] || Q_ST.brouillon; return h("a", { href: "#operations/devis/" + q.id }, h("span", { class: "pill " + sc }, sl), h("b", null, q.num), h("span", { class: "note" }, qTitle(q)), h("small", null, money.format(qTotals(q).total))); }))
         : h("p", { class: "note", style: "margin:0" }, "Aucun projet ni soumission pour ce client.")));
 }
 function opClients() {
@@ -9487,7 +9629,7 @@ function opClientFiche(id) {
     h("section", { class: "panel" },
       h("div", { class: "row" }, h("h3", { style: "margin:0" }, "Soumissions"), h("span", { class: "spacer" }),
         edit ? h("button", { class: "btn primary sm", type: "button", onclick: () => { S.qDraft = null; S.qEdit = null; S.qPreset = { clientId: c.id }; location.hash = "#operations/devis/nouveau"; } }, "+ Nouvelle soumission") : null),
-      (D.quotes || []).some(q => q.clientId === c.id) ? h("div", { class: "op-pllist" }, D.quotes.filter(q => q.clientId === c.id).sort((a, b) => (b.date || "").localeCompare(a.date || "")).map(q => { const [sl, sc] = Q_ST[q.status] || Q_ST.brouillon;
+      (D.quotes || []).some(q => q.clientId === c.id) ? h("div", { class: "op-pllist" }, D.quotes.filter(q => q.clientId === c.id).sort((a, b) => (b.date || "").localeCompare(a.date || "")).map(q => { const [sl, sc] = Q_ST[qSt(q)] || Q_ST.brouillon;
         return h("a", { class: "op-plrow", href: "#operations/devis/" + q.id }, h("span", { class: "pill " + sc }, sl), h("b", null, q.num), h("span", null, qTitle(q)), h("small", null, money.format(qTotals(q).total))); }))
         : h("p", { class: "note" }, "Aucune soumission pour ce client.")),
     edit ? clientInvoices(c, jobs) : null,
@@ -9543,7 +9685,9 @@ function opTeams() {
                  sections:[{ id, templateId, title, desc, area, rate }], items:[{ id, productId, name, unit, qty, price }],
                  notes, sentAt, sentTo, signature:{ name, img, at }, jobId }]
    ===================================================================== */
-const Q_ST = { brouillon: ["Brouillon", "off"], envoye: ["Envoyée", "warn"], accepte: ["Acceptée", "ok"], refuse: ["Refusée", "off"] };
+const Q_ST = { brouillon: ["Brouillon", "off"], envoye: ["Envoyée", "warn"], expiree: ["Expirée", "off"], accepte: ["Acceptée", "ok"], refuse: ["Refusée", "off"] };
+/* Une soumission envoyée dont la date de validité est passée devient « Expirée » toute seule (elle redevient « Envoyée » si on repousse la date) */
+const qSt = x => x && x.status === "envoye" && x.validUntil && x.validUntil < TODAY ? "expiree" : x?.status;
 const Q_UNITS = ["pi²", "pi lin.", "unité", "h", "gallon", "forfait"];
 const TPS_RATE = 0.05, TVQ_RATE = 0.09975;
 const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
@@ -10819,11 +10963,11 @@ async function quoteSendFlow(q, signed, mail) {
 function opQuotes() {
   S.qEdit = null; S.qDraft = null;
   const edit = may("ops.devis.edit"), f = S.opQF || "cours", s = (S.opQQ || "").toLowerCase();
-  const F = [["cours", "En cours"], ["brouillon", "Brouillons"], ["envoye", "Envoyées"], ["accepte", "Acceptées"], ["refuse", "Refusées"], ["toutes", "Toutes"]];
-  const ok = (x, k) => k === "toutes" || (k === "cours" ? ["brouillon", "envoye"].includes(x.status) : x.status === k);
+  const F = [["cours", "En cours"], ["brouillon", "Brouillons"], ["envoye", "Envoyées"], ["accepte", "Acceptées"], ["expiree", "Expirées"], ["refuse", "Refusées"], ["toutes", "Toutes"]];
+  const ok = (x, k) => k === "toutes" || (k === "cours" ? ["brouillon", "envoye"].includes(qSt(x)) : qSt(x) === k);
   const list = D.quotes.filter(x => ok(x, f) && (!s || [x.num, noEx(x.clientName), x.address, ...(x.sections || []).map(y => y.title)].join(" ").toLowerCase().includes(s)))
     .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
-  const wait = D.quotes.filter(x => x.status === "envoye"), m0 = TODAY.slice(0, 7);
+  const wait = D.quotes.filter(x => qSt(x) === "envoye"), m0 = TODAY.slice(0, 7);
   const won = D.quotes.filter(x => x.status === "accepte" && iso(new Date(x.acceptedAt || 0)).slice(0, 7) === m0);
   const tiles = h("div", { class: "q-tiles" },
     h("div", null, h("span", null, "En attente de réponse"), h("b", null, money.format(wait.reduce((a, x) => a + qTotals(x).total, 0))), h("small", null, wait.length + " soumission" + (wait.length > 1 ? "s" : ""))),
@@ -10846,11 +10990,12 @@ function opQuotes() {
 function qSuivi(x) {
   return x.status === "accepte" && x.acceptedAt ? (x.signature ? (x.signature.by === "client" ? "Signée en ligne le " : "Signée le ") : "Acceptée le ") + dMonth.format(new Date(x.acceptedAt))
     : x.status === "refuse" ? (x.declinedBy === "client" ? "Refusée par le client" : "Refusée")
+    : qSt(x) === "expiree" ? "Expirée le " + qDate(x.validUntil) + (x.sentAt ? " · envoyée le " + dMonth.format(new Date(x.sentAt)) : "")
     : x.sentAt ? "Envoyée le " + dMonth.format(new Date(x.sentAt)) + (x.status === "envoye" ? (x.views ? " · 👁 vue" + (x.views > 1 ? " " + x.views + " fois" : "") : " · pas encore ouverte") : "")
     : "Créée le " + qDate(x.date);
 }
 function qRow(x, edit) {
-  const open = S.opQOpen === x.id, [sl, sc] = Q_ST[x.status] || Q_ST.brouillon, t = qTotals(x), c = client(x.clientId);
+  const open = S.opQOpen === x.id, [sl, sc] = Q_ST[qSt(x)] || Q_ST.brouillon, t = qTotals(x), c = client(x.clientId);
   const tel = (x.phone || c?.phone || "").replace(/[^\d+]/g, "");
   const head = h("button", { class: "cl-row", type: "button", "aria-expanded": String(open), onclick: () => { S.opQOpen = open ? null : x.id; render(); } },
     h("span", { class: "code" }, x.num),
@@ -10941,7 +11086,7 @@ function opQuoteEdit(id) {
   const addItem = ev => { const v = ev.target.value; if (!v) return; const p = D.products.find(x => x.id === v);
     st.items.push({ id: uid(), productId: p?.id || null, name: p?.name || "", unit: p?.unit || "unité", qty: "", price: p?.price ?? "" });
     const nid = st.items[st.items.length - 1].id; dirty(); render(false); setTimeout(() => document.getElementById((p ? "qq_" : "qn_") + nid)?.focus(), 0); };
-  const [sl, sc] = Q_ST[st.status] || Q_ST.brouillon;
+  const [sl, sc] = Q_ST[qSt(st)] || Q_ST.brouillon;
   const head = h("section", { class: "panel q-head" },
     h("div", { class: "row" }, h("span", { class: "code" }, st.num), h("span", { class: "pill " + sc }, saved ? sl : "Nouvelle"),
       st.jobId && proj(st.jobId) ? h("a", { class: "note", href: "#operations/jobs/" + st.jobId }, "Pour le projet " + jobTitle(proj(st.jobId))) : null,
@@ -11018,7 +11163,7 @@ function opQuoteEdit(id) {
 }
 /* Soumission signée : lecture seule */
 function opQuoteRead(q, back) {
-  const [sl, sc] = Q_ST[q.status] || Q_ST.brouillon, j = q.jobId && proj(q.jobId);
+  const [sl, sc] = Q_ST[qSt(q)] || Q_ST.brouillon, j = q.jobId && proj(q.jobId);
   return [back,
     h("section", { class: "panel q-head" },
       h("div", { class: "row" }, h("span", { class: "code" }, q.num), h("span", { class: "pill " + sc }, sl), client(q.clientId) ? clientLink(client(q.clientId), noEx(q.clientName) || noEx(client(q.clientId).name)) : null, h("span", { class: "spacer" }),
@@ -12898,9 +13043,9 @@ function aMailHub() {
   return [seg, ...[].concat(tab === "connexion" ? aMail() : aSent())];
 }
 function aSent() {
-  const QS = { envoye: "Envoyée", accepte: "Signée", refuse: "Refusée", brouillon: "Brouillon" };
+  const QS = { envoye: "Envoyée", expiree: "Expirée", accepte: "Signée", refuse: "Refusée", brouillon: "Brouillon" };
   const rows = [
-    ...(D.quotes || []).filter(q => q.sentAt).map(q => ({ at: q.sentAt, kind: "Soumission", subject: quoteSubject(q), to: q.sentTo || q.email || "", tag: QS[q.status] || "", open: () => { location.hash = "#operations/devis/" + encodeURIComponent(q.id); } })),
+    ...(D.quotes || []).filter(q => q.sentAt).map(q => ({ at: q.sentAt, kind: "Soumission", subject: quoteSubject(q), to: q.sentTo || q.email || "", tag: QS[qSt(q)] || "", open: () => { location.hash = "#operations/devis/" + encodeURIComponent(q.id); } })),
     ...(can.manage() ? (D.invoices || []).filter(f => f.sentAt && !(can.admin() && (A.outbox || []).some(m => m.orgId === ORG.id && m.kind === "facture" && (m.subject || "").includes(f.num)))) : []).map(f => ({ at: f.sentAt, kind: "Facture", subject: "Facture " + f.num + " – " + (f.clientName || ""), to: f.sentTo || f.email || "", tag: I_ST[invKey(f)]?.[0] || "", open: () => { location.hash = "#operations/factures/" + encodeURIComponent(f.id); } })),
     ...(can.admin() ? (A.outbox || []).filter(m => m.orgId === ORG.id && m.kind !== "devis") : []).map(m => ({ at: m.at, kind: ({ invite: "Invitation", reset: "Mot de passe", facture: "Facture" })[m.kind] || "Courriel", subject: m.subject, to: m.to, open: () => showMail(m) }))
   ].sort((a, b) => b.at - a.at);
@@ -13081,7 +13226,7 @@ async function invokeFn(name, opts) {
 }
 /* Fonction absente du serveur : seulement si Supabase répond vraiment « introuvable » */
 const fnMissing = (error, msg) => error?.context?.status === 404 && /requested function|NOT_FOUND|not found/i.test(msg || "");
-const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans", "quotes", "qtemplates", "products", "invoices", "callbacks", "costs"];
+const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans", "quotes", "qtemplates", "products", "invoices", "callbacks", "costs", "todos"];
 const OPS_COLLS = ["clients", "teams", "plans"], Q_COLLS = ["quotes", "qtemplates", "products"];
 const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid", docSeen: "docseen" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid", docseen: "docSeen" };
 let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), chan = null, reloadT = null, retryT = null, AUTH_EMAIL = "", offline = false, recovering = false;
@@ -13098,6 +13243,7 @@ const LGROUPS = [
   { key: "q", colls: Q_COLLS, off: false, msg: "Les soumissions ne sont pas encore activées sur le serveur : elles restent sur cet appareil. Lancez supabase-soumissions.sql dans Supabase." },
   { key: "inv", colls: ["invoices"], off: false, msg: "La facturation n'est pas encore activée sur le serveur : les factures restent sur cet appareil. Lancez supabase-factures.sql dans Supabase." },
   { key: "cb", colls: ["callbacks"], off: false, msg: "Les retours clients ne sont pas encore activés sur le serveur : ils restent sur cet appareil. Lancez supabase-retours.sql dans Supabase." },
+  { key: "todo", colls: ["todos"], off: false, msg: "Les tâches de l'Assistant ne sont pas encore activées sur le serveur : elles restent sur cet appareil. Lancez supabase-assistant.sql dans Supabase." },
   { key: "cost", colls: ["costs"], off: false, msg: "La rentabilité n'est pas encore activée sur le serveur : vos coûts restent sur cet appareil. Lancez supabase-rentabilite.sql dans Supabase." },
 ];
 const grpOf = c => LGROUPS.find(g => g.colls.includes(c));
@@ -13361,6 +13507,13 @@ giveAccess = async function (u, kind) {
   /* Envoi manuel : le lien doit contenir le code secret de l'invitation */
   try { const { data } = await sb.from("invites").select("token").eq("id", u.id.slice(4)).single(); u._tok = data?.token || ""; } catch (e) {}
   showInvite(u, false, why); return true;
+};
+/* ---------- Assistant IA : fonction Supabase « assistant-ia » (Claude) ---------- */
+aiAsk = async (messages, context) => {
+  const { data, error } = await invokeFn("assistant-ia", { body: { messages, context } });
+  if (error) { let msg = error.message || ""; try { const b = await error.context?.json?.(); msg = b?.error || b?.message || msg; } catch (e) {}
+    return fnMissing(error, msg) ? { missing: true } : { error: msg }; }
+  return data || { error: "réponse vide" };
 };
 /* ---------- Soumissions : envoi par courriel (fonction Supabase « send-quote ») ----------
    Le serveur relit la soumission enregistrée et bâtit lui-même le courriel : on enregistre donc d'abord. */
