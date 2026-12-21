@@ -4537,6 +4537,7 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .role-pg{border:1px solid var(--line-2,rgba(255,255,255,.12));border-radius:10px;padding:8px 12px 10px;margin:0;display:grid;gap:4px}
 .role-pg legend{display:flex;gap:10px;align-items:center;padding:0 6px}.role-pg legend .linkbtn{font-size:.78rem}
 /* Parler à l'Assistant */
+.ai-recent{margin:8px 0 0;font-size:.85rem;opacity:.8}.ai-recent small{opacity:.75}
 .aic{display:grid;gap:10px}.aic-h h3{margin:0}
 .aic-log{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;padding:2px}
 .aic-m{max-width:85%;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
@@ -8537,7 +8538,7 @@ function aiTasks() {
   if (may("rc.approve")) { const rc = (D.receipts || []).filter(r => r.status === "soumise");
     if (rc.length) add({ pri: 1, id: "rcpt", ic: "🧾", t: "Approuver " + aiPl(rc.length, "dépense") + " d'employé", why: "Elles attendent avant d'être remboursées sur la paie.", href: "#factures", act: "Voir", sig: rc.length }); }
   /* Tâches ajoutées (écrites, dictées ou par l'IA) */
-  for (const x of (D.todos || []).filter(x => !x.done)) { const own = x.owner && aiPostes().some(([k]) => k === x.owner) ? x.owner : null;
+  for (const x of (D.todos || []).filter(x => !x.done && x.kind !== "done")) { const own = x.owner && aiPostes().some(([k]) => k === x.owner) ? x.owner : null;
     const pri = x.due && x.due <= TODAY ? 0 : x.due && x.due <= tom ? 1 : x.pri ?? 2;
     add({ pri: Math.min(3, Math.max(0, pri)), id: "todo-" + x.id, cat: x.cat || "projet", own, ic: "📌", t: x.title,
       why: [x.details, x.due ? "Pour " + wd(x.due) + (x.due < TODAY ? " (en retard)" : "") : "", x.byName ? "ajoutée par " + x.byName : ""].filter(Boolean).join(" · "), sig: x.id }); }
@@ -8547,10 +8548,19 @@ function aiTasks() {
     if (free.length >= 2) add({ pri: 3, id: "free-" + tm.id + "-" + n0, ic: "🗓", t: tm.name + " a " + aiPl(free.length, "journée") + " libre" + (free.length > 1 ? "s" : "") + " la semaine prochaine", why: free.map(d => new Intl.DateTimeFormat(LOCALE, { weekday: "long" }).format(parse(d))).join(", ") + ". Bon moment pour un projet en attente ou un retour client.", href: "#operations/plan", act: "Calendrier", sig: free.join() }); }
   return T.sort((a, b) => a.pri - b.pri);
 }
+/* Tâche cochée : partagée avec toute l'équipe (zone « todos », fiche kind:"done"). Elle revient si la situation change (sig) ou après 3 jours. */
+const aiSharedDone = () => { const m = {}; for (const x of D.todos || []) if (x.kind === "done" && (!m[x.task] || m[x.task].at < x.at)) m[x.task] = x; return m; };
+function aiMarkDone(t) {
+  if (String(t.id).startsWith("todo-")) return aiTodoDone(t.id);
+  const old = Date.now() - 7 * 864e5;
+  D.todos = (D.todos || []).filter(x => !(x.kind === "done" && (x.task === t.id || x.at < old)));
+  D.todos.push({ id: uid(), kind: "done", task: t.id, sig: String(t.sig ?? ""), title: t.t, by: ME.id, byName: noEx(ME.name || "").split(" ")[0], at: Date.now() });
+  save();
+}
 function aiVisible(all, who) {
-  const s = aiStore(), d = s.done || {}, z = s.snooze || {};
+  const s = aiStore(), d = s.done || {}, z = s.snooze || {}, sh = aiSharedDone(), lim = Date.now() - 3 * 864e5;
   who ||= may("ai.all") ? "all" : "mine";
-  return all.filter(t => who === "all" || (who === "mine" ? aiMine(t) : t.own === who)).filter(t => { const x = d[t.id]; if (x && x.sig === t.sig && x.at > Date.now() - 3 * 864e5) return false; return !(z[t.id] && z[t.id] > TODAY); });
+  return all.filter(t => who === "all" || (who === "mine" ? aiMine(t) : t.own === who)).filter(t => { for (const x of [d[t.id], sh[t.id]]) if (x && x.sig === t.sig && x.at > lim) return false; return !(z[t.id] && z[t.id] > TODAY); });
 }
 function aiBadge(vis) {
   if (!ME || !can.view("operations") || !can.manage()) return;
@@ -8578,7 +8588,7 @@ function opAssistant() {
   const sum = !vis.length ? "Tout est fait. Rien ne demande votre attention pour l'instant 🎉"
     : (list ? "Vous avez " + list + "." : "Rien d'urgent : seulement " + aiPl(n(3), "suggestion") + ".") + " Je commencerais par : « " + vis[0].t + " ».";
   /* « Fait » : la tâche glisse hors de la liste, puis la liste se refait */
-  const done = (t, li) => { aiTodoDone(t.id); const s = aiStore(); (s.done ||= {})[t.id] = { sig: t.sig, at: Date.now() }; s.today = { d: TODAY, n: (s.today?.d === TODAY ? s.today.n : 0) + 1 }; aiPut(s);
+  const done = (t, li) => { aiMarkDone(t); const s = aiStore(); s.today = { d: TODAY, n: (s.today?.d === TODAY ? s.today.n : 0) + 1 }; aiPut(s);
     li.style.maxHeight = li.offsetHeight + "px"; li.classList.add("gone"); setTimeout(() => render(false), 380); };
   const later = (t, li) => { const s = aiStore(); (s.snooze ||= {})[t.id] = iso(addDays(parse(TODAY), 1)); aiPut(s); toast("Je vous le rappelle demain.");
     li.style.maxHeight = li.offsetHeight + "px"; li.classList.add("gone"); setTimeout(() => render(false), 380); };
@@ -8598,7 +8608,10 @@ function opAssistant() {
     h("h2", null, hi + (first ? " " + first : "")),
     h("p", { class: "ai-sum" }, sum),
     tot ? h("div", { class: "ai-prog" }, h("div", { class: "ai-bar" }, h("i", { style: "width:" + pct + "%" })), h("small", null, doneN ? aiPl(doneN, "tâche") + " faite" + (doneN > 1 ? "s" : "") + " aujourd'hui" : "Cochez ○ quand c'est fait : la tâche disparaît.")) : null,
-    hidN ? h("button", { type: "button", class: "linkbtn ai-reset", onclick: () => { const s = aiStore(); aiPut({ today: s.today }); render(false); } }, "Réafficher " + aiPl(hidN, "tâche") + " cachée" + (hidN > 1 ? "s" : "")) : null,
+    hidN ? h("button", { type: "button", class: "linkbtn ai-reset", onclick: () => { const s = aiStore(); aiPut({ today: s.today }); const ids = new Set(all.map(t => t.id)), n0 = (D.todos || []).length;
+      D.todos = (D.todos || []).filter(x => !(x.kind === "done" && ids.has(x.task))); if (D.todos.length !== n0) save(); render(false); } }, "Réafficher " + aiPl(hidN, "tâche") + " cachée" + (hidN > 1 ? "s" : "")) : null,
+    (() => { const r = (D.todos || []).filter(x => (x.kind === "done" ? x.at : x.done && x.doneAt) > Date.now() - 864e5).sort((a, b) => (b.at || b.doneAt) - (a.at || a.doneAt)).slice(0, 4);
+      return r.length ? h("p", { class: "ai-recent" }, "✓ Cochées récemment : ", r.map((x, i) => [i ? ", " : "", "« " + (x.title || "") + " »", h("small", null, " par " + (x.by === ME.id || x.doneBy === ME.name ? "vous" : (x.byName && x.kind === "done" ? x.byName : noEx(x.doneBy || "").split(" ")[0] || "?")))])) : null; })(),
     !adm ? h("p", { class: "ai-who-me" }, "Tâches de votre poste : ", h("b", null, aiPosteLbl(roleVal(ME)))) : null);
   /* Administrateur : filtre par poste + réglage « qui s'occupe de quoi » */
   const cntW = w => aiVisible(all, w).length;
@@ -8678,7 +8691,7 @@ function aiApply(acts) {
       out.push("📌 " + x.title + (due ? " · " + dMonth.format(parse(due)) : "") + " → " + aiPosteLbl(owner || aiOwner(cat)));
     } else if (a?.type === "complete_task" && a.task_id) {
       const tk = vis.find(y => y.id === a.task_id); if (!tk) continue;
-      if (tk.id.startsWith("todo-")) aiTodoDone(tk.id); else { const s = aiStore(); (s.done ||= {})[tk.id] = { sig: tk.sig, at: Date.now() }; aiPut(s); }
+      aiMarkDone(tk);
       out.push("✓ " + tk.t);
     } else if (a?.type === "open" && AI_TARGETS[a.target]) out.push({ go: AI_TARGETS[a.target] });
   }
