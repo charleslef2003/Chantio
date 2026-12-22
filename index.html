@@ -11806,12 +11806,18 @@ function qDropJob(q) {
   return all.length > 1 ? " Les " + all.length + " projets « " + jobTitle(all[0]) + " » sont supprimés." : " Le projet " + jobTitle(all[0]) + " est supprimé.";
 }
 function setQuoteStatus(q, st) {
+  /* Toujours la vraie fiche : une mise à jour en direct (le client ouvre le lien, un collègue enregistre…) remplace les données
+     pendant que la fenêtre de confirmation est ouverte, et la copie gardée en main ne serait plus celle qui est enregistrée. */
+  const id = q.id, live = () => D.quotes.find(x => x.id === id);
+  q = live() || q;
   if (q.status === st) return;
   if (st === "accepte") {
     return qDlg("Marquer acceptée", h("p", { class: "note" }, "La soumission " + q.num + " passe à « Acceptée » sans signature du client." + (q.jobId && proj(q.jobId) ? "" : " Le projet sera créé automatiquement.") + " Pour une signature, utilisez plutôt « Faire signer »."),
-      "Marquer acceptée", false, () => acceptQuote(q, null));
+      "Marquer acceptée", false, () => { const c = live(); if (!c) return toast("Cette soumission n'existe plus."); if (c.status !== "accepte") acceptQuote(c, null); });
   }
   const apply = (dropJob) => {
+    q = live(); if (!q) return toast("Cette soumission n'existe plus.");
+    if (q.status === st) { S.qEdit = null; render(false); return; }
     const wasAcc = q.status === "accepte";
     q.status = st; q.updatedAt = Date.now();
     if (wasAcc) { q.signature = null; q.acceptedAt = null; }
