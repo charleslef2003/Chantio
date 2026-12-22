@@ -4576,8 +4576,9 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .tx-list li select{min-height:34px;padding:4px 8px;font-size:.82rem;margin:0}.tx-list li b{text-align:right;font-variant-numeric:tabular-nums}.tx-in{color:#6fb2f7}.tx-vir{color:var(--muted);text-decoration:line-through}.tx-undo{margin-top:10px;font-size:.85rem}
 .tx-empty p{line-height:1.5}
 .tx-dlg{width:min(640px,calc(100% - 24px))}.tx-prev{display:grid;gap:4px;font-size:.82rem}.tx-prev div{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:8px}.tx-prev span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-prev.tx-all{max-height:min(44vh,400px);overflow:auto;gap:0}.tx-prev.tx-all div{grid-template-columns:78px minmax(0,1fr) auto 30px;align-items:center;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.07)}.tx-prev.tx-all div.off{opacity:.45;text-decoration:line-through}.tx-sign,.tx-x{background:none;border:0;border-radius:6px;padding:4px 6px;color:inherit;font:inherit;font-weight:700;cursor:pointer}.tx-sign{text-align:right;font-variant-numeric:tabular-nums}.tx-sign.tx-in{color:#6fb2f7}.tx-sign:hover,.tx-x:hover{background:rgba(255,255,255,.08)}.tx-ok{color:#6fd39b;font-size:.86rem;margin:0}
 .tx-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tx-cols>*{min-width:0}.tx-check{display:flex;gap:8px;align-items:center;font-size:.86rem;margin:4px 0}.tx-check input{width:auto;min-height:0;margin:0}
-@media (max-width:640px){.tx-list li{grid-template-columns:52px minmax(0,1fr) auto;gap:4px 8px}.tx-list li select{grid-column:2/-1;grid-row:2}.tx-plot{padding-left:32px}.tx-grid span{left:32px}.tx-month b{min-width:120px}.tx-cols{grid-template-columns:1fr}.tx-m small{font-size:.6rem}}
+@media (max-width:640px){.tx-list li{grid-template-columns:52px minmax(0,1fr) auto;gap:4px 8px}.tx-list li select{grid-column:2/-1;grid-row:2}.tx-plot{padding-left:32px}.tx-grid span{left:32px}.tx-month b{min-width:120px}.tx-cols{grid-template-columns:1fr}.tx-m small{font-size:.6rem}.tx-prev.tx-all span:nth-child(2){white-space:normal;overflow-wrap:anywhere}}
 .cmark.cmark-g{display:inline-grid;width:17px;height:17px;margin-right:6px;vertical-align:-4px}
 .tk-add h3{margin:0 0 8px}.tk-add form{display:grid;gap:8px}.tk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tk-row .aic-in{flex:1 1 200px;min-width:0;width:auto}.tk-row select,.tk-row input[type=date]{flex:1 1 150px;width:auto;min-width:0}
@@ -9250,11 +9251,16 @@ function txFromOfx(text) {
     const date = txDate(tag(b, "DTPOSTED").slice(0, 8)), amt = txNum(tag(b, "TRNAMT")), name = tag(b, "NAME"), memo = tag(b, "MEMO");
     return date && amt ? { date, desc: [name, memo !== name ? memo : ""].filter(Boolean).join(" · ").slice(0, 140) || "Transaction", amt: r2(amt), bal: null, fit: tag(b, "FITID") || null } : null; }).filter(Boolean);
 }
-/* Ce qui est déjà là n'est pas importé deux fois (même date, montant et description, ou même identifiant de la banque) */
+/* Ce qui est déjà là n'est pas importé deux fois (même date, montant et description, ou même identifiant de la banque).
+   Le PDF et le CSV n'écrivent pas la description pareil : entre deux formats, même date et même montant suffisent. */
 function txNew(list) {
-  const have = new Map(), fits = new Set();
-  for (const x of D.txns || []) { have.set(txKey(x), (have.get(txKey(x)) || 0) + 1); if (x.fit) fits.add(x.fit); }
-  return list.filter(x => { if (x.fit && fits.has(x.fit)) return false; const k = txKey(x), c = have.get(k) || 0; if (c > 0) { have.set(k, c - 1); return false; } return true; });
+  const old = D.txns || [], used = new Set(), fits = new Set(old.map(x => x.fit).filter(Boolean)), byKey = new Map(), byAmt = new Map();
+  const amtKey = x => x.date + "|" + Number(x.amt).toFixed(2), fmtOf = x => x.src === "manuel" ? "main" : x.fmt || "csv";
+  const put = (m, k, x) => (m.get(k) || m.set(k, []).get(k)).push(x);
+  for (const x of old) { put(byKey, txKey(x), x); put(byAmt, amtKey(x), x); }
+  const take = l => { const x = l.find(y => !used.has(y)); if (x) used.add(x); return !!x; };
+  const rest = list.filter(x => !(x.fit && fits.has(x.fit)) && !take(byKey.get(txKey(x)) || []));
+  return rest.filter(x => !take((byAmt.get(amtKey(x)) || []).filter(y => fmtOf(y) !== fmtOf(x))));
 }
 function txImport(list) {
   const batch = uid(), now = Date.now(), chrono = list.length > 1 && list[0].date > list[list.length - 1].date ? [...list].reverse() : list;
@@ -9265,16 +9271,255 @@ function txImport(list) {
 }
 function txPickFile() {
   if (!can.admin()) return;
-  const inp = h("input", { type: "file", accept: ".csv,.txt,.ofx,.qfx,.qbo,text/csv", style: "display:none" });
+  const inp = h("input", { type: "file", multiple: true, accept: ".pdf,.csv,.txt,.ofx,.qfx,.qbo,application/pdf,text/csv", style: "display:none" });
   inp.addEventListener("change", async () => {
-    const file = inp.files[0]; inp.remove(); if (!file) return;
-    if (/\.(xlsx?|pdf)$/i.test(file.name)) return toast("Choisissez le format CSV (ou OFX / QFX) sur le site de votre banque, pas Excel ni PDF.");
+    const files = [...inp.files]; inp.remove(); if (!files.length) return;
+    const pdfs = files.filter(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+    if (pdfs.length) return txPdfOpen(pdfs);
+    const file = files[0];
+    if (/\.xlsx?$/i.test(file.name)) return toast("Choisissez le relevé en PDF, ou le format CSV (ou OFX / QFX).");
     if (file.size > 3e6) return toast("Ce fichier est trop gros. Téléchargez une période plus courte.");
     const buf = await file.arrayBuffer();
     let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder("windows-1252").decode(buf); }
     txPreview(file.name, text.replace(/^\uFEFF/, ""));
+    if (files.length > 1) toast("Un seul fichier CSV ou OFX à la fois : le premier est affiché.");
   });
   document.body.append(inp); inp.click();
+}
+
+/* ----- Relevé PDF : lu sur l'appareil, le fichier n'est envoyé nulle part ----- */
+const txFlat = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const TX_MOIS = "janvier|janv|january|jan|fevrier|fevr|february|feb|fev|mars|march|mar|avril|april|avr|apr|mai|may|juillet|juil|july|jul|juin|june|jun|aout|august|aug|aou|septembre|september|sept|sep|octobre|october|oct|novembre|november|nov|decembre|december|dec";
+const txMoisNo = w => w.startsWith("juil") || w.startsWith("jul") ? 7 : w.startsWith("ju") ? 6 : { jan: 1, fev: 2, feb: 2, mar: 3, avr: 4, apr: 4, mai: 5, may: 5, aou: 8, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 }[w.slice(0, 3)];
+/* Dates au début d'une case : « 3 DÉC », « DEC04 », « 2026-12-03 », « 12/03 »… */
+const TX_DATES = [
+  [/^(20\d\d)[-\/.](\d\d)[-\/.](\d\d)(?!\d)/, x => ({ y: +x[1], m: +x[2], d: +x[3] })],
+  [/^(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d\d|\d\d)(?![\d.,])/, x => ({ a: +x[1], b: +x[2], y: x[3].length === 2 ? 2000 + +x[3] : +x[3] })],
+  [new RegExp("^(\\d{1,2})(?:er)?[ -]?(" + TX_MOIS + ")(?![a-z])\\.?(?:[ -]?(20\\d\\d)(?!\\d))?"), x => ({ d: +x[1], m: txMoisNo(x[2]), y: +x[3] || 0 })],
+  [new RegExp("^(" + TX_MOIS + ")(?![a-z])\\.?[ -]?(\\d{1,2})(?!\\d|[.,]\\d)(?:,? ?(20\\d\\d)(?!\\d))?"), x => ({ m: txMoisNo(x[1]), d: +x[2], y: +x[3] || 0 })],
+  [/^(\d\d)[\/ -](\d\d)(?![\d.,\/-])/, x => ({ a: +x[1], b: +x[2], y: 0 })]
+];
+function txReadDate(s) {
+  const f = txFlat(s);
+  for (const [re, get] of TX_DATES) {
+    const x = f.match(re); if (!x) continue; const r = get(x);
+    if (r.a === undefined ? r.d < 1 || r.d > 31 : r.a < 1 || r.b < 1 || r.a > 31 || r.b > 31 || (r.a > 12 && r.b > 12)) continue;
+    return { ...r, len: x[0].length };
+  }
+  return null;
+}
+const TX_AMT = /(^|\s)([-−+]?\s?\$?\s?\(?(?:\d{1,3}(?:[ ,.]\d{3})+|\d+)[.,]\d{2}\)?(?:\s?\$)?)(\s?(?:-|cr|od|dr|ct|dt))?$/i;
+/* Sépare les montants écrits à la fin d'une case */
+function txCellMoney(c) {
+  let s = c.s, x1 = c.x1; const found = [], w = (c.x1 - c.x0) / Math.max(1, c.s.length);
+  for (let x; (x = s.match(TX_AMT)); ) {
+    const suf = (x[3] || "").trim().toLowerCase(); let v = txNum(x[2]); if (v === null) break;
+    if (suf === "-" || suf === "od") v = -Math.abs(v);
+    found.unshift({ v, cr: suf === "cr" || suf === "ct", dr: suf === "dr" || suf === "dt", x0: c.x0 + w * (x.index + x[1].length), x1 });
+    s = s.slice(0, x.index).trimEnd(); x1 = c.x0 + w * s.length;
+  }
+  return { rest: s.trim(), found };
+}
+/* Texte du PDF → lignes (même hauteur) → cases (grands espaces), avec leur position */
+async function txPdfLines(L, buf) {
+  const doc = await L.getDocument({ data: new Uint8Array(buf) }).promise, lines = [];
+  for (let pg = 1; pg <= Math.min(doc.numPages, 60); pg++) {
+    const page = await doc.getPage(pg), vp = page.getViewport({ scale: 1 }), its = [];
+    for (const it of (await page.getTextContent()).items) {
+      if (!it.str || !it.str.trim()) continue;
+      const t = L.Util.transform(vp.transform, it.transform), fs = Math.hypot(t[2], t[3]) || 10, str = it.str.replace(/\s/g, " "), unit = (it.width || 0) / str.length;
+      for (const m of str.matchAll(/\S+(?: \S+)*/g)) its.push({ s: m[0], x0: t[4] + m.index * unit, x1: t[4] + (m.index + m[0].length) * unit, y: t[5], fs });
+    }
+    its.sort((a, b) => a.y - b.y || a.x0 - b.x0);
+    let row = [];
+    const flush = () => { if (!row.length) return; const y = row[0].y, fs = row[0].fs, cells = []; row.sort((a, b) => a.x0 - b.x0);
+      for (const it of row) { const c = cells[cells.length - 1], gap = c ? it.x0 - c.x1 : 1e9;
+        if (c && gap < it.fs * 0.6) { c.s += (gap > it.fs * 0.12 ? " " : "") + it.s; c.x1 = Math.max(c.x1, it.x1); c.it.push(it); }
+        else cells.push({ s: it.s, x0: it.x0, x1: it.x1, it: [it] }); }
+      lines.push({ p: pg, y, fs, cells }); row = []; };
+    for (const it of its) { if (row.length && it.y - row[0].y > Math.max(2.5, it.fs * 0.45)) flush(); row.push(it); }
+    flush();
+  }
+  return lines;
+}
+const TX_HDR = [["out", /retrait|debit|withdraw|cheque|paid out|sortie|^frais\b/], ["in", /depot|credit|deposit|paid in|entree/], ["bal", /solde|balance/], ["amt", /montant|amount/]];
+/* Ligne de titres des colonnes (sur une ou deux lignes) : donne la position des retraits, dépôts et soldes */
+function txPdfHeader(lines, i) {
+  const a = lines[i], b = lines[i + 1];
+  const kinds = s => TX_HDR.filter(([, re]) => re.test(txFlat(s))).map(x => x[0]);
+  /* Deux titres collés ensemble (retraits et dépôts) : on reprend les morceaux d'origine */
+  const split = c => { const k = kinds(c.s); return k.includes("out") && k.includes("in") && c.it?.length > 1 ? c.it : [c]; };
+  const read = cells => { const cols = []; for (const c of cells.flatMap(split)) { if (txCellMoney(c).found.length) return null; if (c.s.length > 40) continue;
+      const k = kinds(c.s); if (k.length) cols.push({ k: k.includes("out") && k.includes("in") ? "amt" : k[0], x1: c.x1, cx: (c.x0 + c.x1) / 2 }); } return cols; };
+  const ok = cols => !!cols && cols.some(c => c.k !== "bal") && new Set(cols.map(c => c.k)).size > 1;
+  const one = read(a.cells);
+  if (ok(one)) return { cols: one, used: 1 };
+  if (one?.length && b && b.p === a.p && b.y - a.y < a.fs * 1.9) { const both = read([...a.cells, ...b.cells]); if (ok(both)) return { cols: both, used: 2 }; }
+  return null;
+}
+/* Fin de la période du relevé : sert à trouver l'année des dates écrites sans année */
+function txPdfEnd(lines) {
+  const M = TX_MOIS, all = [], range = [], pats = [
+    [new RegExp("(\\d{1,2})(?:er)? ?(" + M + ")(?![a-z])\\.? ?(20\\d\\d)", "g"), x => [+x[3], txMoisNo(x[2]), +x[1]]],
+    [new RegExp("(" + M + ")(?![a-z])\\.? ?(\\d{1,2})(?:, ?| |\\/)(20\\d\\d|\\d\\d)(?!\\d|[.,]\\d)", "g"), x => [x[3].length === 2 ? 2000 + +x[3] : +x[3], txMoisNo(x[1]), +x[2]]],
+    [/(20\d\d)[-\/](\d\d)[-\/](\d\d)(?!\d)/g, x => [+x[1], +x[2], +x[3]]],
+    [/(?<!\d)(\d{1,2})\/(\d{1,2})\/(20\d\d)/g, x => +x[2] > 12 ? [+x[3], +x[1], +x[2]] : [+x[3], +x[2], +x[1]]]];
+  const texts = lines.filter(l => l.p === 1).map(l => txFlat(l.cells.map(c => c.s).join(" ")));
+  for (const f of texts) for (const [re, get] of pats) for (const x of f.matchAll(re)) {
+    const [y, m, d] = get(x); if (m < 1 || m > 12 || d < 1 || d > 31 || y > 2100) continue;
+    const dt = new Date(y, m - 1, d); all.push(dt); if (/(\bau|\bto|\ba|-|–)\s*$/.test(f.slice(0, x.index))) range.push(dt);
+  }
+  if (range.length) return new Date(Math.max(...range));
+  if (all.length) return new Date(Math.max(...all));
+  for (const f of texts) { const x = f.match(new RegExp("\\b(" + M + ")\\.? (20\\d\\d)")); if (x) return new Date(+x[2], txMoisNo(x[1]), 0); }
+  return parse(TODAY);
+}
+const TX_OPEN = /solde (reporte|precedent|anterieur|d.?ouverture|initial|au debut|de depart)|opening balance|balance (brought )?forward|(beginning|previous|starting) balance/;
+const TX_CLOSE = /solde (de (cloture|fermeture|fin)|final|a la fin)|closing balance|ending balance/;
+const TX_SUMLINE = /^(sous-?total|total|totaux|nombre d|number of|no\. of|sommaire|resume|summary)\b/;
+/* Lignes → transactions, puis vérification avec les soldes du relevé */
+function txPdfRead(lines) {
+  const hasHdr = lines.some((l, i) => txPdfHeader(lines, i)), ev = [];
+  let cols = null, inTable = false, page = 0, cur = null, held = [], last = null, heads = "";
+  const near = (a, b) => a.p === b.p && b.y - a.y <= b.fs * 2.4;
+  /* Suite d'une description sur les lignes d'en dessous */
+  const tail = list => { if (!cur) return; let p = cur.line; for (const x of list) { if (x.date || !near(p, x.line) || x.x0 < cur.dx - 20) break; cur.desc.push(x.text); p = cur.line = x.line; } };
+  const stop = () => { tail(held); held = []; };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.p !== page) { stop(); page = line.p; inTable = false; }
+    const hdr = txPdfHeader(lines, i);
+    if (hdr) { stop(); cols = hdr.cols; inTable = true; heads += " " + txFlat(line.cells.map(c => c.s).join(" ")); i += hdr.used - 1; continue; }
+    const money = [], parts = []; let date = null;
+    line.cells.forEach((c, n) => {
+      let s = c.s, x0 = c.x0;
+      if (!date) { const d = txReadDate(s); if (d && (n === 0 || d.len >= s.length)) { date = d; x0 += (c.x1 - c.x0) * d.len / s.length; s = s.slice(d.len).trim(); if (!s) return; } }
+      const r = txCellMoney({ s, x0, x1: c.x1 }); money.push(...r.found); if (r.rest) parts.push({ s: r.rest, x0 });
+    });
+    if (date && parts[0]) { const d2 = txReadDate(parts[0].s); if (d2) parts[0].s = parts[0].s.slice(d2.len).trim(); }
+    const text = parts.map(p => p.s).filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), f = txFlat(text), end = money[money.length - 1];
+    const balOf = m => m.dr ? -Math.abs(m.v) : m.v;
+    if (TX_OPEN.test(f) && end) { stop(); cur = null; ev.push({ t: "bal", v: balOf(end) }); if (date) last = date; continue; }
+    if (TX_CLOSE.test(f)) { stop(); cur = null; last = null; if (end) ev.push({ t: "end", v: balOf(end) }); continue; }
+    if (TX_SUMLINE.test(f)) { stop(); cur = null; last = null; continue; }
+    if (/^(solde|balance)\b(?! transfer)/.test(f)) { if (end) ev.push({ t: "bal", v: balOf(end) }); continue; }
+    if (!money.length) { if (text) held.push({ line, date, text, x0: parts[0].x0 }); else if (date) last = date; continue; }
+    let amts, bal;
+    if (hasHdr) {
+      if (!cols) continue;
+      for (const m of money) { let best = null, dist = 55; for (const c of cols) { const d = Math.min(Math.abs(m.x1 - c.x1), Math.abs((m.x0 + m.x1) / 2 - c.cx)); if (d < dist) { dist = d; best = c.k; } } m.k = best; }
+      bal = money.find(m => m.k === "bal"); amts = money.filter(m => m.k && m.k !== "bal");
+      /* Montant daté qui ne tombe sous aucun titre : on le garde, le solde dira si c'est un + ou un − */
+      if (!amts.length && !bal && date) { money[0].k = "amt"; amts = [money[0]]; bal = money.length > 1 ? end : null; }
+      if (!amts.length) { if (bal && (date || inTable)) ev.push({ t: "bal", v: balOf(bal) }); continue; }
+      if (!date && !(inTable && (last || held.some(x => x.date)))) continue;
+    } else {
+      if (!date) continue;
+      amts = [money[0]]; bal = money.length > 1 ? end : null;
+    }
+    /* Sans date : les lignes juste au-dessus font partie de cette transaction */
+    const pre = [];
+    if (!date) { let p = line; for (let k = held.length - 1; k >= 0 && near(held[k].line, p); k--) { pre.unshift(held[k]); p = held[k].line; if (held[k].date) break; } }
+    tail(held.slice(0, held.length - pre.length)); held = [];
+    const desc = [...pre.map(x => x.text), text].filter(Boolean), words = txFlat(desc.join(" "));
+    let amt = 0, sure = true;
+    for (const m of amts) {
+      const v = Math.abs(m.v);
+      if (m.k === "out") amt -= v; else if (m.k === "in") amt += v;
+      else if (m.v < 0 || m.dr) amt -= v; else if (m.cr) amt += v;
+      else { sure = false; amt += /depot|deposit|\brecu|received|virement de|interac de/.test(words) ? v : -v; }
+    }
+    const raw = date || pre.find(x => x.date)?.date || last; if (!raw) continue;
+    last = raw;
+    cur = { raw, amt: r2(amt), sure, signed: amts.some(m => m.v < 0), k: amts[0].k, bal: bal ? balOf(bal) : null, desc, line, dx: parts[0] ? parts[0].x0 : 0 };
+    ev.push({ t: "tx", x: cur });
+  }
+  stop();
+  let txs = ev.filter(e => e.t === "tx").map(e => e.x);
+  /* Une seule colonne « Montant » avec des « − » : les autres montants sont des dépôts */
+  if (txs.some(t => t.signed && t.k !== "out" && t.k !== "in")) for (const t of txs) if (!t.sure && t.k === "amt") t.amt = Math.abs(t.amt);
+  const until = txPdfEnd(lines), ab = txs.map(t => t.raw).filter(r => r.a !== undefined), mNow = until.getMonth() + 1, mPrev = mNow === 1 ? 12 : mNow - 1;
+  const hits = key => ab.filter(r => r[key] === mNow || r[key] === mPrev).length;
+  const dmy = ab.some(r => r.a > 12) ? true : ab.some(r => r.b > 12) ? false : /mm[ \/-]?(jj|dd)/.test(heads) ? false : /(jj|dd)[ \/-]?mm/.test(heads) ? true : hits("b") >= hits("a");
+  for (const t of txs) {
+    const r = t.raw; let m = r.m, d = r.d;
+    if (r.a !== undefined) [m, d] = r.a > 12 || (dmy && r.b <= 12) ? [r.b, r.a] : [r.a, r.b];
+    let y = r.y || until.getFullYear(); if (!r.y && new Date(y, m - 1, d) - until > 10 * 864e5) y--;
+    t.date = y + "-" + pad(m) + "-" + pad(d);
+  }
+  if (txs.length > 1 && txs[0].date > txs[txs.length - 1].date) { ev.reverse(); txs = ev.filter(e => e.t === "tx").map(e => e.x); }
+  /* Le solde du relevé a le dernier mot sur les + et les − */
+  let run = null, pend = [], checks = 0, bad = 0, gap = 0;
+  const sum = () => r2(pend.reduce((a, t) => a + t.amt, 0));
+  const fits = target => {
+    if (Math.abs(sum() - target) < 0.005) return true;
+    if (!pend.length || pend.length > 16) return false;
+    const c = pend.map(t => Math.round(Math.abs(t.amt) * 100)), want = Math.round(target * 100);
+    let best = null, cost = 1e9;
+    for (let mask = 0; mask < 1 << pend.length; mask++) {
+      let s = 0, n = 0;
+      for (let j = 0; j < pend.length; j++) { const up = (mask >> j) & 1; s += up ? c[j] : -c[j]; if (!!up !== pend[j].amt > 0) n += pend[j].sure ? 100 : 1; }
+      if (s === want && n < cost) { cost = n; best = mask; }
+    }
+    if (best === null) return false;
+    pend.forEach((t, j) => { t.amt = ((best >> j) & 1 ? 1 : -1) * Math.abs(t.amt); }); return true;
+  };
+  const miss = target => { bad++; gap = r2(gap + Math.abs(target - sum())); };
+  for (const e of ev) {
+    if (e.t === "tx") { pend.push(e.x); if (e.x.bal !== null) { if (run !== null) { const target = r2(e.x.bal - run); checks++; if (!fits(target)) miss(target); } run = e.x.bal; pend = []; } continue; }
+    if (run !== null) { const target = r2(e.v - run), had = pend.length;
+      if (fits(target)) { if (had) { checks++; pend[had - 1].bal = e.v; } } else if (e.t === "end") { checks++; miss(target); } }
+    run = e.v; pend = [];
+  }
+  return { list: txs.filter(t => t.amt).map(t => ({ date: t.date, desc: t.desc.join(" · ").replace(/\s+/g, " ").slice(0, 140) || "Transaction", amt: r2(t.amt), bal: t.bal, fmt: "pdf" })), checks, bad, gap };
+}
+async function txPdfOpen(files) {
+  if (files.length > 24 || files.some(f => f.size > 10e6)) return toast("Choisissez au plus 24 relevés de 10 Mo chacun.");
+  toast(files.length > 1 ? "Lecture des relevés…" : "Lecture du relevé…");
+  let L; try { L = await loadPdf(); } catch (e) { return toast("Impossible de charger le lecteur PDF. Vérifiez votre connexion internet."); }
+  const parts = [], problems = [];
+  for (const f of files) {
+    try {
+      const lines = await txPdfLines(L, await f.arrayBuffer());
+      if (lines.reduce((a, l) => a + l.cells.length, 0) < 8) { problems.push(f.name + " : c'est une image (document numérisé), le texte ne se lit pas"); continue; }
+      const r = txPdfRead(lines);
+      if (!r.list.length) problems.push(f.name + " : aucune transaction trouvée"); else parts.push({ name: f.name, ...r });
+    } catch (e) { problems.push(f.name + (e?.name === "PasswordException" ? " : protégé par un mot de passe" : " : PDF illisible")); }
+  }
+  if (!parts.length) return toast(problems.join(" · ") + ".");
+  txPdfPreview(parts, problems);
+}
+function txPdfPreview(parts, problems) {
+  /* Deux relevés qui se chevauchent : on ne double pas */
+  const seen = new Map(), list = [];
+  for (const p of parts) { const here = new Map(); for (const x of p.list) { const k = txKey(x), n = (here.get(k) || 0) + 1; here.set(k, n); if (n > (seen.get(k) || 0)) { seen.set(k, n); list.push({ ...x }); } } }
+  list.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const bad = parts.filter(p => p.bad), unchecked = parts.filter(p => !p.checks);
+  const dlg = h("dialog", { class: "op-dlg tx-dlg", "aria-label": "Importer le relevé" }), close = () => { dlg.close(); dlg.remove(); };
+  let flip = false;
+  const paint = () => {
+    const rows = list.map(({ skip, ...x }) => ({ ...x, amt: flip ? -x.amt : x.amt, bal: flip ? null : x.bal }));
+    const kept = rows.filter((_, i) => !list[i].skip), add = txNew(kept), fresh = new Set(add), s = txSum(add.map(x => ({ ...x, cat: txCat(x.desc, x.amt) })));
+    const old = kept.length - add.length, top = dlg.querySelector(".tx-all")?.scrollTop || 0;
+    const status = bad.length ? h("p", { class: "ai-lost" }, "⚠ Le total lu ne concorde pas avec les soldes du relevé (écart de " + money.format(r2(bad.reduce((a, p) => a + p.gap, 0))) + " : " + bad.map(p => p.name).join(", ") + "). Comparez les lignes avec votre relevé avant d'importer.")
+      : unchecked.length ? h("p", { class: "ai-lost" }, "⚠ Aucun solde à comparer : vérifiez les montants, les + et les − avant d'importer.")
+      : h("p", { class: "tx-ok" }, "✓ Les montants concordent avec les soldes du relevé.");
+    dlg.replaceChildren(h("form", { class: "op-dlg-f", onsubmit: ev => { ev.preventDefault(); if (!add.length) return; const k = txImport(kept); close(); toast(aiPl(k, "transaction") + " importée" + (k > 1 ? "s" : "") + "."); render(false); } },
+      h("div", { class: "op-dlg-h" }, h("h3", null, "Importer le relevé"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+      h("p", { class: "note" }, (parts.length > 1 ? parts.length + " relevés" : parts[0].name) + " · " + aiPl(list.length, "transaction") + " lue" + (list.length > 1 ? "s" : "") + (old ? " · " + old + " déjà là (ignorées)" : "")),
+      status,
+      problems.length ? h("p", { class: "ai-lost" }, "Non lu : " + problems.join(" · ")) : null,
+      h("div", { class: "tx-prev tx-all" }, rows.map((x, i) => h("div", { class: fresh.has(x) ? null : "off" },
+        h("span", null, x.date), h("span", { title: x.desc }, x.desc),
+        h("button", { type: "button", class: "tx-sign" + (x.amt > 0 ? " tx-in" : ""), title: "Changer + / −", onclick: () => { list[i].amt = -list[i].amt; paint(); } }, txSigned(x.amt)),
+        h("button", { type: "button", class: "tx-x", "aria-label": (list[i].skip ? "Remettre " : "Retirer ") + x.desc, onclick: () => { list[i].skip = !list[i].skip; paint(); } }, list[i].skip ? "↺" : "×")))),
+      h("p", { class: "note" }, "Cliquez un montant pour changer + / −, ou × pour retirer une ligne. À importer : entrées " + money.format(s.in) + ", sorties " + money.format(s.out) + "."),
+      h("label", { class: "tx-check" }, h("input", { type: "checkbox", checked: flip, onchange: ev => { flip = ev.target.checked; paint(); } }), "Relevé de carte de crédit (inverser + et −)"),
+      h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit", disabled: !add.length || null }, add.length ? "Importer " + aiPl(add.length, "transaction") : "Rien de nouveau"), h("button", { class: "btn", type: "button", onclick: close }, "Annuler"))));
+    dlg.querySelector(".tx-all").scrollTop = top;
+  };
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  paint(); document.body.append(dlg); dlg.showModal();
 }
 function txPreview(name, text) {
   const ofx = /<STMTTRN>/i.test(text), rows = ofx ? [] : txCsv(text), m = ofx ? null : txGuessCols(rows);
@@ -9359,11 +9604,11 @@ function opBank() {
   const lastM = all.reduce((a, x) => x.date.slice(0, 7) > a ? x.date.slice(0, 7) : a, "");
   const sel = S.txM || (all.some(x => x.date.startsWith(cur)) || !lastM ? cur : lastM);
   const go = m => { S.txM = m; render(false); };
-  const acts = edit ? [h("button", { type: "button", class: "btn primary", onclick: txPickFile }, "Importer le fichier de la banque"), h("button", { type: "button", class: "btn", onclick: () => txEdit() }, "+ Ajouter")] : [];
+  const acts = edit ? [h("button", { type: "button", class: "btn primary", onclick: txPickFile }, "Importer un relevé (PDF ou CSV)"), h("button", { type: "button", class: "btn", onclick: () => txEdit() }, "+ Ajouter")] : [];
   const warn = TX_LOCAL ? h("p", { class: "ai-lost" }, "⚠ Ces transactions restent sur cet appareil. Lancez supabase-transactions.sql dans Supabase.") : null;
   if (!all.length) return [warn, h("section", { class: "panel tx-empty" }, h("h3", null, "Suivez l'argent qui entre et qui sort"),
-    h("p", null, "1. Sur le site de votre banque (AccèsD, RBC, TD, BMO, Banque Nationale…), ouvrez vos transactions et choisissez « Télécharger » en format CSV (ou OFX / QFX)."),
-    h("p", null, "2. Importez le fichier ici. Chantio classe les montants par mois et ne compte jamais deux fois la même transaction."),
+    h("p", null, "1. Sur le site de votre banque (AccèsD, RBC, TD, BMO, Banque Nationale…), téléchargez votre relevé en PDF, ou vos transactions en CSV (OFX / QFX)."),
+    h("p", null, "2. Importez le fichier ici (plusieurs relevés PDF à la fois si vous voulez). Chantio classe les montants par mois et évite de compter deux fois la même transaction."),
     acts.length ? h("div", { class: "row" }, acts) : h("p", { class: "note" }, "Aucune transaction pour l'instant."))].filter(Boolean);
   const inM = m => all.filter(x => x.date.startsWith(m)), months = [...Array(12)].map((_, i) => txShift(sel > cur ? sel : cur, i - 11));
   if (!months.includes(sel)) months.splice(0, 12, ...[...Array(12)].map((_, i) => txShift(sel, i - 11)));
