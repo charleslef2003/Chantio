@@ -252,6 +252,13 @@ Object.assign(EN, {
 "Aucun reçu ne correspond à ces filtres.": "No receipts match these filters.",
 "Aucun reçu pour l'instant. Les reçus scannés par vos employés apparaîtront ici, classés par mois.": "No receipts yet. Receipts scanned by your employees will appear here, sorted by month.",
 "Aucun reçu pour l'instant. Scannez vos reçus : ils seront classés par mois selon leur date.": "No receipts yet. Scan your receipts: they will be sorted by month based on their date.",
+"Aucun reçu pour l'instant. Les reçus scannés par vos employés apparaîtront ici. Une fois approuvés, ils sont classés par mois, puis par mode de paiement.": "No receipts yet. Receipts scanned by your employees will appear here. Once approved, they are filed by month, then by payment method.",
+"Aucun reçu pour l'instant. Scannez vos reçus : une fois approuvés, ils seront classés par mois, puis par mode de paiement.": "No receipts yet. Scan your receipts: once approved, they will be filed by month, then by payment method.",
+"Une fois approuvé, le reçu est rangé automatiquement dans le dossier du mois, puis du mode de paiement.": "Once approved, the receipt is filed automatically in the month folder, then the payment method folder.",
+"Reçus approuvés": "Approved receipts",
+"Classés par mois, puis par mode de paiement": "Filed by month, then by payment method",
+"Sans mode de paiement": "No payment method",
+"Aucun reçu ne correspond à ces filtres.": "No receipts match these filters.",
 "Ce reçu est approuvé : seul un administrateur peut le supprimer.": "This receipt is approved: only an administrator can delete it.",
 "Date du reçu": "Receipt date",
 "Enregistrer le reçu": "Save the receipt",
@@ -2686,6 +2693,13 @@ table.ts-tbl tr.wk-sep td{background:var(--bg);font-weight:700;font-size:.82rem;
 @media (max-width:620px){.rprev{grid-template-columns:1fr}.rprev img{max-height:240px}}
 .mhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .mhead h3{margin:0;text-transform:capitalize}
+.rfold{border:1px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden}
+.rfold.sub{border-radius:8px;margin:8px 0 0;background:var(--bg)}
+.rfold-h{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;flex-wrap:wrap}
+.rfold-h:hover{background:var(--panel-2,rgba(128,128,128,.08))}
+.rfold-ic{font-size:1.1rem}.rfold-ch{opacity:.6}
+.rfold-b{padding:0 12px 6px;border-top:1px solid var(--line)}
+.rfold.sub .rfold-h{min-height:40px;font-size:.95rem}
 .rc{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
 .rc:last-child{border-bottom:0}
 .rc .th{width:56px;height:56px;border-radius:6px;border:1px solid var(--line);background:var(--bg) center/cover no-repeat;cursor:pointer;padding:0}
@@ -6200,8 +6214,7 @@ async function saveReceipt(f) {
   try { await idb.put(rKey(r.id), dr.blob); } catch (e) { return toast("Impossible d'enregistrer le reçu : espace insuffisant dans ce navigateur."); }
   (D.receipts ||= []).push(r); save(); clearDraft();
   f.querySelectorAll("input").forEach(i => i.dataset.reset = "1");
-  const fd = fromIso(date); S.rcptMonth = new Date(fd.getFullYear(), fd.getMonth(), 1);
-  toast("Reçu classé dans " + monthFmt.format(fd) + "."); render(false);
+  toast("Reçu enregistré. Une fois approuvé, il sera classé dans le dossier de " + monthFmt.format(fromIso(date)) + "."); render(false);
 }
 async function openReceipt(r) {
   let blob; try { blob = await idb.get(rKey(r.id)); } catch (e) {}
@@ -6246,26 +6259,12 @@ function vReceipts() {
   const mgr = can.manage(), mine = emp(ME.employeeId);
   S.rcptEmp ??= ""; S.rcptSt ??= "";
   const all = (D.receipts || []).filter(r => mgr || r.employeeId === ME.employeeId);
-  /* Navigation par mois (flèches passé / futur) ou tout afficher */
-  const now = new Date(), thisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  S.rcptView ||= "mois"; S.rcptMonth ||= thisMonth;
-  const rm = S.rcptMonth, mKey = iso(rm).slice(0, 7), byMonth = S.rcptView === "mois";
-  const atNow = mKey === iso(thisMonth).slice(0, 7), future = rm > thisMonth;
-  const goMonth = d => { S.rcptMonth = new Date(d.getFullYear(), d.getMonth(), 1); render(false); };
-  const rnav = h("section", { class: "panel hnav" },
-    h("div", { class: "chips", role: "group", "aria-label": "Période affichée" },
-      [["mois", "Par mois"], ["tout", "Tout"]].map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.rcptView === k), onclick: () => { S.rcptView = k; render(false); } }, l))),
-    byMonth ? h("div", { class: "hnav-row" },
-      h("button", { class: "btn sm arrow", type: "button", "aria-label": "Mois précédent", title: "Mois précédent", onclick: () => goMonth(new Date(rm.getFullYear(), rm.getMonth() - 1, 1)) }, "‹"),
-      h("b", { class: "hnav-lbl" }, monthFmt.format(rm).replace(/^./, c => c.toUpperCase()), future ? h("span", { class: "pill off", style: "margin-left:8px;vertical-align:middle" }, "À venir") : null),
-      h("button", { class: "btn sm arrow", type: "button", "aria-label": "Mois suivant", title: "Mois suivant", onclick: () => goMonth(new Date(rm.getFullYear(), rm.getMonth() + 1, 1)) }, "›")) : null,
-    byMonth ? h("div", { class: "hnav-row" },
-      h("button", { class: "btn sm", type: "button", disabled: atNow, onclick: () => goMonth(now) }, "Ce mois-ci"),
-      h("label", { class: "hnav-go" }, "Aller au", h("input", { id: "rc_go", "data-reset": "1", type: "month", value: "", ...pickDate(v => { if (v) goMonth(fromIso(v + "-01")); }) }))) : null);
-  const list = all.filter(r => (!byMonth || r.date.slice(0, 7) === mKey) && (!S.rcptEmp || r.employeeId === S.rcptEmp) && (!S.rcptSt || r.status === S.rcptSt))
+  /* Reçus à approuver en haut ; une fois approuvés, ils sont rangés en dossiers : mois › mode de paiement */
+  const now = new Date(), thisKey = iso(new Date(now.getFullYear(), now.getMonth(), 1)).slice(0, 7);
+  S.rcptOpen ||= {};
+  const list = all.filter(r => (!S.rcptEmp || r.employeeId === S.rcptEmp) && (!S.rcptSt || r.status === S.rcptSt))
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-  const mTot = list.reduce((s, r) => s + (r.amount || 0), 0), pend = list.filter(r => r.status === "soumise").length;
-  const rtiles = h("div", { class: "tiles t3" },
+  const mTot = list.reduce((s, r) => s + (r.amount || 0), 0), pend = list.filter(r => r.status === "soumise").length;  const rtiles = h("div", { class: "tiles t3" },
     h("div", { class: "tile" }, h("span", { class: "lbl" }, "Reçus"), h("b", { class: "num" }, list.length)),
     h("div", { class: "tile" }, h("span", { class: "lbl" }, "Montant total"), h("b", { class: "num" }, money.format(mTot))),
     h("div", { class: "tile" + (pend ? " warn" : "") }, h("span", { class: "lbl" }, "Non approuvées"), h("b", { class: "num" }, pend)));
@@ -6312,10 +6311,9 @@ function vReceipts() {
     h("div", { class: "chips", role: "group", "aria-label": "Statut" },
       [["", "Toutes"], ["soumise", "Non approuvées"], ["traitee", "Approuvées"]].map(([k, l]) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.rcptSt === k), onclick: () => { S.rcptSt = k; render(); } }, l))),
     h("span", { class: "spacer" }),
-    list.length ? h("button", { class: "btn sm", type: "button", onclick: () => downloadCsv(byMonth ? "recus-" + mKey + ".csv" : "recus.csv", [["Date du reçu", "Mois", "Employé", "Fournisseur", "Mode de paiement", "Montant", "Statut", "Note", "Ajoutée le"],
+    list.length ? h("button", { class: "btn sm", type: "button", onclick: () => downloadCsv("recus.csv",[["Date du reçu", "Mois", "Employé", "Fournisseur", "Mode de paiement", "Montant", "Statut", "Note", "Ajoutée le"],
       ...list.map(r => [r.date, r.date.slice(0, 7), empName(r.employeeId), r.vendor, r.pay || "", r.amount ?? "", R_ST[r.status], r.note, new Date(r.createdAt).toLocaleDateString("fr-CA")])]) }, "Exporter (CSV)") : null) : null;
 
-  const months = {}; list.forEach(r => (months[r.date.slice(0, 7)] ||= []).push(r));
   const row = r => {
     const own = r.employeeId === ME.employeeId, canDel = can.admin() || ((can.manage() || own) && r.status === "soumise");
     return h("div", { class: "rc st-" + r.status },
@@ -6331,17 +6329,35 @@ function vReceipts() {
         may("rc.approve") ? h("button", { class: "btn sm ghost", type: "button", onclick: () => { r.status = r.status === "traitee" ? "soumise" : "traitee"; save(); render(); } }, r.status === "traitee" ? "Retirer l'approbation" : "Approuver") : null,
         canDel ? h("button", { class: "btn sm ghost danger", type: "button", onclick: () => askDeleteReceipt(r) }, "Supprimer") : r.status === "traitee" ? h("span", { class: "note", style: "align-self:center" }, "Approuvée : ne peut plus être supprimée") : null));
   };
-  const groups = Object.keys(months).sort().reverse().map(m => {
-    const rs = months[m], tot = rs.reduce((s, r) => s + (r.amount || 0), 0);
-    return h("section", { class: "panel" },
-      h("div", { class: "mhead" }, h("h3", null, monthFmt.format(fromIso(m + "-01"))), h("span", { class: "spacer" }),
-        h("span", { class: "muted" }, rs.length + " reçu" + (rs.length > 1 ? "s" : "") + " · ", h("b", { class: "num", style: "color:var(--ink)" }, money.format(tot)))),
-      rs.map(row));
-  });
-  const body = !all.length ? h("section", { class: "panel" }, emptyBox(mgr ? "Aucun reçu pour l'instant. Les reçus scannés par vos employés apparaîtront ici, classés par mois." : "Aucun reçu pour l'instant. Scannez vos reçus : ils seront classés par mois selon leur date."))
-    : !list.length ? h("section", { class: "panel" }, h("p", { class: "muted", style: "margin:0;text-align:center" }, byMonth ? (future ? "Mois à venir : aucun reçu pour l'instant." : "Aucun reçu en " + monthFmt.format(rm) + (S.rcptEmp || S.rcptSt ? " avec ces filtres." : ".")) : "Aucun reçu ne correspond à ces filtres.")) : groups;
-  const fine = h("p", { class: "note" }, "Version de test : les photos restent dans ce navigateur. En production, elles seront envoyées au bureau automatiquement.");
-  return [head, mine || mgr ? capture : null, all.length ? rnav : null, all.length ? rtiles : null, filters, ...[body].flat(), fine];
+  /* Dossiers : mois (le plus récent d'abord) › mode de paiement */
+  const openK = (k, dflt) => S.rcptOpen[k] ?? dflt, flip = (k, dflt) => () => { S.rcptOpen[k] = !openK(k, dflt); render(false); };
+  const sum = rs => rs.reduce((s, r) => s + (r.amount || 0), 0), cnt = rs => rs.length + " reçu" + (rs.length > 1 ? "s" : "");
+  const folder = (k, dflt, icon, title, rs, kids, cls) => {
+    const op = openK(k, dflt);
+    return h("div", { class: "rfold " + (cls || "") },
+      h("button", { class: "rfold-h", type: "button", "aria-expanded": String(op), onclick: flip(k, dflt) },
+        h("span", { class: "rfold-ic", "aria-hidden": "true" }, op ? "📂" : "📁"), h("b", null, title), h("span", { class: "spacer" }),
+        h("span", { class: "muted" }, cnt(rs) + " · ", h("b", { class: "num", style: "color:var(--ink)" }, money.format(sum(rs)))), h("span", { class: "rfold-ch", "aria-hidden": "true" }, op ? "▾" : "▸")),
+      op ? h("div", { class: "rfold-b" }, kids) : null);
+  };
+  const pendL = list.filter(r => r.status === "soumise"), doneL = list.filter(r => r.status === "traitee");
+  const months = {}; doneL.forEach(r => (months[r.date.slice(0, 7)] ||= []).push(r));
+  const payRank = p => { const i = PAY_MODES.indexOf(p); return p ? (i < 0 ? 98 : i) : 99; };
+  const groups = [];
+  if (pendL.length) groups.push(h("section", { class: "panel" },
+    h("div", { class: "mhead" }, h("h3", { style: "text-transform:none" }, "À approuver"), h("span", { class: "spacer" }), h("span", { class: "muted" }, cnt(pendL) + " · ", h("b", { class: "num", style: "color:var(--ink)" }, money.format(sum(pendL))))),
+    h("p", { class: "note", style: "margin:0 0 6px" }, "Une fois approuvé, le reçu est rangé automatiquement dans le dossier du mois, puis du mode de paiement."),
+    pendL.map(row)));
+  if (doneL.length) groups.push(h("section", { class: "panel" },
+    h("div", { class: "mhead" }, h("h3", { style: "text-transform:none" }, "Reçus approuvés"), h("span", { class: "spacer" }), h("span", { class: "muted" }, "Classés par mois, puis par mode de paiement")),
+    Object.keys(months).sort().reverse().map(m => {
+      const rs = months[m], pays = {}; rs.forEach(r => (pays[r.pay || ""] ||= []).push(r));
+      return folder("m:" + m, m === thisKey, "", monthFmt.format(fromIso(m + "-01")).replace(/^./, c => c.toUpperCase()), rs,
+        Object.keys(pays).sort((a, b) => payRank(a) - payRank(b)).map(p => folder("p:" + m + "|" + p, true, "", p || "Sans mode de paiement", pays[p], pays[p].map(row), "sub")));
+    })));
+  const body = !all.length ? h("section", { class: "panel" }, emptyBox(mgr ? "Aucun reçu pour l'instant. Les reçus scannés par vos employés apparaîtront ici. Une fois approuvés, ils sont classés par mois, puis par mode de paiement." : "Aucun reçu pour l'instant. Scannez vos reçus : une fois approuvés, ils seront classés par mois, puis par mode de paiement."))
+    : !list.length ? h("section", { class: "panel" }, h("p", { class: "muted", style: "margin:0;text-align:center" }, "Aucun reçu ne correspond à ces filtres.")) : groups;  const fine = h("p", { class: "note" }, "Version de test : les photos restent dans ce navigateur. En production, elles seront envoyées au bureau automatiquement.");
+  return [head, mine || mgr ? capture : null, all.length ? rtiles : null, filters, ...[body].flat(), fine];
 }
 
 function vDocs() {
