@@ -4576,7 +4576,7 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .tx-list li select{min-height:34px;padding:4px 8px;font-size:.82rem;margin:0}.tx-list li b{text-align:right;font-variant-numeric:tabular-nums}.tx-in{color:#6fb2f7}.tx-vir{color:var(--muted);text-decoration:line-through}.tx-undo{margin-top:10px;font-size:.85rem}
 .tx-empty p{line-height:1.5}
 .tx-dlg{width:min(640px,calc(100% - 24px))}.tx-prev{display:grid;gap:4px;font-size:.82rem}.tx-prev div{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:8px}.tx-prev span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tx-prev.tx-all{max-height:min(44vh,400px);overflow:auto;gap:0}.tx-prev.tx-all div{grid-template-columns:78px minmax(0,1fr) auto 30px;align-items:center;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.07)}.tx-prev.tx-all div.off{opacity:.45;text-decoration:line-through}.tx-sign,.tx-x{background:none;border:0;border-radius:6px;padding:4px 6px;color:inherit;font:inherit;font-weight:700;cursor:pointer}.tx-sign{text-align:right;font-variant-numeric:tabular-nums}.tx-sign.tx-in{color:#6fb2f7}.tx-sign:hover,.tx-x:hover{background:rgba(255,255,255,.08)}.tx-ok{color:#6fd39b;font-size:.86rem;margin:0}
+.tx-prev.tx-all{max-height:min(44vh,400px);overflow:auto;gap:0}.tx-prev.tx-all div{grid-template-columns:78px minmax(0,1fr) auto 30px;align-items:center;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.07)}.tx-prev.tx-all div.off{opacity:.45;text-decoration:line-through}.tx-sign,.tx-x{background:none;border:0;border-radius:6px;padding:4px 6px;color:inherit;font:inherit;font-weight:700;cursor:pointer}.tx-sign{text-align:right;font-variant-numeric:tabular-nums}.tx-sign.tx-in{color:#6fb2f7}.tx-sign:hover,.tx-x:hover{background:rgba(255,255,255,.08)}.tx-out{color:#f08a52}.tx-q{color:#f0b44c}.tx-sumline{display:grid;gap:4px;font-size:.86rem;font-variant-numeric:tabular-nums}.tx-sumline div{display:flex;flex-wrap:wrap;gap:2px 16px}.tx-sumline div>span:first-child{font-weight:700;text-transform:capitalize;min-width:120px}
 .tx-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tx-cols>*{min-width:0}.tx-check{display:flex;gap:8px;align-items:center;font-size:.86rem;margin:4px 0}.tx-check input{width:auto;min-height:0;margin:0}
 @media (max-width:640px){.tx-list li{grid-template-columns:52px minmax(0,1fr) auto;gap:4px 8px}.tx-list li select{grid-column:2/-1;grid-row:2}.tx-plot{padding-left:32px}.tx-grid span{left:32px}.tx-month b{min-width:120px}.tx-cols{grid-template-columns:1fr}.tx-m small{font-size:.6rem}.tx-prev.tx-all span:nth-child(2){white-space:normal;overflow-wrap:anywhere}}
 .cmark.cmark-g{display:inline-grid;width:17px;height:17px;margin-right:6px;vertical-align:-4px}
@@ -9151,7 +9151,8 @@ function vOps() {
 }
 
 /* ---------- Transactions : ce qui entre et sort du compte de banque, mois par mois ----------
-   D.txns = [{ id, date, desc, amt (+ entrée, − sortie), cat, catSet, bal, seq, fit, batch, src, createdAt }]
+   D.txns = [{ id, date, desc, amt (+ entrée, − sortie), cat, catSet, seq, fit, batch, src, createdAt }]
+   Le solde du compte n'est ni lu ni gardé : le profit du mois = entrées − sorties.
    Importé du fichier CSV ou OFX de la banque (aucune connexion directe, aucun numéro de compte conservé). */
 let TX_LOCAL = false;
 const TX_CATS = [["client", "Paiements clients", 1], ["autrein", "Autre entrée", 1],
@@ -9241,7 +9242,7 @@ function txFromCsv(rows, m) {
     else { const s = txNum(r[m.out]), e = txNum(r[m.inn]); amt = s === null && e === null ? null : r2(Math.abs(e || 0) - Math.abs(s || 0)); }
     if (amt === null || !amt) continue;
     if (m.flip) amt = -amt;
-    out.push({ date, desc: m.desc.map(i => r[i]).filter(Boolean).join(" · ").replace(/\s+/g, " ").slice(0, 140) || "Transaction", amt: r2(amt), bal: m.bal >= 0 ? txNum(r[m.bal]) : null });
+    out.push({ date, desc: m.desc.map(i => r[i]).filter(Boolean).join(" · ").replace(/\s+/g, " ").slice(0, 140) || "Transaction", amt: r2(amt) });
   }
   return out;
 }
@@ -9249,7 +9250,7 @@ function txFromOfx(text) {
   const tag = (b, k) => (b.match(new RegExp("<" + k + ">([^<\\r\\n]*)", "i"))?.[1] || "").trim().replace(/&amp;/g, "&");
   return text.split(/<STMTTRN>/i).slice(1).map(b => { b = b.split(/<\/STMTTRN>/i)[0];
     const date = txDate(tag(b, "DTPOSTED").slice(0, 8)), amt = txNum(tag(b, "TRNAMT")), name = tag(b, "NAME"), memo = tag(b, "MEMO");
-    return date && amt ? { date, desc: [name, memo !== name ? memo : ""].filter(Boolean).join(" · ").slice(0, 140) || "Transaction", amt: r2(amt), bal: null, fit: tag(b, "FITID") || null } : null; }).filter(Boolean);
+    return date && amt ? { date, desc: [name, memo !== name ? memo : ""].filter(Boolean).join(" · ").slice(0, 140) || "Transaction", amt: r2(amt), fit: tag(b, "FITID") || null } : null; }).filter(Boolean);
 }
 /* Ce qui est déjà là n'est pas importé deux fois (même date, montant et description, ou même identifiant de la banque).
    Le PDF et le CSV n'écrivent pas la description pareil : entre deux formats, même date et même montant suffisent. */
@@ -9374,12 +9375,10 @@ function txPdfEnd(lines) {
   for (const f of texts) { const x = f.match(new RegExp("\\b(" + M + ")\\.? (20\\d\\d)")); if (x) return new Date(+x[2], txMoisNo(x[1]), 0); }
   return parse(TODAY);
 }
-const TX_OPEN = /solde (reporte|precedent|anterieur|d.?ouverture|initial|au debut|de depart)|opening balance|balance (brought )?forward|(beginning|previous|starting) balance/;
-const TX_CLOSE = /solde (de (cloture|fermeture|fin)|final|a la fin)|closing balance|ending balance/;
-const TX_SUMLINE = /^(sous-?total|total|totaux|nombre d|number of|no\. of|sommaire|resume|summary)\b/;
-/* Lignes → transactions, puis vérification avec les soldes du relevé */
+const TX_BALLINE = /^(solde|balance)\b(?! transfer)|solde (reporte|precedent|anterieur|d.?ouverture|initial|au debut|de depart|de cloture|de fermeture|de fin|final|a la fin)|opening balance|balance (brought )?forward|(beginning|previous|starting|closing|ending) balance/;const TX_SUMLINE = /^(sous-?total|total|totaux|nombre d|number of|no\. of|sommaire|resume|summary)\b/;
+/* Lignes → transactions. La colonne « Solde » ne sert à rien : seules les entrées et les sorties comptent. */
 function txPdfRead(lines) {
-  const hasHdr = lines.some((l, i) => txPdfHeader(lines, i)), ev = [];
+  const hasHdr = lines.some((l, i) => txPdfHeader(lines, i)), txs = [];
   let cols = null, inTable = false, page = 0, cur = null, held = [], last = null, heads = "";
   const near = (a, b) => a.p === b.p && b.y - a.y <= b.fs * 2.4;
   /* Suite d'une description sur les lignes d'en dessous */
@@ -9397,25 +9396,25 @@ function txPdfRead(lines) {
       const r = txCellMoney({ s, x0, x1: c.x1 }); money.push(...r.found); if (r.rest) parts.push({ s: r.rest, x0 });
     });
     if (date && parts[0]) { const d2 = txReadDate(parts[0].s); if (d2) parts[0].s = parts[0].s.slice(d2.len).trim(); }
-    const text = parts.map(p => p.s).filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), f = txFlat(text), end = money[money.length - 1];
-    const balOf = m => m.dr ? -Math.abs(m.v) : m.v;
-    if (TX_OPEN.test(f) && end) { stop(); cur = null; ev.push({ t: "bal", v: balOf(end) }); if (date) last = date; continue; }
-    if (TX_CLOSE.test(f)) { stop(); cur = null; last = null; if (end) ev.push({ t: "end", v: balOf(end) }); continue; }
+    const text = parts.map(p => p.s).filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), f = txFlat(text);
+    /* Les lignes de solde et de totaux ne sont pas des transactions */
+    if (TX_BALLINE.test(f)) { stop(); cur = null; if (date) last = date; continue; }
     if (TX_SUMLINE.test(f)) { stop(); cur = null; last = null; continue; }
-    if (/^(solde|balance)\b(?! transfer)/.test(f)) { if (end) ev.push({ t: "bal", v: balOf(end) }); continue; }
     if (!money.length) { if (text) held.push({ line, date, text, x0: parts[0].x0 }); else if (date) last = date; continue; }
-    let amts, bal;
+    let amts;
     if (hasHdr) {
       if (!cols) continue;
       for (const m of money) { let best = null, dist = 55; for (const c of cols) { const d = Math.min(Math.abs(m.x1 - c.x1), Math.abs((m.x0 + m.x1) / 2 - c.cx)); if (d < dist) { dist = d; best = c.k; } } m.k = best; }
-      bal = money.find(m => m.k === "bal"); amts = money.filter(m => m.k && m.k !== "bal");
-      /* Montant daté qui ne tombe sous aucun titre : on le garde, le solde dira si c'est un + ou un − */
-      if (!amts.length && !bal && date) { money[0].k = "amt"; amts = [money[0]]; bal = money.length > 1 ? end : null; }
-      if (!amts.length) { if (bal && (date || inTable)) ev.push({ t: "bal", v: balOf(bal) }); continue; }
+      /* Titre « Solde » non reconnu : le montant tout à droite des entrées et sorties est quand même le solde */
+      if (money.length > 1 && !cols.some(c => c.k === "bal") && money[money.length - 1].x1 > Math.max(...cols.map(c => c.x1)) + 30) money[money.length - 1].k = "bal";
+      amts = money.filter(m => m.k && m.k !== "bal");
+      /* Montant daté qui ne tombe sous aucun titre : on le garde, marqué « à vérifier » */
+      if (!amts.length && date && !money.some(m => m.k === "bal")) { money[0].k = "amt"; amts = [money[0]]; }
+      if (!amts.length) { if (date) last = date; continue; }
       if (!date && !(inTable && (last || held.some(x => x.date)))) continue;
     } else {
       if (!date) continue;
-      amts = [money[0]]; bal = money.length > 1 ? end : null;
+      amts = [money[0]];
     }
     /* Sans date : les lignes juste au-dessus font partie de cette transaction */
     const pre = [];
@@ -9427,17 +9426,16 @@ function txPdfRead(lines) {
       const v = Math.abs(m.v);
       if (m.k === "out") amt -= v; else if (m.k === "in") amt += v;
       else if (m.v < 0 || m.dr) amt -= v; else if (m.cr) amt += v;
-      else { sure = false; amt += /depot|deposit|\brecu|received|virement de|interac de/.test(words) ? v : -v; }
+      else { sure = false; amt += /depot|deposit|\brecu|received|versement de|virement de|interac de/.test(words) ? v : -v; }
     }
     const raw = date || pre.find(x => x.date)?.date || last; if (!raw) continue;
     last = raw;
-    cur = { raw, amt: r2(amt), sure, signed: amts.some(m => m.v < 0), k: amts[0].k, bal: bal ? balOf(bal) : null, desc, line, dx: parts[0] ? parts[0].x0 : 0 };
-    ev.push({ t: "tx", x: cur });
+    cur = { raw, amt: r2(amt), sure, signed: amts.some(m => m.v < 0), k: amts[0].k, desc, line, dx: parts[0] ? parts[0].x0 : 0 };
+    txs.push(cur);
   }
   stop();
-  let txs = ev.filter(e => e.t === "tx").map(e => e.x);
   /* Une seule colonne « Montant » avec des « − » : les autres montants sont des dépôts */
-  if (txs.some(t => t.signed && t.k !== "out" && t.k !== "in")) for (const t of txs) if (!t.sure && t.k === "amt") t.amt = Math.abs(t.amt);
+  if (txs.some(t => t.signed && t.k !== "out" && t.k !== "in")) for (const t of txs) if (!t.sure && t.k === "amt") { t.amt = Math.abs(t.amt); t.sure = true; }
   const until = txPdfEnd(lines), ab = txs.map(t => t.raw).filter(r => r.a !== undefined), mNow = until.getMonth() + 1, mPrev = mNow === 1 ? 12 : mNow - 1;
   const hits = key => ab.filter(r => r[key] === mNow || r[key] === mPrev).length;
   const dmy = ab.some(r => r.a > 12) ? true : ab.some(r => r.b > 12) ? false : /mm[ \/-]?(jj|dd)/.test(heads) ? false : /(jj|dd)[ \/-]?mm/.test(heads) ? true : hits("b") >= hits("a");
@@ -9447,31 +9445,9 @@ function txPdfRead(lines) {
     let y = r.y || until.getFullYear(); if (!r.y && new Date(y, m - 1, d) - until > 10 * 864e5) y--;
     t.date = y + "-" + pad(m) + "-" + pad(d);
   }
-  if (txs.length > 1 && txs[0].date > txs[txs.length - 1].date) { ev.reverse(); txs = ev.filter(e => e.t === "tx").map(e => e.x); }
-  /* Le solde du relevé a le dernier mot sur les + et les − */
-  let run = null, pend = [], checks = 0, bad = 0, gap = 0;
-  const sum = () => r2(pend.reduce((a, t) => a + t.amt, 0));
-  const fits = target => {
-    if (Math.abs(sum() - target) < 0.005) return true;
-    if (!pend.length || pend.length > 16) return false;
-    const c = pend.map(t => Math.round(Math.abs(t.amt) * 100)), want = Math.round(target * 100);
-    let best = null, cost = 1e9;
-    for (let mask = 0; mask < 1 << pend.length; mask++) {
-      let s = 0, n = 0;
-      for (let j = 0; j < pend.length; j++) { const up = (mask >> j) & 1; s += up ? c[j] : -c[j]; if (!!up !== pend[j].amt > 0) n += pend[j].sure ? 100 : 1; }
-      if (s === want && n < cost) { cost = n; best = mask; }
-    }
-    if (best === null) return false;
-    pend.forEach((t, j) => { t.amt = ((best >> j) & 1 ? 1 : -1) * Math.abs(t.amt); }); return true;
-  };
-  const miss = target => { bad++; gap = r2(gap + Math.abs(target - sum())); };
-  for (const e of ev) {
-    if (e.t === "tx") { pend.push(e.x); if (e.x.bal !== null) { if (run !== null) { const target = r2(e.x.bal - run); checks++; if (!fits(target)) miss(target); } run = e.x.bal; pend = []; } continue; }
-    if (run !== null) { const target = r2(e.v - run), had = pend.length;
-      if (fits(target)) { if (had) { checks++; pend[had - 1].bal = e.v; } } else if (e.t === "end") { checks++; miss(target); } }
-    run = e.v; pend = [];
-  }
-  return { list: txs.filter(t => t.amt).map(t => ({ date: t.date, desc: t.desc.join(" · ").replace(/\s+/g, " ").slice(0, 140) || "Transaction", amt: r2(t.amt), bal: t.bal, fmt: "pdf" })), checks, bad, gap };
+  /* Relevé qui commence par le plus récent : on le remet dans l'ordre */
+  if (txs.length > 1 && txs[0].date > txs[txs.length - 1].date) txs.reverse();
+  return { list: txs.filter(t => t.amt).map(t => ({ date: t.date, desc: t.desc.join(" · ").replace(/\s+/g, " ").slice(0, 140) || "Transaction", amt: r2(t.amt), sure: t.sure, fmt: "pdf" })) };
 }
 async function txPdfOpen(files) {
   if (files.length > 24 || files.some(f => f.size > 10e6)) return toast("Choisissez au plus 24 relevés de 10 Mo chacun.");
@@ -9494,26 +9470,25 @@ function txPdfPreview(parts, problems) {
   const seen = new Map(), list = [];
   for (const p of parts) { const here = new Map(); for (const x of p.list) { const k = txKey(x), n = (here.get(k) || 0) + 1; here.set(k, n); if (n > (seen.get(k) || 0)) { seen.set(k, n); list.push({ ...x }); } } }
   list.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-  const bad = parts.filter(p => p.bad), unchecked = parts.filter(p => !p.checks);
   const dlg = h("dialog", { class: "op-dlg tx-dlg", "aria-label": "Importer le relevé" }), close = () => { dlg.close(); dlg.remove(); };
   let flip = false;
   const paint = () => {
-    const rows = list.map(({ skip, ...x }) => ({ ...x, amt: flip ? -x.amt : x.amt, bal: flip ? null : x.bal }));
-    const kept = rows.filter((_, i) => !list[i].skip), add = txNew(kept), fresh = new Set(add), s = txSum(add.map(x => ({ ...x, cat: txCat(x.desc, x.amt) })));
+    const rows = list.map(({ skip, sure, ...x }) => ({ ...x, amt: flip ? -x.amt : x.amt }));
+    const kept = rows.filter((_, i) => !list[i].skip), add = txNew(kept), fresh = new Set(add), unsure = list.filter(x => !x.skip && !x.sure).length;
+    const perMonth = [...new Set(kept.map(x => x.date.slice(0, 7)))].sort().map(m => [m, txSum(kept.filter(x => x.date.startsWith(m)).map(x => ({ ...x, cat: txCat(x.desc, x.amt) })))]);
     const old = kept.length - add.length, top = dlg.querySelector(".tx-all")?.scrollTop || 0;
-    const status = bad.length ? h("p", { class: "ai-lost" }, "⚠ Le total lu ne concorde pas avec les soldes du relevé (écart de " + money.format(r2(bad.reduce((a, p) => a + p.gap, 0))) + " : " + bad.map(p => p.name).join(", ") + "). Comparez les lignes avec votre relevé avant d'importer.")
-      : unchecked.length ? h("p", { class: "ai-lost" }, "⚠ Aucun solde à comparer : vérifiez les montants, les + et les − avant d'importer.")
-      : h("p", { class: "tx-ok" }, "✓ Les montants concordent avec les soldes du relevé.");
+    const status = unsure ? h("p", { class: "ai-lost" }, "⚠ " + aiPl(unsure, "ligne") + " marquée" + (unsure > 1 ? "s" : "") + " « ? » : le relevé ne dit pas si c'est une entrée ou une sortie. Cliquez sur le montant pour corriger.") : null;
     dlg.replaceChildren(h("form", { class: "op-dlg-f", onsubmit: ev => { ev.preventDefault(); if (!add.length) return; const k = txImport(kept); close(); toast(aiPl(k, "transaction") + " importée" + (k > 1 ? "s" : "") + "."); render(false); } },
       h("div", { class: "op-dlg-h" }, h("h3", null, "Importer le relevé"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
       h("p", { class: "note" }, (parts.length > 1 ? parts.length + " relevés" : parts[0].name) + " · " + aiPl(list.length, "transaction") + " lue" + (list.length > 1 ? "s" : "") + (old ? " · " + old + " déjà là (ignorées)" : "")),
       status,
       problems.length ? h("p", { class: "ai-lost" }, "Non lu : " + problems.join(" · ")) : null,
       h("div", { class: "tx-prev tx-all" }, rows.map((x, i) => h("div", { class: fresh.has(x) ? null : "off" },
-        h("span", null, x.date), h("span", { title: x.desc }, x.desc),
-        h("button", { type: "button", class: "tx-sign" + (x.amt > 0 ? " tx-in" : ""), title: "Changer + / −", onclick: () => { list[i].amt = -list[i].amt; paint(); } }, txSigned(x.amt)),
+        h("span", null, x.date), h("span", { title: x.desc }, list[i].sure ? null : h("b", { class: "tx-q" }, "? "), x.desc),
+        h("button", { type: "button", class: "tx-sign" + (x.amt > 0 ? " tx-in" : ""), title: "Changer + / −", onclick: () => { list[i].amt = -list[i].amt; list[i].sure = true; paint(); } }, txSigned(x.amt)),
         h("button", { type: "button", class: "tx-x", "aria-label": (list[i].skip ? "Remettre " : "Retirer ") + x.desc, onclick: () => { list[i].skip = !list[i].skip; paint(); } }, list[i].skip ? "↺" : "×")))),
-      h("p", { class: "note" }, "Cliquez un montant pour changer + / −, ou × pour retirer une ligne. À importer : entrées " + money.format(s.in) + ", sorties " + money.format(s.out) + "."),
+      h("div", { class: "tx-sumline" }, perMonth.map(([m, s]) => h("div", null, h("span", null, txMonthName(m)), h("span", null, "Entrées ", h("b", { class: "tx-in" }, money.format(s.in))), h("span", null, "Sorties ", h("b", { class: "tx-out" }, money.format(s.out))), h("span", null, "Profit ", h("b", null, txSigned(s.net)))))),
+      h("p", { class: "note" }, "La colonne Solde n'est pas comptée. Cliquez un montant pour changer + / −, ou × pour retirer une ligne."),
       h("label", { class: "tx-check" }, h("input", { type: "checkbox", checked: flip, onchange: ev => { flip = ev.target.checked; paint(); } }), "Relevé de carte de crédit (inverser + et −)"),
       h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit", disabled: !add.length || null }, add.length ? "Importer " + aiPl(add.length, "transaction") : "Rien de nouveau"), h("button", { class: "btn", type: "button", onclick: close }, "Annuler"))));
     dlg.querySelector(".tx-all").scrollTop = top;
@@ -9542,8 +9517,7 @@ function txPreview(name, text) {
           col("Date", m.date, v => m.date = v), col("Description", m.desc[0], v => m.desc = [v]),
           h("label", { class: "f" }, "Montants", h("select", { onchange: ev => { m.mode = ev.target.value; paint(); } }, h("option", { value: "one", selected: m.mode === "one" }, "Une colonne (+ / −)"), h("option", { value: "two", selected: m.mode === "two" }, "Deux colonnes (retraits / dépôts)"))),
           m.mode === "one" ? col("Montant", m.one, v => m.one = v) : col("Retraits (sorties)", m.out, v => m.out = v),
-          m.mode === "two" ? col("Dépôts (entrées)", m.inn, v => m.inn = v) : null,
-          col("Solde du compte", m.bal, v => m.bal = v, "Aucun")),
+          m.mode === "two" ? col("Dépôts (entrées)", m.inn, v => m.inn = v) : null),
         check("Inverser + et − (relevé de carte de crédit)", m.flip, v => m.flip = v),
         check("Les dates sont écrites jour/mois/année", m.dmy, v => m.dmy = v)),
       h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit", disabled: !add.length || null }, add.length ? "Importer " + aiPl(add.length, "transaction") : "Rien de nouveau"), h("button", { class: "btn", type: "button", onclick: close }, "Annuler"))));
@@ -9565,7 +9539,7 @@ function txEdit(x) {
   dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => { ev.preventDefault();
       const v = txNum(amt.value), d = desc.value.trim(); if (!v || !d || !date.value) return toast("Entrez une date, un montant et une description.");
       const rec = { date: date.value, desc: d, amt: r2(Math.abs(v) * +type.value), cat: cat.value, catSet: true, updatedAt: Date.now() };
-      if (x) Object.assign(x, rec); else (D.txns ||= []).push({ id: uid(), ...rec, bal: null, seq: Date.now(), src: "manuel", createdAt: Date.now() });
+      if (x) Object.assign(x, rec); else (D.txns ||= []).push({ id: uid(), ...rec, seq: Date.now(), src: "manuel", createdAt: Date.now() });
       save(); S.txM = rec.date.slice(0, 7); close(); render(false); } },
     h("div", { class: "op-dlg-h" }, h("h3", null, x ? "Modifier la transaction" : "Ajouter une transaction"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
     h("div", { class: "tx-cols" }, h("label", { class: "f" }, "Type", type), h("label", { class: "f" }, "Montant ($)", amt), h("label", { class: "f" }, "Date", date), h("label", { class: "f" }, "Catégorie", cat)),
@@ -9586,7 +9560,7 @@ function txChart(months, by, sel) {
   const max = Math.max(1, ...months.flatMap(m => [by[m].in, by[m].out])), p = Math.pow(10, Math.floor(Math.log10(max))), top = [1, 2, 2.5, 5, 10].map(k => k * p).find(v => v >= max);
   const short = new Intl.NumberFormat(LOCALE, { notation: "compact", maximumFractionDigits: 1 });
   const tip = h("div", { class: "tx-tip", hidden: true });
-  const show = (el, m) => { const s = by[m]; tip.replaceChildren(h("b", null, txMonthName(m)), h("span", null, h("i", { class: "tx-k in" }), "Entrées " + money.format(s.in)), h("span", null, h("i", { class: "tx-k out" }), "Sorties " + money.format(s.out)), h("span", null, "Net " + txSigned(s.net)));
+  const show = (el, m) => { const s = by[m]; tip.replaceChildren(h("b", null, txMonthName(m)), h("span", null, h("i", { class: "tx-k in" }), "Entrées " + money.format(s.in)), h("span", null, h("i", { class: "tx-k out" }), "Sorties " + money.format(s.out)), h("span", null, "Profit " + txSigned(s.net)));
     tip.hidden = false; const box = el.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect(); tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, r.left - box.left + r.width / 2 - tip.offsetWidth / 2)) + "px"; };
   const hide = () => { tip.hidden = true; };
   return h("div", { class: "tx-chart" },
@@ -9613,7 +9587,6 @@ function opBank() {
   const inM = m => all.filter(x => x.date.startsWith(m)), months = [...Array(12)].map((_, i) => txShift(sel > cur ? sel : cur, i - 11));
   if (!months.includes(sel)) months.splice(0, 12, ...[...Array(12)].map((_, i) => txShift(sel, i - 11)));
   const by = Object.fromEntries(months.map(m => [m, txSum(inM(m))])), S0 = txSum(inM(sel)), prev = txSum(inM(txShift(sel, -1)));
-  const balTx = all.filter(x => x.bal !== null && x.bal !== undefined && x.date.slice(0, 7) <= sel).sort((a, b) => a.date === b.date ? (a.seq || 0) - (b.seq || 0) : a.date < b.date ? -1 : 1).pop();
   const nav = h("div", { class: "row tx-nav" },
     h("div", { class: "tx-month" }, h("button", { type: "button", class: "btn sm ghost", "aria-label": "Mois précédent", onclick: () => go(txShift(sel, -1)) }, "‹"), h("b", null, txMonthName(sel).replace(/^./, c => c.toUpperCase())), h("button", { type: "button", class: "btn sm ghost", "aria-label": "Mois suivant", disabled: sel >= cur && sel >= lastM || null, onclick: () => go(txShift(sel, 1)) }, "›")),
     h("span", { class: "spacer" }), acts);
@@ -9621,10 +9594,9 @@ function opBank() {
   const vs = (a, b) => b ? "Mois précédent : " + money.format(b) : "Rien le mois précédent";
   const tiles = h("div", { class: "q-tiles i-tiles tx-tiles" },
     tile("Entré", money.format(S0.in), vs(S0.in, prev.in), "tin"), tile("Sorti", money.format(S0.out), vs(S0.out, prev.out), "tout"),
-    tile("Différence", txSigned(S0.net), S0.net >= 0 ? "Plus d'argent entré que sorti" : "Plus d'argent sorti qu'entré", S0.net < 0 ? "late" : null),
-    balTx ? tile("Solde au compte", money.format(balTx.bal), "au " + dMonth.format(parse(balTx.date)), balTx.bal < 0 ? "late" : null) : null);
+    tile("Profit du mois", txSigned(S0.net), S0.net >= 0 ? "Entrées moins sorties" : "Perte : plus sorti qu'entré", S0.net < 0 ? "late" : null));
   const table = h("details", { class: "tx-table", open: S.txTable || null, ontoggle: ev => { S.txTable = ev.target.open; } }, h("summary", null, "Tableau mois par mois"),
-    h("table", null, h("thead", null, h("tr", null, h("th", null, "Mois"), h("th", null, "Entré"), h("th", null, "Sorti"), h("th", null, "Différence"))),
+    h("table", null, h("thead", null, h("tr", null, h("th", null, "Mois"), h("th", null, "Entré"), h("th", null, "Sorti"), h("th", null, "Profit"))),
       h("tbody", null, [...months].reverse().filter(m => by[m].in || by[m].out).map(m => h("tr", { class: m === sel ? "on" : null }, h("td", null, h("button", { type: "button", class: "linkbtn", onclick: () => go(m) }, txMonthName(m, { month: "short", year: "numeric" }))), h("td", null, money.format(by[m].in)), h("td", null, money.format(by[m].out)), h("td", null, txSigned(by[m].net)))))));
   const month = inM(sel), outs = {}; for (const x of month) if (x.amt < 0 && x.cat !== "vir") outs[x.cat] = r2((outs[x.cat] || 0) - x.amt);
   const cats = Object.entries(outs).sort((a, b) => b[1] - a[1]), cmax = cats[0]?.[1] || 1;
