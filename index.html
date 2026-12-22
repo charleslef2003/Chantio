@@ -5115,7 +5115,7 @@ const can = {
    C'est l'application qui applique ces choix ; le serveur, lui, applique le niveau de base (employé / gestion). */
 const PERMS = [
   ["Tâches", [["ai.all", "Voir les tâches de tous les postes (pas seulement les siennes)"]]],
-  ["Chantio · Aperçu", [["ops.bord", "Voir le tableau de bord"], ["ops.rentab", "Voir la rentabilité des projets et les coûts"], ["ops.rentab.edit", "Modifier la rentabilité : heures, matériaux utilisés, coûts et recettes"], ["ops.bank", "Voir les transactions du compte de banque"], ["ops.bank.edit", "Importer, ajouter et modifier les transactions"]]],
+  ["Chantio · Aperçu", [["ops.bord", "Voir le tableau de bord"], ["ops.rentab", "Voir la rentabilité des projets et les coûts"], ["ops.rentab.edit", "Modifier la rentabilité : heures, matériaux utilisés, coûts et recettes"]]],
   ["Chantio", [["ops.plan", "Voir le calendrier"], ["ops.plan.edit", "Planifier, déplacer et retirer des journées"], ["ops.jobs", "Voir les projets"], ["ops.jobs.edit", "Créer et modifier des projets"],
     ["ops.teams", "Voir les équipes"], ["ops.teams.edit", "Créer et modifier des équipes"], ["ops.inv", "Voir l'inventaire"], ["ops.inv.edit", "Entrer le stock et corriger la couleur des flocons"], ["ops.cb", "Voir les retours clients"], ["ops.cb.edit", "Créer et modifier des retours clients"]]],
   ["Chantio · Ventes", [["ops.clients", "Voir les clients"], ["ops.clients.edit", "Créer et modifier des clients (notes, photos)"], ["ops.devis", "Voir les soumissions"], ["ops.devis.edit", "Créer et modifier des soumissions"],
@@ -5125,9 +5125,9 @@ const PERMS = [
     ["emp.edit", "Ajouter et modifier des fiches d'employés"], ["lv.approve", "Approuver ou refuser les congés"], ["rc.approve", "Approuver les factures (dépenses) des employés"], ["docs.edit", "Ajouter et retirer des documents et formations"]]],
 ];
 const PERM_KEYS = PERMS.flatMap(g => g[1].map(x => x[0])), PERM_LBL = Object.fromEntries(PERMS.flatMap(g => g[1]));
-const PERM_OFF_DIR = new Set(["ai.all", "rc.approve", "ops.bank", "ops.bank.edit"]);
+const PERM_OFF_DIR = new Set(["ai.all", "rc.approve"]);
 /* Rôle personnalisé créé avant les permissions détaillées : ces accès sensibles restent fermés tant qu'on ne les coche pas */
-const PERM_OFF_NEW = new Set(["ai.all", "rc.approve", "ops.bank", "ops.bank.edit", "ops.rentab", "ops.rentab.edit", "ops.inv", "ops.inv.edit", "sched.edit"]);
+const PERM_OFF_NEW = new Set(["ai.all", "rc.approve", "ops.rentab", "ops.rentab.edit", "ops.inv", "ops.inv.edit", "sched.edit"]);
 function may(k) {
   if (!ME) return false; if (ME.role === "admin") return true; if (ME.role === "employe") return false;
   const r = myRole(); if (!r) return !PERM_OFF_DIR.has(k);
@@ -9033,8 +9033,8 @@ function opInventory() {
 /* ---------- Vue principale ---------- */
 const OP_GROUPS = [["Aperçu", ["bord", "rentab", "banque"]], ["Chantio", ["plan", "jobs", "equipes", "inventaire", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
 /* ---------- Menu principal en groupes (gestion) : Ventes, Opérations, Équipe ; Paramètres et Mon profil en bas ---------- */
-const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", banque: "ops.bank", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
-const opOk = k => ME.role === "employe" ? ["plan", "jobs", "equipes", "clients", "devis"].includes(k) : may(OP_PERM[k]);
+const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
+const opOk = k => k === "banque" ? ME.role === "admin" : ME.role === "employe" ? ["plan", "jobs", "equipes", "clients", "devis"].includes(k) : may(OP_PERM[k]);
 const ACCT_ME = ["profil", "securite", "courriel", "tickets"];
 const navGroupsOn = () => !!ME && ME.role !== "employe" && can.manage();
 const NAV_GROUPS = [["Général", ["accueil", "operations/bord", "operations/rentab", "operations/banque"]], ["Ventes", ["operations/clients", "operations/devis", "operations/factures"]],
@@ -9126,8 +9126,8 @@ const OP_ICON = { assistant: "assistant", inventaire: "catalogue", rentab: "rent
 function vOps() {
   opData(); syncKits();
   const edit = can.manage(), lbl = Object.fromEntries(OP_TABS);
-  const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", banque: "ops.bank", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
-  const opOk = k => ME.role === "employe" ? ["plan", "jobs", "equipes", "clients", "devis"].includes(k) : may(OP_PERM[k]);
+  const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
+  const opOk = k => k === "banque" ? ME.role === "admin" : ME.role === "employe" ? ["plan", "jobs", "equipes", "clients", "devis"].includes(k) : may(OP_PERM[k]);
   let tab = S.opTab || "plan"; if (!opOk(tab)) tab = OP_GROUPS.flatMap(g => g[1]).find(opOk) || null;
   if (!tab) return [h("h2", null, "Chantio"), emptyBox("Votre rôle n'a accès à aucune section de Chantio. Demandez à l'administrateur.")];
   /* Pastilles : seulement ce qui demande une action */
@@ -9143,7 +9143,7 @@ function vOps() {
         return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null, title: b ? b[1] : null },
           icon(OP_ICON[k]), h("span", null, lbl[k]), b ? h("small", { "aria-label": b[1] }, b[0]) : null); })));
   }));
-  const body = tab === "inventaire" ? (!may("ops.inv") ? emptyBox("L'inventaire est réservé à l'administrateur et au directeur opérations.") : opInventory()) : tab === "banque" ? (!may("ops.bank") ? emptyBox("Les transactions sont réservées à l'administrateur.") : opBank()) : tab === "rentab" ? (!canCosts() ? emptyBox("La rentabilité est réservée à l'administrateur et au directeur opérations.") : opProfit()) : tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
+  const body = tab === "inventaire" ? (!may("ops.inv") ? emptyBox("L'inventaire est réservé à l'administrateur et au directeur opérations.") : opInventory()) : tab === "banque" ? (!can.admin() ? emptyBox("Les transactions sont réservées à l'administrateur.") : opBank()) : tab === "rentab" ? (!canCosts() ? emptyBox("La rentabilité est réservée à l'administrateur et au directeur opérations.") : opProfit()) : tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
   /* Soumission ou facture ouverte : on garde l'écran pour le document (le lien « ‹ » ramène à la liste) */
   const doc = (tab === "devis" && S.opQuote && S.opQuote !== "modeles") || (tab === "factures" && S.opInv && edit);
   return doc ? [].concat(body) : [h("div", { class: "row op-head" }, h("h2", null, navGroupsOn() ? NAV_LBL["operations/" + tab] || lbl[tab] : "Chantio")), tabs, ...[].concat(body)];
@@ -9264,7 +9264,7 @@ function txImport(list) {
   return add.length;
 }
 function txPickFile() {
-  if (!need("ops.bank.edit")) return;
+  if (!can.admin()) return;
   const inp = h("input", { type: "file", accept: ".csv,.txt,.ofx,.qfx,.qbo,text/csv", style: "display:none" });
   inp.addEventListener("change", async () => {
     const file = inp.files[0]; inp.remove(); if (!file) return;
@@ -9308,7 +9308,7 @@ function txPreview(name, text) {
 }
 /* Entrée à la main (comptant, chèque pas encore passé) ou correction */
 function txEdit(x) {
-  if (!need("ops.bank.edit")) return;
+  if (!can.admin()) return;
   const dlg = h("dialog", { class: "op-dlg", "aria-label": x ? "Modifier la transaction" : "Ajouter une transaction" }), close = () => { dlg.close(); dlg.remove(); };
   const cats = dir => TX_CATS.filter(c => c[2] === dir || c[2] === 0).map(([k, l]) => h("option", { value: k }, l));
   const type = h("select", { id: "tx_type" }, h("option", { value: "-1" }, "Sortie (dépense)"), h("option", { value: "1" }, "Entrée (dépôt)"));
@@ -9355,7 +9355,7 @@ function txChart(months, by, sel) {
           h("small", null, txMonthName(m, { month: "short" }).replace(".", ""))); })), tip));
 }
 function opBank() {
-  const all = D.txns || [], edit = may("ops.bank.edit"), cur = TODAY.slice(0, 7);
+  const all = D.txns || [], edit = can.admin(), cur = TODAY.slice(0, 7);
   const lastM = all.reduce((a, x) => x.date.slice(0, 7) > a ? x.date.slice(0, 7) : a, "");
   const sel = S.txM || (all.some(x => x.date.startsWith(cur)) || !lastM ? cur : lastM);
   const go = m => { S.txM = m; render(false); };
@@ -13920,7 +13920,7 @@ const skipColl = c => (NOSEEN && c === "docseen") || (NOTICK && c === "tickets")
 /* Tant que le serveur refuse un groupe, on le garde sur l'appareil pour qu'un rechargement ne l'efface pas.
    Dès que son SQL est lancé, il est envoyé au serveur et la copie locale est effacée. */
 const grpKey = g => "chantio-" + g.key + "-" + ORG.id;
-function keepGrpLocal(g) { try { localStorage.setItem(grpKey(g), JSON.stringify(Object.fromEntries(g.colls.map(c => [c, D[c] || []])))); } catch (e) {} }
+function keepGrpLocal(g) { if (g.key === "txn" && ME?.role !== "admin") return; try { localStorage.setItem(grpKey(g), JSON.stringify(Object.fromEntries(g.colls.map(c => [c, D[c] || []])))); } catch (e) {} }
 
 /* ---------- Hors ligne : les changements pas encore envoyés sont gardés sur l'appareil ----------
    Un punch fait sans réseau survit à la fermeture de l'app et part au retour du réseau. */
@@ -13975,7 +13975,7 @@ async function loadAll() {
   }
   for (const e of nd.employees) { const p = sins[e.id]; if (p?.sin) e.sin = p.sin; if (p?.address) e.address = p.address; if (p?.birth) e.birth = p.birth; }
   let opsBack = false;
-  for (const g of LGROUPS) if (g.off || !rows.some(r => g.colls.includes(r.coll))) {
+  for (const g of LGROUPS) if (!(g.key === "txn" && ME?.role !== "admin") && (g.off || !rows.some(r => g.colls.includes(r.coll)))) {
     let k = null; try { k = JSON.parse(localStorage.getItem(grpKey(g)) || "null"); } catch (e) {}
     if (k) { g.colls.forEach(c => { if (Array.isArray(k[c])) nd[c] = k[c]; }); if (!g.off) opsBack = true; }
   }
