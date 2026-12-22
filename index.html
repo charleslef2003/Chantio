@@ -2695,7 +2695,9 @@ table.ts-tbl tr.wk-sep td{background:var(--bg);font-weight:700;font-size:.82rem;
 .mhead h3{margin:0;text-transform:capitalize}
 .rfold{border:1px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden}
 .rfold.sub{border-radius:8px;margin:8px 0 0;background:var(--bg)}
-.rfold-h{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;flex-wrap:wrap}
+.rfold-top{display:flex;align-items:center;gap:8px;padding-right:8px}
+.rfold-dl{white-space:nowrap;flex:none}
+.rfold-h{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;padding:8px 12px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;flex-wrap:wrap}
 .rfold-h:hover{background:var(--panel-2,rgba(128,128,128,.08))}
 .rfold-ic{font-size:1.1rem}.rfold-ch{opacity:.6}
 .rfold-b{padding:0 12px 6px;border-top:1px solid var(--line)}
@@ -6255,6 +6257,51 @@ async function deleteReceipt(r) {
   if (!can.admin() && r.status === "traitee") return toast("Ce reçu est approuvé : seul un administrateur peut le supprimer.");
   D.receipts = D.receipts.filter(x => x.id !== r.id); save(); try { await idb.del(rKey(r.id)); } catch (e) {} toast("Reçu supprimé."); render(false); }
 
+/* Télécharger un dossier de reçus : un ZIP (photos/PDF rangés par mois puis mode de paiement + résumé ouvrable dans Excel) */
+const payFile = p => String(p || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+const CRC_T = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u8 => { let c = -1; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+function zipBlob(files) { /* ZIP sans compression (les photos sont déjà compressées) */
+  const enc = new TextEncoder(), parts = [], cen = [], d = new Date();
+  const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  let off = 0, csz = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(10, tm, true); lh.setUint16(12, dt, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, nm.length, true);
+    parts.push(lh, nm, f.data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(12, tm, true); ch.setUint16(14, dt, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    cen.push(ch, nm); csz += 46 + nm.length; off += 30 + nm.length + sz;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csz, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, end], { type: "application/zip" });
+}
+async function downloadReceipts(rs, zipName, byPay, byMonth) {
+  if (!rs.length) return;
+  toast("Préparation du dossier…");
+  const enc = new TextEncoder(), files = [], used = new Set(), rows = [["Date", "Mois", "Employé", "Fournisseur", "Mode de paiement", "Montant", "Note", "Fichier"]];
+  let missing = 0;
+  for (const r of [...rs].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)) {
+    let blob = null; try { blob = await idb.get(rKey(r.id)); } catch (e) {}
+    let path = "";
+    if (blob) {
+      const dir = (byMonth ? r.date.slice(0, 7) + "/" : "") + (byPay ? (r.pay || "Sans mode de paiement") + "/" : "");
+      const base = [r.date, payFile(r.vendor) || "recu", r.amount != null ? r.amount.toFixed(2).replace(".", "-") : "", payFile(empName(r.employeeId))].filter(Boolean).join("_"), ext = r.type === "application/pdf" ? ".pdf" : ".jpg";
+      let n = 0, p; do { p = dir + base + (n ? "_" + n : "") + ext; n++; } while (used.has(p)); used.add(p); path = p;
+      files.push({ name: p, data: new Uint8Array(await blob.arrayBuffer()) });
+    } else missing++;
+    rows.push([r.date, r.date.slice(0, 7), empName(r.employeeId), r.vendor || "", r.pay || "", r.amount ?? "", r.note || "", path || "(image introuvable)"]);
+  }
+  const csv = "\uFEFF" + rows.map(x => x.map(csvCell).join(";")).join("\r\n");
+  files.push({ name: "resume.csv", data: enc.encode(csv) });
+  downloadBlob(zipName, zipBlob(files));
+  if (missing) toast(missing + " image" + (missing > 1 ? "s" : "") + " introuvable" + (missing > 1 ? "s" : "") + " : le résumé les indique quand même.");
+}
+
 function vReceipts() {
   const mgr = can.manage(), mine = emp(ME.employeeId);
   S.rcptEmp ??= ""; S.rcptSt ??= "";
@@ -6332,12 +6379,14 @@ function vReceipts() {
   /* Dossiers : mois (le plus récent d'abord) › mode de paiement */
   const openK = (k, dflt) => S.rcptOpen[k] ?? dflt, flip = (k, dflt) => () => { S.rcptOpen[k] = !openK(k, dflt); render(false); };
   const sum = rs => rs.reduce((s, r) => s + (r.amount || 0), 0), cnt = rs => rs.length + " reçu" + (rs.length > 1 ? "s" : "");
-  const folder = (k, dflt, icon, title, rs, kids, cls) => {
+  const folder = (k, dflt, icon, title, rs, kids, cls, zipName, byPay) => {
     const op = openK(k, dflt);
     return h("div", { class: "rfold " + (cls || "") },
-      h("button", { class: "rfold-h", type: "button", "aria-expanded": String(op), onclick: flip(k, dflt) },
-        h("span", { class: "rfold-ic", "aria-hidden": "true" }, op ? "📂" : "📁"), h("b", null, title), h("span", { class: "spacer" }),
-        h("span", { class: "muted" }, cnt(rs) + " · ", h("b", { class: "num", style: "color:var(--ink)" }, money.format(sum(rs)))), h("span", { class: "rfold-ch", "aria-hidden": "true" }, op ? "▾" : "▸")),
+      h("div", { class: "rfold-top" },
+        h("button", { class: "rfold-h", type: "button", "aria-expanded": String(op), onclick: flip(k, dflt) },
+          h("span", { class: "rfold-ic", "aria-hidden": "true" }, op ? "📂" : "📁"), h("b", null, title), h("span", { class: "spacer" }),
+          h("span", { class: "muted" }, cnt(rs) + " · ", h("b", { class: "num", style: "color:var(--ink)" }, money.format(sum(rs)))), h("span", { class: "rfold-ch", "aria-hidden": "true" }, op ? "▾" : "▸")),
+        h("button", { class: "btn sm rfold-dl", type: "button", title: "Télécharger ce dossier (ZIP : photos des reçus + résumé Excel)", "aria-label": "Télécharger le dossier " + title, onclick: () => downloadReceipts(rs, zipName, byPay) }, "⬇ Télécharger")),
       op ? h("div", { class: "rfold-b" }, kids) : null);
   };
   const pendL = list.filter(r => r.status === "soumise"), doneL = list.filter(r => r.status === "traitee");
@@ -6349,11 +6398,12 @@ function vReceipts() {
     h("p", { class: "note", style: "margin:0 0 6px" }, "Une fois approuvé, le reçu est rangé automatiquement dans le dossier du mois, puis du mode de paiement."),
     pendL.map(row)));
   if (doneL.length) groups.push(h("section", { class: "panel" },
-    h("div", { class: "mhead" }, h("h3", { style: "text-transform:none" }, "Reçus approuvés"), h("span", { class: "spacer" }), h("span", { class: "muted" }, "Classés par mois, puis par mode de paiement")),
+    h("div", { class: "mhead" }, h("h3", { style: "text-transform:none" }, "Reçus approuvés"), h("span", { class: "spacer" }), h("span", { class: "muted" }, "Classés par mois, puis par mode de paiement"),
+      h("button", { class: "btn sm", type: "button", onclick: () => downloadReceipts(doneL, "recus-approuves.zip", true, true) }, "⬇ Tout télécharger")),
     Object.keys(months).sort().reverse().map(m => {
       const rs = months[m], pays = {}; rs.forEach(r => (pays[r.pay || ""] ||= []).push(r));
       return folder("m:" + m, m === thisKey, "", monthFmt.format(fromIso(m + "-01")).replace(/^./, c => c.toUpperCase()), rs,
-        Object.keys(pays).sort((a, b) => payRank(a) - payRank(b)).map(p => folder("p:" + m + "|" + p, true, "", p || "Sans mode de paiement", pays[p], pays[p].map(row), "sub")));
+        Object.keys(pays).sort((a, b) => payRank(a) - payRank(b)).map(p => folder("p:" + m + "|" + p, true, "", p || "Sans mode de paiement", pays[p], pays[p].map(row), "sub", "recus-" + m + "-" + (payFile(p) || "sans-paiement") + ".zip", false)), "", "recus-" + m + ".zip", true);
     })));
   const body = !all.length ? h("section", { class: "panel" }, emptyBox(mgr ? "Aucun reçu pour l'instant. Les reçus scannés par vos employés apparaîtront ici. Une fois approuvés, ils sont classés par mois, puis par mode de paiement." : "Aucun reçu pour l'instant. Scannez vos reçus : une fois approuvés, ils seront classés par mois, puis par mode de paiement."))
     : !list.length ? h("section", { class: "panel" }, h("p", { class: "muted", style: "margin:0;text-align:center" }, "Aucun reçu ne correspond à ces filtres.")) : groups;  const fine = h("p", { class: "note" }, "Version de test : les photos restent dans ce navigateur. En production, elles seront envoyées au bureau automatiquement.");
