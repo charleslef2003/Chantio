@@ -4576,7 +4576,7 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .tx-list li select{min-height:34px;padding:4px 8px;font-size:.82rem;margin:0}.tx-list li b{text-align:right;font-variant-numeric:tabular-nums}.tx-in{color:#6fb2f7}.tx-vir{color:var(--muted);text-decoration:line-through}.tx-undo{margin-top:10px;font-size:.85rem}
 .tx-empty p{line-height:1.5}
 .tx-dlg{width:min(640px,calc(100% - 24px))}.tx-prev{display:grid;gap:4px;font-size:.82rem}.tx-prev div{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:8px}.tx-prev span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tx-prev.tx-all{max-height:min(44vh,400px);overflow:auto;gap:0}.tx-prev.tx-all div{grid-template-columns:78px minmax(0,1fr) auto 30px;align-items:center;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.07)}.tx-prev.tx-all div.off{opacity:.45;text-decoration:line-through}.tx-sign,.tx-x{background:none;border:0;border-radius:6px;padding:4px 6px;color:inherit;font:inherit;font-weight:700;cursor:pointer}.tx-sign{text-align:right;font-variant-numeric:tabular-nums}.tx-sign.tx-in{color:#6fb2f7}.tx-sign:hover,.tx-x:hover{background:rgba(255,255,255,.08)}.tx-out{color:#f08a52}.tx-q{color:#f0b44c}.tx-sumline{display:grid;gap:4px;font-size:.86rem;font-variant-numeric:tabular-nums}.tx-sumline div{display:flex;flex-wrap:wrap;gap:2px 16px}.tx-sumline div>span:first-child{font-weight:700;text-transform:capitalize;min-width:120px}
+.tx-prev.tx-all{max-height:min(44vh,400px);overflow:auto;gap:0}.tx-prev.tx-all div{grid-template-columns:78px minmax(0,1fr) auto 30px;align-items:center;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.07)}.tx-prev.tx-all div.off{opacity:.45;text-decoration:line-through}.tx-sign,.tx-x{background:none;border:0;border-radius:6px;padding:4px 6px;color:inherit;font:inherit;font-weight:700;cursor:pointer}.tx-sign{text-align:right;font-variant-numeric:tabular-nums}.tx-sign.tx-in{color:#6fb2f7}.tx-sign.tx-vir{color:var(--muted)}.tx-sign:hover,.tx-x:hover{background:rgba(255,255,255,.08)}.tx-out{color:#f08a52}.tx-q{color:#f0b44c}.tx-sumline{display:grid;gap:4px;font-size:.86rem;font-variant-numeric:tabular-nums}.tx-sumline div{display:flex;flex-wrap:wrap;gap:2px 16px}.tx-sumline div>span:first-child{font-weight:700;text-transform:capitalize;min-width:120px}
 .tx-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tx-cols>*{min-width:0}.tx-check{display:flex;gap:8px;align-items:center;font-size:.86rem;margin:4px 0}.tx-check input{width:auto;min-height:0;margin:0}
 @media (max-width:640px){.tx-list li{grid-template-columns:52px minmax(0,1fr) auto;gap:4px 8px}.tx-list li select{grid-column:2/-1;grid-row:2}.tx-plot{padding-left:32px}.tx-grid span{left:32px}.tx-month b{min-width:120px}.tx-cols{grid-template-columns:1fr}.tx-m small{font-size:.6rem}.tx-prev.tx-all span:nth-child(2){white-space:normal;overflow-wrap:anywhere}}
 .cmark.cmark-g{display:inline-grid;width:17px;height:17px;margin-right:6px;vertical-align:-4px}
@@ -9160,7 +9160,7 @@ const TX_CATS = [["client", "Paiements clients", 1], ["autrein", "Autre entrée"
   ["loyer", "Loyer et services", -1], ["outils", "Outils et équipement", -1], ["abo", "Abonnements et logiciels", -1], ["frais", "Frais bancaires et intérêts", -1], ["pret", "Prêts et cartes de crédit", -1], ["autre", "Autre dépense", -1],
   ["vir", "Virement entre mes comptes (ne compte pas)", 0]];
 const TX_LBL = Object.fromEntries(TX_CATS.map(([k, l]) => [k, l]));
-const TX_GUESS = [["vir", /virement entre|transfert entre|entre comptes/], ["paie", /\b(paie|paye|salaires?|payroll|nethris|employeur ?d|ceridian|adp)\b/], ["taxes", /revenu (quebec|canada)|agence du revenu|\b(arc|cra|cnesst|csst|tps|tvq|gst)\b|impot/],
+const TX_GUESS = [["vir", /virement entre|transfert entre|entre comptes|\b(a|de|vers)\s+(et|es|mc) ?\d{1,2}\b|\b(vir\w*|vww|transfert)\b.*\b(et|es|mc)\d{1,2}\b/], ["paie", /\b(paie|paye|salaires?|payroll|nethris|employeur ?d|ceridian|adp)\b/], ["taxes", /revenu (quebec|canada)|agence du revenu|\b(arc|cra|cnesst|csst|tps|tvq|gst)\b|impot/],
   ["assur", /assurance|insurance|intact|promutuel|belair/], ["mat", /home depot|\b(rona|canac|bmr|patrick morin)\b|reno.?depot|sherwin|\bmapei\b|\bsika\b|epoxy|beton/], ["auto", /essence|petro|\b(shell|esso|ultramar|sonic|crevier|harnois|saaq)\b|couche.?tard|garage|pneu/],
   ["loyer", /loyer|hydro|\b(bell|videotron|telus|rogers|fizz)\b/], ["abo", /microsoft|google|adobe|apple\.com|supabase|resend|anthropic|quickbooks|abonnement/], ["frais", /frais|interet|service charge|monthly fee/], ["pret", /\b(pret|loan|marge|visa|mastercard|amex)\b|paiement carte/]];
 const txNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -9234,8 +9234,12 @@ function txGuessCols(rows) {
   return { hi, names, date: cDate, desc, mode: one >= 0 ? "one" : "two", one, out, inn, bal, dmy, flip: false };
 }
 function txFromCsv(rows, m) {
-  const out = [];
-  for (const r of rows.slice(m.hi + 1)) {
+  const out = []; let data = rows.slice(m.hi + 1);
+  /* Desjardins : une colonne donne le code du compte (EOP, ET1, PR…) → seulement EOP */
+  const dated = data.filter(r => txDate(r[m.date], m.dmy)), code = r => i => String(r[i] || "").replace(/\s/g, "").toUpperCase();
+  const ci = [...Array(Math.max(0, ...dated.map(r => r.length))).keys()].find(i => dated.some(r => code(r)(i) === "EOP") && dated.every(r => /^(EOP|(ET|ES|EP|PR|MC|CS|PS|PC|ER|CE|IS)\d{0,2})$/.test(code(r)(i))));
+  if (ci !== undefined) { data = data.filter(r => code(r)(ci) === "EOP"); out.ignored = dated.filter(r => code(r)(ci) !== "EOP").length; }
+  for (const r of data) {
     const date = txDate(r[m.date], m.dmy); if (!date) continue;
     let amt;
     if (m.mode === "one") amt = txNum(r[m.one]);
@@ -9248,7 +9252,10 @@ function txFromCsv(rows, m) {
 }
 function txFromOfx(text) {
   const tag = (b, k) => (b.match(new RegExp("<" + k + ">([^<\\r\\n]*)", "i"))?.[1] || "").trim().replace(/&amp;/g, "&");
-  return text.split(/<STMTTRN>/i).slice(1).map(b => { b = b.split(/<\/STMTTRN>/i)[0];
+  /* Plusieurs comptes dans le fichier : EOP, sinon le compte chèques */
+  const accts = text.split(/(?=<BANKACCTFROM>)/i).filter(b => /<STMTTRN>/i.test(b));
+  const eop = accts.filter(b => /<ACCTID>[^<\r\n]*EOP/i.test(b)), chq = accts.filter(b => /<ACCTTYPE>\s*CHECKING/i.test(b));
+  return (eop.length ? eop : chq.length ? chq : accts).join("").split(/<STMTTRN>/i).slice(1).map(b => { b = b.split(/<\/STMTTRN>/i)[0];
     const date = txDate(tag(b, "DTPOSTED").slice(0, 8)), amt = txNum(tag(b, "TRNAMT")), name = tag(b, "NAME"), memo = tag(b, "MEMO");
     return date && amt ? { date, desc: [name, memo !== name ? memo : ""].filter(Boolean).join(" · ").slice(0, 140) || "Transaction", amt: r2(amt), fit: tag(b, "FITID") || null } : null; }).filter(Boolean);
 }
@@ -9376,10 +9383,28 @@ function txPdfEnd(lines) {
   return parse(TODAY);
 }
 const TX_BALLINE = /^(solde|balance)\b(?! transfer)|solde (reporte|precedent|anterieur|d.?ouverture|initial|au debut|de depart|de cloture|de fermeture|de fin|final|a la fin)|opening balance|balance (brought )?forward|(beginning|previous|starting|closing|ending) balance/;const TX_SUMLINE = /^(sous-?total|total|totaux|nombre d|number of|no\. of|sommaire|resume|summary)\b/;
+/* Desjardins : un même relevé contient plusieurs comptes (EOP, ET1, ET2…). Seul le compte opérations, EOP, est pris. */
+const TX_CODE_FIRST = /^\W{0,2}(EOP(?![A-Za-z])|(?:ET|ES|EP|PR|MC|CS|PS|PC|ER|CE|IS) ?\d{1,2}(?![\dA-Za-z,.])|(?:ET|ES|PR|MC)(?= ?[-–—:]))/;
+const TX_CODE_ANY = /(?<![\w\/])(EOP|(?:ET|ES|PR|MC)\d{1,2})(?!\w)/;
+const TX_OPS_TITLE = /^(compte d.operations|compte cheques|compte courant|epargne avec operations)\b/;
+const TX_OTHER_TITLE = /^(epargne (a terme|stable|a interet)|marge de credit|prets?\b|parts (sociales|permanentes)|capital social|placements?\b|reer\b|celi\b|carte de credit)/;
+/* Ligne qui annonce un compte (« EOP … », « ET1 … », « Épargne à terme ») : à gauche, sans date */
+function txAcctTitle(line, text, descX) {
+  const x0 = line.cells[0].x0;
+  if (text.length > 100 || txReadDate(line.cells[0].s) || (descX !== null && x0 > descX - 8)) return null;
+  const code = text.match(TX_CODE_FIRST) || text.match(TX_CODE_ANY);
+  if (code) return code[1].replace(" ", "");
+  if (x0 > 120) return null;
+  const f = txFlat(text);
+  return TX_OPS_TITLE.test(f) ? "EOP" : TX_OTHER_TITLE.test(f) ? "AUTRE" : null;
+}
 /* Lignes → transactions. La colonne « Solde » ne sert à rien : seules les entrées et les sorties comptent. */
 function txPdfRead(lines) {
-  const hasHdr = lines.some((l, i) => txPdfHeader(lines, i)), txs = [];
-  let cols = null, inTable = false, page = 0, cur = null, held = [], last = null, heads = "";
+  const hasHdr = lines.some((l, i) => txPdfHeader(lines, i)), seen = new Set(), ignored = {};
+  let txs = [], cols = null, inTable = false, page = 0, cur = null, held = [], last = null, heads = "", acct = null, descX = null;
+  const whole = l => l.cells.map(c => c.s).join(" ");
+  /* Un titre de compte est suivi de son tableau ; une légende en bas de page ne l'est pas */
+  const hasTable = i => lines.slice(i + 1, i + 7).some((l, k) => l.p === lines[i].p && (txReadDate(l.cells[0].s) || TX_BALLINE.test(txFlat(whole(l))) || txPdfHeader(lines, i + 1 + k)));
   const near = (a, b) => a.p === b.p && b.y - a.y <= b.fs * 2.4;
   /* Suite d'une description sur les lignes d'en dessous */
   const tail = list => { if (!cur) return; let p = cur.line; for (const x of list) { if (x.date || !near(p, x.line) || x.x0 < cur.dx - 20) break; cur.desc.push(x.text); p = cur.line = x.line; } };
@@ -9387,8 +9412,15 @@ function txPdfRead(lines) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (line.p !== page) { stop(); page = line.p; inTable = false; }
+    const title = txAcctTitle(line, whole(line), descX);
+    if (title) {
+      const amounts = line.cells.some(c => txCellMoney(c).found.length);
+      /* Un montant sans « solde reporté » : c'est une ligne du sommaire des comptes, pas une transaction */
+      if (amounts && !TX_BALLINE.test(txFlat(whole(line).replace(TX_CODE_FIRST, "").trim()))) { stop(); cur = null; continue; }
+      if (amounts || hasTable(i)) { stop(); cur = null; last = null; acct = title; seen.add(title); continue; }
+    }
     const hdr = txPdfHeader(lines, i);
-    if (hdr) { stop(); cols = hdr.cols; inTable = true; heads += " " + txFlat(line.cells.map(c => c.s).join(" ")); i += hdr.used - 1; continue; }
+    if (hdr) { stop(); cols = hdr.cols; inTable = true; heads += " " + txFlat(whole(line)); descX = line.cells.find(c => /description/i.test(c.s))?.x0 ?? descX; i += hdr.used - 1; continue; }
     const money = [], parts = []; let date = null;
     line.cells.forEach((c, n) => {
       let s = c.s, x0 = c.x0;
@@ -9430,10 +9462,12 @@ function txPdfRead(lines) {
     }
     const raw = date || pre.find(x => x.date)?.date || last; if (!raw) continue;
     last = raw;
-    cur = { raw, amt: r2(amt), sure, signed: amts.some(m => m.v < 0), k: amts[0].k, desc, line, dx: parts[0] ? parts[0].x0 : 0 };
+    cur = { raw, amt: r2(amt), sure, signed: amts.some(m => m.v < 0), k: amts[0].k, desc, line, dx: parts[0] ? parts[0].x0 : 0, acct };
     txs.push(cur);
   }
   stop();
+  for (const t of txs) if (t.acct && t.acct !== "EOP") ignored[t.acct] = (ignored[t.acct] || 0) + 1;
+  txs = txs.filter(t => !t.acct || t.acct === "EOP");
   /* Une seule colonne « Montant » avec des « − » : les autres montants sont des dépôts */
   if (txs.some(t => t.signed && t.k !== "out" && t.k !== "in")) for (const t of txs) if (!t.sure && t.k === "amt") { t.amt = Math.abs(t.amt); t.sure = true; }
   const until = txPdfEnd(lines), ab = txs.map(t => t.raw).filter(r => r.a !== undefined), mNow = until.getMonth() + 1, mPrev = mNow === 1 ? 12 : mNow - 1;
@@ -9447,7 +9481,7 @@ function txPdfRead(lines) {
   }
   /* Relevé qui commence par le plus récent : on le remet dans l'ordre */
   if (txs.length > 1 && txs[0].date > txs[txs.length - 1].date) txs.reverse();
-  return { list: txs.filter(t => t.amt).map(t => ({ date: t.date, desc: t.desc.join(" · ").replace(/\s+/g, " ").slice(0, 140) || "Transaction", amt: r2(t.amt), sure: t.sure, fmt: "pdf" })) };
+  return { list: txs.filter(t => t.amt).map(t => ({ date: t.date, desc: t.desc.join(" · ").replace(/\s+/g, " ").slice(0, 140) || "Transaction", amt: r2(t.amt), sure: t.sure, fmt: "pdf" })), found: seen.size > 0, ignored };
 }
 async function txPdfOpen(files) {
   if (files.length > 24 || files.some(f => f.size > 10e6)) return toast("Choisissez au plus 24 relevés de 10 Mo chacun.");
@@ -9459,7 +9493,7 @@ async function txPdfOpen(files) {
       const lines = await txPdfLines(L, await f.arrayBuffer());
       if (lines.reduce((a, l) => a + l.cells.length, 0) < 8) { problems.push(f.name + " : c'est une image (document numérisé), le texte ne se lit pas"); continue; }
       const r = txPdfRead(lines);
-      if (!r.list.length) problems.push(f.name + " : aucune transaction trouvée"); else parts.push({ name: f.name, ...r });
+      if (!r.list.length) problems.push(f.name + (Object.keys(r.ignored).length ? " : aucune transaction dans le compte EOP" : " : aucune transaction trouvée")); else parts.push({ name: f.name, ...r });
     } catch (e) { problems.push(f.name + (e?.name === "PasswordException" ? " : protégé par un mot de passe" : " : PDF illisible")); }
   }
   if (!parts.length) return toast(problems.join(" · ") + ".");
@@ -9471,6 +9505,8 @@ function txPdfPreview(parts, problems) {
   for (const p of parts) { const here = new Map(); for (const x of p.list) { const k = txKey(x), n = (here.get(k) || 0) + 1; here.set(k, n); if (n > (seen.get(k) || 0)) { seen.set(k, n); list.push({ ...x }); } } }
   list.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   const dlg = h("dialog", { class: "op-dlg tx-dlg", "aria-label": "Importer le relevé" }), close = () => { dlg.close(); dlg.remove(); };
+  const left = {}; for (const p of parts) for (const [k, n] of Object.entries(p.ignored)) left[k] = (left[k] || 0) + n;
+  const leftTxt = Object.entries(left).map(([k, n]) => (k === "AUTRE" ? "autres comptes" : k) + " (" + n + ")").join(", "), noCode = parts.filter(p => !p.found);
   let flip = false;
   const paint = () => {
     const rows = list.map(({ skip, sure, ...x }) => ({ ...x, amt: flip ? -x.amt : x.amt }));
@@ -9481,13 +9517,16 @@ function txPdfPreview(parts, problems) {
     dlg.replaceChildren(h("form", { class: "op-dlg-f", onsubmit: ev => { ev.preventDefault(); if (!add.length) return; const k = txImport(kept); close(); toast(aiPl(k, "transaction") + " importée" + (k > 1 ? "s" : "") + "."); render(false); } },
       h("div", { class: "op-dlg-h" }, h("h3", null, "Importer le relevé"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
       h("p", { class: "note" }, (parts.length > 1 ? parts.length + " relevés" : parts[0].name) + " · " + aiPl(list.length, "transaction") + " lue" + (list.length > 1 ? "s" : "") + (old ? " · " + old + " déjà là (ignorées)" : "")),
+      noCode.length ? h("p", { class: "ai-lost" }, "⚠ Aucun code de compte (EOP, ET1…) repéré dans " + noCode.map(p => p.name).join(", ") + " : toutes les lignes sont prises.")
+        : h("p", { class: "note" }, "Compte opérations (EOP) seulement." + (leftTxt ? " Laissé de côté : " + leftTxt + "." : "")),
       status,
       problems.length ? h("p", { class: "ai-lost" }, "Non lu : " + problems.join(" · ")) : null,
       h("div", { class: "tx-prev tx-all" }, rows.map((x, i) => h("div", { class: fresh.has(x) ? null : "off" },
         h("span", null, x.date), h("span", { title: x.desc }, list[i].sure ? null : h("b", { class: "tx-q" }, "? "), x.desc),
-        h("button", { type: "button", class: "tx-sign" + (x.amt > 0 ? " tx-in" : ""), title: "Changer + / −", onclick: () => { list[i].amt = -list[i].amt; list[i].sure = true; paint(); } }, txSigned(x.amt)),
+        h("button", { type: "button", class: "tx-sign" + (txCat(x.desc, x.amt) === "vir" ? " tx-vir" : x.amt > 0 ? " tx-in" : ""), title: "Changer + / −", onclick: () => { list[i].amt = -list[i].amt; list[i].sure = true; paint(); } }, txSigned(x.amt)),
         h("button", { type: "button", class: "tx-x", "aria-label": (list[i].skip ? "Remettre " : "Retirer ") + x.desc, onclick: () => { list[i].skip = !list[i].skip; paint(); } }, list[i].skip ? "↺" : "×")))),
       h("div", { class: "tx-sumline" }, perMonth.map(([m, s]) => h("div", null, h("span", null, txMonthName(m)), h("span", null, "Entrées ", h("b", { class: "tx-in" }, money.format(s.in))), h("span", null, "Sorties ", h("b", { class: "tx-out" }, money.format(s.out))), h("span", null, "Profit ", h("b", null, txSigned(s.net)))))),
+      kept.some(x => txCat(x.desc, x.amt) === "vir") ? h("p", { class: "note" }, "Les montants barrés sont des virements vers l'épargne ou la marge : ils ne comptent pas dans le profit.") : null,
       h("p", { class: "note" }, "La colonne Solde n'est pas comptée. Cliquez un montant pour changer + / −, ou × pour retirer une ligne."),
       h("label", { class: "tx-check" }, h("input", { type: "checkbox", checked: flip, onchange: ev => { flip = ev.target.checked; paint(); } }), "Relevé de carte de crédit (inverser + et −)"),
       h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit", disabled: !add.length || null }, add.length ? "Importer " + aiPl(add.length, "transaction") : "Rien de nouveau"), h("button", { class: "btn", type: "button", onclick: close }, "Annuler"))));
@@ -9509,7 +9548,7 @@ function txPreview(name, text) {
     const check = (lbl, on, set) => h("label", { class: "tx-check" }, h("input", { type: "checkbox", checked: on, onchange: ev => { set(ev.target.checked); paint(); } }), lbl);
     dlg.replaceChildren(h("form", { class: "op-dlg-f", onsubmit: ev => { ev.preventDefault(); if (!add.length) return; const k = txImport(list); close(); toast(aiPl(k, "transaction") + " importée" + (k > 1 ? "s" : "") + "."); render(false); } },
       h("div", { class: "op-dlg-h" }, h("h3", null, "Importer les transactions"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
-      h("p", { class: "note" }, name + " · " + aiPl(list.length, "transaction") + " lue" + (list.length > 1 ? "s" : "") + (list.length - add.length ? " · " + (list.length - add.length) + " déjà là (ignorées)" : "")),
+      h("p", { class: "note" }, name + " · " + aiPl(list.length, "transaction") + " lue" + (list.length > 1 ? "s" : "") + (list.length - add.length ? " · " + (list.length - add.length) + " déjà là (ignorées)" : "") + (list.ignored ? " · compte EOP seulement, " + list.ignored + " d'autres comptes laissées de côté" : "")),
       list.length ? h("div", { class: "tx-prev" }, list.slice(0, 6).map(x => h("div", null, h("span", null, x.date), h("span", null, x.desc), h("b", { class: x.amt > 0 ? "tx-in" : null }, txSigned(x.amt))))) : h("p", { class: "ai-lost" }, "Aucune transaction lisible : corrigez les colonnes ci-dessous."),
       h("p", { class: "note" }, "Vérifiez : les dépôts doivent être en +, les retraits en −. À importer : entrées " + money.format(s.in) + ", sorties " + money.format(s.out) + "."),
       ofx ? null : h("details", { open: !list.length || null }, h("summary", null, "Corriger les colonnes"),
