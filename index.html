@@ -1810,6 +1810,8 @@ Object.assign(EN, {
 "Revoir": "Review",
 "Assigner au calendrier": "Assign on the calendar",
 "pas de quart": "no shift",
+"(le choisir ici ne change pas le calendrier)": "(choosing it here does not change the calendar)",
+"Facultatif. L'horaire ne change jamais cette liste, et cette liste ne change jamais l'horaire.": "Optional. The schedule never changes this list, and this list never changes the schedule.",
 "⚠ Projet à revoir": "⚠ Project to review",
 "À revoir : le projet de ce quart a changé au calendrier (déplacé, retiré, ou l'employé n'y est plus). Choisissez le bon projet ci-dessus.": "To review: this shift's project changed on the calendar (moved, removed, or the employee is no longer on it). Pick the right project above.",
 "ex. Apporter le malaxeur": "e.g. Bring the mixer",
@@ -4294,6 +4296,7 @@ select.pop-open,input[type=date].pop-open{border-color:var(--chantio);box-shadow
 .sh-ghost{display:grid;gap:1px;width:100%;text-align:left;font:inherit;font-size:.74rem;border:1px dashed var(--c,var(--line));border-radius:8px;padding:4px 7px;margin-bottom:4px;background:transparent;color:var(--ink)}
 button.sh-ghost{cursor:pointer}button.sh-ghost:hover{background:color-mix(in srgb,var(--c,var(--accent)) 14%,transparent)}
 .sh-ghost span{color:var(--muted);font-size:.68rem}
+.sh-cal-info{display:block;flex:1 1 100%;font-size:.68rem;color:var(--muted);margin:0 0 4px}
 .sh-cal{display:grid;gap:12px;border-left:4px solid var(--chantio)}
 .sh-cal-ic svg{width:22px;height:22px;stroke:var(--chantio);fill:none;stroke-width:2}
 .sh-prep{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
@@ -4990,7 +4993,7 @@ function saveAccounts() { if (!lsSet(ACC_KEY, JSON.stringify(A))) toast("Impossi
 const dataKey = id => "ops-saas-data-" + id;
 function loadData(orgId) { try { const r = lsGet(dataKey(orgId)); return r ? Object.assign(blankData(), JSON.parse(r)) : blankData(); } catch (e) { return blankData(); } }
 let D = blankData(), ME = null, ORG = null;
-function save() { invDueSync(); if (!lsSet(dataKey(ORG.id), JSON.stringify(D))) toast("Impossible d'enregistrer dans ce navigateur (espace plein ?)."); }
+function save() { shTidy(); invDueSync(); if (!lsSet(dataKey(ORG.id), JSON.stringify(D))) toast("Impossible d'enregistrer dans ce navigateur (espace plein ?)."); }
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 function randomPw() { const c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const a = new Uint32Array(10); crypto.getRandomValues(a); return [...a].map(n => c[n % c.length]).join(""); }
 async function hashPw(pw, salt) {
@@ -5842,9 +5845,9 @@ function getLoc() {
    (quart publié lié à une journée de job, le plus proche de l'heure du punch ; sinon son équipe au calendrier) */
 function schedProj(eid, date, atMs) {
   const at = atMs ? new Date(atMs).getHours() * 60 + new Date(atMs).getMinutes() : null;
-  const sh = (D.shifts || []).filter(s => s.employeeId === eid && s.date === date && s.pub !== false && s.planId)
-    .map(s => ({ pl: (D.plans || []).find(p => p.id === s.planId), m: toMin(s.start) })).filter(x => x.pl?.projectId);
-  if (sh.length) { if (at != null) sh.sort((a, b) => Math.abs(a.m - at) - Math.abs(b.m - at)); return sh[0].pl.projectId; }
+  const sh = (D.shifts || []).filter(s => s.employeeId === eid && s.date === date && s.pub !== false && shProj(s))
+    .map(s => ({ pid: shProj(s), m: toMin(s.start) }));
+  if (sh.length) { if (at != null) sh.sort((a, b) => Math.abs(a.m - at) - Math.abs(b.m - at)); return sh[0].pid; }
   const pl = (D.plans || []).find(p => p.date === date && p.projectId && crewOf(p).includes(eid));
   return pl ? pl.projectId : null;
 }
@@ -6666,39 +6669,53 @@ function nextShift(eid) {
 const dayLbl = d => { const k = iso(d), t = TODAY, tm = iso(addDays(parse(TODAY), 1)); return k === t ? "Aujourd'hui" : k === tm ? "Demain" : dDay.format(d).replace(/\.$/, ""); };
 const dWeekday = new Intl.DateTimeFormat(LOCALE, { weekday: "long" });
 
-/* ---------- Horaire relié au calendrier des jobs ----------
-   Un quart peut porter planId : la journée de job (D.plans) où l'employé travaille.
-   Seules les jobs planifiées CE jour-là sont proposées. Choisir une job pour un employé hors de l'équipe l'ajoute à la journée au calendrier. */
+/* ---------- Horaire et calendrier : indépendants ----------
+   Le quart garde SON projet (projectId). Le calendrier ne change jamais un quart, et un quart ne change jamais le calendrier.
+   L'horaire montre seulement, à titre d'information, où le calendrier place la personne ce jour-là.
+   planId n'est qu'un renvoi invisible vers la journée du calendrier (accès à la fiche sur le cellulaire de l'employé). */
 const plan = id => (D.plans || []).find(p => p.id === id);
 const dayPlans = date => (D.plans || []).filter(p => p.date === date && proj(p.projectId)).sort((a, b) => (a.start || "").localeCompare(b.start || ""));
 const empPlansOn = (eid, date) => dayPlans(date).filter(p => crewOf(p).includes(eid));
 const planLbl = p => { const j = proj(p.projectId); return (j?.code ? j.code + " · " : "") + noEx(j?.name || "Projet") + (team(p.teamId) ? " · " + team(p.teamId).name : "") + (p.start ? " · " + fmtClock(p.start) : ""); };
-/* Quart à revoir : sa job a été déplacée, effacée, ou l'employé n'y est plus */
-const shStale = s => !!s.planId && (() => { const p = plan(s.planId); return !p || !proj(p.projectId) || p.date !== s.date || !crewOf(p).includes(s.employeeId); })();
-function planAddEmp(p, eid) {
-  if (!p || crewOf(p).includes(eid)) return false;
-  p.off = (p.off || []).filter(x => x !== eid); if (!crewOf(p).includes(eid)) p.extra = [...new Set([...(p.extra || []), eid])]; return true;
+function shProj(s) { return s.projectId || (D.plans || []).find(p => p.id === s.planId)?.projectId || null; }
+/* La journée du calendrier qui correspond au projet du quart, s'il y en a une ce jour-là */
+function shPlan(s) { const pid = shProj(s); if (!pid) return null; const l = (D.plans || []).filter(p => p.date === s.date && p.projectId === pid); return l.find(p => p.id === s.planId) || l[0] || null; }
+/* Ce qu'un quart garde du projet : son numéro, son nom (lisible même si le calendrier change) et le renvoi vers la journée */
+function shLink(eid, date, pid) {
+  const l = pid ? dayPlans(date).filter(p => p.projectId === pid) : [], pl = l.find(p => crewOf(p).includes(eid)) || l[0];
+  return { projectId: pid || null, planId: pl?.id || null, pj: pid ? jobTitle(proj(pid)) : "" };
 }
-function planDropEmp(pid, eid, keepShiftId) {
-  const p = plan(pid); if (!p || !(p.extra || []).includes(eid)) return;
-  if ((D.shifts || []).some(s => s.id !== keepShiftId && s.planId === pid && s.employeeId === eid)) return;
-  p.extra = p.extra.filter(x => x !== eid);
+/* Anciens quarts : on écrit leur projet dessus. Le renvoi invisible suit le calendrier ; les heures et le projet ne bougent pas. */
+function shTidy() {
+  if (!ME || !may("sched.edit")) return;
+  for (const s of D.shifts || []) {
+    const cur = (D.plans || []).find(p => p.id === s.planId);
+    if (!s.projectId) { if (!cur?.projectId) continue; s.projectId = cur.projectId; }
+    if (!s.pj) { const j = (D.projects || []).find(x => x.id === s.projectId); if (j) s.pj = jobTitle(j); }
+    if (s.date < TODAY || (cur && cur.date === s.date && cur.projectId === s.projectId)) continue;
+    const pl = (D.plans || []).find(p => p.date === s.date && p.projectId === s.projectId); if (pl) s.planId = pl.id;
+  }
 }
+/* Où le calendrier place la personne ce jour-là, sans répéter ce que ses quarts disent déjà (information seulement) */
+function shCal(eid, date, sh) { const seen = new Set(sh.map(shProj)); return empPlansOn(eid, date).filter(p => !seen.has(p.projectId) && seen.add(p.projectId)); }
 function fillJobSel(sel, date, eid, val) {
-  const pls = dayPlans(date);
-  sel.replaceChildren(h("option", { value: "" }, pls.length ? "Aucun projet (atelier, formation, autre…)" : "Aucun projet planifié ce jour-là"),
-    ...pls.map(p => h("option", { value: p.id }, planLbl(p) + (crewOf(p).includes(eid) ? "" : " — pas encore sur ce projet"))));
-  sel.value = pls.some(p => p.id === val) ? val : (empPlansOn(eid, date)[0]?.id || "");
+  const seen = new Set(), list = dayPlans(date).filter(p => !seen.has(p.projectId) && seen.add(p.projectId)), mine = new Set(empPlansOn(eid, date).map(p => p.projectId));
+  const keep = val && !seen.has(val) ? proj(val) : null;
+  sel.replaceChildren(h("option", { value: "" }, list.length ? "Aucun projet (atelier, formation, autre…)" : "Aucun projet planifié ce jour-là"),
+    ...list.map(p => h("option", { value: p.projectId }, planLbl(p) + (mine.has(p.projectId) ? " (placé au calendrier)" : ""))),
+    ...(keep ? [h("option", { value: val }, jobTitle(keep) + " (pas au calendrier ce jour-là)")] : []));
+  sel.value = val && (seen.has(val) || keep) ? val : "";
 }
 function shiftEditor(ws) {
   const ed = S.shEdit; if (!ed) return null;
   const cur = ed.id ? (D.shifts || []).find(s => s.id === ed.id) : null;
   const emps = D.employees.filter(e => e.active !== false || e.id === ed.eid).sort((a, b) => a.name.localeCompare(b.name));
   const last = S.shLast || { start: "07:00", end: "15:30" };
-  const date0 = cur?.date || ed.date, pid0 = cur ? (cur.planId || "") : (ed.planId || empPlansOn(ed.eid, date0)[0]?.id || "");
-  const jobSel = h("select", { id: "sh_job", name: "sh_job", onchange: ev => { const p = plan(ev.target.value); if (p?.start) document.getElementById("sh_start").value = p.start; } });
+  const date0 = cur?.date || ed.date, calPj = (eid, d) => empPlansOn(eid, d)[0]?.projectId || "", pid0 = cur ? (shProj(cur) || "") : (ed.pid || calPj(ed.eid, date0));
+  let picked = !!cur;
+  const jobSel = h("select", { id: "sh_job", name: "sh_job", onchange: ev => { picked = true; const p = dayPlans(ev.target.form.sh_date.value).find(x => x.projectId === ev.target.value); if (p?.start) document.getElementById("sh_start").value = p.start; } });
   fillJobSel(jobSel, date0, ed.eid, pid0);
-  const refill = () => { const f = jobSel.form; if (f) fillJobSel(jobSel, f.sh_date.value, f.sh_emp.value, jobSel.value); };
+  const refill = () => { const f = jobSel.form; if (f) fillJobSel(jobSel, f.sh_date.value, f.sh_emp.value, picked ? jobSel.value : calPj(f.sh_emp.value, f.sh_date.value)); };
   const close = () => { S.shEdit = null; render(false); };
   const lv = leaveOn(ed.eid, ed.date);
   const form = h("form", { class: "grid sh-form", onsubmit: ev => {
@@ -6707,36 +6724,33 @@ function shiftEditor(ws) {
     if (!start || !end) return toast("Entrez l'heure de début et de fin.");
     if (start === end) return toast("L'heure de fin doit être différente du début.");
     const days = !cur && f.sh_rep?.checked ? [0, 1, 2, 3, 4].map(i => iso(addDays(weekStartOf(parse(date)), i + (SET().weekStart === 0 ? 1 : 0)))) : [date];
-    const note = f.sh_note.value.trim().slice(0, 120); let n = 0, skipped = 0, added = 0;
-    const chosen = plan(f.sh_job.value) || null;
-    /* Les autres jours (lundi au vendredi) : la même job si elle est planifiée ce jour-là, sinon la job de son équipe */
-    const pidFor = d => !chosen ? null : d === date ? chosen.id : (dayPlans(d).find(p => p.projectId === chosen.projectId && crewOf(p).includes(eid)) || dayPlans(d).find(p => p.projectId === chosen.projectId) || empPlansOn(eid, d)[0])?.id || null;
-    const oldPid = cur?.planId || null, moved = []; let same = false;
+    const note = f.sh_note.value.trim().slice(0, 120); let n = 0, skipped = 0;
+    const chosen = f.sh_job.value || null;
+    /* Les autres jours (lundi au vendredi) : le même projet s'il est au calendrier ce jour-là, sinon celui où la personne est placée */
+    const pidFor = d => !chosen ? null : d === date || dayPlans(d).some(p => p.projectId === chosen) ? chosen : calPj(eid, d) || null;
+    let same = false;
     D.shifts ||= [];
     for (const d of days) {
       const overlap = shiftsOf(eid, d).filter(s => s.id !== cur?.id).some(s => { const a = toMin(s.start), b = a + shiftH(s) * 60, c = toMin(start), e2 = c + shiftH({ start, end }) * 60; return c < b && a < e2; });
       if (overlap) { skipped++; continue; }
-      const pid = pidFor(d); if (pid && planAddEmp(plan(pid), eid)) added++;
-      /* Une seule job par jour : l'employé est retiré des autres jobs de cette journée */
-      if (pid) empPlansOn(eid, d).filter(p => p.id !== pid).forEach(p => { if ((p.extra || []).includes(eid)) p.extra = p.extra.filter(x => x !== eid); else p.off = [...new Set([...(p.off || []), eid])]; moved.push(proj(p.projectId)?.code || noEx(proj(p.projectId)?.name)); });
-      if (cur && cur.employeeId === eid && cur.date === d && cur.start === start && cur.end === end && (cur.note || "") === note && (cur.planId || null) === (pid || null)) { same = true; n++; continue; } /* rien de changé : il reste publié */
-      if (cur) { if (cur.pub !== false) cur.wasPub = true; if (cur.employeeId !== eid || cur.date !== d) shDelAdd(cur); Object.assign(cur, { employeeId: eid, date: d, start, end, note, planId: pid, updatedAt: Date.now(), by: ME.id, pub: false }); }
-      else D.shifts.push({ id: uid(), employeeId: eid, date: d, start, end, note, planId: pid, by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false });
+      const pj = pidFor(d);
+      if (cur && cur.employeeId === eid && cur.date === d && cur.start === start && cur.end === end && (cur.note || "") === note && shProj(cur) === pj) { same = true; n++; continue; } /* rien de changé : il reste publié */
+      const data = { employeeId: eid, date: d, start, end, note, ...shLink(eid, d, pj), updatedAt: Date.now(), by: ME.id, pub: false };
+      if (cur) { if (cur.pub !== false) cur.wasPub = true; if (cur.employeeId !== eid || cur.date !== d) shDelAdd(cur); Object.assign(cur, data); }
+      else D.shifts.push({ id: uid(), createdAt: Date.now(), ...data });
       n++;
     }
     if (!n) return toast("Ce quart chevauche un autre quart de " + empName(eid) + " cette journée-là.");
-    if (cur && oldPid && oldPid !== cur.planId) planDropEmp(oldPid, cur.employeeId, cur.id);
     S.shLast = { start, end }; save(); S.shEdit = null;
-    toast(same && !added && !moved.length ? "Aucun changement à ce quart." : (cur ? "Quart modifié" : n > 1 ? n + " quarts ajoutés" : "Quart ajouté") + " pour " + empName(eid) + (skipped ? " (" + skipped + " jour" + (skipped > 1 ? "s" : "") + " déjà occupé" + (skipped > 1 ? "s" : "") + ")" : "") + "." + (added ? " Ajouté au projet au calendrier." : "") + (moved.length ? " Retiré de " + [...new Set(moved)].join(", ") + " ce jour-là." : ""));
+    toast(same ? "Aucun changement à ce quart." : (cur ? "Quart modifié" : n > 1 ? n + " quarts ajoutés" : "Quart ajouté") + " pour " + empName(eid) + (skipped ? " (" + skipped + " jour" + (skipped > 1 ? "s" : "") + " déjà occupé" + (skipped > 1 ? "s" : "") + ")" : "") + ".");
     render(false);
   } },
     h("label", { class: "f" }, "Employé", h("select", { id: "sh_emp", name: "sh_emp", value: ed.eid, onchange: refill }, emps.map(e => h("option", { value: e.id }, e.name)))),
     h("label", { class: "f" }, "Date", h("input", { id: "sh_date", name: "sh_date", type: "date", value: cur?.date || ed.date, onchange: refill })),
-    h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Projet ", h("span", { class: "hint" }, "(seulement les projets planifiés ce jour-là au calendrier)")), jobSel),
-    h("label", { class: "f" }, "Début", h("input", { id: "sh_start", name: "sh_start", type: "time", step: "900", value: cur?.start || plan(pid0)?.start || last.start })),
+    h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Projet ", h("span", { class: "hint" }, "(le choisir ici ne change pas le calendrier)")), jobSel),
+    h("label", { class: "f" }, "Début", h("input", { id: "sh_start", name: "sh_start", type: "time", step: "900", value: cur?.start || dayPlans(date0).find(p => p.projectId === pid0)?.start || last.start })),
     h("label", { class: "f" }, "Fin", h("input", { id: "sh_end", name: "sh_end", type: "time", step: "900", value: cur?.end || last.end })),
     h("label", { class: "f", style: "grid-column:1/-1" }, h("span", null, "Note ", OPT()), h("input", { id: "sh_note", name: "sh_note", maxlength: "120", value: cur?.note || "", placeholder: "ex. Apporter le malaxeur" })),
-    cur && shStale(cur) ? h("p", { class: "note", style: "grid-column:1/-1;margin:0;color:var(--warn);font-weight:600" }, "À revoir : le projet de ce quart a changé au calendrier (déplacé, retiré, ou l'employé n'y est plus). Choisissez le bon projet ci-dessus.") : null,
     h("div", { class: "chips sh-presets", style: "grid-column:1/-1", role: "group", "aria-label": "Heures fréquentes" },
       [["07:00", "15:30"], ["06:00", "14:30"], ["08:00", "16:30"], ["07:00", "17:00"], ["15:00", "23:30"]].map(([a, b]) => h("button", { class: "chip", type: "button", onclick: () => { document.getElementById("sh_start").value = a; document.getElementById("sh_end").value = b; } }, fmtClock(a) + " – " + fmtClock(b)))),
     !cur ? h("label", { class: "chk", style: "grid-column:1/-1" }, h("input", { id: "sh_rep", name: "sh_rep", type: "checkbox" }), "Même quart du lundi au vendredi de cette semaine") : null,
@@ -6748,97 +6762,8 @@ function shiftEditor(ws) {
     h("button", { class: "btn sm ghost", type: "button", onclick: close }, "Fermer")), form);
 }
 
-/* Ce que le calendrier des jobs demande cette semaine : quarts à préparer, employés sur 2 jobs, jobs sans personne, quarts à revoir */
-function shCalBar(keys, emps, open) {
-  const days = keys.filter(k => k >= TODAY), todo = [], doubles = [], stale = [];
-  for (const k of days) for (const e of emps) {
-    if (offDay(e.id, k)) continue;
-    const pls = empPlansOn(e.id, k), sh = shiftsOf(e.id, k);
-    sh.filter(shStale).forEach(s => stale.push({ e, k, s }));
-    if (!pls.length) continue;
-    if (pls.length > 1) { if (!sh.some(s => pls.some(p => p.id === s.planId))) doubles.push({ e, k, pls }); continue; }
-    const p = pls[0];
-    if (!sh.length) todo.push({ kind: "new", e, k, p });
-    else if (sh.length === 1 && !sh[0].planId) todo.push({ kind: "link", e, k, p, s: sh[0] });
-  }
-  const nobody = days.flatMap(k => dayPlans(k).filter(p => !crewOf(p).length && proj(p.projectId)?.status !== "termine"));
-  if (!todo.length && !doubles.length && !stale.length && !nobody.length) return null;
-  S.shPrep ||= { start: "07:00", end: (S.shLast || {}).end || "15:30" };
-  const nNew = todo.filter(x => x.kind === "new").length, nLink = todo.length - nNew;
-  const prep = () => {
-    const pr = S.shPrep; if (!pr.end) return toast("Choisissez l'heure de fin par défaut.");
-    let made = 0, linked = 0; D.shifts ||= [];
-    for (const x of todo) {
-      if (x.kind === "link") { x.s.planId = x.p.id; x.s.updatedAt = Date.now(); linked++; continue; }
-      const start = x.p.start || pr.start;
-      if (start === pr.end) continue;
-      D.shifts.push({ id: uid(), employeeId: x.e.id, date: x.k, start, end: pr.end, note: "", planId: x.p.id, by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false });
-      made++;
-    }
-    S.shLast = { start: pr.start, end: pr.end }; save();
-    toast((made ? made + " quart" + (made > 1 ? "s" : "") + " préparé" + (made > 1 ? "s" : "") + " en brouillon" : "") + (made && linked ? " · " : "") + (linked ? linked + " quart" + (linked > 1 ? "s reliés" : " relié") + " à son projet" : "") + ". Vérifiez, puis publiez l'horaire.");
-    render(false);
-  };
-  const who = e => noEx(e.name).split(" ")[0], dd = k => dDay.format(parse(k)).replace(/\.$/, "");
-  const row = (cls, txt, btnTxt, on) => h("li", { class: cls }, h("span", null, txt), on ? h("button", { class: "btn sm", type: "button", onclick: on }, btnTxt) : null);
-  return h("section", { class: "panel sh-cal" },
-    h("div", { class: "row", style: "gap:10px" }, h("span", { class: "sh-cal-ic", "aria-hidden": "true" }, svgIcon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')),
-      h("div", { style: "flex:1;min-width:200px" }, h("b", null, "Calendrier des projets"),
-        h("small", { class: "note", style: "display:block;margin:0" }, todo.length ? [nNew ? nNew + " quart" + (nNew > 1 ? "s" : "") + " à créer pour les employés placés sur des projets" : "", nLink ? nLink + " quart" + (nLink > 1 ? "s" : "") + " à relier à son projet" : ""].filter(Boolean).join(" · ") + "." : "Tous les employés placés sur un projet ont leur quart."))),
-    todo.length ? h("div", { class: "sh-prep" },
-      nNew ? h("label", { class: "f" }, h("span", null, "Début ", h("span", { class: "hint" }, "(si le projet n'a pas d'heure)")), h("input", { type: "time", step: "900", value: S.shPrep.start, onchange: ev => S.shPrep.start = ev.target.value })) : null,
-      nNew ? h("label", { class: "f" }, "Fin", h("input", { type: "time", step: "900", value: S.shPrep.end, onchange: ev => S.shPrep.end = ev.target.value })) : null,
-      h("button", { class: "btn primary", type: "button", onclick: prep }, "Préparer l'horaire à partir du calendrier")) : null,
-    (n => !n ? null : (ul => n > 3 ? h("details", { class: "sh-more", open: S.shMore ? "" : null, ontoggle: ev => { S.shMore = ev.target.open; } }, h("summary", null, "⚠ " + n + " points à régler (cliquez pour voir)"), ul) : ul)(h("ul", { class: "sh-cal-list" },
-      doubles.map(x => row("warn", who(x.e) + " — " + dd(x.k) + " : placé sur " + x.pls.length + " projets (" + x.pls.map(p => proj(p.projectId)?.code || noEx(proj(p.projectId)?.name)).join(", ") + ")", "Choisir le projet", () => open(x.e.id, x.k, shiftsOf(x.e.id, x.k)[0]?.id))),
-      stale.map(x => row("warn", who(x.e) + " — " + dd(x.k) + " : le projet de son quart a changé au calendrier", "Revoir", () => open(x.e.id, x.k, x.s.id))),
-      nobody.map(p => row("", jobTitle(proj(p.projectId)) + " — " + dd(p.date) + " : aucun employé à l'horaire", "Placer des employés", () => openStaffJob(p.id))))))(doubles.length + stale.length + nobody.length));
-}
-/* Placer plusieurs gars d'un coup sur une journée de job : crée leurs quarts (brouillon) reliés à la job */
-function openStaffJob(planId) {
-  const p = plan(planId), j = p && proj(p.projectId); if (!p || !j) return;
-  const emps = D.employees.filter(e => e.active !== false).sort((a, b) => noEx(a.name).localeCompare(noEx(b.name)));
-  const last = S.shLast || { start: "07:00", end: "15:30" }, pick = new Set();
-  const dlg = h("dialog", { class: "op-dlg", "aria-label": "Placer des employés" }); const close = () => { dlg.close(); dlg.remove(); };
-  const info = id => { const lv = offDay(id, p.date) ? "congé" : "", other = empPlansOn(id, p.date).filter(x => x.id !== p.id).map(x => proj(x.projectId)?.code || noEx(proj(x.projectId)?.name)), has = shiftsOf(id, p.date).length;
-    return [lv, other.length ? "sur " + other.join(", ") + " (sera déplacé ici)" : "", has && !other.length ? "a déjà un quart (sera relié ici)" : ""].filter(Boolean).join(" · "); };
-  const sIn = h("input", { type: "time", step: "900", value: p.start || last.start }), eIn = h("input", { type: "time", step: "900", value: last.end });
-  dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => {
-      ev.preventDefault(); const start = sIn.value, end = eIn.value;
-      if (!pick.size) return toast("Cochez au moins un employé.");
-      if (!start || !end || start === end) return toast("Entrez l'heure de début et de fin.");
-      let n = 0, moved = 0, skip = []; D.shifts ||= [];
-      for (const eid of pick) {
-        const overlap = shiftsOf(eid, p.date).filter(s => { const a = toMin(s.start), b = a + shiftH(s) * 60, c = toMin(start), e2 = c + shiftH({ start, end }) * 60; return c < b && a < e2; });
-        if (overlap.length > 1) { skip.push(noEx(empName(eid)).split(" ")[0]); continue; }
-        planAddEmp(p, eid);
-        empPlansOn(eid, p.date).filter(x => x.id !== p.id).forEach(x => { if ((x.extra || []).includes(eid)) x.extra = x.extra.filter(y => y !== eid); else x.off = [...new Set([...(x.off || []), eid])]; });
-        if (overlap.length === 1) {
-          /* Il a déjà son quart ce jour-là : on le relie à cette job (ses heures restent les mêmes) */
-          const s = overlap[0]; if (s.planId === p.id) continue;
-          if (s.pub !== false) s.wasPub = true;
-          Object.assign(s, { planId: p.id, updatedAt: Date.now(), by: ME.id, pub: false }); moved++; continue;
-        }
-        D.shifts.push({ id: uid(), employeeId: eid, date: p.date, start, end, note: "", planId: p.id, by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false });
-        n++;
-      }
-      S.shLast = { start, end }; save(); close(); render(false);
-      toast(([n ? n + " quart" + (n > 1 ? "s" : "") + " ajouté" + (n > 1 ? "s" : "") : "", moved ? moved + " quart" + (moved > 1 ? "s" : "") + " relié" + (moved > 1 ? "s" : "") + " au projet" : ""].filter(Boolean).join(" · ") || "Rien à changer")
-        + (n || moved ? " sur " + jobTitle(j) + " (brouillon). Publiez l'horaire pour l'envoyer aux employés." : ".") + (skip.length ? " Plusieurs quarts ce jour-là, à faire à la main : " + skip.join(", ") + "." : ""));
-    } },
-    h("div", { class: "op-dlg-h" }, h("h3", null, "Placer des employés"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
-    h("div", { class: "op-peek-day", style: "--c:" + teamColor(p.teamId) }, h("b", null, jobTitle(j)), h("span", null, dLong.format(parse(p.date)) + (jobAddr(j) ? " · " + city(jobAddr(j)) : ""))),
-    h("div", { class: "op-crew" }, emps.map(e => { const w = info(e.id);
-      return h("label", { class: "op-mem" + (w ? " busy" : "") }, h("input", { type: "checkbox", onchange: ev => ev.target.checked ? pick.add(e.id) : pick.delete(e.id) }),
-        h("span", { class: "avatar" }, initials(e.name)), noEx(e.name), w ? h("small", { class: "op-warn" }, w) : null); })),
-    h("div", { class: "grid op-dlg-g" }, h("label", { class: "f" }, "Début", sIn), h("label", { class: "f" }, "Fin", eIn)),
-    h("p", { class: "note", style: "margin:0" }, "Les quarts sont créés en brouillon. Les employés voient le projet et la fiche du client dès que l'horaire est publié."),
-    h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit" }, "Créer les quarts"), h("button", { class: "btn", type: "button", onclick: close }, "Annuler"))));
-  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
-  document.body.append(dlg); dlg.showModal();
-}
 function vSchedule() {
-  D.shifts ||= [];
+  D.shifts ||= []; shTidy();
   const edit = canSchedule(), mgr = can.manage();
   S.shWeek ||= iso(weekStartOf(new Date()));
   const ws = weekStartOf(parse(S.shWeek)), days = [...Array(7)].map((_, i) => addDays(ws, i)), keys = days.map(iso);
@@ -6873,10 +6798,10 @@ function vSchedule() {
           h("div", { class: "sh-dname" }, h("b", null, dWeekday.format(d).replace(/^./, c => c.toUpperCase())), h("span", null, dMD.format(d))),
           h("div", { class: "sh-dbody" },
             lv ? h("div", { class: "sh-leave mine" }, h("b", null, lvLabel(lv)), h("span", null, off ? "Journée complète · congé approuvé" : "Congé approuvé")) : null,
-            off ? null : sh.map(s => { const sp = s.planId && plan(s.planId), sj = sp && sp.date === k && proj(sp.projectId);
-              return sj ? empJobLink(sp, { class: "sh-pill mine sh-pill-job", style: "--c:" + teamColor(sp.teamId) }, h("b", null, shiftTxt(s)), h("span", null, fmtH(Math.round(shiftH(s) * 100) / 100) + " · " + jobTitle(sj) + (s.note ? " · " + s.note : "")), h("span", { class: "sh-go" }, "Voir le projet et le client ›"))
-                : h("div", { class: "sh-pill mine" }, h("b", null, shiftTxt(s)), h("span", null, fmtH(Math.round(shiftH(s) * 100) / 100) + (s.note ? " · " + s.note : ""))); }),
-            myPlans(me.id, k, k).filter(pl => !sh.some(s => s.planId === pl.id)).map(pl => { const j = proj(pl.projectId);
+            off ? null : sh.map(s => { const sp = shPlan(s), sj = proj(shProj(s)), lbl = sj ? jobTitle(sj) : s.pj || "", txt = fmtH(Math.round(shiftH(s) * 100) / 100) + (lbl ? " · " + lbl : "") + (s.note ? " · " + s.note : "");
+              return sp && sj ? empJobLink(sp, { class: "sh-pill mine sh-pill-job", style: "--c:" + teamColor(sp.teamId) }, h("b", null, shiftTxt(s)), h("span", null, txt), h("span", { class: "sh-go" }, "Voir le projet et le client ›"))
+                : h("div", { class: "sh-pill mine" }, h("b", null, shiftTxt(s)), h("span", null, txt)); }),
+            myPlans(me.id, k, k).filter(pl => !sh.some(s => shPlan(s)?.id === pl.id)).map(pl => { const j = proj(pl.projectId);
               return empJobLink(pl, { class: "sh-job", style: "--c:" + teamColor(pl.teamId) },
                 h("b", null, (pl.start ? fmtClock(pl.start) + " · " : "") + jobTitle(j)),
                 h("span", null, [jobClient(j), city(jobAddr(j)), team(pl.teamId)?.name].filter(Boolean).join(" · ")), h("span", { class: "sh-go", "aria-hidden": "true" }, "›")); }),
@@ -6889,13 +6814,16 @@ function vSchedule() {
   /* ---------- Gestionnaires : grille de la semaine ---------- */
   const emps = D.employees.filter(e => e.active !== false).sort((a, b) => a.name.localeCompare(b.name));
   if (!emps.length) return [h("h2", null, "Horaire"), emptyBox("Ajoutez d'abord vos employés.", h("a", { class: "btn", href: "#employes" }, "Employés"))];
-  const open = (eid, date, id, planId) => { S.shEdit = { eid, date, id, planId }; render(false); setTimeout(() => { const p = document.getElementById("shEdit"); p?.scrollIntoView({ block: "start", behavior: "smooth" }); document.getElementById(id ? "sh_start" : "sh_start")?.focus({ preventScroll: true }); }, 0); };
+  const open = (eid, date, id, pid) => { S.shEdit = { eid, date, id, pid }; render(false); setTimeout(() => { const p = document.getElementById("shEdit"); p?.scrollIntoView({ block: "start", behavior: "smooth" }); document.getElementById(id ? "sh_start" : "sh_start")?.focus({ preventScroll: true }); }, 0); };
   const weekShifts = D.shifts.filter(s => s.date >= keys[0] && s.date <= keys[6]);
   const copyPrev = () => {
     const pk = keys.map(k => iso(addDays(parse(k), -7))), prev = D.shifts.filter(s => s.date >= pk[0] && s.date <= pk[6] && emp(s.employeeId)?.active !== false);
     if (!prev.length) return toast("La semaine précédente n'a aucun quart à copier.");
     let n = 0;
-    for (const s of prev) { const d = iso(addDays(parse(s.date), 7)); if (shiftsOf(s.employeeId, d).length) continue; D.shifts.push({ ...s, id: uid(), date: d, by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false, wasPub: false }); n++; }
+    for (const s of prev) { const d = iso(addDays(parse(s.date), 7)); if (shiftsOf(s.employeeId, d).length) continue;
+      /* Les heures sont copiées ; le projet : celui où la personne est placée ce jour-là, sinon le même s'il est encore au calendrier */
+      const old = shProj(s), pj = empPlansOn(s.employeeId, d)[0]?.projectId || (dayPlans(d).some(p => p.projectId === old) ? old : null);
+      D.shifts.push({ ...s, id: uid(), date: d, ...shLink(s.employeeId, d, pj), by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false, wasPub: false }); n++; }
     save(); toast(n ? n + " quart" + (n > 1 ? "s copiés" : " copié") + " de la semaine précédente." : "Rien à copier : ces journées ont déjà des quarts."); render(false);
   };
   const dSel = keys.includes(S.shDay) ? S.shDay : keys.includes(TODAY) ? TODAY : keys[0];
@@ -6916,23 +6844,24 @@ function vSchedule() {
       h("div", { class: "sh-mlist" }, sorted.map(e => {
         const k = dSel, sh = shiftsOf(e.id, k), lv = leaveOn(e.id, k), off = offDay(e.id, k), pend = !lv && leaveOn(e.id, k, "attente");
         const wk = keys.reduce((s, x) => s + workShifts(e.id, x).reduce((a, y) => a + shiftH(y), 0), 0);
-        const pls = k >= TODAY && !off && !sh.length ? empPlansOn(e.id, k) : [];
+        const pls = k >= TODAY && !off ? shCal(e.id, k, sh) : [];
         return h("div", { class: "sh-mrow" + (sh.length || lv ? "" : " empty") },
           h("div", { class: "sh-mwho" }, h("span", { class: "avatar" }, initials(e.name)),
             h("div", null, h("b", null, noEx(e.name)), h("small", null, [e.trade, wk ? fmtH(Math.round(wk * 100) / 100) + " cette sem." : ""].filter(Boolean).join(" · ")))),
           h("div", { class: "sh-mshifts" },
             lv ? h("span", { class: "sh-leave" }, lvLabel(lv)) : null,
             pend ? h("a", { class: "sh-leave pend", href: "#conges", onclick: () => { S.lvF = "attente"; } }, (LV_TYPES[pend.type] || "Congé") + " ?") : null,
-            sh.map(s => { const jp = s.planId && plan(s.planId), jj = jp && proj(jp.projectId), stale = shStale(s);
-              return h(edit ? "button" : "div", { class: "sh-mpill" + (off ? " cancel" : "") + (s.pub === false ? " draft" : "") + (stale && !off ? " stale" : ""), style: jp ? "--c:" + teamColor(jp.teamId) : null, type: edit ? "button" : null, onclick: edit ? () => open(e.id, k, s.id) : null },
+            sh.map(s => { const jp = shPlan(s), jj = proj(shProj(s));
+              return h(edit ? "button" : "div", { class: "sh-mpill" + (off ? " cancel" : "") + (s.pub === false ? " draft" : ""), style: jp ? "--c:" + teamColor(jp.teamId) : null, type: edit ? "button" : null, onclick: edit ? () => open(e.id, k, s.id) : null },
                 h("b", null, shiftTxt(s)),
-                off ? h("span", null, "remplacé par le congé") : stale ? h("span", { class: "sh-stale" }, "⚠ Projet à revoir") : jj ? h("span", null, (jj.code ? jj.code + " · " : "") + noEx(jj.name)) : null,
+                off ? h("span", null, "remplacé par le congé") : jj ? h("span", null, (jj.code ? jj.code + " · " : "") + noEx(jj.name)) : null,
                 !off && s.note ? h("span", null, s.note) : null,
                 s.pub === false ? h("em", null, "brouillon") : null); }),
             pls.map(p => { const j = proj(p.projectId);
-              return h(edit ? "button" : "div", { class: "sh-mghost", type: edit ? "button" : null, style: "--c:" + teamColor(p.teamId), onclick: edit ? () => open(e.id, k, null, p.id) : null },
-                h("b", null, (edit ? "+ " : "") + (j.code || noEx(j.name))), h("span", null, "au calendrier, pas de quart")); }),
-            edit && !off && !pls.length ? h("button", { class: "sh-madd" + (sh.length ? " sm" : ""), type: "button", "aria-label": "Ajouter un quart pour " + noEx(e.name), onclick: () => open(e.id, k) }, sh.length ? "+" : "+ Quart") : null,
+              return sh.length ? h("span", { class: "sh-cal-info" }, "📅 " + (j.code || noEx(j.name)) + (jobClient(j) ? " · " + noEx(jobClient(j)) : ""))
+                : h(edit ? "button" : "div", { class: "sh-mghost", type: edit ? "button" : null, style: "--c:" + teamColor(p.teamId), onclick: edit ? () => open(e.id, k, null, p.projectId) : null },
+                  h("b", null, (edit ? "+ " : "") + (j.code || noEx(j.name))), h("span", null, "au calendrier, pas de quart")); }),
+            edit && !off && (sh.length || !pls.length) ? h("button", { class: "sh-madd" + (sh.length ? " sm" : ""), type: "button", "aria-label": "Ajouter un quart pour " + noEx(e.name), onclick: () => open(e.id, k) }, sh.length ? "+" : "+ Quart") : null,
             !edit && !sh.length && !lv ? h("span", { class: "note" }, "—") : null));
       })));
   })();
@@ -6948,30 +6877,28 @@ function vSchedule() {
           return h("td", { class: "sh-cell" + (k === TODAY ? " today" : "") + (off ? " is-off" : "") },
             lv ? h("span", { class: "sh-leave", title: "Congé approuvé" + (lv.note ? " — " + lv.note : "") }, lvLabel(lv)) : null,
             pend ? h("a", { class: "sh-leave pend", href: "#conges", title: "Demande de congé à traiter", onclick: () => { S.lvF = "attente"; } }, (LV_TYPES[pend.type] || "Congé") + " ?") : null,
-            sh.map(s => { const jp = s.planId && plan(s.planId), jj = jp && proj(jp.projectId), stale = shStale(s);
-              return h(edit ? "button" : "div", { class: "sh-pill" + (off ? " cancel" : "") + (s.pub === false ? " draft" : "") + (stale && !off ? " stale" : ""), style: jp ? "--c:" + teamColor(jp.teamId) : null, type: edit ? "button" : null, title: off ? "Remplacé par le congé (revient si le congé est annulé)" : (jj ? jobTitle(jj) + (s.note ? " — " : "") : "") + (s.note || "") + (edit ? " — cliquer pour modifier" : ""), onclick: edit ? () => open(e.id, k, s.id) : null },
+            sh.map(s => { const jp = shPlan(s), jj = proj(shProj(s));
+              return h(edit ? "button" : "div", { class: "sh-pill" + (off ? " cancel" : "") + (s.pub === false ? " draft" : ""), style: jp ? "--c:" + teamColor(jp.teamId) : null, type: edit ? "button" : null, title: off ? "Remplacé par le congé (revient si le congé est annulé)" : (jj ? jobTitle(jj) + (s.note ? " — " : "") : "") + (s.note || "") + (edit ? " — cliquer pour modifier" : ""), onclick: edit ? () => open(e.id, k, s.id) : null },
                 h("b", null, shiftTxt(s)), off ? h("span", null, "remplacé par le congé") : null,
-                !off && stale ? h("span", { class: "sh-stale" }, "⚠ Projet à revoir") : !off && jj ? h("span", { class: "sh-pj" }, (jj.code || noEx(jj.name)) + (jobClient(jj) ? " · " + jobClient(jj) : "")) : null,
+                !off && jj ? h("span", { class: "sh-pj" }, (jj.code || noEx(jj.name)) + (jobClient(jj) ? " · " + jobClient(jj) : "")) : null,
                 !off && s.note ? h("span", null, s.note) : null); }),
-            (() => { if (off) return null; const pls = k >= TODAY ? empPlansOn(e.id, k) : [], free = sh.length ? [] : pls;
-              return [pls.length > 1 && !sh.some(s => pls.some(p => p.id === s.planId)) ? h("span", { class: "sh-warn", title: "Placé sur " + pls.length + " projets cette journée-là : choisissez-en un" }, "⚠ " + pls.length + " projets") : null,
-                ...free.map(p => { const j = proj(p.projectId);
-                  return h(edit ? "button" : "div", { class: "sh-ghost", type: edit ? "button" : null, style: "--c:" + teamColor(p.teamId), title: "Au calendrier sur " + jobTitle(j) + ", sans quart à l'horaire" + (edit ? " — cliquer pour créer le quart" : ""), onclick: edit ? () => open(e.id, k, null, p.id) : null },
-                    h("b", null, (edit ? "+ " : "") + (j.code || noEx(j.name))), h("span", null, "pas de quart")); })]; })(),
+            (off || k < TODAY ? [] : shCal(e.id, k, sh)).map(p => { const j = proj(p.projectId);
+              return sh.length ? h("span", { class: "sh-cal-info", title: "Au calendrier : " + jobTitle(j) }, "📅 " + (j.code || noEx(j.name)) + (jobClient(j) ? " · " + noEx(jobClient(j)) : ""))
+                : h(edit ? "button" : "div", { class: "sh-ghost", type: edit ? "button" : null, style: "--c:" + teamColor(p.teamId), title: "Au calendrier sur " + jobTitle(j) + ", sans quart à l'horaire" + (edit ? " — cliquer pour créer le quart" : ""), onclick: edit ? () => open(e.id, k, null, p.projectId) : null },
+                  h("b", null, (edit ? "+ " : "") + (j.code || noEx(j.name))), h("span", null, "pas de quart")); }),
             edit ? h("button", { class: "sh-add", type: "button", "aria-label": "Ajouter un quart pour " + e.name.replace(/^Exemple – /, "") + " le " + dMonth.format(parse(k)), onclick: () => open(e.id, k) }, "+") : null);
         }),
         h("td", { class: "n sh-tot" + (tot > SET().otLimit ? " over" : "") }, tot ? fmtH(Math.round(tot * 100) / 100) : "—"));
     })),
     h("tfoot", null, h("tr", null, h("th", { class: "sh-emp" }, "Au travail"), keys.map(k => { const n = emps.filter(e => workShifts(e.id, k).length).length, o = emps.filter(e => leaveOn(e.id, k)).length; return h("td", { class: "sh-count" }, n ? n + " pers." : "—", o ? h("small", null, o + " en congé") : null); }),
       h("td", { class: "n" }, fmtH(Math.round(weekShifts.filter(s => emp(s.employeeId)?.active !== false && !offDay(s.employeeId, s.date)).reduce((a, s) => a + shiftH(s), 0) * 100) / 100))))));
-  const calBar = edit ? shCalBar(keys, emps, open) : null;
   const up = edit ? shUnpublished() : null;
   const pubBar = up && up.n ? h("section", { class: "sh-pubbar", role: "status" },
     h("span", { class: "sh-pub-dot", "aria-hidden": "true" }),
     h("div", { class: "sh-pub-txt" }, h("b", null, up.n + " changement" + (up.n > 1 ? "s" : "") + " pas encore publié" + (up.n > 1 ? "s" : "")),
       h("small", null, up.eids.length + " employé" + (up.eids.length > 1 ? "s" : "") + " : " + up.eids.map(id => empName(id).replace(/^Exemple – /, "").split(" ")[0]).join(", ") + ". Les employés ne voient pas les brouillons avant la publication.")),
     h("button", { class: "btn primary", id: "shPublish", type: "button", onclick: publishSchedule }, svgIcon('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'), "Publier l'horaire")) : null;
-  return [head, nav, pubBar, calBar, shiftEditor(ws), mob, h("section", { class: "panel sh-panel sh-week" }, table,
+  return [head, nav, pubBar, shiftEditor(ws), mob, h("section", { class: "panel sh-panel sh-week" }, table,
     h("p", { class: "note", style: "margin:10px 0 0" }, edit ? "Cliquez sur « + » dans une case pour ajouter un quart, ou sur un quart pour le modifier. Les employés voient leur horaire dans leur portail." : "Horaire en lecture seule. Seuls l'administrateur et le directeur opérations peuvent le modifier."))];
 }
 
@@ -7011,7 +6938,8 @@ const opData = () => { D.costs ||= []; D.todos ||= []; D.txns ||= []; D.invoices
   /* Factures créées avant le dépôt sur facture : reprendre le dépôt de leur soumission */
   D.invoices.forEach(f => { if (f.deposit !== undefined || !f.quoteId) return; const q = D.quotes.find(y => y.id === f.quoteId), t = q && qTotals(q); f.deposit = t?.deposit > 0 ? { pct: t.depPct, amount: t.deposit } : null; });
   /* Anciennes « Notes internes » de projet : déplacées dans les notes du client (bureau seulement) */
-  if (can.manage() && D.projects.some(j => j.notes && j.clientId)) D.projects.forEach(noteMove); };
+  if (can.manage() && D.projects.some(j => j.notes && j.clientId)) D.projects.forEach(noteMove);
+  shTidy(); };
 const client = id => (D.clients || []).find(c => c.id === id);
 const team = id => (D.teams || []).find(t => t.id === id);
 const noEx = s => String(s || "").replace(/^Exemple – /, "");
@@ -7048,12 +6976,12 @@ const wazeUrl = (addr, lat, lng) => lat != null ? "https://waze.com/ul?ll=" + la
 const teamColor = id => team(id)?.color || "#9aa5b1";
 const crewOf = pl => { const t = team(pl.teamId), off = pl.off || []; return [...new Set([...(t ? t.members.filter(id => !off.includes(id)) : []), ...(pl.extra || [])])].filter(id => emp(id) || CREW_N[id]); };
 /* Tous ceux qui sont sur cette journée de job : calendrier (équipe / ajoutés) + quarts publiés de l'Horaire liés à la job + liste du serveur */
-const jobCrew = pl => [...new Set([...crewOf(pl), ...(D.shifts || []).filter(s => s.planId === pl.id && s.pub !== false && (emp(s.employeeId) || CREW_N[s.employeeId])).map(s => s.employeeId), ...(CREW_P[pl.id] || [])])]
+const jobCrew = pl => [...new Set([...[...crewOf(pl), ...(D.shifts || []).filter(s => s.date === pl.date && (emp(s.employeeId) || CREW_N[s.employeeId])).map(s => s.employeeId)].filter(id => onPlan(pl, id)), ...(CREW_P[pl.id] || [])])]
   .sort((a, b) => (shiftsOf(a, pl.date)[0]?.start || "99").localeCompare(shiftsOf(b, pl.date)[0]?.start || "99") || noEx(empName(a)).localeCompare(noEx(empName(b))));
 const plansOn = date => (D.plans || []).filter(p => p.date === date);
 /* Journées de job d'un employé (par son équipe ou ajouté à la journée), en ordre */
-/* L'employé est sur cette journée de job : par l'équipe / ajouté au calendrier, OU par un quart publié de l'Horaire lié à cette job */
-const onPlan = (p, eid) => crewOf(p).includes(eid) || (D.shifts || []).some(s => s.employeeId === eid && s.planId === p.id && s.pub !== false);
+/* La personne est-elle sur cette journée de projet ? Le projet écrit sur son quart prime ; sans quart avec projet ce jour-là, c'est le calendrier */
+const onPlan = (p, eid) => { const mine = (D.shifts || []).filter(s => s.employeeId === eid && s.date === p.date && shVisible(s) && shProj(s)); return mine.length ? mine.some(s => shPlan(s)?.id === p.id) : crewOf(p).includes(eid); };
 const myPlans = (eid, from, to) => (D.plans || []).filter(p => p.date >= from && p.date <= to && proj(p.projectId) && onPlan(p, eid))
   .sort((a, b) => a.date.localeCompare(b.date) || (a.start || "").localeCompare(b.start || ""));
 /* Employé : fiche de la job et fiche du client, en lecture seule, à partir de son horaire */
@@ -7165,7 +7093,7 @@ async function closeWorkOrder(j, note) {
   Object.assign(j, { prevStatus: j.status || "actif", status: "termine", completedAt: Date.now(), completedBy: ME.name || "", closeNote: note || "" }); save();
 }
 /* Employés placés sur plus d'une job la même journée */
-const doubleBooked = date => { const n = {}; plansOn(date).forEach(p => crewOf(p).forEach(id => n[id] = (n[id] || 0) + 1)); return Object.keys(n).filter(id => n[id] > 1); };
+const doubleBooked = date => { const n = {}; plansOn(date).forEach(p => jobCrew(p).forEach(id => n[id] = (n[id] || 0) + 1)); return Object.keys(n).filter(id => n[id] > 1); };
 const itinBtns = p => { const a = jobAddr(p); if (!a && p?.lat == null) return null;
   return h("div", { class: "op-itin" },
     h("a", { class: "btn sm", href: gmapsUrl(a, p.lat, p.lng), target: "_blank", rel: "noopener" }, svgIcon('<path d="M3 11l18-8-8 18-2-8z"/>'), "Google Maps"),
@@ -7324,7 +7252,7 @@ function openPlan(preset = {}) {
       ranged() && st.to && st.to > st.date ? h("label", { class: "chk" }, h("input", { type: "checkbox", checked: st.weekend, onchange: ev => { st.weekend = ev.target.checked; } }), "Inclure les samedis et dimanches") : null,
       h("details", { class: "op-crewbox", open: crewOpen, ontoggle: ev => { crewOpen = ev.target.open; } },
         h("summary", null, h("b", null, "Équipe et employés "), h("span", { class: "hint" }, crew.length ? "(" + crew.length + " employé" + (crew.length > 1 ? "s" : "") + ")" : "(facultatif)"),
-          h("small", null, "Pas besoin maintenant : les employés sont placés sur le projet quand vous faites l'horaire.")),
+          h("small", null, "Facultatif. L'horaire ne change jamais cette liste, et cette liste ne change jamais l'horaire.")),
         h("label", { class: "f" }, h("span", null, "Équipe"), h("select", { id: "pl_team", onchange: ev => { st.teamId = ev.target.value; st.off = []; paint(); } },
           h("option", { value: "", selected: !st.teamId }, "Aucune équipe"), D.teams.map(x => h("option", { value: x.id, selected: x.id === st.teamId }, x.name)))),
       h("div", { class: "f" }, h("span", { class: "lbl-t" }, "Employés sur le projet" + (st.to && st.to > st.date ? " (chaque jour)" : "") + " · " + crew.length),
@@ -7343,7 +7271,7 @@ function openPlan(preset = {}) {
         h("span", { class: "spacer" }),
         ex ? h("button", { class: "btn danger", type: "button", onclick: () => { D.plans = D.plans.filter(x => x.id !== ex.id); save(); close(); toast("Retiré du calendrier."); render(false); } }, run.length > 1 ? "Retirer cette journée" : "Retirer") : null,
         ex && run.length > 1 ? h("button", { class: "btn danger", type: "button", onclick: ev => { const b = ev.currentTarget; if (!b.dataset.ok) { b.dataset.ok = "1"; b.textContent = "Confirmer : retirer les " + run.length + " jours"; return; }
-          const ids = new Set(run.map(p => p.id)); D.plans = D.plans.filter(x => !ids.has(x.id)); (D.shifts || []).forEach(s => { if (ids.has(s.planId)) s.planId = null; }); save(); close(); toast("Projet retiré du calendrier (" + run.length + " jours)."); render(false); } }, "Retirer tout le projet") : null)));
+          const ids = new Set(run.map(p => p.id)); D.plans = D.plans.filter(x => !ids.has(x.id)); save(); close(); toast("Projet retiré du calendrier (" + run.length + " jours)."); render(false); } }, "Retirer tout le projet") : null)));
   };
   const newJobBox = () => { const nj = st.nj, cls = [...D.clients].sort((a, b) => noEx(a.name).localeCompare(noEx(b.name))), newCl = nj.clientId === "__new";
     return h("div", { class: "op-newjob" },
@@ -7386,7 +7314,7 @@ function openPlan(preset = {}) {
         if (p) { Object.assign(p, shared, { date: d }, p === ex || teamChanged ? { off: [...st.off], extra: [...st.extra] } : {}); kept.add(p); }
         else D.plans.push({ id: uid(), ...base, off: [...st.off], extra: [...st.extra], date: d, createdAt: Date.now() }); });
       const gone = new Set(run.filter(p => !kept.has(p)).map(p => p.id));
-      if (gone.size) { D.plans = D.plans.filter(p => !gone.has(p.id)); (D.shifts || []).forEach(s => { if (gone.has(s.planId)) s.planId = null; }); }
+      if (gone.size) D.plans = D.plans.filter(p => !gone.has(p.id));
       const j = proj(base.projectId); if (j && D.plans.filter(p => p.projectId === j.id).length === days.length) { j.startDate = days[0]; j.endDate = days[days.length - 1]; }
       save(); close(); toast(days.length > 1 ? "Projet mis à jour : " + days.length + " jours, du " + dMonth.format(parse(days[0])) + " au " + dMonth.format(parse(days[days.length - 1])) + "." : "Planification mise à jour."); return render(false);
     }
@@ -8486,7 +8414,7 @@ function dbToday() {
   const dayLbl = new Intl.DateTimeFormat(LOCALE, { weekday: "long", day: "numeric", month: "long" }).format(parse(day));
   const today = h("section", { class: "panel db-day" },
     h("div", { class: "row" }, h("h3", { style: "margin:0" }, day === TODAY ? "Aujourd'hui" : "Prochain chantier"), h("small", { class: "note" }, dayLbl), h("span", { class: "spacer" }), h("a", { class: "btn sm ghost", href: "#operations/plan" }, "Calendrier ›")),
-    pls.length ? h("ul", { class: "db-dlist" }, pls.map(pl => { const p = proj(pl.projectId), tm = team(pl.teamId), crew = crewOf(pl);
+    pls.length ? h("ul", { class: "db-dlist" }, pls.map(pl => { const p = proj(pl.projectId), tm = team(pl.teamId), crew = jobCrew(pl);
       return h("li", null, h("a", { href: "#operations/jobs/" + p.id, class: "db-dj" },
         h("span", { class: "op-dot", style: "--c:" + (tm ? tm.color : "#6b7280") }),
         h("span", { class: "db-dj-m" }, h("b", null, jobTitle(p)), h("small", null, [tName(pl), pl.start ? "dès " + pl.start.replace(/^0/, "").replace(":00", " h").replace(":", " h ") : "", jobClient(p), (a => a.length > 1 ? a[a.length - 2] : a[0])((p.address || "").split(",").map(x => x.trim()))].filter(Boolean).join(" · "))),
@@ -8816,7 +8744,7 @@ function aiTasks() {
   for (const f of inv.filter(f => invKey(f) === "retard")) { const d = f.dueDate ? between(f.dueDate, TODAY) : 0, bal = invBal(f);
     add({ pri: 0, id: "late-" + f.id, ic: "💸", t: "Relancer " + cName(f) + " : facture " + f.num + " en retard", why: (d > 0 ? aiPl(d, "jour") + " de retard · " : "") + money.format(bal) + " à recevoir", href: "#operations/factures/" + encodeURIComponent(f.id), act: "Voir la facture", tel: f.phone || client(f.clientId)?.phone || "", sig: bal }); }
   /* Chantier aujourd'hui / demain sans personne */
-  for (const pl of D.plans.filter(x => (x.date === TODAY || x.date === tom) && proj(x.projectId) && !crewOf(x).length)) { const p = proj(pl.projectId);
+  for (const pl of D.plans.filter(x => (x.date === TODAY || x.date === tom) && proj(x.projectId) && !jobCrew(x).length)) { const p = proj(pl.projectId);
     add({ pri: 0, id: "crew-" + pl.id, ic: "👷", t: "Personne n'est assigné à " + jobTitle(p) + " " + wd(pl.date), why: "Choisissez une équipe ou des employés, sinon personne ne verra ce chantier dans son horaire.", act: "Assigner", fn: () => openPlan({ id: pl.id }) }); }
   /* Retours clients */
   for (const c of (D.callbacks || []).filter(c => c.status === "ouvert")) { const p = proj(c.projectId), a = c.createdAt ? ago(c.createdAt) : 0;
@@ -9769,7 +9697,7 @@ function opPlan() {
   if (!Array.isArray(S.opCalF)) { let v = []; try { const raw = localStorage.getItem("chantio-calf-" + (ME?.id || "")) || ""; v = raw.startsWith("[") ? JSON.parse(raw) : raw ? [raw] : []; } catch (e) {} S.opCalF = v; }
   S.opCalF = S.opCalF.filter(k => k === "t:" || (k.startsWith("t:") && team(k.slice(2))) || (k.startsWith("e:") && emp(k.slice(2))));
   const Fs = S.opCalF, F = Fs.length > 0;
-  const fOk = p => !F || Fs.some(k => k[0] === "t" ? (p.teamId || null) === (k.slice(2) || null) : crewOf(p).includes(k.slice(2)));
+  const fOk = p => !F || Fs.some(k => k[0] === "t" ? (p.teamId || null) === (k.slice(2) || null) : jobCrew(p).includes(k.slice(2)));
   const keyName = k => k[0] === "t" ? (k.slice(2) ? team(k.slice(2)).name : "Projets sans équipe") : noEx(empName(k.slice(2)));
   const fName = Fs.length <= 3 ? Fs.map(keyName).join(", ") : Fs.length + " calendriers";
   const setF = v => { S.opCalF = v; try { localStorage.setItem("chantio-calf-" + (ME?.id || ""), JSON.stringify(v)); } catch (e) {} render(false); };
@@ -9812,7 +9740,7 @@ function opPlan() {
         LANE[p.id] = L; used.add(L); rep[L] ||= p; }); });
   }
   const chip = (p, mini) => {
-    const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id));
+    const j = proj(p.projectId), crew = jobCrew(p), warn = crew.some(id => (dbl[p.date] || []).includes(id));
     const ru = RUN[p.id], multi = ru && ru.n > 1, wd = parse(p.date).getDay();
     const jl = multi && wd !== 1 && joins(p, ru.prev), jr = multi && wd !== 0 && joins(p, ru.next);
     const dayTag = null;
@@ -9936,7 +9864,7 @@ function opPlan() {
     const nJobs = k => new Set(plansOn(k).filter(fOk).map(p => p.projectId)).size;
     const ps = plansOn(dSel).filter(fOk).sort((a, b) => (a.start || "99").localeCompare(b.start || "99") || (team(a.teamId)?.name || "~").localeCompare(team(b.teamId)?.name || "~"));
     const ag = agRow ? agOn(dSel) : [];
-    const card = p => { const j = proj(p.projectId), crew = crewOf(p), warn = crew.some(id => (dbl[p.date] || []).includes(id)), ru = RUN[p.id];
+    const card = p => { const j = proj(p.projectId), crew = jobCrew(p), warn = crew.some(id => (dbl[p.date] || []).includes(id)), ru = RUN[p.id];
       return h("button", { type: "button", class: "op-mcard" + (warn ? " warn" : ""), style: "--c:" + teamColor(p.teamId), onclick: () => openJobPeek(p.id) },
         h("span", { class: "op-mcard-top" }, p.start ? h("b", { class: "op-mcard-time" }, fmtClock(p.start)) : null, j?.code ? h("span", { class: "op-chip-code" }, j.code) : null,
           h("span", { class: "op-mcard-team" }, team(p.teamId)?.name || "Sans équipe")),
@@ -10124,7 +10052,7 @@ function opJobFiche(id) {
   const hrs = D.entries.filter(e => e.projectId === p.id).reduce((s, e) => s + (e.hours || 0), 0);
   const plRow = x => h("button", { type: "button", class: "op-plrow" + (x.date === TODAY ? " today" : ""), onclick: () => edit ? openPlan({ id: x.id }) : null, disabled: !edit },
     h("span", { class: "op-dot", style: "--c:" + teamColor(x.teamId) }), h("b", null, x.date === TODAY ? "Aujourd'hui" : dDay.format(parse(x.date))),
-    h("span", null, (team(x.teamId)?.name || "À assigner") + (x.start ? " · " + fmtClock(x.start) : "")), h("small", null, crewOf(x).map(e => noEx(empName(e)).split(" ")[0]).join(", ") || "personne"));
+    h("span", null, (team(x.teamId)?.name || "À assigner") + (x.start ? " · " + fmtClock(x.start) : "")), h("small", null, jobCrew(x).map(e => noEx(empName(e)).split(" ")[0]).join(", ") || "personne"));
   const addr = jobAddr(p);
   return [h("a", { class: "op-back", href: "#operations/jobs" }, "‹ Projets"),
     h("section", { class: "panel op-fiche" },
@@ -13447,7 +13375,7 @@ function calWanted() {
   const from = iso(addDays(parse(TODAY), -7)), to = iso(addDays(parse(TODAY), 90)), ev = [], base = appLink();
   D.plans.filter(p => p.date >= from && p.date <= to).forEach(p => {
     const j = proj(p.projectId); if (!j) return;
-    const t = team(p.teamId), crew = crewOf(p).map(id => noEx(empName(id)));
+    const t = team(p.teamId), crew = jobCrew(p).map(id => noEx(empName(id)));
     ev.push({ key: "plan:" + p.id, date: p.date, allDay: true,
       title: (p.start ? fmtClock(p.start) + " · " : "") + jobTitle(j) + " — " + (t?.name || "À assigner"),
       location: jobAddr(j),
@@ -14468,7 +14396,7 @@ async function pushChanges() {
     handleErr(e, () => { busy = busy.then(pushChanges); });
   }
 }
-save = function () { saveGen++; invDueSync(); if (ORG) busy = busy.then(pushChanges).catch(e => console.warn(e)); };
+save = function () { saveGen++; shTidy(); invDueSync(); if (ORG) busy = busy.then(pushChanges).catch(e => console.warn(e)); };
 /* Publication de l'horaire : on attend la réponse du serveur avant d'aviser les employés */
 shSynced = async (ch, del) => {
   await settle();
