@@ -4560,6 +4560,24 @@ dialog.mail,dialog{background:#121518;color:var(--ink);border:1px solid var(--li
 .role-pg{border:1px solid var(--line-2,rgba(255,255,255,.12));border-radius:10px;padding:8px 12px 10px;margin:0;display:grid;gap:4px}
 .role-pg legend{display:flex;gap:10px;align-items:center;padding:0 6px}.role-pg legend .linkbtn{font-size:.78rem}
 /* Parler à l'Assistant */
+.tx-nav{gap:8px;flex-wrap:wrap;align-items:center}.tx-month{display:flex;align-items:center;gap:6px}.tx-month b{min-width:150px;text-align:center}
+.q-tiles.tx-tiles b{color:var(--ink)}.q-tiles.tx-tiles .tin b{color:#6fb2f7}.q-tiles.tx-tiles .tout b{color:#f08a52}.q-tiles.tx-tiles .late b{color:#ff8a9a}
+.tx-chart{display:grid;gap:8px}.tx-legend{display:flex;gap:16px;font-size:.82rem;color:var(--muted)}.tx-legend span,.tx-tip span{display:inline-flex;align-items:center;gap:6px}
+.tx-k{width:10px;height:10px;border-radius:3px;display:inline-block}.tx-k.in{background:#338ced}.tx-k.out{background:#e76624}
+.tx-plot{position:relative;padding-left:38px}.tx-grid{position:absolute;left:0;right:0;top:8px;height:160px;pointer-events:none}.tx-grid span{position:absolute;left:38px;right:0;border-top:1px solid rgba(255,255,255,.08)}.tx-grid small{position:absolute;right:calc(100% + 6px);top:-8px;font-size:.68rem;color:var(--muted);white-space:nowrap}
+.tx-bars{display:flex;gap:2px;padding-top:8px}.tx-m{flex:1;min-width:0;display:grid;gap:5px;justify-items:center;background:none;border:0;border-radius:8px;padding:0 0 4px;color:var(--muted);font:inherit;cursor:pointer}
+.tx-m:hover{background:rgba(255,255,255,.04)}.tx-m.on{background:rgba(255,255,255,.08);color:var(--ink)}.tx-m small{font-size:.68rem;font-weight:700;white-space:nowrap}
+.tx-pair{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:160px;width:100%}.tx-pair i{width:40%;max-width:16px;border-radius:4px 4px 0 0}.tx-pair i.in{background:#338ced}.tx-pair i.out{background:#e76624}
+.tx-tip{position:absolute;top:0;z-index:5;display:grid;gap:3px;padding:8px 11px;border-radius:10px;background:#0c0e11;border:1px solid rgba(255,255,255,.14);font-size:.8rem;white-space:nowrap;pointer-events:none}.tx-tip[hidden]{display:none}.tx-tip b{text-transform:capitalize}
+.tx-table{margin-top:10px}.tx-table summary,.tx-dlg summary{cursor:pointer;font-weight:700;font-size:.86rem}.tx-table table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.86rem;font-variant-numeric:tabular-nums}.tx-table th,.tx-table td{text-align:right;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.07)}.tx-table th:first-child,.tx-table td:first-child{text-align:left}.tx-table tr.on td{background:rgba(255,255,255,.05)}
+.tx-where ul,.tx-list ul{list-style:none;margin:8px 0 0;padding:0}.tx-where li{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:6px 0}.tx-where li i{grid-column:1/-1;height:6px;border-radius:99px;background:#e76624}
+.tx-list li{display:grid;grid-template-columns:62px minmax(0,1fr) 210px 120px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.tx-d{color:var(--muted);font-size:.82rem}.tx-desc{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button.tx-desc{cursor:pointer}button.tx-desc:hover{text-decoration:underline}
+.tx-list li select{min-height:34px;padding:4px 8px;font-size:.82rem;margin:0}.tx-list li b{text-align:right;font-variant-numeric:tabular-nums}.tx-in{color:#6fb2f7}.tx-vir{color:var(--muted);text-decoration:line-through}.tx-undo{margin-top:10px;font-size:.85rem}
+.tx-empty p{line-height:1.5}
+.tx-dlg{width:min(640px,calc(100% - 24px))}.tx-prev{display:grid;gap:4px;font-size:.82rem}.tx-prev div{display:grid;grid-template-columns:82px minmax(0,1fr) auto;gap:8px}.tx-prev span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tx-cols>*{min-width:0}.tx-check{display:flex;gap:8px;align-items:center;font-size:.86rem;margin:4px 0}.tx-check input{width:auto;min-height:0;margin:0}
+@media (max-width:640px){.tx-list li{grid-template-columns:52px minmax(0,1fr) auto;gap:4px 8px}.tx-list li select{grid-column:2/-1;grid-row:2}.tx-plot{padding-left:32px}.tx-grid span{left:32px}.tx-month b{min-width:120px}.tx-cols{grid-template-columns:1fr}.tx-m small{font-size:.6rem}}
 .cmark.cmark-g{display:inline-grid;width:17px;height:17px;margin-right:6px;vertical-align:-4px}
 .tk-add h3{margin:0 0 8px}.tk-add form{display:grid;gap:8px}.tk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tk-row .aic-in{flex:1 1 200px;min-width:0;width:auto}.tk-row select,.tk-row input[type=date]{flex:1 1 150px;width:auto;min-width:0}
@@ -4936,7 +4954,7 @@ const PRODUCT = "Chantio";
 /* La démo est générique : aucun logo d'entreprise intégré au code. */
 const DEMO_LOGO = "", DEMO_LOGO_URL = "-";
 const ACC_KEY = "ops-saas-accounts-v1", SES_KEY = "ops-saas-session", OLD_KEY = "ops-chantier-v1";
-const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [], callbacks: [], costs: [], todos: [] });
+const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [], callbacks: [], costs: [], todos: [], txns: [] });
 /* Fichiers des documents : gardés dans IndexedDB (plus d'espace que localStorage) */
 const idb = (() => {
   let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("ops-saas-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -5097,7 +5115,7 @@ const can = {
    C'est l'application qui applique ces choix ; le serveur, lui, applique le niveau de base (employé / gestion). */
 const PERMS = [
   ["Tâches", [["ai.all", "Voir les tâches de tous les postes (pas seulement les siennes)"]]],
-  ["Chantio · Aperçu", [["ops.bord", "Voir le tableau de bord"], ["ops.rentab", "Voir la rentabilité des projets et les coûts"], ["ops.rentab.edit", "Modifier la rentabilité : heures, matériaux utilisés, coûts et recettes"]]],
+  ["Chantio · Aperçu", [["ops.bord", "Voir le tableau de bord"], ["ops.rentab", "Voir la rentabilité des projets et les coûts"], ["ops.rentab.edit", "Modifier la rentabilité : heures, matériaux utilisés, coûts et recettes"], ["ops.bank", "Voir les transactions du compte de banque"], ["ops.bank.edit", "Importer, ajouter et modifier les transactions"]]],
   ["Chantio", [["ops.plan", "Voir le calendrier"], ["ops.plan.edit", "Planifier, déplacer et retirer des journées"], ["ops.jobs", "Voir les projets"], ["ops.jobs.edit", "Créer et modifier des projets"],
     ["ops.teams", "Voir les équipes"], ["ops.teams.edit", "Créer et modifier des équipes"], ["ops.inv", "Voir l'inventaire"], ["ops.inv.edit", "Entrer le stock et corriger la couleur des flocons"], ["ops.cb", "Voir les retours clients"], ["ops.cb.edit", "Créer et modifier des retours clients"]]],
   ["Chantio · Ventes", [["ops.clients", "Voir les clients"], ["ops.clients.edit", "Créer et modifier des clients (notes, photos)"], ["ops.devis", "Voir les soumissions"], ["ops.devis.edit", "Créer et modifier des soumissions"],
@@ -5107,9 +5125,9 @@ const PERMS = [
     ["emp.edit", "Ajouter et modifier des fiches d'employés"], ["lv.approve", "Approuver ou refuser les congés"], ["rc.approve", "Approuver les factures (dépenses) des employés"], ["docs.edit", "Ajouter et retirer des documents et formations"]]],
 ];
 const PERM_KEYS = PERMS.flatMap(g => g[1].map(x => x[0])), PERM_LBL = Object.fromEntries(PERMS.flatMap(g => g[1]));
-const PERM_OFF_DIR = new Set(["ai.all", "rc.approve"]);
+const PERM_OFF_DIR = new Set(["ai.all", "rc.approve", "ops.bank", "ops.bank.edit"]);
 /* Rôle personnalisé créé avant les permissions détaillées : ces accès sensibles restent fermés tant qu'on ne les coche pas */
-const PERM_OFF_NEW = new Set(["ai.all", "rc.approve", "ops.rentab", "ops.rentab.edit", "ops.inv", "ops.inv.edit", "sched.edit"]);
+const PERM_OFF_NEW = new Set(["ai.all", "rc.approve", "ops.bank", "ops.bank.edit", "ops.rentab", "ops.rentab.edit", "ops.inv", "ops.inv.edit", "sched.edit"]);
 function may(k) {
   if (!ME) return false; if (ME.role === "admin") return true; if (ME.role === "employe") return false;
   const r = myRole(); if (!r) return !PERM_OFF_DIR.has(k);
@@ -6936,7 +6954,7 @@ function vSchedule() {
    La planification ne touche pas l'horaire des employés (fait à la main, synchro plus tard).
    Données : D.clients, D.projects (les jobs), D.teams, D.plans = [{ id, projectId, teamId, date, start, extra[], off[], note }]
    ===================================================================== */
-const OP_TABS = [["inventaire", "Inventaire"], ["bord", "Tableau de bord"], ["rentab", "Rentabilité"], ["plan", "Calendrier"], ["retours", "Retours"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
+const OP_TABS = [["inventaire", "Inventaire"], ["bord", "Tableau de bord"], ["rentab", "Rentabilité"], ["banque", "Transactions"], ["plan", "Calendrier"], ["retours", "Retours"], ["devis", "Soumissions"], ["factures", "Facturation"], ["jobs", "Projets"], ["clients", "Clients"], ["equipes", "Équipes"]];
 const OP_COLORS = ["#84d51f", "#3fa7ff", "#ff9f43", "#b57bff", "#ff5d73", "#2ed3b7", "#ffd23f", "#9aa5b1"];
 const JOB_ST = { actif: ["Actif (en cours ou à planifier)", "st-cours"], saison: ["À planifier au printemps (saison prochaine)", "st-saison"], soumission: ["Soumission", "off"], pause: ["En pause", "off"], termine: ["Complété", "st-done"] };
 /* État affiché : En cours (au calendrier aujourd'hui), À venir (journées planifiées plus tard), À planifier (rien de prévu), Complétée */
@@ -6963,7 +6981,7 @@ function noteMove(j) {
   (c.noteLog ||= []).push({ id: uid(), at: j.createdAt || Date.now(), by: "", text: j.notes.trim(), jobId: j.id }); c.updatedAt = Date.now();
   j.notes = ""; j.updatedAt = Date.now(); return true;
 }
-const opData = () => { D.costs ||= []; D.todos ||= []; D.invoices ||= []; D.callbacks ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
+const opData = () => { D.costs ||= []; D.todos ||= []; D.txns ||= []; D.invoices ||= []; D.callbacks ||= []; D.quotes ||= []; D.qtemplates ||= []; D.products ||= []; D.clients ||= []; D.teams ||= []; D.plans ||= []; D.projects ||= [];
   /* Factures créées avant le dépôt sur facture : reprendre le dépôt de leur soumission */
   D.invoices.forEach(f => { if (f.deposit !== undefined || !f.quoteId) return; const q = D.quotes.find(y => y.id === f.quoteId), t = q && qTotals(q); f.deposit = t?.deposit > 0 ? { pct: t.depPct, amount: t.deposit } : null; });
   /* Anciennes « Notes internes » de projet : déplacées dans les notes du client (bureau seulement) */
@@ -8692,7 +8710,7 @@ function aiStore() { try { return JSON.parse(localStorage.getItem(AI_KEY()) || "
 function aiPut(s) { try { localStorage.setItem(AI_KEY(), JSON.stringify(s)); } catch {} }
 function aiTasks() {
   opData();
-  const DAY = 864e5, now = Date.now(), T = [], ov = aiOverrides(), known = new Set(aiPostes().map(([k]) => k)), add = t => { const cat = t.cat || AI_PRE[t.id.split("-")[0]] || "projet", o = known.has(ov[t.id]?.owner) ? ov[t.id].owner : null; T.push({ ...t, cat, ...aiAssign(t.free ? null : cat, o || t.own, t.need), ov: !!o, sig: String(t.sig ?? "") }); };
+  const DAY = 864e5, now = Date.now(), T = [], ov = aiOverrides(), known = new Set(aiPostes().map(([k]) => k)), dm = aiDoneMap(), left = (id, list, key) => { const s = dm.get(id); return s ? list.filter(x => !s.has(String(key(x)))) : list; }, add = t => { const cat = t.cat || AI_PRE[t.id.split("-")[0]] || "projet", o = known.has(ov[t.id]?.owner) ? ov[t.id].owner : null; T.push({ ...t, cat, ...aiAssign(t.free ? null : cat, o || t.own, t.need), ov: !!o, sig: String(t.sig ?? "") }); };
   const ago = ms => Math.max(1, Math.round((now - ms) / DAY)), between = (a, b) => Math.round((parse(b) - parse(a)) / DAY);
   const tom = iso(addDays(parse(TODAY), 1)), wd = d => d === TODAY ? "aujourd'hui" : d === tom ? "demain" : dLong.format(parse(d));
   const cName = x => noEx(x.clientName || client(x.clientId)?.name || jobClient(proj(x.jobId) || {}) || "le client");
@@ -8711,8 +8729,9 @@ function aiTasks() {
     const [from, to] = dbRange({ mode: "semaine", at }), r = invCalc(from, to), buy = r.lines.filter(l => l.buy > 0), unk = r.lines.filter(l => l.stock == null);
     const it = l => nf.format(l.buy ?? l.need) + " " + l.unit + " " + noEx(l.name) + (l.v ? " " + flakeLbl(l.v) : "");
     const goInv = () => { S.invP = { mode: "semaine", at }; location.hash = "#operations/inventaire"; render(false); };
-    if (buy.length) add({ pri, id: "buy-" + from, ic: "📦", t: "Commander du matériel pour " + lbl, why: buy.slice(0, 3).map(it).join(", ") + (buy.length > 3 ? " et " + aiPl(buy.length - 3, "autre") : ""), act: "Voir l'inventaire", fn: goInv, sig: buy.map(it).join("|") });
-    if (unk.length) add({ pri: pri ? 3 : 1, id: "stock-" + from, ic: "📋", t: "Entrer votre stock pour " + lbl, why: aiPl(unk.length, "produit") + " sans stock entré : Chantio ne peut pas dire quoi commander.", act: "Entrer le stock", fn: goInv, sig: unk.length });
+    const nb = left("buy-" + from, r.counted, j => j.p.id), nu = left("stock-" + from, unk, l => noEx(l.name) + "|" + (l.v || ""));
+    if (buy.length && nb.length) add({ items: nb.map(j => j.p.id), pri, id: "buy-" + from, ic: "📦", t: "Commander du matériel pour " + lbl, why: buy.slice(0, 3).map(it).join(", ") + (buy.length > 3 ? " et " + aiPl(buy.length - 3, "autre") : ""), act: "Voir l'inventaire", fn: goInv, sig: buy.map(it).join("|") });
+    if (nu.length) add({ items: nu.map(l => noEx(l.name) + "|" + (l.v || "")), pri: pri ? 3 : 1, id: "stock-" + from, ic: "📋", t: "Entrer votre stock pour " + lbl, why: aiPl(nu.length, "produit") + " sans stock entré : Chantio ne peut pas dire quoi commander.", act: "Entrer le stock", fn: goInv });
     for (const j of r.counted.filter(j => j.J.mats.some(isFlake) && !j.fl.color && j.first >= TODAY))
       add({ pri: pri ? 2 : 1, id: "flk-" + j.p.id, ic: "🎨", t: "Couleur des flocons à préciser : " + jobTitle(j.p), why: "Commence " + wd(j.first) + ". Écrivez la couleur dans le titre du projet (ex. « Garage Domino 1/4 ») ou dans l'Inventaire.", act: "Ouvrir l'inventaire", fn: goInv });
     for (const j of r.noRec.filter(j => j.p.status !== "termine" && j.first >= TODAY))
@@ -8724,13 +8743,13 @@ function aiTasks() {
   /* Projets dont toutes les journées sont passées, encore « actif » */
   for (const p of D.projects.filter(p => p.status === "actif")) { const ds = D.plans.filter(x => x.projectId === p.id).map(x => x.date).sort(), last = ds[ds.length - 1];
     /* Même règle que l'onglet Projets : actif sans journée à venir = « À planifier » (la suite), ou à fermer si c'est fini */
-    if (last && last < TODAY) add({ pri: 2, id: "replan-" + p.id, ic: "📅", t: "Planifier la suite de " + jobTitle(p), why: "Dernière journée le " + dMonth.format(parse(last)) + ", rien de prévu après. Si les travaux sont finis, fermez plutôt le bon de travail pour le facturer.", act: "Planifier", fn: () => openPlan({ date: TODAY, projectId: p.id }), sig: last }); }
+    if (last && last < TODAY) add({ items: [last], pri: 2, id: "replan-" + p.id, ic: "📅", t: "Planifier la suite de " + jobTitle(p), why: "Dernière journée le " + dMonth.format(parse(last)) + ", rien de prévu après. Si les travaux sont finis, fermez plutôt le bon de travail pour le facturer.", act: "Planifier", fn: () => openPlan({ date: TODAY, projectId: p.id }), sig: last }); }
   /* Terminé mais pas facturé : les vieux sont regroupés en une seule tâche, aucun n'est oublié */
   const noBill = D.projects.filter(p => p.status === "termine" && !p.noBill && !projInvoices(p).length), fresh = p => (p.completedAt || p.updatedAt || p.createdAt || 0) > now - 90 * DAY;
   for (const p of noBill.filter(fresh)) { const v = projVal(p);
-    add({ pri: 1, id: "bill-" + p.id, ic: "🧾", t: "Facturer " + jobTitle(p), why: "Projet terminé, aucune facture." + (v ? " Valeur : " + money.format(v) + "." : ""), href: "#operations/jobs/" + p.id, act: "Ouvrir le projet" }); }
-  const oldBill = noBill.filter(p => !fresh(p));
-  if (oldBill.length) add({ pri: 2, id: "billold", cat: "factu", ic: "🧾", t: aiPl(oldBill.length, "vieux projet") + " terminé" + (oldBill.length > 1 ? "s" : "") + " sans facture", why: "Facturez-les, ou marquez « Pas à facturer » pour les retirer.", act: "Voir la liste", fn: () => { S.opIF = "afacturer"; S.opInv = null; location.hash = "#operations/factures"; }, sig: oldBill.length });
+    add({ items: [p.completedAt || ""], pri: 1, id: "bill-" + p.id, ic: "🧾", t: "Facturer " + jobTitle(p), why: "Projet terminé, aucune facture." + (v ? " Valeur : " + money.format(v) + "." : ""), href: "#operations/jobs/" + p.id, act: "Ouvrir le projet" }); }
+  const oldBill = left("billold", noBill.filter(p => !fresh(p) && !dm.has("bill-" + p.id)), p => p.id);
+  if (oldBill.length) add({ items: oldBill.map(p => p.id), pri: 2, id: "billold", cat: "factu", ic: "🧾", t: aiPl(oldBill.length, "vieux projet") + " terminé" + (oldBill.length > 1 ? "s" : "") + " sans facture", why: "Facturez-les, ou marquez « Pas à facturer » pour les retirer.", act: "Voir la liste", fn: () => { S.opIF = "afacturer"; S.opInv = null; location.hash = "#operations/factures"; }, sig: oldBill.length });
   /* Travaux terminés mais solde jamais demandé */
   const solde = new Set();
   for (const { p, f, why } of invToBill()) { if ((why !== "balance" && why !== "deponly") || invKey(f) === "retard") continue; solde.add(f.id);
@@ -8742,9 +8761,9 @@ function aiTasks() {
   for (const q of qs.filter(q => q.status === "brouillon" && (q.updatedAt || q.createdAt || now) < now - 2 * DAY))
     add({ pri: 2, id: "qdraft-" + q.id, ic: "📝", t: "Finir et envoyer la soumission " + q.num, why: cName(q) + " · " + money.format(qTotals(q).net) + " · en brouillon depuis " + aiPl(ago(q.updatedAt || q.createdAt), "jour"), href: "#operations/devis/" + encodeURIComponent(q.id), act: "Ouvrir" });
   /* Heures à approuver */
-  const pend = (D.entries || []).filter(e => e.hours > 0 && e.status !== "approuve" && e.date < TODAY);
+  const pend = left("hours", (D.entries || []).filter(e => e.hours > 0 && e.status !== "approuve" && e.date < TODAY), e => e.id);
   if (pend.length && can.manage()) { const n = new Set(pend.map(e => e.employeeId)).size, hrs = r2(pend.reduce((a, e) => a + e.hours, 0));
-    add({ pri: 1, id: "hours", ic: "⏱", t: "Approuver les heures de " + aiPl(n, "employé"), why: fmtH(hrs) + " en attente (jours passés). La paie et la rentabilité en dépendent.", href: "#semaine", act: "Approuver", sig: hrs }); }
+    add({ items: pend.map(e => e.id), pri: 1, id: "hours", ic: "⏱", t: "Approuver les heures de " + aiPl(n, "employé"), why: fmtH(hrs) + " en attente (jours passés). La paie et la rentabilité en dépendent.", href: "#semaine", act: "Approuver", sig: hrs }); }
   /* Dépôts : soumission signée qui demande un dépôt, mais aucune facture pour le réclamer */
   for (const q of qs.filter(q => q.status === "accepte" && q.kind !== "facture")) { const tq = qTotals(q), j = proj(q.jobId);
     if (!(tq.deposit > 0) || j?.status === "termine" || inv.some(f => f.quoteId === q.id || (j && f.jobId === j.id))) continue;
@@ -8761,20 +8780,21 @@ function aiTasks() {
     for (const [k, at, lbl] of [["w0", TODAY, "cette semaine"], ["w1", iso(addDays(parse(TODAY), 7)), "la semaine prochaine"]]) {
       const [from, to] = dbRange({ mode: "semaine", at }), lo = k === "w0" ? TODAY : from;
       const pls = D.plans.filter(x => x.date >= lo && x.date <= to && proj(x.projectId));
-      const miss = new Set(); for (const pl of pls) for (const id of crewOf(pl)) if (actE.has(id) && !(D.shifts || []).some(s => s.employeeId === id && s.date === pl.date)) miss.add(id);
-      const unpub = (D.shifts || []).filter(s => s.date >= lo && s.date <= to && s.pub === false);
+      const gaps = []; for (const pl of pls) for (const id of crewOf(pl)) if (actE.has(id) && !(D.shifts || []).some(s => s.employeeId === id && s.date === pl.date)) gaps.push([id, id + "|" + pl.date]);
+      const ng = left("shmiss-" + from, gaps, g => g[1]), miss = new Set(ng.map(g => g[0]));
+      const unpub = left("shpub-" + from, (D.shifts || []).filter(s => s.date >= lo && s.date <= to && s.pub === false), s => s.id + "|" + (s.updatedAt || ""));
       const any = (D.shifts || []).some(s => s.date >= from && s.date <= to);
       if (k === "w1" && !any && actE.size) add({ pri: dow >= 4 || dow === 0 ? 1 : 2, id: "shnext-" + from, ic: "🗓", t: "Faire l'horaire de la semaine prochaine", why: "Aucun quart entré pour la semaine du " + dMonth.format(parse(from)) + (pls.length ? " · " + aiPl(pls.length, "journée") + " de chantier déjà au calendrier" : "") + ". Les employés le voient dans « Mon horaire ».", href: "#horaire", act: "Ouvrir l'horaire", sig: from });
-      else if (miss.size) add({ pri: k === "w0" ? 0 : 1, id: "shmiss-" + from, ic: "👷", t: "Horaire pas fait " + lbl + " pour " + aiPl(miss.size, "employé"), why: [...miss].slice(0, 4).map(id => noEx(empName(id)).split(" ")[0]).join(", ") + (miss.size > 4 ? "…" : "") + " : placé" + (miss.size > 1 ? "s" : "") + " sur un chantier, mais sans quart à l'horaire.", href: "#horaire", act: "Ouvrir l'horaire", sig: [...miss].sort().join() });
-      if (unpub.length) add({ pri: k === "w0" ? 0 : 1, id: "shpub-" + from, ic: "📣", t: "Publier l'horaire de " + lbl, why: aiPl(unpub.length, "quart") + " pas encore publié" + (unpub.length > 1 ? "s" : "") + " : les employés ne les voient pas.", href: "#horaire", act: "Publier", sig: unpub.length });
+      else if (miss.size) add({ items: ng.map(g => g[1]), pri: k === "w0" ? 0 : 1, id: "shmiss-" + from, ic: "👷", t: "Horaire pas fait " + lbl + " pour " + aiPl(miss.size, "employé"), why: [...miss].slice(0, 4).map(id => noEx(empName(id)).split(" ")[0]).join(", ") + (miss.size > 4 ? "…" : "") + " : placé" + (miss.size > 1 ? "s" : "") + " sur un chantier, mais sans quart à l'horaire.", href: "#horaire", act: "Ouvrir l'horaire", sig: [...miss].sort().join() });
+      if (unpub.length) add({ items: unpub.map(s => s.id + "|" + (s.updatedAt || "")), pri: k === "w0" ? 0 : 1, id: "shpub-" + from, ic: "📣", t: "Publier l'horaire de " + lbl, why: aiPl(unpub.length, "quart") + " pas encore publié" + (unpub.length > 1 ? "s" : "") + " : les employés ne les voient pas.", href: "#horaire", act: "Publier", sig: unpub.length });
     }
   }
   /* Congés à approuver */
-  if (may("lv.approve")) { const lv = (D.leaves || []).filter(l => l.status === "attente");
-    if (lv.length) add({ pri: lv.some(l => l.from <= iso(addDays(parse(TODAY), 7))) ? 0 : 1, id: "leave", ic: "🌴", t: "Répondre à " + aiPl(lv.length, "demande") + " de congé", why: lv.slice(0, 3).map(l => noEx(empName(l.employeeId)).split(" ")[0] + " (" + dMonth.format(parse(l.from)) + ")").join(", ") + (lv.length > 3 ? "…" : ""), href: "#conges", act: "Voir les congés", sig: lv.map(l => l.id).join() }); }
+  if (may("lv.approve")) { const lv = left("leave", (D.leaves || []).filter(l => l.status === "attente"), l => l.id);
+    if (lv.length) add({ pri: lv.some(l => l.from <= iso(addDays(parse(TODAY), 7))) ? 0 : 1, id: "leave", items: lv.map(l => l.id), ic: "🌴", t: "Répondre à " + aiPl(lv.length, "demande") + " de congé", why: lv.slice(0, 3).map(l => noEx(empName(l.employeeId)).split(" ")[0] + " (" + dMonth.format(parse(l.from)) + ")").join(", ") + (lv.length > 3 ? "…" : ""), href: "#conges", act: "Voir les congés", sig: lv.map(l => l.id).join() }); }
   /* Dépenses (factures d'employés) à approuver */
-  if (may("rc.approve")) { const rc = (D.receipts || []).filter(r => r.status === "soumise");
-    if (rc.length) add({ pri: 1, id: "rcpt", need: "rc.approve", ic: "🧾", t: "Approuver " + aiPl(rc.length, "dépense") + " d'employé", why: "Elles attendent avant d'être remboursées sur la paie.", href: "#factures", act: "Voir", sig: rc.length }); }
+  if (may("rc.approve")) { const rc = left("rcpt", (D.receipts || []).filter(r => r.status === "soumise"), r => r.id);
+    if (rc.length) add({ pri: 1, id: "rcpt", need: "rc.approve", items: rc.map(r => r.id), ic: "🧾", t: "Approuver " + aiPl(rc.length, "dépense") + " d'employé", why: "Elles attendent avant d'être remboursées sur la paie.", href: "#factures", act: "Voir", sig: rc.length }); }
   /* Tâches ajoutées (écrites, dictées ou par l'IA) */
   for (const x of (D.todos || []).filter(x => !x.done && !x.kind)) { const own = x.owner && known.has(x.owner) ? x.owner : null;
     const pri = x.due && x.due <= TODAY ? 0 : x.due && x.due <= tom ? 1 : x.pri ?? (x.due && x.due > iso(addDays(parse(TODAY), 7)) ? 3 : 2);
@@ -8782,30 +8802,30 @@ function aiTasks() {
       why: [x.details, x.due ? "Pour " + wd(x.due) + (x.due < TODAY ? " (en retard)" : "") : "", x.byName ? "ajoutée par " + x.byName : ""].filter(Boolean).join(" · "), sig: x.id }); }
   /* Punch jamais fermé */
   for (const [eid, a] of Object.entries(D.active || {})) { if (!a?.start || !emp(eid)) continue; const d = iso(new Date(a.start)); if (d >= TODAY && now - a.start < 12 * 36e5) continue;
-    add({ pri: 0, id: "punch-" + eid, cat: "paie", ic: "⏰", t: "Punch pas fermé : " + noEx(empName(eid)), why: "Ouvert depuis " + wd(d) + ". Fermez-le avec la bonne heure, sinon ses heures seront fausses.", href: "#semaine", act: "Voir les présences", sig: a.start }); }
+    add({ items: [a.start], pri: 0, id: "punch-" + eid, cat: "paie", ic: "⏰", t: "Punch pas fermé : " + noEx(empName(eid)), why: "Ouvert depuis " + wd(d) + ". Fermez-le avec la bonne heure, sinon ses heures seront fausses.", href: "#semaine", act: "Voir les présences", sig: a.start }); }
   /* Retour client « planifié » sans journée à venir : réglé ou à replanifier ? */
   for (const c of (D.callbacks || []).filter(c => c.status === "planifie" && !D.plans.some(x => x.projectId === c.projectId && x.date >= TODAY))) { const p = proj(c.projectId);
     add({ pri: 1, id: "cbdone-" + c.id, cat: "plan", ic: "🔧", t: "Fermer ou replanifier un retour client" + (p ? " : " + jobTitle(p) : ""), why: "Marqué planifié, mais aucune journée à venir au calendrier.", act: "Ouvrir", fn: () => openCallback({ id: c.id }) }); }
-  const paused = D.projects.filter(p => p.status === "pause");
-  if (paused.length) add({ pri: 3, id: "pause", cat: "projet", ic: "⏸", t: aiPl(paused.length, "projet") + " en pause : à reprendre ou à fermer", why: paused.slice(0, 3).map(jobTitle).join(", ") + (paused.length > 3 ? "…" : ""), href: "#operations/jobs", act: "Voir les projets", sig: paused.length });
-  const tickets = can.admin() ? (D.tickets || []).filter(x => x.status === "nouveau" && x.by !== ME.id) : [];
-  if (tickets.length) add({ pri: 1, id: "ticket", own: "admin", cat: "projet", ic: "🎫", t: "Répondre à " + aiPl(tickets.length, "ticket"), why: tickets.slice(0, 3).map(x => x.title).join(", "), href: "#compte/tickets", act: "Voir les tickets", sig: tickets.map(x => x.id).join() });
+  const paused = left("pause", D.projects.filter(p => p.status === "pause"), p => p.id);
+  if (paused.length) add({ pri: 3, id: "pause", items: paused.map(p => p.id), cat: "projet", ic: "⏸", t: aiPl(paused.length, "projet") + " en pause : à reprendre ou à fermer", why: paused.slice(0, 3).map(jobTitle).join(", ") + (paused.length > 3 ? "…" : ""), href: "#operations/jobs", act: "Voir les projets", sig: paused.length });
+  const tickets = can.admin() ? left("ticket", (D.tickets || []).filter(x => x.status === "nouveau" && x.by !== ME.id), x => x.id) : [];
+  if (tickets.length) add({ pri: 1, id: "ticket", items: tickets.map(x => x.id), own: "admin", cat: "projet", ic: "🎫", t: "Répondre à " + aiPl(tickets.length, "ticket"), why: tickets.slice(0, 3).map(x => x.title).join(", "), href: "#compte/tickets", act: "Voir les tickets", sig: tickets.map(x => x.id).join() });
   /* Suggestion : journées libres la semaine prochaine */
   const [n0] = dbRange({ mode: "semaine", at: iso(addDays(parse(TODAY), 7)) });
   for (const tm of D.teams || []) { const free = [0, 1, 2, 3, 4].map(i => iso(addDays(parse(n0), i))).filter(d => !D.plans.some(x => x.date === d && x.teamId === tm.id));
     if (free.length >= 2) add({ pri: 3, id: "free-" + tm.id + "-" + n0, ic: "🗓", t: tm.name + " a " + aiPl(free.length, "journée") + " libre" + (free.length > 1 ? "s" : "") + " la semaine prochaine", why: free.map(d => new Intl.DateTimeFormat(LOCALE, { weekday: "long" }).format(parse(d))).join(", ") + ". Bon moment pour un projet en attente ou un retour client.", href: "#operations/plan", act: "Calendrier", sig: free.join() }); }
   return T.sort((a, b) => a.pri - b.pri);
 }
-/* Tâche cochée : partagée avec toute l'équipe (zone « todos », fiche kind:"done"). Elle revient si la situation change (sig) ou après 3 jours. */
-const aiSharedDone = () => { const m = {}; for (const x of D.todos || []) if (x.kind === "done" && (!m[x.task] || m[x.task].at < x.at)) m[x.task] = x; return m; };
+/* Cochée = terminée pour de bon, pour toute l'équipe (zone « todos », fiche kind:"done", jamais purgée).
+   items = ce que la coche couvre : seuls de nouveaux éléments (autre demande de congé, nouvelles heures…) font une nouvelle tâche. */
+const aiDoneMap = () => { const m = new Map(); for (const x of D.todos || []) if (x.kind === "done") { const s = m.get(x.task) || new Set(); for (const i of x.items || ["*"]) s.add(String(i)); m.set(x.task, s); } return m; };
+const aiIsDone = (t, m) => { const s = m.get(t.id); return !!s && (t.items || ["*"]).every(i => s.has(String(i))); };
 function aiMarkDone(t) {
-  if (String(t.id).startsWith("todo-")) return aiTodoDone(t.id);
-  const old = Date.now() - 7 * 864e5;
-  D.todos = (D.todos || []).filter(x => !(x.kind === "done" && (x.task === t.id || x.at < old)));
-  D.todos.push({ id: uid(), kind: "done", task: t.id, sig: String(t.sig ?? ""), title: t.t, by: ME.id, byName: noEx(ME.name || "").split(" ")[0], at: Date.now() });
+  const x = (D.todos || []).find(y => !y.kind && "todo-" + y.id === t.id);
+  if (x) Object.assign(x, { done: true, doneAt: Date.now(), doneBy: ME.name || "" });
+  (D.todos ||= []).push({ id: uid(), kind: "done", task: t.id, items: (t.items || ["*"]).map(String), title: t.t, by: ME.id, byName: noEx(ME.name || "").split(" ")[0], at: Date.now() });
   save();
-}
-/* Attribution changée à la main par l'administrateur (tâches automatiques) */
+}/* Attribution changée à la main par l'administrateur (tâches automatiques) */
 const aiOverrides = () => { const m = {}; for (const x of D.todos || []) if (x.kind === "own" && (!m[x.task] || m[x.task].at < x.at)) m[x.task] = x; return m; };
 function aiReassign(t, v) {
   if (t.id.startsWith("todo-")) { const x = (D.todos || []).find(y => "todo-" + y.id === t.id); if (x) { x.owner = v || null; x.updatedAt = Date.now(); } }
@@ -8813,18 +8833,19 @@ function aiReassign(t, v) {
   save();
 }
 function aiVisible(all, who) {
-  const s = aiStore(), d = s.done || {}, z = s.snooze || {}, sh = aiSharedDone(), lim = Date.now() - 3 * 864e5;
+  const z = aiStore().snooze || {}, dm = aiDoneMap();
   who ||= may("ai.all") ? "all" : "mine";
-  return all.filter(t => who === "all" || (who === "mine" ? aiMine(t) : t.own === who)).filter(t => { for (const x of [d[t.id], sh[t.id]]) if (x && x.sig === t.sig && x.at > lim) return false; return !(z[t.id] && z[t.id] > TODAY); });
-}
-function aiBadge(vis) {
+  return all.filter(t => who === "all" || (who === "mine" ? aiMine(t) : t.own === who)).filter(t => !aiIsDone(t, dm) && !(z[t.id] && z[t.id] > TODAY));
+}function aiBadge(vis) {
   if (!ME || !can.view("operations") || !can.manage()) return;
   try { vis = aiVisible(aiTasks(), "mine"); } catch { return; }
   const n = vis.filter(t => t.pri <= 1).length;
   document.querySelectorAll('#tabs a[data-view="accueil"], #bottomnav a[data-view="accueil"]').forEach(a => { a.querySelector(".nav-badge")?.remove(); if (n) a.append(h("span", { class: "nav-badge", "aria-label": n + " tâche" + (n > 1 ? "s" : "") + " à faire" }, n)); });
 }
 function opAssistant() {
-  const all = aiTasks(), adm = may("ai.all"), who = adm ? (S.aiWho || "all") : "mine", vis = aiVisible(all, who), hid = aiVisible(all.map(t => ({ ...t })), who).length, hidN = all.filter(t => who === "all" || (who === "mine" ? aiMine(t) : t.own === who)).length - vis.length; aiBadge();
+  const all = aiTasks(), adm = may("ai.all"), who = adm ? (S.aiWho || "all") : "mine", vis = aiVisible(all, who); aiBadge();
+  /* « Demain » est personnel et temporaire : c'est la seule chose qu'on peut réafficher d'un coup */
+  const dm = aiDoneMap(), z = aiStore().snooze || {}, hidN = all.filter(t => (who === "all" || (who === "mine" ? aiMine(t) : t.own === who)) && !aiIsDone(t, dm) && z[t.id] > TODAY).length;
   const st = aiStore(), doneN = st.today?.d === TODAY ? st.today.n : 0;
   const first = noEx(ME.name || "").split(" ")[0], hr = new Date().getHours(), hi = hr < 12 ? "Bon matin" : hr < 18 ? "Bonjour" : "Bonsoir";
   const n = p => vis.filter(t => t.pri === p).length;
@@ -8859,9 +8880,8 @@ function opAssistant() {
     h("span", { class: "home-date" }, dLong.format(new Date()).replace(/^./, c => c.toUpperCase())),
     h("h2", null, hi + (first ? " " + first : "")),
     h("p", { class: "ai-sum" }, sum),
-    tot ? h("div", { class: "ai-prog" }, h("div", { class: "ai-bar" }, h("i", { style: "width:" + pct + "%" })), h("small", null, doneN ? aiPl(doneN, "tâche") + " faite" + (doneN > 1 ? "s" : "") + " aujourd'hui" : "Cochez ○ quand c'est fait : la tâche disparaît.")) : null,
-    hidN ? h("button", { type: "button", class: "linkbtn ai-reset", onclick: () => { const s = aiStore(); aiPut({ today: s.today }); const ids = new Set(all.map(t => t.id)), n0 = (D.todos || []).length;
-      D.todos = (D.todos || []).filter(x => !(x.kind === "done" && ids.has(x.task))); if (D.todos.length !== n0) save(); render(false); } }, "Réafficher " + aiPl(hidN, "tâche") + " cachée" + (hidN > 1 ? "s" : "")) : null,
+    tot ? h("div", { class: "ai-prog" }, h("div", { class: "ai-bar" }, h("i", { style: "width:" + pct + "%" })), h("small", null, doneN ? aiPl(doneN, "tâche") + " faite" + (doneN > 1 ? "s" : "") + " aujourd'hui" : "Cochez ○ quand c'est fait : la tâche disparaît pour toute l'équipe.")) : null,
+    hidN ? h("button", { type: "button", class: "linkbtn ai-reset", onclick: () => { aiPut({ today: aiStore().today }); render(false); } }, "Réafficher " + aiPl(hidN, "tâche") + " reportée" + (hidN > 1 ? "s" : "") + " à demain") : null,
     AI_LOCAL ? h("p", { class: "ai-lost" }, "⚠ Les tâches ajoutées ou cochées restent sur cet appareil : les autres ne les voient pas. Lancez supabase-assistant.sql dans Supabase.") : null,
     !adm ? h("p", { class: "ai-who-me" }, "Tâches de votre poste : ", h("b", null, aiPosteLbl(roleVal(ME)))) : null);
   /* Administrateur : filtre par poste + réglage « qui s'occupe de quoi » */
@@ -8882,7 +8902,7 @@ function opAssistant() {
   return [head, aiAddBox(), filt, cfg, ...G.map(([p, l, c]) => { const L = vis.filter(t => t.pri === p); return L.length ? h("section", { class: "panel ai-g " + c }, h("h3", { class: "ai-gh" }, l, h("small", null, L.length)), h("ul", { class: "ai-l" }, L.map(card))) : null; }), aiDoneBox()].filter(Boolean);
 }
 /* ---------- Nouvelle tâche : on écrit ou on dicte ; le poste et la date sont reconnus dans la phrase ---------- */
-let AIREC = null;function aiTodoDone(id) { if (!String(id).startsWith("todo-")) return; const x = (D.todos || []).find(y => "todo-" + y.id === id); if (x && !x.done) { Object.assign(x, { done: true, doneAt: Date.now(), doneBy: ME.name || "" }); save(); } }
+let AIREC = null;
 function aiGuessCat(s) { const n = aiNorm(s);
   for (const [c, w] of [["factu", ["factur", "depot", "paiement", "payer", "encaiss"]], ["vente", ["soumission", "relanc", "estim", "prix"]], ["horaire", ["horaire", "quart"]], ["paie", ["heures", "paie", "punch"]],
     ["rh", ["conge", "vacance", "depense"]], ["inv", ["commander", "stock", "materiel", "inventaire", "flocon", "achat", "fournisseur"]], ["plan", ["planif", "calendrier", "equipe", "retour client"]]])
@@ -8930,16 +8950,21 @@ function aiAddBox() {
   return h("section", { class: "panel tk-add" }, h("h3", null, "Nouvelle tâche"),
     h("form", { onsubmit: add }, h("div", { class: "tk-row" }, inp, mic), h("div", { class: "tk-row" }, who, due, h("button", { type: "submit", class: "btn primary" }, "Ajouter"))));
 }
-/* Faites depuis 7 jours : une coche par erreur se répare ici */
+/* Faites depuis 7 jours : une coche par erreur se répare ici, volontairement */
 function aiDoneBox() {
-  const lim = Date.now() - 7 * 864e5, at = x => x.kind === "done" ? x.at : x.doneAt;
-  const r = (D.todos || []).filter(x => (x.kind === "done" || (!x.kind && x.done)) && at(x) > lim).sort((a, b) => at(b) - at(a)).slice(0, 15);
+  const lim = Date.now() - 7 * 864e5, all = D.todos || [], at = x => x.kind === "done" ? x.at : x.doneAt, rec = new Set(all.filter(x => x.kind === "done").map(x => x.task));
+  const r = all.filter(x => (x.kind === "done" || (!x.kind && x.done && !rec.has("todo-" + x.id))) && at(x) > lim).sort((a, b) => at(b) - at(a)).slice(0, 15);
   if (!r.length) return null;
-  const by = x => (x.kind === "done" ? x.by === ME.id : x.doneBy === ME.name) ? "vous" : noEx((x.kind === "done" ? x.byName : x.doneBy) || "?").split(" ")[0];
+  const undo = x => {
+    if (x.kind === "done") D.todos = D.todos.filter(y => !(y.kind === "done" && y.task === x.task && String(y.items) === String(x.items)));
+    const m = x.kind === "done" ? D.todos.find(y => !y.kind && "todo-" + y.id === x.task) : x;
+    if (m) { m.done = false; delete m.doneAt; delete m.doneBy; m.updatedAt = Date.now(); }
+    save(); toast("Tâche remise dans la liste."); render(false);
+  };  const by = x => (x.kind === "done" ? x.by === ME.id : x.doneBy === ME.name) ? "vous" : noEx((x.kind === "done" ? x.byName : x.doneBy) || "?").split(" ")[0];
   return h("details", { class: "panel ai-done", open: !!S.aiDoneOpen, ontoggle: ev => { S.aiDoneOpen = ev.target.open; } },
     h("summary", null, "✓ Faites récemment (" + r.length + ")"),
     h("ul", null, r.map(x => h("li", null, h("span", null, x.title || "Tâche", h("small", null, " · " + by(x) + ", " + dMonth.format(new Date(at(x))))),
-      h("button", { type: "button", class: "linkbtn", onclick: () => { if (x.kind === "done") D.todos = D.todos.filter(y => y !== x); else { x.done = false; delete x.doneAt; delete x.doneBy; x.updatedAt = Date.now(); } save(); toast("Tâche remise dans la liste."); render(false); } }, "Remettre")))));
+      h("button", { type: "button", class: "linkbtn", onclick: () => undo(x) }, "Remettre")))));
 }
 /* ---------- Barre du bas (téléphone) : onglets favoris, choisis par chaque utilisateur ---------- */
 const BAR_KEY = () => "chantio-bar-" + (ME?.id || "x");
@@ -9006,21 +9031,21 @@ function opInventory() {
     jobs.length ? h("div", { class: "inv-jobs" }, jobs.map(jobCard)) : emptyBox("Aucun job au calendrier cette semaine.")];
 }
 /* ---------- Vue principale ---------- */
-const OP_GROUPS = [["Aperçu", ["bord", "rentab"]], ["Chantio", ["plan", "jobs", "equipes", "inventaire", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
+const OP_GROUPS = [["Aperçu", ["bord", "rentab", "banque"]], ["Chantio", ["plan", "jobs", "equipes", "inventaire", "retours"]], ["Ventes", ["clients", "devis", "factures"]]];
 /* ---------- Menu principal en groupes (gestion) : Ventes, Opérations, Équipe ; Paramètres et Mon profil en bas ---------- */
-const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
+const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", banque: "ops.bank", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
 const opOk = k => ME.role === "employe" ? ["plan", "jobs", "equipes", "clients", "devis"].includes(k) : may(OP_PERM[k]);
 const ACCT_ME = ["profil", "securite", "courriel", "tickets"];
 const navGroupsOn = () => !!ME && ME.role !== "employe" && can.manage();
-const NAV_GROUPS = [["Général", ["accueil", "operations/bord", "operations/rentab"]], ["Ventes", ["operations/clients", "operations/devis", "operations/factures"]],
+const NAV_GROUPS = [["Général", ["accueil", "operations/bord", "operations/rentab", "operations/banque"]], ["Ventes", ["operations/clients", "operations/devis", "operations/factures"]],
   ["Chantio", ["operations/plan", "operations/jobs", "operations/equipes", "operations/inventaire", "operations/retours", "chantiers"]],
   ["Équipe", ["horaire", "semaine", "conges", "factures", "employes", "documents", "rapports", "pointage"]], ["Compte", ["compte/parametres", "compte/profil"]]];
 /* Petit logo Chantio (le C et la feuille) devant le titre du groupe */
 const chantioMark = () => { const s = h("span", { class: "cmark cmark-g", "aria-hidden": "true" }); s.innerHTML = '<svg viewBox="0 0 64 64"><path class="c" d="M41 20.5A15.5 15.5 0 1 0 27 50"/><path class="leaf" d="M31 51c0-11.5 7.5-18.5 20-19.5-1 11.5-8 18-20 19.5z"/></svg>'; return s; };
-const NAV_LBL = { "operations/bord": "Tableau de bord", "operations/rentab": "Rentabilité", "operations/clients": "Clients", "operations/devis": "Soumissions", "operations/factures": "Facturation",
+const NAV_LBL = { "operations/bord": "Tableau de bord", "operations/rentab": "Rentabilité", "operations/banque": "Transactions", "operations/clients": "Clients", "operations/devis": "Soumissions", "operations/factures": "Facturation",
   "operations/plan": "Calendrier", "operations/jobs": "Projets", "operations/equipes": "Équipes", "operations/inventaire": "Inventaire", "operations/retours": "Retours clients",
   semaine: "Présences et punchs", factures: "Dépenses", employes: "Employés", rapports: "Rapports d'heures", pointage: "Mon pointage", "compte/parametres": "Paramètres", "compte/profil": "Mon profil" };
-const NAV_SHORT = { "operations/bord": "Bord", "operations/rentab": "Rentab.", "operations/clients": "Clients", "operations/devis": "Soumiss.", "operations/factures": "Factur.", "operations/plan": "Calendrier",
+const NAV_SHORT = { "operations/bord": "Bord", "operations/rentab": "Rentab.", "operations/banque": "Banque", "operations/clients": "Clients", "operations/devis": "Soumiss.", "operations/factures": "Factur.", "operations/plan": "Calendrier",
   "operations/jobs": "Projets", "operations/equipes": "Équipes", "operations/inventaire": "Inventaire", "operations/retours": "Retours" };
 const acctCo = () => ACCT_TABS.filter(t => !ACCT_ME.includes(t[0]) && t[2]());
 const navKey = () => S.view === "operations" ? "operations/" + S.opTab : S.view === "compte" ? (ACCT_ME.includes(S.acct || "profil") ? "compte/profil" : "compte/parametres") : S.view;
@@ -9097,11 +9122,11 @@ function openNewMenu(btn) {
 document.getElementById("tbSearch")?.addEventListener("click", openSearch);
 document.getElementById("tbNew")?.addEventListener("click", ev => openNewMenu(ev.currentTarget));
 document.addEventListener("keydown", ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k" && navGroupsOn()) { ev.preventDefault(); openSearch(); } });
-const OP_ICON = { assistant: "assistant", inventaire: "catalogue", rentab: "rentabilite", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
+const OP_ICON = { assistant: "assistant", inventaire: "catalogue", rentab: "rentabilite", banque: "banque", bord: "opBord", plan: "opPlan", jobs: "jobs", equipes: "opTeam", clients: "profil", devis: "soumissions", factures: "facturation", retours: "opRetour" };
 function vOps() {
   opData(); syncKits();
   const edit = can.manage(), lbl = Object.fromEntries(OP_TABS);
-  const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
+  const OP_PERM = { bord: "ops.bord", rentab: "ops.rentab", banque: "ops.bank", plan: "ops.plan", jobs: "ops.jobs", equipes: "ops.teams", inventaire: "ops.inv", retours: "ops.cb", clients: "ops.clients", devis: "ops.devis", factures: "ops.fact" };
   const opOk = k => ME.role === "employe" ? ["plan", "jobs", "equipes", "clients", "devis"].includes(k) : may(OP_PERM[k]);
   let tab = S.opTab || "plan"; if (!opOk(tab)) tab = OP_GROUPS.flatMap(g => g[1]).find(opOk) || null;
   if (!tab) return [h("h2", null, "Chantio"), emptyBox("Votre rôle n'a accès à aucune section de Chantio. Demandez à l'administrateur.")];
@@ -9118,10 +9143,259 @@ function vOps() {
         return h("a", { href: "#operations/" + k, class: "op-tab" + (k === tab ? " on" : ""), "aria-current": k === tab ? "page" : null, title: b ? b[1] : null },
           icon(OP_ICON[k]), h("span", null, lbl[k]), b ? h("small", { "aria-label": b[1] }, b[0]) : null); })));
   }));
-  const body = tab === "inventaire" ? (!may("ops.inv") ? emptyBox("L'inventaire est réservé à l'administrateur et au directeur opérations.") : opInventory()) : tab === "rentab" ? (!canCosts() ? emptyBox("La rentabilité est réservée à l'administrateur et au directeur opérations.") : opProfit()) : tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
+  const body = tab === "inventaire" ? (!may("ops.inv") ? emptyBox("L'inventaire est réservé à l'administrateur et au directeur opérations.") : opInventory()) : tab === "banque" ? (!may("ops.bank") ? emptyBox("Les transactions sont réservées à l'administrateur.") : opBank()) : tab === "rentab" ? (!canCosts() ? emptyBox("La rentabilité est réservée à l'administrateur et au directeur opérations.") : opProfit()) : tab === "retours" ? (!edit ? emptyBox("Les retours clients sont réservés à la gestion.") : opCallbacks()) : tab === "bord" ? (!edit ? emptyBox("Le tableau de bord est réservé à la gestion.") : opDash()) : tab === "factures" ? (!edit ? emptyBox("La facturation est réservée à la gestion.") : S.opInv ? opInvoiceEdit(S.opInv) : opInvoices()) : tab === "devis" ? (S.opQuote === "modeles" ? opQuoteLib() : S.opQuote ? opQuoteEdit(S.opQuote) : opQuotes()) : tab === "jobs" ? (S.opJob ? opJobFiche(S.opJob) : opJobs()) : tab === "clients" ? (S.opClient ? opClientFiche(S.opClient) : opClients()) : tab === "equipes" ? opTeams() : opPlan();
   /* Soumission ou facture ouverte : on garde l'écran pour le document (le lien « ‹ » ramène à la liste) */
   const doc = (tab === "devis" && S.opQuote && S.opQuote !== "modeles") || (tab === "factures" && S.opInv && edit);
   return doc ? [].concat(body) : [h("div", { class: "row op-head" }, h("h2", null, navGroupsOn() ? NAV_LBL["operations/" + tab] || lbl[tab] : "Chantio")), tabs, ...[].concat(body)];
+}
+
+/* ---------- Transactions : ce qui entre et sort du compte de banque, mois par mois ----------
+   D.txns = [{ id, date, desc, amt (+ entrée, − sortie), cat, catSet, bal, seq, fit, batch, src, createdAt }]
+   Importé du fichier CSV ou OFX de la banque (aucune connexion directe, aucun numéro de compte conservé). */
+let TX_LOCAL = false;
+const TX_CATS = [["client", "Paiements clients", 1], ["autrein", "Autre entrée", 1],
+  ["mat", "Matériaux", -1], ["paie", "Salaires et paie", -1], ["sstr", "Sous-traitance", -1], ["auto", "Véhicules et essence", -1], ["taxes", "Taxes et impôts", -1], ["assur", "Assurances", -1],
+  ["loyer", "Loyer et services", -1], ["outils", "Outils et équipement", -1], ["abo", "Abonnements et logiciels", -1], ["frais", "Frais bancaires et intérêts", -1], ["pret", "Prêts et cartes de crédit", -1], ["autre", "Autre dépense", -1],
+  ["vir", "Virement entre mes comptes (ne compte pas)", 0]];
+const TX_LBL = Object.fromEntries(TX_CATS.map(([k, l]) => [k, l]));
+const TX_GUESS = [["vir", /virement entre|transfert entre|entre comptes/], ["paie", /\b(paie|paye|salaires?|payroll|nethris|employeur ?d|ceridian|adp)\b/], ["taxes", /revenu (quebec|canada)|agence du revenu|\b(arc|cra|cnesst|csst|tps|tvq|gst)\b|impot/],
+  ["assur", /assurance|insurance|intact|promutuel|belair/], ["mat", /home depot|\b(rona|canac|bmr|patrick morin)\b|reno.?depot|sherwin|\bmapei\b|\bsika\b|epoxy|beton/], ["auto", /essence|petro|\b(shell|esso|ultramar|sonic|crevier|harnois|saaq)\b|couche.?tard|garage|pneu/],
+  ["loyer", /loyer|hydro|\b(bell|videotron|telus|rogers|fizz)\b/], ["abo", /microsoft|google|adobe|apple\.com|supabase|resend|anthropic|quickbooks|abonnement/], ["frais", /frais|interet|service charge|monthly fee/], ["pret", /\b(pret|loan|marge|visa|mastercard|amex)\b|paiement carte/]];
+const txNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const txRule = (desc, amt) => txNorm(desc).replace(/[\d#*]+/g, "").replace(/\s+/g, " ").trim() + (amt > 0 ? "|+" : "|-");
+/* Catégorie : d'abord celle que vous avez déjà choisie pour la même description, sinon selon les mots */
+function txCat(desc, amt) {
+  const k = txRule(desc, amt), mine = (D.txns || []).find(x => x.catSet && txRule(x.desc, x.amt) === k);
+  if (mine) return mine.cat;
+  const d = txNorm(desc), g = TX_GUESS.find(([c, re]) => re.test(d) && (c === "vir" || amt < 0));
+  return g ? g[0] : amt > 0 ? "client" : "autre";
+}
+const txKey = x => x.date + "|" + Number(x.amt).toFixed(2) + "|" + txNorm(x.desc);
+const txSum = l => { let i = 0, o = 0; for (const x of l) if (x.cat !== "vir") { if (x.amt > 0) i += x.amt; else o -= x.amt; } return { in: r2(i), out: r2(o), net: r2(i - o) }; };
+const txSigned = v => (v > 0 ? "+" : v < 0 ? "−" : "") + money.format(Math.abs(v));
+const txMonthName = (m, f = { month: "long", year: "numeric" }) => new Intl.DateTimeFormat(LOCALE, f).format(parse(m + "-01"));
+const txShift = (m, n) => { const d = parse(m + "-01"); return iso(new Date(d.getFullYear(), d.getMonth() + n, 1)).slice(0, 7); };
+
+/* ----- Lecture du fichier de la banque ----- */
+function txCsv(text) {
+  const head = text.split(/\r?\n/).filter(l => l.trim()).slice(0, 12);
+  const delim = [";", ",", "\t"].map(d => [d, head.reduce((a, l) => a + l.split(d).length - 1, 0)]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) { const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); cur = ""; rows.push(row); row = []; }
+    else cur += c; }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.map(r => r.map(x => x.trim())).filter(r => r.some(Boolean));
+}
+function txDate(s, dmy) {
+  s = String(s || "").trim(); let y, m, d, x = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/) || s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (x) [, y, m, d] = x;
+  else { x = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})$/); if (!x) return null; y = x[3].length === 2 ? "20" + x[3] : x[3]; [m, d] = dmy ? [x[2], x[1]] : [x[1], x[2]]; }
+  y = +y; m = +m; d = +d; if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  return y + "-" + pad(m) + "-" + pad(d);
+}
+function txNum(s) {
+  let t = String(s ?? "").replace(/[\s\u00a0\u202f$]|CAD/gi, ""), neg = false; if (!t) return null;
+  if (/^\(.*\)$/.test(t)) { neg = true; t = t.slice(1, -1); }
+  if (/-$/.test(t)) { neg = true; t = t.slice(0, -1); }
+  if (/^[+\-−]/.test(t)) { if (t[0] !== "+") neg = !neg; t = t.slice(1); }
+  t = /,\d{1,2}$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  return /^\d+(\.\d+)?$|^\.\d+$/.test(t) ? (neg ? -1 : 1) * Number(t) : null;
+}
+const txIsMoney = s => txNum(s) !== null && /[.,]\d{1,2}\s*\$?\)?-?$/.test(String(s).trim());
+/* Devine les colonnes ; l'aperçu permet de les corriger avant d'importer */
+function txGuessCols(rows) {
+  const hi = rows.slice(0, 12).findIndex(r => r.some(c => /date/i.test(c)) && r.some(c => /desc|montant|amount|d[ée]bit|retrait|cr[ée]dit|d[ée]p[ôo]t|withdraw|deposit|cad\$|libell/i.test(c)));
+  const names = hi >= 0 ? rows[hi] : [], body = rows.slice(hi + 1), n = Math.max(0, ...body.map(r => r.length)), ix = [...Array(n).keys()];
+  const dates = ix.map(i => body.filter(r => txDate(r[i]) || txDate(r[i], true)).length), cDate = dates.indexOf(Math.max(0, ...dates));
+  const data = body.filter(r => txDate(r[cDate]) || txDate(r[cDate], true));
+  const dmy = data.some(r => { const x = String(r[cDate]).match(/^(\d{1,2})[-\/.]\d{1,2}[-\/.]\d{2,4}$/); return x && +x[1] > 12; });
+  const filled = i => data.filter(r => r[i]).length, isM = i => i !== cDate && filled(i) && data.filter(r => r[i]).every(r => txIsMoney(r[i]));
+  const byName = re => names.findIndex((c, i) => i !== cDate && re.test(c));
+  const alpha = ix.map(i => i === cDate ? 0 : data.reduce((a, r) => a + String(r[i] || "").replace(/[^a-zà-ÿ]/gi, "").length, 0));
+  let desc = names.map((c, i) => /^(description|libell|détail|detail|payee)/i.test(c) && i !== cDate ? i : -1).filter(i => i >= 0);
+  if (!desc.length) desc = [alpha.indexOf(Math.max(0, ...alpha))];
+  let one = byName(/montant|amount|cad\$/i), out = byName(/d[ée]bit|retrait|withdraw|sortie/i), inn = byName(/cr[ée]dit$|^cr[ée]dit|d[ée]p[ôo]t|deposit|entr[ée]e/i), bal = byName(/solde|balance/i);
+  if (one < 0 && (out < 0 || inn < 0)) {
+    const M = ix.filter(isM);
+    let pair = null;
+    for (const a of M) for (const b of M) if (!pair && a < b && data.every(r => !(r[a] && r[b])) && data.filter(r => r[a] || r[b]).length >= data.length * .8) pair = [a, b];
+    /* Fichier sans dépôt (ou sans retrait) sur la période : la colonne voisine reste vide */
+    if (!pair && M.length >= 2) for (const a of M) if (!pair) { if (a + 1 < n && !filled(a + 1) && M.includes(a + 2)) pair = [a, a + 1]; else if (a - 1 > cDate && !filled(a - 1) && a - 1 !== desc[0]) pair = [a - 1, a]; }
+    if (pair) [out, inn] = pair;
+    else one = M[0] ?? -1;
+    if (bal < 0) { const rest = M.filter(i => i !== one && i !== out && i !== inn && filled(i) >= data.length * .9); bal = rest.length ? rest[rest.length - 1] : -1; }
+  }
+  return { hi, names, date: cDate, desc, mode: one >= 0 ? "one" : "two", one, out, inn, bal, dmy, flip: false };
+}
+function txFromCsv(rows, m) {
+  const out = [];
+  for (const r of rows.slice(m.hi + 1)) {
+    const date = txDate(r[m.date], m.dmy); if (!date) continue;
+    let amt;
+    if (m.mode === "one") amt = txNum(r[m.one]);
+    else { const s = txNum(r[m.out]), e = txNum(r[m.inn]); amt = s === null && e === null ? null : r2(Math.abs(e || 0) - Math.abs(s || 0)); }
+    if (amt === null || !amt) continue;
+    if (m.flip) amt = -amt;
+    out.push({ date, desc: m.desc.map(i => r[i]).filter(Boolean).join(" · ").replace(/\s+/g, " ").slice(0, 140) || "Transaction", amt: r2(amt), bal: m.bal >= 0 ? txNum(r[m.bal]) : null });
+  }
+  return out;
+}
+function txFromOfx(text) {
+  const tag = (b, k) => (b.match(new RegExp("<" + k + ">([^<\\r\\n]*)", "i"))?.[1] || "").trim().replace(/&amp;/g, "&");
+  return text.split(/<STMTTRN>/i).slice(1).map(b => { b = b.split(/<\/STMTTRN>/i)[0];
+    const date = txDate(tag(b, "DTPOSTED").slice(0, 8)), amt = txNum(tag(b, "TRNAMT")), name = tag(b, "NAME"), memo = tag(b, "MEMO");
+    return date && amt ? { date, desc: [name, memo !== name ? memo : ""].filter(Boolean).join(" · ").slice(0, 140) || "Transaction", amt: r2(amt), bal: null, fit: tag(b, "FITID") || null } : null; }).filter(Boolean);
+}
+/* Ce qui est déjà là n'est pas importé deux fois (même date, montant et description, ou même identifiant de la banque) */
+function txNew(list) {
+  const have = new Map(), fits = new Set();
+  for (const x of D.txns || []) { have.set(txKey(x), (have.get(txKey(x)) || 0) + 1); if (x.fit) fits.add(x.fit); }
+  return list.filter(x => { if (x.fit && fits.has(x.fit)) return false; const k = txKey(x), c = have.get(k) || 0; if (c > 0) { have.set(k, c - 1); return false; } return true; });
+}
+function txImport(list) {
+  const batch = uid(), now = Date.now(), chrono = list.length > 1 && list[0].date > list[list.length - 1].date ? [...list].reverse() : list;
+  const add = txNew(chrono).map((x, i) => ({ id: uid(), ...x, cat: txCat(x.desc, x.amt), seq: now + i, batch, src: "banque", createdAt: now }));
+  (D.txns ||= []).push(...add); save();
+  if (add.length) S.txM = add.reduce((a, x) => x.date > a ? x.date : a, "").slice(0, 7);
+  return add.length;
+}
+function txPickFile() {
+  if (!need("ops.bank.edit")) return;
+  const inp = h("input", { type: "file", accept: ".csv,.txt,.ofx,.qfx,.qbo,text/csv", style: "display:none" });
+  inp.addEventListener("change", async () => {
+    const file = inp.files[0]; inp.remove(); if (!file) return;
+    if (/\.(xlsx?|pdf)$/i.test(file.name)) return toast("Choisissez le format CSV (ou OFX / QFX) sur le site de votre banque, pas Excel ni PDF.");
+    if (file.size > 3e6) return toast("Ce fichier est trop gros. Téléchargez une période plus courte.");
+    const buf = await file.arrayBuffer();
+    let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder("windows-1252").decode(buf); }
+    txPreview(file.name, text.replace(/^\uFEFF/, ""));
+  });
+  document.body.append(inp); inp.click();
+}
+function txPreview(name, text) {
+  const ofx = /<STMTTRN>/i.test(text), rows = ofx ? [] : txCsv(text), m = ofx ? null : txGuessCols(rows);
+  if (!ofx && (!rows.length || m.date < 0)) return toast("Je ne trouve pas de transactions dans ce fichier.");
+  const dlg = h("dialog", { class: "op-dlg tx-dlg", "aria-label": "Importer les transactions" }), close = () => { dlg.close(); dlg.remove(); };
+  const paint = () => {
+    const list = ofx ? txFromOfx(text) : txFromCsv(rows, m), add = txNew(list), s = txSum(add.map(x => ({ ...x, cat: txCat(x.desc, x.amt) })));
+    const n = ofx ? 0 : Math.max(...rows.slice(m.hi + 1).map(r => r.length), 0);
+    const ex = i => { const r = rows.slice(m.hi + 1).find(r => r[i]); return r ? String(r[i]).slice(0, 18) : "vide"; };
+    const col = (lbl, val, set, none) => h("label", { class: "f" }, lbl, h("select", { onchange: ev => { set(+ev.target.value); paint(); } },
+      none ? h("option", { value: -1, selected: val < 0 }, none) : null, [...Array(n).keys()].map(i => h("option", { value: i, selected: i === val }, (m.names[i] || "Colonne " + (i + 1)) + " (" + ex(i) + ")"))));
+    const check = (lbl, on, set) => h("label", { class: "tx-check" }, h("input", { type: "checkbox", checked: on, onchange: ev => { set(ev.target.checked); paint(); } }), lbl);
+    dlg.replaceChildren(h("form", { class: "op-dlg-f", onsubmit: ev => { ev.preventDefault(); if (!add.length) return; const k = txImport(list); close(); toast(aiPl(k, "transaction") + " importée" + (k > 1 ? "s" : "") + "."); render(false); } },
+      h("div", { class: "op-dlg-h" }, h("h3", null, "Importer les transactions"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+      h("p", { class: "note" }, name + " · " + aiPl(list.length, "transaction") + " lue" + (list.length > 1 ? "s" : "") + (list.length - add.length ? " · " + (list.length - add.length) + " déjà là (ignorées)" : "")),
+      list.length ? h("div", { class: "tx-prev" }, list.slice(0, 6).map(x => h("div", null, h("span", null, x.date), h("span", null, x.desc), h("b", { class: x.amt > 0 ? "tx-in" : null }, txSigned(x.amt))))) : h("p", { class: "ai-lost" }, "Aucune transaction lisible : corrigez les colonnes ci-dessous."),
+      h("p", { class: "note" }, "Vérifiez : les dépôts doivent être en +, les retraits en −. À importer : entrées " + money.format(s.in) + ", sorties " + money.format(s.out) + "."),
+      ofx ? null : h("details", { open: !list.length || null }, h("summary", null, "Corriger les colonnes"),
+        h("div", { class: "tx-cols" },
+          col("Date", m.date, v => m.date = v), col("Description", m.desc[0], v => m.desc = [v]),
+          h("label", { class: "f" }, "Montants", h("select", { onchange: ev => { m.mode = ev.target.value; paint(); } }, h("option", { value: "one", selected: m.mode === "one" }, "Une colonne (+ / −)"), h("option", { value: "two", selected: m.mode === "two" }, "Deux colonnes (retraits / dépôts)"))),
+          m.mode === "one" ? col("Montant", m.one, v => m.one = v) : col("Retraits (sorties)", m.out, v => m.out = v),
+          m.mode === "two" ? col("Dépôts (entrées)", m.inn, v => m.inn = v) : null,
+          col("Solde du compte", m.bal, v => m.bal = v, "Aucun")),
+        check("Inverser + et − (relevé de carte de crédit)", m.flip, v => m.flip = v),
+        check("Les dates sont écrites jour/mois/année", m.dmy, v => m.dmy = v)),
+      h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit", disabled: !add.length || null }, add.length ? "Importer " + aiPl(add.length, "transaction") : "Rien de nouveau"), h("button", { class: "btn", type: "button", onclick: close }, "Annuler"))));
+  };
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  paint(); document.body.append(dlg); dlg.showModal();
+}
+/* Entrée à la main (comptant, chèque pas encore passé) ou correction */
+function txEdit(x) {
+  if (!need("ops.bank.edit")) return;
+  const dlg = h("dialog", { class: "op-dlg", "aria-label": x ? "Modifier la transaction" : "Ajouter une transaction" }), close = () => { dlg.close(); dlg.remove(); };
+  const cats = dir => TX_CATS.filter(c => c[2] === dir || c[2] === 0).map(([k, l]) => h("option", { value: k }, l));
+  const type = h("select", { id: "tx_type" }, h("option", { value: "-1" }, "Sortie (dépense)"), h("option", { value: "1" }, "Entrée (dépôt)"));
+  const cat = h("select", { id: "tx_cat" }), date = h("input", { id: "tx_date", type: "date", required: true, value: x?.date || TODAY }),
+    amt = h("input", { id: "tx_amt", inputmode: "decimal", required: true, autocomplete: "off", value: x ? String(Math.abs(x.amt)).replace(".", ",") : "" }),
+    desc = h("input", { id: "tx_desc", required: true, maxlength: "140", autocomplete: "off", value: x?.desc || "" });
+  const fill = v => { cat.replaceChildren(...cats(+type.value)); cat.value = v && [...cat.options].some(o => o.value === v) ? v : +type.value > 0 ? "client" : "autre"; };
+  type.value = x && x.amt > 0 ? "1" : "-1"; fill(x?.cat); type.addEventListener("change", () => fill(cat.value));
+  dlg.append(h("form", { class: "op-dlg-f", onsubmit: ev => { ev.preventDefault();
+      const v = txNum(amt.value), d = desc.value.trim(); if (!v || !d || !date.value) return toast("Entrez une date, un montant et une description.");
+      const rec = { date: date.value, desc: d, amt: r2(Math.abs(v) * +type.value), cat: cat.value, catSet: true, updatedAt: Date.now() };
+      if (x) Object.assign(x, rec); else (D.txns ||= []).push({ id: uid(), ...rec, bal: null, seq: Date.now(), src: "manuel", createdAt: Date.now() });
+      save(); S.txM = rec.date.slice(0, 7); close(); render(false); } },
+    h("div", { class: "op-dlg-h" }, h("h3", null, x ? "Modifier la transaction" : "Ajouter une transaction"), h("button", { type: "button", class: "more-x", "aria-label": "Fermer", onclick: close }, "×")),
+    h("div", { class: "tx-cols" }, h("label", { class: "f" }, "Type", type), h("label", { class: "f" }, "Montant ($)", amt), h("label", { class: "f" }, "Date", date), h("label", { class: "f" }, "Catégorie", cat)),
+    h("label", { class: "f" }, "Description", desc),
+    h("div", { class: "row op-dlg-a" }, h("button", { class: "btn primary", type: "submit" }, "Enregistrer"), h("span", { class: "spacer" }),
+      x ? h("button", { class: "btn ghost danger", type: "button", onclick: () => qDlg("Supprimer cette transaction ?", h("p", null, x.desc + " · " + txSigned(x.amt)), "Supprimer", true, () => { D.txns = D.txns.filter(y => y.id !== x.id); save(); close(); toast("Transaction supprimée."); render(false); }) }, "Supprimer") : null,
+      h("button", { class: "btn ghost", type: "button", onclick: close }, "Annuler"))));
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  document.body.append(dlg); dlg.showModal();
+}
+function txSetCat(x, c) {
+  const k = txRule(x.desc, x.amt); x.cat = c; x.catSet = true; x.updatedAt = Date.now(); let n = 0;
+  for (const y of D.txns) if (y !== x && !y.catSet && y.cat !== c && txRule(y.desc, y.amt) === k) { y.cat = c; y.updatedAt = Date.now(); n++; }
+  save(); if (n) toast("Appliqué aussi à " + aiPl(n, "autre transaction") + " avec la même description."); render(false);
+}
+/* 12 mois : entrées et sorties côte à côte, même échelle */
+function txChart(months, by, sel) {
+  const max = Math.max(1, ...months.flatMap(m => [by[m].in, by[m].out])), p = Math.pow(10, Math.floor(Math.log10(max))), top = [1, 2, 2.5, 5, 10].map(k => k * p).find(v => v >= max);
+  const short = new Intl.NumberFormat(LOCALE, { notation: "compact", maximumFractionDigits: 1 });
+  const tip = h("div", { class: "tx-tip", hidden: true });
+  const show = (el, m) => { const s = by[m]; tip.replaceChildren(h("b", null, txMonthName(m)), h("span", null, h("i", { class: "tx-k in" }), "Entrées " + money.format(s.in)), h("span", null, h("i", { class: "tx-k out" }), "Sorties " + money.format(s.out)), h("span", null, "Net " + txSigned(s.net)));
+    tip.hidden = false; const box = el.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect(); tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, r.left - box.left + r.width / 2 - tip.offsetWidth / 2)) + "px"; };
+  const hide = () => { tip.hidden = true; };
+  return h("div", { class: "tx-chart" },
+    h("div", { class: "tx-legend" }, h("span", null, h("i", { class: "tx-k in" }), "Entrées"), h("span", null, h("i", { class: "tx-k out" }), "Sorties")),
+    h("div", { class: "tx-plot" },
+      h("div", { class: "tx-grid", "aria-hidden": "true" }, [1, .5, 0].map(k => h("span", { style: "bottom:" + k * 100 + "%" }, h("small", null, short.format(top * k))))),
+      h("div", { class: "tx-bars" }, months.map(m => { const s = by[m];
+        return h("button", { type: "button", class: "tx-m" + (m === sel ? " on" : ""), "aria-label": txMonthName(m) + " : entrées " + money.format(s.in) + ", sorties " + money.format(s.out), "aria-pressed": String(m === sel),
+          onclick: () => { S.txM = m; render(false); }, onmouseenter: ev => show(ev.currentTarget, m), onmouseleave: hide, onfocus: ev => show(ev.currentTarget, m), onblur: hide },
+          h("span", { class: "tx-pair" }, h("i", { class: "in", style: "height:" + (s.in / top * 100) + "%" }), h("i", { class: "out", style: "height:" + (s.out / top * 100) + "%" })),
+          h("small", null, txMonthName(m, { month: "short" }).replace(".", ""))); })), tip));
+}
+function opBank() {
+  const all = D.txns || [], edit = may("ops.bank.edit"), cur = TODAY.slice(0, 7);
+  const lastM = all.reduce((a, x) => x.date.slice(0, 7) > a ? x.date.slice(0, 7) : a, "");
+  const sel = S.txM || (all.some(x => x.date.startsWith(cur)) || !lastM ? cur : lastM);
+  const go = m => { S.txM = m; render(false); };
+  const acts = edit ? [h("button", { type: "button", class: "btn primary", onclick: txPickFile }, "Importer le fichier de la banque"), h("button", { type: "button", class: "btn", onclick: () => txEdit() }, "+ Ajouter")] : [];
+  const warn = TX_LOCAL ? h("p", { class: "ai-lost" }, "⚠ Ces transactions restent sur cet appareil. Lancez supabase-transactions.sql dans Supabase.") : null;
+  if (!all.length) return [warn, h("section", { class: "panel tx-empty" }, h("h3", null, "Suivez l'argent qui entre et qui sort"),
+    h("p", null, "1. Sur le site de votre banque (AccèsD, RBC, TD, BMO, Banque Nationale…), ouvrez vos transactions et choisissez « Télécharger » en format CSV (ou OFX / QFX)."),
+    h("p", null, "2. Importez le fichier ici. Chantio classe les montants par mois et ne compte jamais deux fois la même transaction."),
+    acts.length ? h("div", { class: "row" }, acts) : h("p", { class: "note" }, "Aucune transaction pour l'instant."))].filter(Boolean);
+  const inM = m => all.filter(x => x.date.startsWith(m)), months = [...Array(12)].map((_, i) => txShift(sel > cur ? sel : cur, i - 11));
+  if (!months.includes(sel)) months.splice(0, 12, ...[...Array(12)].map((_, i) => txShift(sel, i - 11)));
+  const by = Object.fromEntries(months.map(m => [m, txSum(inM(m))])), S0 = txSum(inM(sel)), prev = txSum(inM(txShift(sel, -1)));
+  const balTx = all.filter(x => x.bal !== null && x.bal !== undefined && x.date.slice(0, 7) <= sel).sort((a, b) => a.date === b.date ? (a.seq || 0) - (b.seq || 0) : a.date < b.date ? -1 : 1).pop();
+  const nav = h("div", { class: "row tx-nav" },
+    h("div", { class: "tx-month" }, h("button", { type: "button", class: "btn sm ghost", "aria-label": "Mois précédent", onclick: () => go(txShift(sel, -1)) }, "‹"), h("b", null, txMonthName(sel).replace(/^./, c => c.toUpperCase())), h("button", { type: "button", class: "btn sm ghost", "aria-label": "Mois suivant", disabled: sel >= cur && sel >= lastM || null, onclick: () => go(txShift(sel, 1)) }, "›")),
+    h("span", { class: "spacer" }), acts);
+  const tile = (lbl, val, sub, cls) => h("div", { class: cls || null }, h("span", null, lbl), h("b", null, val), h("small", null, sub));
+  const vs = (a, b) => b ? "Mois précédent : " + money.format(b) : "Rien le mois précédent";
+  const tiles = h("div", { class: "q-tiles i-tiles tx-tiles" },
+    tile("Entré", money.format(S0.in), vs(S0.in, prev.in), "tin"), tile("Sorti", money.format(S0.out), vs(S0.out, prev.out), "tout"),
+    tile("Différence", txSigned(S0.net), S0.net >= 0 ? "Plus d'argent entré que sorti" : "Plus d'argent sorti qu'entré", S0.net < 0 ? "late" : null),
+    balTx ? tile("Solde au compte", money.format(balTx.bal), "au " + dMonth.format(parse(balTx.date)), balTx.bal < 0 ? "late" : null) : null);
+  const table = h("details", { class: "tx-table", open: S.txTable || null, ontoggle: ev => { S.txTable = ev.target.open; } }, h("summary", null, "Tableau mois par mois"),
+    h("table", null, h("thead", null, h("tr", null, h("th", null, "Mois"), h("th", null, "Entré"), h("th", null, "Sorti"), h("th", null, "Différence"))),
+      h("tbody", null, [...months].reverse().filter(m => by[m].in || by[m].out).map(m => h("tr", { class: m === sel ? "on" : null }, h("td", null, h("button", { type: "button", class: "linkbtn", onclick: () => go(m) }, txMonthName(m, { month: "short", year: "numeric" }))), h("td", null, money.format(by[m].in)), h("td", null, money.format(by[m].out)), h("td", null, txSigned(by[m].net)))))));
+  const month = inM(sel), outs = {}; for (const x of month) if (x.amt < 0 && x.cat !== "vir") outs[x.cat] = r2((outs[x.cat] || 0) - x.amt);
+  const cats = Object.entries(outs).sort((a, b) => b[1] - a[1]), cmax = cats[0]?.[1] || 1;
+  const where = cats.length ? h("section", { class: "panel tx-where" }, h("h3", null, "Où va l'argent"), h("ul", null, cats.map(([k, v]) => h("li", null, h("span", null, TX_LBL[k] || k), h("b", null, money.format(v)), h("i", { style: "width:" + Math.max(2, v / cmax * 100) + "%" }))))) : null;
+  const q = txNorm(S.txQ), type = S.txT || "all";
+  const list = month.filter(x => (type === "all" || (type === "in" ? x.amt > 0 : x.amt < 0)) && (!q || txNorm(x.desc + " " + (TX_LBL[x.cat] || "") + " " + Math.abs(x.amt).toFixed(2)).includes(q))).sort((a, b) => a.date === b.date ? (b.seq || 0) - (a.seq || 0) : a.date < b.date ? 1 : -1);
+  const batch = edit ? all.filter(x => x.batch).sort((a, b) => b.createdAt - a.createdAt)[0] : null, inBatch = batch ? all.filter(x => x.batch === batch.batch) : [];
+  const rows = h("section", { class: "panel tx-list" }, h("h3", null, "Transactions", h("small", null, " " + month.length)),
+    h("div", { class: "row op-filt" }, h("div", { class: "op-seg", role: "group", "aria-label": "Type" }, [["all", "Tout"], ["in", "Entrées"], ["out", "Sorties"]].map(([k, l]) => h("button", { type: "button", class: type === k ? "on" : null, "aria-pressed": String(type === k), onclick: () => { S.txT = k; render(false); } }, l))),
+      h("input", { id: "txQ", type: "search", class: "op-q", placeholder: "Rechercher une description, un montant…", value: S.txQ || "", oninput: ev => { S.txQ = ev.target.value; render(); } })),
+    list.length ? h("ul", null, list.map(x => h("li", null, h("span", { class: "tx-d" }, dMonth.format(parse(x.date))),
+      edit ? h("button", { type: "button", class: "tx-desc", title: "Modifier", onclick: () => txEdit(x) }, x.desc) : h("span", { class: "tx-desc" }, x.desc),
+      h("select", { "aria-label": "Catégorie de " + x.desc, disabled: !edit || null, onchange: ev => txSetCat(x, ev.target.value) }, TX_CATS.filter(c => c[2] === 0 || c[2] === (x.amt > 0 ? 1 : -1)).map(([k, l]) => h("option", { value: k, selected: k === x.cat }, l))),
+      h("b", { class: x.cat === "vir" ? "tx-vir" : x.amt > 0 ? "tx-in" : null }, txSigned(x.amt))))) : h("p", { class: "note" }, month.length ? "Aucune transaction ne correspond." : "Aucune transaction ce mois-ci."),
+    inBatch.length ? h("button", { type: "button", class: "linkbtn tx-undo", onclick: () => qDlg("Annuler le dernier import ?", h("p", null, aiPl(inBatch.length, "transaction") + " importée" + (inBatch.length > 1 ? "s" : "") + " le " + dMonth.format(new Date(batch.createdAt)) + " seront retirée" + (inBatch.length > 1 ? "s" : "") + "."), "Retirer", true, () => { D.txns = D.txns.filter(x => x.batch !== batch.batch); save(); S.txM = null; toast("Dernier import retiré."); render(false); }) }, "Annuler le dernier import (" + inBatch.length + ")") : null);
+  return [warn, nav, tiles, h("section", { class: "panel" }, h("h3", null, "12 mois"), txChart(months, by, sel), table), where, rows].filter(Boolean);
 }
 
 /* ---------- Calendrier : semaine (équipes × jours) ou mois ---------- */
@@ -12835,6 +13109,7 @@ function aMail() {
 }
 
 const ICONS = {
+  banque: '<path d="M3 9.5 12 4l9 5.5M5 10v7.5M9.700 10v7.5M14.300 10v7.5M19 10v7.5M3 20.500h18"/>',
   taches: '<path d="M3.5 6l1.6 1.6L8.3 4.4M3.5 12l1.6 1.6 3.2-3.2M3.5 18l1.6 1.6 3.2-3.2M12 6.5h9M12 12.5h9M12 18.5h9"/>',
   assistant: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/><path d="M5 15.5l.6 1.4 1.4.6-1.4.6L5 19.5l-.6-1.4-1.4-.6 1.4-.6z"/>',
   courriels: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -13619,7 +13894,7 @@ async function invokeFn(name, opts) {
 }
 /* Fonction absente du serveur : seulement si Supabase répond vraiment « introuvable » */
 const fnMissing = (error, msg) => error?.context?.status === 404 && /requested function|NOT_FOUND|not found/i.test(msg || "");
-const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans", "quotes", "qtemplates", "products", "invoices", "callbacks", "costs", "todos"];
+const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", "tickets", "shifts", "clients", "teams", "plans", "quotes", "qtemplates", "products", "invoices", "callbacks", "costs", "todos", "txns"];
 const OPS_COLLS = ["clients", "teams", "plans"], Q_COLLS = ["quotes", "qtemplates", "products"];
 const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid", docSeen: "docseen" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid", docseen: "docSeen" };
 let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), chan = null, reloadT = null, retryT = null, AUTH_EMAIL = "", offline = false, recovering = false;
@@ -13637,6 +13912,7 @@ const LGROUPS = [
   { key: "inv", colls: ["invoices"], off: false, msg: "La facturation n'est pas encore activée sur le serveur : les factures restent sur cet appareil. Lancez supabase-factures.sql dans Supabase." },
   { key: "cb", colls: ["callbacks"], off: false, msg: "Les retours clients ne sont pas encore activés sur le serveur : ils restent sur cet appareil. Lancez supabase-retours.sql dans Supabase." },
   { key: "todo", colls: ["todos"], off: false, msg: "Les tâches ajoutées ne sont pas encore activées sur le serveur : elles restent sur cet appareil. Lancez supabase-assistant.sql dans Supabase." },
+  { key: "txn", colls: ["txns"], off: false, msg: "Les transactions ne sont pas encore activées sur le serveur : elles restent sur cet appareil. Lancez supabase-transactions.sql dans Supabase." },
   { key: "cost", colls: ["costs"], off: false, msg: "La rentabilité n'est pas encore activée sur le serveur : vos coûts restent sur cet appareil. Lancez supabase-rentabilite.sql dans Supabase." },
 ];
 const grpOf = c => LGROUPS.find(g => g.colls.includes(c));
@@ -13756,7 +14032,7 @@ async function pushChanges() {
       const cand = LGROUPS.filter(g => !g.off && up.some(x => g.colls.includes(x.row.coll)));
       const g = cand.find(g => g.colls.some(c => String(e.message || "").includes(c))) || (cand.length === 1 ? cand[0] : null) || cand[cand.length - 1];
       if (g) {
-        g.off = true; keepGrpLocal(g); console.warn("Chantio : groupe « " + g.key + " » non envoyé.", e); if (g.key === "todo") AI_LOCAL = true;
+        g.off = true; keepGrpLocal(g); console.warn("Chantio : groupe « " + g.key + " » non envoyé.", e); if (g.key === "todo") AI_LOCAL = true; if (g.key === "txn") TX_LOCAL = true;
         toast(g.msg); busy = busy.then(pushChanges); return;
       }
     }
