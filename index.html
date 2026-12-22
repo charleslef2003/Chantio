@@ -5539,13 +5539,13 @@ function render(keepForm = true) {
   if (!ME) return;
   quoteInbox();
   const keep = {}; const fid = document.activeElement?.id;
-  if (keepForm) view.querySelectorAll("input[id],select[id],textarea[id]").forEach(e => { if (e.type !== "file" && e.type !== "password") keep[e.id] = e.type === "checkbox" ? e.checked : e.value; });
+  if (keepForm) view.querySelectorAll("input[id],select[id],textarea[id]").forEach(e => { if (e.type !== "file" && e.type !== "password") keep[e.id] = e.type === "checkbox" || e.type === "radio" ? e.checked : e.value; });
   const nk = navKey(), grp = navGroupsOn();
   document.querySelectorAll("#tabs a, #bottomnav a").forEach(a => (a.dataset.nav ? a.dataset.nav === nk : a.dataset.view === nk || (a.dataset.view === S.view && !(grp && ["operations", "compte"].includes(S.view)))) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.getElementById("bnMore")?.classList.toggle("cur", ![...document.querySelectorAll("#bottomnav a")].some(a => a.hasAttribute("aria-current")));
   document.getElementById("crumb").textContent = (grp && NAV_LBL[nk]) || VIEW_NAMES[S.view];
   view.replaceChildren(...({ accueil: vHome, operations: vOps, horaire: vSchedule, conges: vLeaves, pointage: vPunch, documents: vDocs, factures: vReceipts, semaine: vWeek, chantiers: vProjects, employes: vEmployees, rapports: vReports, compte: vAccount }[S.view])().filter(Boolean)); permSweep();
-  for (const [id, v] of Object.entries(keep)) { const e = document.getElementById(id); if (!e || e.dataset.reset) continue; if (e.type === "checkbox") e.checked = v; else if (e.tagName !== "SELECT" || [...e.options].some(o => o.value === v)) e.value = v; }
+  for (const [id, v] of Object.entries(keep)) { const e = document.getElementById(id); if (!e || e.dataset.reset) continue; if (e.type === "checkbox" || e.type === "radio") e.checked = v; else if (e.tagName !== "SELECT" || [...e.options].some(o => o.value === v)) e.value = v; }
   if (fid) document.getElementById(fid)?.focus({ preventScroll: true });
   if (CELL.dlg?.open) paintCell(); /* garde la fenêtre d'une case à jour */
   if (EMPDLG) EMPDLG.refill();
@@ -10576,9 +10576,9 @@ function opTeams() {
       h("label", { class: "f" }, h("span", null, "Nom ", REQ()), h("input", { id: "t_name", required: true, placeholder: "Équipe 1", value: ed?.name || "Équipe " + (D.teams.length + 1) })),
       h("label", { class: "f" }, "Chef d'équipe", h("select", { id: "t_lead" }, h("option", { value: "" }, "— Aucun —"), emps.map(e => h("option", { value: e.id, selected: e.id === ed?.leadId }, noEx(e.name))))),
       h("div", { class: "f", style: "grid-column:1/-1" }, h("span", { class: "lbl-t" }, "Couleur"), h("div", { class: "op-colors" }, OP_COLORS.map((c, i) =>
-        h("label", { class: "op-color", style: "--c:" + c, title: c }, h("input", { type: "radio", name: "t_color", value: c, checked: (ed?.color || OP_COLORS[D.teams.length % OP_COLORS.length]) === c, "aria-label": "Couleur " + (i + 1) }))))),
+        h("label", { class: "op-color", style: "--c:" + c, title: c }, h("input", { type: "radio", id: "t_color_" + i, name: "t_color", value: c, checked: (ed?.color || OP_COLORS[D.teams.length % OP_COLORS.length]) === c, "aria-label": "Couleur " + (i + 1) }))))),
       h("div", { class: "f", style: "grid-column:1/-1" }, h("span", { class: "lbl-t" }, "Membres"),
-        emps.length ? h("div", { class: "op-crew" }, emps.map(e => h("label", { class: "op-mem" }, h("input", { type: "checkbox", name: "t_mem", value: e.id, checked: !!ed?.members.includes(e.id) }),
+        emps.length ? h("div", { class: "op-crew" }, emps.map(e => h("label", { class: "op-mem" }, h("input", { type: "checkbox", id: "t_mem_" + e.id, name: "t_mem", value: e.id, checked: !!ed?.members.includes(e.id) }),
           h("span", { class: "avatar" }, initials(e.name)), noEx(e.name), inTeams(e.id).length ? h("small", null, "aussi : " + inTeams(e.id).join(", ")) : e.trade ? h("small", null, e.trade) : null)))
           : h("p", { class: "note" }, "Ajoutez d'abord des employés.")),
       h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Créer l'équipe"),
@@ -14353,12 +14353,21 @@ function flat() {
   return m;
 }
 const chunks = (a, n) => { const r = []; for (let i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r; };
+/* Compte les enregistrements faits sur cet appareil. Une relecture commencée avant est périmée :
+   elle effacerait ce qu'on vient d'ajouter (ex. une équipe créée pendant que la relecture était en route) */
+let saveGen = 0;
+const settle = async () => { let p; do { p = busy; await p; } while (p !== busy); };
 async function loadAll() {
-  const rows = []; let from = 0;
-  for (;;) {
-    const { data, error } = await sb.from("records").select("coll,id,data").eq("org_id", ORG.id).range(from, from + 999);
-    if (error) throw error; rows.push(...data); if (data.length < 1000) break; from += 1000;
-  }
+  let rows, gen, tries = 0;
+  do {
+    /* Les envois en cours passent d'abord ; si quelque chose est enregistré pendant la lecture, on relit */
+    await settle(); gen = saveGen; rows = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from("records").select("coll,id,data").eq("org_id", ORG.id).range(from, from + 999);
+      if (error) throw error; rows.push(...data); if (data.length < 1000) break;
+    }
+  } while (gen !== saveGen && ++tries < 3);
+  if (gen !== saveGen) return scheduleReload(3000);
   const nd = Object.assign(blankData(), { active: {}, bank: {}, vacPaid: {}, docSeen: {} }), snap = new Map(), sins = {};
   for (const r of rows) {
     if (r.coll === "sin") sins[r.id] = r.data || {};
@@ -14435,10 +14444,10 @@ async function pushChanges() {
     handleErr(e, () => { busy = busy.then(pushChanges); });
   }
 }
-save = function () { invDueSync(); if (ORG) busy = busy.then(pushChanges).catch(e => console.warn(e)); };
+save = function () { saveGen++; invDueSync(); if (ORG) busy = busy.then(pushChanges).catch(e => console.warn(e)); };
 /* Publication de l'horaire : on attend la réponse du serveur avant d'aviser les employés */
 shSynced = async (ch, del) => {
-  let p; do { p = busy; await p; } while (p !== busy);
+  await settle();
   if (offline) return "offline";
   const kept = s => { try { const x = JSON.parse(SNAP.get("shifts|" + s.id)); return x.pub !== false && x.updatedAt === s.updatedAt; } catch (e) { return false; } };
   return ch.every(kept) && del.every(x => !SNAP.has("shifts|" + x.id)) ? "ok" : "refused";
@@ -14460,9 +14469,11 @@ const permOf = u => { const r = u.role !== "admin" ? roleOfUser(u) : null; if (!
 const withSect = (u, row) => { const o = NOSECT ? row : { ...row, sections: sectOf(u) }; return NOPERM ? o : { ...o, perms: permOf(u) }; };
 const userRow = u => withSect(u, u.pending ? { email: u.email, name: u.name, role: u.role, employee_id: u.employeeId || null } : { role: u.role, employee_id: u.employeeId || null, name: u.name, phone: u.phone || "" });
 async function loadPeople(myId) {
+  await settle(); const gen = saveGen;
   const { data: mem, error } = await sb.from("members").select("*").eq("org_id", ORG.id); if (error) throw error;
   let inv = [];
   if (mem.find(m => m.user_id === myId)?.role === "admin") { const r = await sb.from("invites").select("*").eq("org_id", ORG.id); inv = r.data || []; }
+  if (gen !== saveGen && A.users.length) return; /* un changement vient d'être enregistré : la prochaine relecture suivra */
   A = { orgs: [ORG], outbox: [], users: [...mem.map(toUser), ...inv.map(invToUser)] };
   /* Instantané = ce que le serveur a vraiment (sections comprises) : un écart sera envoyé par l'administrateur */
   const srv = new Map([...mem.map(m => [m.user_id, m]), ...inv.map(i => ["inv-" + i.id, i])]);
@@ -14506,7 +14517,7 @@ async function pushAccounts(org, users, orgs) {
   }
 }
 let MY_ID = null;
-saveAccounts = function () { if (!ORG) return; const org = ORG, users = [...A.users], orgs = [...A.orgs]; busy = busy.then(() => pushAccounts(org, users, orgs)).catch(e => console.warn(e)); };
+saveAccounts = function () { if (!ORG) return; saveGen++; const org = ORG, users = [...A.users], orgs = [...A.orgs]; busy = busy.then(() => pushAccounts(org, users, orgs)).catch(e => console.warn(e)); };
 
 /* ---------- Journal de job : un employé ajoute / retire SES notes et photos (fonctions add_job_log / del_job_log) ---------- */
 EMP_LOG = {
@@ -14873,8 +14884,9 @@ function scheduleReload(ms = 600) {
   }, ms);
 }
 async function reloadOrg() {
+  await settle(); const gen = saveGen;
   const { data } = await sb.from("orgs").select("*").eq("id", ORG.id).single();
-  if (data) { const keep = ORG; Object.assign(keep, toOrg(data)); keep.settings = Object.assign(defaultSettings(), keep.settings || {}); OSNAP = JSON.stringify(orgRow(keep)); applyBrand(keep.brand); renderChrome(); render(); }
+  if (data && gen === saveGen) { const keep = ORG; Object.assign(keep, toOrg(data)); keep.settings = Object.assign(defaultSettings(), keep.settings || {}); OSNAP = JSON.stringify(orgRow(keep)); applyBrand(keep.brand); renderChrome(); render(); }
 }
 function subscribe() {
   if (chan) sb.removeChannel(chan);
