@@ -946,6 +946,7 @@ Object.assign(EN, {
 "Impossible de traiter cette image.": "Unable to process this image.",
 "Imprimer / PDF": "Print / PDF",
 "Inactif": "Inactive",
+"archivé": "archived",
 "Inclure les samedis et dimanches": "Include Saturdays and Sundays",
 "Indiquez la date de la facture.": "Enter the receipt date.",
 "Installation complétée en une journée. Retour aux activités le lendemain.": "Installation completed in one day. Back to normal activities the next day.",
@@ -3595,6 +3596,7 @@ a.op-card:hover{border-color:color-mix(in srgb,var(--chantio) 50%,transparent);t
 .op-card-next .op-dot{margin:0 7px 0 0}
 .op-card-next.none{color:var(--muted);font-weight:600}
 .op-teamcard{border-left:4px solid var(--c)}
+.op-teamcard.is-new{outline:2px solid var(--c);outline-offset:2px}
 .op-teammem{display:flex;flex-wrap:wrap;gap:6px}
 .op-tm{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:rgba(255,255,255,.05);font-size:.84rem;font-weight:600}
 .op-tm .avatar{width:24px;height:24px;font-size:.65rem}
@@ -5553,6 +5555,7 @@ function render(keepForm = true) {
 function route() {
   if (!ME) return;
   S.opQOpen = S.opClOpen = S.opIOpen = null; /* en arrivant sur une liste, tout est replié */
+  if (!location.hash.startsWith("#operations/equipes")) S.opTeamEdit = null; /* quitter Équipes ferme le formulaire */
   const [v, sub] = location.hash.slice(1).split("/"), home = (can.manage() ? ["accueil", "semaine", "employes", "conges", "factures", "documents", "pointage"] : ["pointage", "semaine", "conges", "factures", "documents"]).find(x => can.view(x)) || "compte";
   S.view = VIEW_NAMES[v] && can.view(v) ? v : home; S.tsEmp = S.view === "employes" && sub ? sub : null;
   if (S.view === "operations") { const [, t, id] = location.hash.slice(1).split("/"); S.opTab = OP_TABS.some(([k]) => k === t) ? t : (S.opTab || (can.manage() ? "bord" : "plan")); S.opJob = t === "jobs" && id ? id : null; S.opClient = t === "clients" && id ? id : null; S.opQuote = t === "devis" && id ? decodeURIComponent(id) : null; S.opInv = t === "factures" && id ? decodeURIComponent(id) : null; if (id) scrollTo(0, 0); }
@@ -9957,10 +9960,10 @@ function opPlan() {
   /* Suggestion « créer vos équipes » : facultative, on peut la fermer (retenu sur l'appareil) */
   const tipKey = "chantio-noTeamTip-" + (ORG?.id || "demo");
   let tipOff = false; try { tipOff = !!localStorage.getItem(tipKey); } catch (e) {}
-  if (!D.teams.length && edit && !tipOff) return [head, h("section", { class: "panel op-empty op-tip" },
+  if (!D.teams.length && edit && may("ops.teams.edit") && !tipOff) return [head, h("section", { class: "panel op-empty op-tip" },
     h("button", { class: "more-x op-tip-x", type: "button", "aria-label": "Fermer cette suggestion", title: "Fermer", onclick: () => { try { localStorage.setItem(tipKey, "1"); } catch (e) {} render(false); } }, "×"),
     h("b", null, "Astuce : créez des équipes (facultatif)"), h("p", { class: "note" }, "Ex. : Équipe 1 (un chef et deux employés). Vous pourrez ensuite assigner les projets aux équipes."),
-    h("a", { class: "btn sm", href: "#operations/equipes" }, "Créer une équipe")), pool, mapSec, body];
+    h("a", { class: "btn sm", href: "#operations/equipes", onclick: () => { S.opTeamEdit = "new"; } }, "Créer une équipe")), pool, mapSec, body];
   return [head, pool, mapSec, body];
 }
 
@@ -10558,39 +10561,59 @@ function opClientFiche(id) {
 }
 
 /* ---------- Équipes ---------- */
+/* Nom et couleur proposés : les premiers libres (« nombre d'équipes + 1 » reprenait un nom existant après une suppression) */
+const teamNextName = () => { const used = new Set(D.teams.map(t => String(t.name).trim().toLowerCase())); let n = 1; while (used.has("équipe " + n)) n++; return "Équipe " + n; };
+const teamNextColor = () => OP_COLORS.find(c => !D.teams.some(t => t.color === c)) || OP_COLORS[D.teams.length % OP_COLORS.length];
+const teamSort = (a, b) => String(a.name).localeCompare(String(b.name), "fr", { numeric: true });
+/* Supprimer une équipe : les personnes restent sur les journées où elle était planifiée */
+function teamDelete(t) {
+  D.plans.forEach(p => { if (p.teamId !== t.id) return; p.extra = crewOf(p); p.off = []; p.teamId = null; });
+  D.teams = D.teams.filter(x => x.id !== t.id);
+}
 function opTeams() {
-  const edit = may("ops.teams.edit"), ed = S.opTeamEdit && S.opTeamEdit !== "new" ? team(S.opTeamEdit) : null;
-  const emps = D.employees.filter(e => e.active !== false).sort((a, b) => a.name.localeCompare(b.name));
+  const edit = may("ops.teams.edit");
+  if (S.opTeamEdit && S.opTeamEdit !== "new" && !team(S.opTeamEdit)) S.opTeamEdit = null; /* supprimée entre-temps : pas de formulaire orphelin */
+  const ed = S.opTeamEdit && S.opTeamEdit !== "new" ? team(S.opTeamEdit) : null;
+  /* Un membre archivé reste affiché dans son équipe : sinon « Enregistrer » le retirait sans le dire */
+  const emps = D.employees.filter(e => e.active !== false || !!ed?.members.includes(e.id)).sort((a, b) => a.name.localeCompare(b.name));
   const inTeams = id => D.teams.filter(t => t.members.includes(id) && t.id !== ed?.id).map(t => t.name);
-  const form = S.opTeamEdit ? h("section", { class: "panel" }, h("h3", null, ed ? "Modifier · " + ed.name : "Nouvelle équipe"),
+  const color0 = ed?.color || teamNextColor();
+  /* Choisir un chef le coche comme membre ; décocher le chef le retire comme chef */
+  const pickLead = ev => { const c = document.getElementById("t_mem_" + ev.target.value); if (c) c.checked = true; };
+  const pickMember = ev => { const l = document.getElementById("t_lead"); if (!ev.target.checked && l.value === ev.target.value) l.value = ""; };
+  const form = S.opTeamEdit && edit ? h("section", { class: "panel", id: "teamForm" }, h("h3", null, ed ? "Modifier · " + ed.name : "Nouvelle équipe"),
     h("form", { class: "grid", onsubmit: ev => {
       ev.preventDefault(); const f = ev.target;
-      const name = f.t_name.value.trim(), members = [...f.querySelectorAll("input[name=t_mem]:checked")].map(i => i.value), color = f.querySelector("input[name=t_color]:checked")?.value || OP_COLORS[0];
-      if (!name) return toast("Donnez un nom à l'équipe.");
-      if (D.teams.some(t => t.id !== ed?.id && t.name.toLowerCase() === name.toLowerCase())) return toast("Une équipe porte déjà ce nom.");
-      let leadId = f.t_lead.value || null; if (leadId && !members.includes(leadId)) members.unshift(leadId);
-      const data = { name, color, members, leadId };
-      if (ed) Object.assign(ed, data); else D.teams.push({ id: uid(), ...data, createdAt: Date.now() });
-      save(); S.opTeamEdit = null; toast(ed ? "Équipe mise à jour." : "Équipe créée."); render(false);
+      const name = f.t_name.value.trim().replace(/\s+/g, " "), members = [...f.querySelectorAll("input[name=t_mem]:checked")].map(i => i.value), color = f.querySelector("input[name=t_color]:checked")?.value || color0;
+      if (!name) { f.t_name.focus(); return toast("Donnez un nom à l'équipe."); }
+      if (D.teams.some(t => t.id !== ed?.id && String(t.name).trim().toLowerCase() === name.toLowerCase())) { f.t_name.focus(); f.t_name.select(); return toast("Une équipe porte déjà ce nom."); }
+      const leadId = f.t_lead.value || null; if (leadId && !members.includes(leadId)) members.unshift(leadId);
+      const data = { name, color, members, leadId }, id = ed ? ed.id : uid();
+      if (ed) Object.assign(ed, data); else D.teams.push({ id, ...data, createdAt: Date.now() });
+      save(); S.opTeamEdit = null; S.teamNew = id; toast(ed ? "Équipe mise à jour." : "Équipe créée."); render(false);
+      /* On montre l'équipe enregistrée (sur cellulaire elle pouvait être hors de l'écran) */
+      document.getElementById("team-" + id)?.scrollIntoView({ block: "center" });
+      setTimeout(() => { if (S.teamNew === id) S.teamNew = null; document.getElementById("team-" + id)?.classList.remove("is-new"); }, 2500);
     } },
-      h("label", { class: "f" }, h("span", null, "Nom ", REQ()), h("input", { id: "t_name", required: true, placeholder: "Équipe 1", value: ed?.name || "Équipe " + (D.teams.length + 1) })),
-      h("label", { class: "f" }, "Chef d'équipe", h("select", { id: "t_lead" }, h("option", { value: "" }, "— Aucun —"), emps.map(e => h("option", { value: e.id, selected: e.id === ed?.leadId }, noEx(e.name))))),
+      h("label", { class: "f" }, h("span", null, "Nom ", REQ()), h("input", { id: "t_name", required: true, maxlength: "40", placeholder: "Équipe 1", value: ed?.name || teamNextName() })),
+      h("label", { class: "f" }, "Chef d'équipe", h("select", { id: "t_lead", onchange: pickLead }, h("option", { value: "" }, "— Aucun —"), emps.map(e => h("option", { value: e.id, selected: e.id === ed?.leadId }, noEx(e.name))))),
       h("div", { class: "f", style: "grid-column:1/-1" }, h("span", { class: "lbl-t" }, "Couleur"), h("div", { class: "op-colors" }, OP_COLORS.map((c, i) =>
-        h("label", { class: "op-color", style: "--c:" + c, title: c }, h("input", { type: "radio", id: "t_color_" + i, name: "t_color", value: c, checked: (ed?.color || OP_COLORS[D.teams.length % OP_COLORS.length]) === c, "aria-label": "Couleur " + (i + 1) }))))),
+        h("label", { class: "op-color", style: "--c:" + c, title: c }, h("input", { type: "radio", id: "t_color_" + i, name: "t_color", value: c, checked: color0 === c, "aria-label": "Couleur " + (i + 1) }))))),
       h("div", { class: "f", style: "grid-column:1/-1" }, h("span", { class: "lbl-t" }, "Membres"),
-        emps.length ? h("div", { class: "op-crew" }, emps.map(e => h("label", { class: "op-mem" }, h("input", { type: "checkbox", id: "t_mem_" + e.id, name: "t_mem", value: e.id, checked: !!ed?.members.includes(e.id) }),
-          h("span", { class: "avatar" }, initials(e.name)), noEx(e.name), inTeams(e.id).length ? h("small", null, "aussi : " + inTeams(e.id).join(", ")) : e.trade ? h("small", null, e.trade) : null)))
+        emps.length ? h("div", { class: "op-crew" }, emps.map(e => h("label", { class: "op-mem" }, h("input", { type: "checkbox", id: "t_mem_" + e.id, name: "t_mem", value: e.id, checked: !!ed?.members.includes(e.id), onchange: pickMember }),
+          h("span", { class: "avatar" }, initials(e.name)), noEx(e.name), e.active === false ? h("small", null, "archivé") : inTeams(e.id).length ? h("small", null, "aussi : " + inTeams(e.id).join(", ")) : e.trade ? h("small", null, e.trade) : null)))
           : h("p", { class: "note" }, "Ajoutez d'abord des employés.")),
-      h("div", { class: "row" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Créer l'équipe"),
+      h("div", { class: "row", style: "grid-column:1/-1" }, h("button", { class: "btn primary", type: "submit" }, ed ? "Enregistrer" : "Créer l'équipe"),
         h("button", { class: "btn", type: "button", onclick: () => { S.opTeamEdit = null; render(false); } }, "Annuler")))) : null;
-  const cards = D.teams.length ? h("div", { class: "op-cards" }, D.teams.map(t => {
-    const nUp = D.plans.filter(p => p.teamId === t.id && p.date >= TODAY).length;
-    return h("article", { class: "op-card op-teamcard", style: "--c:" + t.color },
+  const teams = [...D.teams].sort(teamSort);
+  const cards = teams.length ? h("div", { class: "op-cards" }, teams.map(t => {
+    const nUp = D.plans.filter(p => p.teamId === t.id && p.date >= TODAY).length, mem = t.members.filter(id => emp(id));
+    return h("article", { id: "team-" + t.id, class: "op-card op-teamcard" + (S.teamNew === t.id ? " is-new" : ""), style: "--c:" + t.color },
       h("div", { class: "row" }, h("span", { class: "op-dot big" }), h("b", { class: "op-card-t" }, t.name), h("span", { class: "spacer" }), h("small", { class: "note" }, nUp ? nUp + " journée" + (nUp > 1 ? "s" : "") + " planifiée" + (nUp > 1 ? "s" : "") : "")),
-      h("div", { class: "op-teammem" }, t.members.filter(id => emp(id)).map(id => h("span", { class: "op-tm" + (id === t.leadId ? " lead" : "") }, h("span", { class: "avatar" }, initials(empName(id))), noEx(empName(id)), id === t.leadId ? h("small", null, "chef") : null)),
-        t.members.filter(id => emp(id)).length ? null : h("span", { class: "note" }, "Aucun membre")),
-      edit ? h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", onclick: () => { S.opTeamEdit = t.id; render(false); scrollTo(0, 0); } }, "Modifier"), h("span", { class: "spacer" }),
-        confirmBtn("tm" + t.id, "Supprimer", () => { D.plans.forEach(p => { if (p.teamId === t.id) p.teamId = null; }); D.teams = D.teams.filter(x => x.id !== t.id); save(); toast("Équipe supprimée. Ses projets planifiés passent dans « À assigner »."); render(false); })) : null);
+      h("div", { class: "op-teammem" }, mem.map(id => h("span", { class: "op-tm" + (id === t.leadId ? " lead" : "") }, h("span", { class: "avatar" }, initials(empName(id))), noEx(empName(id)), id === t.leadId ? h("small", null, "chef") : null)),
+        mem.length ? null : h("span", { class: "note" }, "Aucun membre")),
+      edit ? h("div", { class: "row" }, h("button", { class: "btn sm", type: "button", onclick: () => { S.opTeamEdit = t.id; render(false); document.getElementById("teamForm")?.scrollIntoView({ block: "start" }); scrollTo(0, 0); } }, "Modifier"), h("span", { class: "spacer" }),
+        confirmBtn("tm" + t.id, "Supprimer", () => { teamDelete(t); if (S.opTeamEdit === t.id) S.opTeamEdit = null; save(); toast("Équipe supprimée. Ses projets planifiés passent dans « À assigner »."); render(false); })) : null);
   })) : emptyBox("Aucune équipe pour l'instant. Créez vos équipes (ex. un chef et deux employés), puis assignez-leur des projets dans le Calendrier.", null);
   return [form, edit && !S.opTeamEdit ? h("div", { class: "row op-filt" }, h("span", { class: "spacer" }), h("button", { class: "btn primary", type: "button", onclick: () => { S.opTeamEdit = "new"; render(false); } }, "+ Nouvelle équipe")) : null, cards];
 }
@@ -14376,6 +14399,7 @@ async function loadAll() {
   }
   for (const e of nd.employees) { const p = sins[e.id]; if (p?.sin) e.sin = p.sin; if (p?.address) e.address = p.address; if (p?.birth) e.birth = p.birth; }
   nd.shDel = nd.shifts.filter(s => s.removed); nd.shifts = nd.shifts.filter(s => !s.removed);
+  nd.teams.sort(teamSort);
   let opsBack = false;
   for (const g of LGROUPS) if (!(g.key === "txn" && ME?.role !== "admin") && (g.off || !rows.some(r => g.colls.includes(r.coll)))) {
     let k = null; try { k = JSON.parse(localStorage.getItem(grpKey(g)) || "null"); } catch (e) {}
