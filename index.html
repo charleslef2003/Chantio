@@ -299,6 +299,9 @@ Object.assign(EN, {
 "Aucun": "None",
 "Aucun changement : c'est déjà le solde actuel.": "No change: this is already the current balance.",
 "Aucun changement à publier.": "No changes to publish.",
+"Aucun changement à ce quart.": "No change to this shift.",
+"⚠ Horaire NON publié : le serveur a refusé les changements. Les employés n'ont rien reçu. Avisez l'administrateur.": "⚠ Schedule NOT published: the server refused the changes. Employees received nothing. Tell your administrator.",
+"Pas de connexion : l'horaire partira au retour du réseau. Aucun avis n'a été envoyé sur les téléphones.": "No connection: the schedule will be sent when the network is back. No notification was sent to phones.",
 "Aucun chantier pour l'instant. Ajoutez votre premier chantier ci-dessus.": "No job sites yet. Add your first job site above.",
 "Aucun client inscrit": "No clients yet",
 "Aucun client ne correspond à la recherche.": "No client matches the search.",
@@ -4967,7 +4970,7 @@ const PRODUCT = "Chantio";
 /* La démo est générique : aucun logo d'entreprise intégré au code. */
 const DEMO_LOGO = "", DEMO_LOGO_URL = "-";
 const ACC_KEY = "ops-saas-accounts-v1", SES_KEY = "ops-saas-session", OLD_KEY = "ops-chantier-v1";
-const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [], callbacks: [], costs: [], todos: [], txns: [] });
+const blankData = () => ({ employees: [], projects: [], entries: [], active: {}, docs: [], receipts: [], leaves: [], docSeen: {}, tickets: [], shifts: [], clients: [], teams: [], plans: [], quotes: [], qtemplates: [], products: [], invoices: [], callbacks: [], costs: [], todos: [], txns: [], shDel: [] });
 /* Fichiers des documents : gardés dans IndexedDB (plus d'espace que localStorage) */
 const idb = (() => {
   let p; const open = () => p ||= new Promise((res, rej) => { const r = indexedDB.open("ops-saas-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -6602,12 +6605,16 @@ function pushSection() {
 }
 
 /* ---------- Publier l'horaire : un seul avis par employé, avec le résumé de ses quarts ---------- */
-const shDelKey = () => "chantio-shdel-" + ORG.id;
-const shDelGet = () => { try { return JSON.parse(localStorage.getItem(shDelKey()) || "[]"); } catch (e) { return []; } };
-const shDelAdd = s => { if (s.pub === false && !s.wasPub) return; const l = shDelGet(); l.push({ eid: s.employeeId, date: s.date }); try { localStorage.setItem(shDelKey(), JSON.stringify(l.slice(-300))); } catch (e) {} };
+/* Quarts retirés ou déplacés après publication : gardés AVEC l'horaire (pas sur un seul appareil),
+   pour que tout le monde voie le même « à publier » et que la publication l'efface partout */
+const shDelGet = () => D.shDel || [];
+const shDelAdd = s => { if (s.pub === false && !s.wasPub) return; (D.shDel ||= []).push({ id: uid(), employeeId: s.employeeId, date: s.date, start: s.start, end: s.end, removed: true, pub: false, by: ME.id, updatedAt: Date.now() }); };
+/* En ligne, remplacé plus bas : "ok" seulement si le serveur a vraiment enregistré la publication */
+let shSynced = async () => "ok";
 function shUnpublished() {
-  const ch = (D.shifts || []).filter(s => s.pub === false && emp(s.employeeId)?.active !== false && s.date >= TODAY), del = shDelGet().filter(x => x.date >= TODAY);
-  const eids = [...new Set([...ch.map(s => s.employeeId), ...del.map(x => x.eid)])].filter(id => emp(id));
+  /* Une fiche supprimée ne compte pas : la barre resterait allumée sans personne à aviser */
+  const ch = (D.shifts || []).filter(s => s.pub === false && emp(s.employeeId) && emp(s.employeeId).active !== false && s.date >= TODAY), del = shDelGet().filter(x => x.date >= TODAY && emp(x.employeeId));
+  const eids = [...new Set([...ch.map(s => s.employeeId), ...del.map(x => x.employeeId)])];
   return { ch, del, eids, n: ch.length + del.length };
 }
 async function publishSchedule() {
@@ -6616,14 +6623,16 @@ async function publishSchedule() {
   const msgs = eids.map(eid => {
     const mine = ch.filter(s => s.employeeId === eid).sort((a, b) => a.date.localeCompare(b.date) || toMin(a.start) - toMin(b.start));
     const lines = mine.slice(0, 3).map(s => day(s.date) + " " + shiftTxt(s).replace(/ – /, "–"));
-    const nDel = del.filter(x => x.eid === eid).length;
+    const nDel = del.filter(x => x.employeeId === eid).length;
     const body = (lines.length ? lines.join(" · ") + (mine.length > 3 ? " · +" + (mine.length - 3) + " autre" + (mine.length > 4 ? "s" : "") : "") : "") + (nDel ? (lines.length ? " · " : "") + nDel + " quart" + (nDel > 1 ? "s retirés" : " retiré") : "");
-    const first = mine[0]?.date || del.find(x => x.eid === eid)?.date || TODAY;
+    const first = mine[0]?.date || del.find(x => x.employeeId === eid)?.date || TODAY;
     return { employeeId: eid, title: "Votre horaire a été mis à jour", body, url: "./#horaire", week: iso(weekStartOf(parse(first))), tag: "horaire" };
   });
   const btn = document.getElementById("shPublish"); if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
-  const now = Date.now(); ch.forEach(s => { s.pub = true; s.wasPub = true; s.updatedAt = now; }); try { localStorage.removeItem(shDelKey()); } catch (e) {}
+  const now = Date.now(); ch.forEach(s => { s.pub = true; s.wasPub = true; s.updatedAt = now; }); D.shDel = [];
   save();
+  const sent = await shSynced(ch, del);
+  if (sent !== "ok") { render(false); return toast(sent === "offline" ? "Pas de connexion : l'horaire partira au retour du réseau. Aucun avis n'a été envoyé sur les téléphones." : "⚠ Horaire NON publié : le serveur a refusé les changements. Les employés n'ont rien reçu. Avisez l'administrateur."); }
   let r; try { r = await pushNotify(msgs); } catch (e) { r = { error: e.message || String(e) }; }
   if (r?.error) { render(false); return toast("Horaire publié : les employés le voient dans l'app. Les avis sur téléphone n'ont pas pu partir (" + r.error + ")."); }
   const no = (r?.noDevice || []).filter(id => eids.includes(id)).map(id => empName(id).replace(/^Exemple – /, ""));
@@ -6699,7 +6708,7 @@ function shiftEditor(ws) {
     const chosen = plan(f.sh_job.value) || null;
     /* Les autres jours (lundi au vendredi) : la même job si elle est planifiée ce jour-là, sinon la job de son équipe */
     const pidFor = d => !chosen ? null : d === date ? chosen.id : (dayPlans(d).find(p => p.projectId === chosen.projectId && crewOf(p).includes(eid)) || dayPlans(d).find(p => p.projectId === chosen.projectId) || empPlansOn(eid, d)[0])?.id || null;
-    const oldPid = cur?.planId || null, moved = [];
+    const oldPid = cur?.planId || null, moved = []; let same = false;
     D.shifts ||= [];
     for (const d of days) {
       const overlap = shiftsOf(eid, d).filter(s => s.id !== cur?.id).some(s => { const a = toMin(s.start), b = a + shiftH(s) * 60, c = toMin(start), e2 = c + shiftH({ start, end }) * 60; return c < b && a < e2; });
@@ -6707,6 +6716,7 @@ function shiftEditor(ws) {
       const pid = pidFor(d); if (pid && planAddEmp(plan(pid), eid)) added++;
       /* Une seule job par jour : l'employé est retiré des autres jobs de cette journée */
       if (pid) empPlansOn(eid, d).filter(p => p.id !== pid).forEach(p => { if ((p.extra || []).includes(eid)) p.extra = p.extra.filter(x => x !== eid); else p.off = [...new Set([...(p.off || []), eid])]; moved.push(proj(p.projectId)?.code || noEx(proj(p.projectId)?.name)); });
+      if (cur && cur.employeeId === eid && cur.date === d && cur.start === start && cur.end === end && (cur.note || "") === note && (cur.planId || null) === (pid || null)) { same = true; n++; continue; } /* rien de changé : il reste publié */
       if (cur) { if (cur.pub !== false) cur.wasPub = true; if (cur.employeeId !== eid || cur.date !== d) shDelAdd(cur); Object.assign(cur, { employeeId: eid, date: d, start, end, note, planId: pid, updatedAt: Date.now(), by: ME.id, pub: false }); }
       else D.shifts.push({ id: uid(), employeeId: eid, date: d, start, end, note, planId: pid, by: ME.id, createdAt: Date.now(), updatedAt: Date.now(), pub: false });
       n++;
@@ -6714,7 +6724,7 @@ function shiftEditor(ws) {
     if (!n) return toast("Ce quart chevauche un autre quart de " + empName(eid) + " cette journée-là.");
     if (cur && oldPid && oldPid !== cur.planId) planDropEmp(oldPid, cur.employeeId, cur.id);
     S.shLast = { start, end }; save(); S.shEdit = null;
-    toast((cur ? "Quart modifié" : n > 1 ? n + " quarts ajoutés" : "Quart ajouté") + " pour " + empName(eid) + (skipped ? " (" + skipped + " jour" + (skipped > 1 ? "s" : "") + " déjà occupé" + (skipped > 1 ? "s" : "") + ")" : "") + "." + (added ? " Ajouté au projet au calendrier." : "") + (moved.length ? " Retiré de " + [...new Set(moved)].join(", ") + " ce jour-là." : ""));
+    toast(same && !added && !moved.length ? "Aucun changement à ce quart." : (cur ? "Quart modifié" : n > 1 ? n + " quarts ajoutés" : "Quart ajouté") + " pour " + empName(eid) + (skipped ? " (" + skipped + " jour" + (skipped > 1 ? "s" : "") + " déjà occupé" + (skipped > 1 ? "s" : "") + ")" : "") + "." + (added ? " Ajouté au projet au calendrier." : "") + (moved.length ? " Retiré de " + [...new Set(moved)].join(", ") + " ce jour-là." : ""));
     render(false);
   } },
     h("label", { class: "f" }, "Employé", h("select", { id: "sh_emp", name: "sh_emp", value: ed.eid, onchange: refill }, emps.map(e => h("option", { value: e.id }, e.name)))),
@@ -14314,10 +14324,11 @@ function applyPending() {
   let p; try { p = JSON.parse(localStorage.getItem(pendKey()) || "null"); } catch (e) { p = null; }
   if (!p || !(Date.now() - p.at < 7 * 864e5)) { try { localStorage.removeItem(pendKey()); } catch (e) {} return false; }
   for (const r of p.up || []) {
-    if (ARRS.includes(r.coll)) { const a = D[r.coll], i = a.findIndex(x => String(x.id) === r.id); if (i < 0) a.push(r.data); else a[i] = r.data; }
+    if (ARRS.includes(r.coll)) { const a = r.coll === "shifts" && r.data.removed ? (D.shDel ||= []) : D[r.coll], i = a.findIndex(x => String(x.id) === r.id); if (i < 0) a.push(r.data); else a[i] = r.data; }
     else if (REV[r.coll]) (D[REV[r.coll]] ||= {})[r.id] = r.data;
   }
   for (const [c, id] of p.del || []) {
+    if (c === "shifts") D.shDel = (D.shDel || []).filter(x => String(x.id) !== id);
     if (ARRS.includes(c)) D[c] = D[c].filter(x => String(x.id) !== id); else if (REV[c] && D[REV[c]]) delete D[REV[c]][id];
   }
   return true;
@@ -14336,6 +14347,8 @@ function flat() {
     }
     m.set(c + "|" + x.id, { coll: c, id: String(x.id), employee_id: c === "employees" ? String(x.id) : (x.employeeId ?? null), data });
   }
+  /* Quarts retirés pas encore publiés : rangés avec les quarts sur le serveur (brouillons : les employés ne les reçoivent pas) */
+  if (!skipColl("shifts")) for (const x of D.shDel || []) m.set("shifts|" + x.id, { coll: "shifts", id: String(x.id), employee_id: x.employeeId ?? null, data: x });
   for (const [k, c] of Object.entries(MAPS)) if (!skipColl(c)) for (const [eid, v] of Object.entries(D[k] || {})) if (v != null) m.set(c + "|" + eid, { coll: c, id: eid, employee_id: eid, data: v });
   return m;
 }
@@ -14353,6 +14366,7 @@ async function loadAll() {
     snap.set(r.coll + "|" + r.id, JSON.stringify(r.data));
   }
   for (const e of nd.employees) { const p = sins[e.id]; if (p?.sin) e.sin = p.sin; if (p?.address) e.address = p.address; if (p?.birth) e.birth = p.birth; }
+  nd.shDel = nd.shifts.filter(s => s.removed); nd.shifts = nd.shifts.filter(s => !s.removed);
   let opsBack = false;
   for (const g of LGROUPS) if (!(g.key === "txn" && ME?.role !== "admin") && (g.off || !rows.some(r => g.colls.includes(r.coll)))) {
     let k = null; try { k = JSON.parse(localStorage.getItem(grpKey(g)) || "null"); } catch (e) {}
@@ -14389,6 +14403,8 @@ async function pushChanges() {
     LGROUPS.forEach(g => { if (!g.off && up.some(x => g.colls.includes(x.row.coll))) try { localStorage.removeItem(grpKey(g)); } catch (e) {} });
     if (offline) { offline = false; toast("Connexion rétablie : tout est enregistré."); }
   } catch (e) {
+    /* Des données de cette zone sont déjà sur le serveur : un refus est une permission, pas une zone pas encore installée */
+    const onServer = c => [...SNAP.keys()].some(k => k.startsWith(c + "|"));
     if (isJwtErr(e) && !jwtRetry) { jwtRetry = true; await freshAuth(true); busy = busy.then(pushChanges).finally(() => { jwtRetry = false; }); return; }
     /* Ancienne base sans « docseen » : on arrête d'envoyer le suivi de lecture, le reste continue */
     if (!NOSEEN && up.some(x => x.row.coll === "docseen") && (e.code === "23514" || isDenied(e))) {
@@ -14401,14 +14417,14 @@ async function pushChanges() {
       toast("Les tickets ne sont pas encore activés sur le serveur : ce ticket n'a pas pu être envoyé. Avisez votre employeur.");
       busy = busy.then(pushChanges); return;
     }
-    if (!NOSHIFT && up.some(x => x.row.coll === "shifts") && (e.code === "23514" || isDenied(e))) {
+    if (!NOSHIFT && up.some(x => x.row.coll === "shifts") && (e.code === "23514" || (isDenied(e) && !onServer("shifts")))) {
       NOSHIFT = true; console.warn("Chantio : horaire non envoyé (lancez supabase-horaire.sql).", e);
       toast("L'horaire n'est pas encore activé sur le serveur : il reste sur cet appareil. Lancez supabase-horaire.sql dans Supabase.");
       busy = busy.then(pushChanges); return;
     }
     if (e.code === "23514" || isDenied(e)) {
       /* Le groupe refusé est d'abord celui nommé dans le message d'erreur, sinon le premier groupe présent dans l'envoi */
-      const cand = LGROUPS.filter(g => !g.off && up.some(x => g.colls.includes(x.row.coll)));
+      const cand = LGROUPS.filter(g => !g.off && up.some(x => g.colls.includes(x.row.coll)) && !(isDenied(e) && g.colls.some(onServer)));
       const g = cand.find(g => g.colls.some(c => String(e.message || "").includes(c))) || (cand.length === 1 ? cand[0] : null) || cand[cand.length - 1];
       if (g) {
         g.off = true; keepGrpLocal(g); console.warn("Chantio : groupe « " + g.key + " » non envoyé.", e); if (g.key === "todo") AI_LOCAL = true; if (g.key === "txn") TX_LOCAL = true;
@@ -14420,6 +14436,13 @@ async function pushChanges() {
   }
 }
 save = function () { invDueSync(); if (ORG) busy = busy.then(pushChanges).catch(e => console.warn(e)); };
+/* Publication de l'horaire : on attend la réponse du serveur avant d'aviser les employés */
+shSynced = async (ch, del) => {
+  let p; do { p = busy; await p; } while (p !== busy);
+  if (offline) return "offline";
+  const kept = s => { try { const x = JSON.parse(SNAP.get("shifts|" + s.id)); return x.pub !== false && x.updatedAt === s.updatedAt; } catch (e) { return false; } };
+  return ch.every(kept) && del.every(x => !SNAP.has("shifts|" + x.id)) ? "ok" : "refused";
+};
 
 /* ---------- Entreprise et utilisateurs ---------- */
 const orgRow = o => ({ name: o.name, neq: o.neq || "", address: o.address || "", phone: o.phone || "", logo: o.logo || "", brand: o.brand || "#77bd23", settings: o.settings || {}, plan: o.plan || {} });
