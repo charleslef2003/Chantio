@@ -4903,6 +4903,42 @@ dialog.find-dlg{width:min(620px,calc(100vw - 24px));max-height:min(620px,calc(10
   .qdoc-lines{width:100%;table-layout:auto}
   .qdoc-lines th{letter-spacing:.02em}
 }
+/* ---- Téléphone : même contenu, moins d'espace perdu (décembre 2026) ----
+   Marges et cartes plus serrées, textes un peu plus petits, barre du bas collée et fine (elle flottait par-dessus le contenu). */
+@media (max-width:600px){
+  body{font-size:14px}
+  main{padding:10px 10px calc(72px + env(safe-area-inset-bottom,0px));gap:10px}
+  .panel{padding:12px;border-radius:14px;box-shadow:none}
+  .panel>h3,.panel h3{font-size:.98rem;margin-bottom:8px}
+  h1{font-size:1.4rem}
+  h2{font-size:1.15rem}
+  .tile{padding:9px 11px;border-radius:12px}
+  .tile b{font-size:1.2rem}
+  .topbar{min-height:50px}
+  .btn{min-height:38px;padding:7px 12px;font-size:.9rem}
+  .btn.sm{min-height:32px;padding:5px 10px;font-size:.82rem}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:40px;padding:7px 10px;font-size:16px}
+  th,td{padding:8px 6px}
+  /* Barre du bas : collée aux bords, fine, sans effet de verre */
+  .bottomnav,body.tabs-ui .bottomnav{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none;
+    background:var(--bar);padding:3px 4px calc(3px + env(safe-area-inset-bottom,0px));box-shadow:none;gap:0}
+  .bottomnav a,.bottomnav button,body.tabs-ui .bottomnav a,body.tabs-ui .bottomnav button{min-height:44px;font-size:.62rem;gap:1px;padding:3px 2px;border-radius:10px}
+  .bottomnav svg.ic,.bottomnav svg,body.tabs-ui .bottomnav svg,body.tabs-ui .bottomnav button svg{width:21px;height:21px;padding:0}
+  body.tabs-ui .bottomnav a[aria-current="page"] svg{width:44px;height:26px;padding:2px 11px}
+  body.tabs-ui main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .toast,body.tabs-ui .toast{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  /* Tâches */
+  .ai-hero{padding:12px}
+  .ai-hero h2{font-size:1.1rem;margin:2px 0}
+  .ai-sum{font-size:.86rem;line-height:1.4;margin:4px 0 8px}
+  .ai-prog small{display:none}
+  .home-date{font-size:.72rem}
+  .tk-add{padding:10px}
+  .tk-add h3{display:none}
+  .tk-row{gap:6px}
+  .tk-add:not(:focus-within) .tk-row:nth-child(2){display:none}   /* « Pour qui / date / Ajouter » apparaissent quand on écrit */
+  .ai-filt{gap:6px}
+}
 </style>
 </head>
 <body>
@@ -6089,9 +6125,10 @@ function libTodo() {
   const form = mine.filter(d => d.lib === "formation").length, docs = mine.length - form;
   return { docs, form, total: docs + form };
 }
+const httpOnly = u => { try { return /^https?:$/.test(new URL(String(u || ""), location.href).protocol) ? String(u) : ""; } catch (e) { return ""; } };
 async function openDoc(d, download) {
   markSeen(d.id);
-  if (d.link) { const a = h("a", { href: d.link, target: "_blank", rel: "noopener noreferrer" }); document.body.append(a); a.click(); a.remove(); return; }
+  if (d.link) { if (!httpOnly(d.link)) return toast("Ce lien n'est pas permis (seulement http ou https)."); const a = h("a", { href: d.link, target: "_blank", rel: "noopener noreferrer" }); document.body.append(a); a.click(); a.remove(); return; }
   try {
     const blob = await idb.get(fileKey(d.id)); if (!blob) return toast("Fichier introuvable dans ce navigateur.");
     const url = URL.createObjectURL(blob), a = h("a", download ? { href: url, download: d.name } : { href: url, target: "_blank", rel: "noopener" });
@@ -9835,7 +9872,7 @@ function opPlan() {
     const kids = [h("b", null, e.title), mini ? null : h("span", null, when)];
     const cls = "op-ag" + (e.rdv ? " rdv" : "") + (mini ? " mini" : "");
     return e.rdv ? h("a", { class: cls, href: "#operations/devis/" + encodeURIComponent(e.rdv.id), title: tip }, mini ? when + " " : null, kids)
-      : e.link ? h("a", { class: cls, href: e.link, target: "_blank", rel: "noopener", title: tip }, mini && !e.allDay ? when + " " : null, kids)
+      : httpOnly(e.link) ? h("a", { class: cls, href: e.link, target: "_blank", rel: "noopener", title: tip }, mini && !e.allDay ? when + " " : null, kids)
       : h("span", { class: cls, title: tip }, mini && !e.allDay ? when + " " : null, kids);
   };
   const agRow = (calOn || rdvs.length) && !F;
