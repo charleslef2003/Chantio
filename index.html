@@ -14764,20 +14764,46 @@ pushRefresh = async function () {
 { const fine = document.getElementById("authFine"); if (fine) fine.textContent = "Vos données sont enregistrées en ligne, de façon sécurisée, au Canada."; }
 /* (onglet « Courriels envoyés » remplacé par Mon profil › Courriel › Envoyés) */
 
-/* ---------- Mot de passe (Mon profil › Sécurité) ---------- */
-aSecurity = function () {
+/* ---------- Anti-robot (Cloudflare Turnstile) ----------
+   TURNSTILE_SITEKEY vide = désactivé : rien ne change. À remplir avec la « clé de site » (publique) de Cloudflare,
+   après avoir activé CAPTCHA dans Supabase › Authentication › Attack Protection (la clé secrète va là, jamais ici). */
+const TURNSTILE_SITEKEY = "0x4AAAAAAHBjCZBPAjKP8QuG";
+let TS_LOADING = null;
+const tsLoad = () => TS_LOADING || (TS_LOADING = new Promise(res => {
+  if (window.turnstile) return res();
+  const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+  s.onload = () => res(); s.onerror = () => res(); document.head.append(s);
+}));
+function captchaBox() {
+  if (!TURNSTILE_SITEKEY) return null;
+  const box = h("div", { class: "cf-box" }); box._tok = ""; box._id = null;
+  tsLoad().then(() => setTimeout(() => {
+    if (!window.turnstile || !box.isConnected) return;
+    box._id = turnstile.render(box, { sitekey: TURNSTILE_SITEKEY, appearance: "interaction-only", theme: "dark",
+      callback: t => { box._tok = t; }, "expired-callback": () => { box._tok = ""; }, "error-callback": () => { box._tok = ""; } });
+  }, 60));
+  return box;
+}
+/* Jeton à joindre à la demande : undefined = anti-robot désactivé, null = pas encore prêt */
+const captchaTok = box => !box ? undefined : (box._tok || null);
+const captchaReset = box => { if (box && window.turnstile && box._id != null) { box._tok = ""; try { turnstile.reset(box._id); } catch (e) {} } };
+const CAPTCHA_WAIT = "Vérification anti-robot en cours… réessayez dans une seconde.";
+
+/* ---------- Mot de passe (Mon profil › Sécurité) ---------- */aSecurity = function () {
+  const cap = captchaBox();
   const form = h("form", { class: "grid", onsubmit: async ev => {
     ev.preventDefault(); const f = ev.target;
     if (f.c_new.value.length < 8) return toast("Le nouveau mot de passe doit contenir au moins 8 caractères.");
     if (f.c_new.value !== f.c_conf.value) return toast("Les deux nouveaux mots de passe ne correspondent pas.");
-    const chk = await sb.auth.signInWithPassword({ email: AUTH_EMAIL, password: f.c_cur.value }); if (chk.error) return toast("Le mot de passe actuel est incorrect.");
+    const ct = captchaTok(cap); if (ct === null) return toast(CAPTCHA_WAIT);
+    const chk = await sb.auth.signInWithPassword({ email: AUTH_EMAIL, password: f.c_cur.value, options: { captchaToken: ct } }); captchaReset(cap); if (chk.error) return toast("Le mot de passe actuel est incorrect.");
     const { error } = await sb.auth.updateUser({ password: f.c_new.value }); if (error) return toast("Impossible de changer le mot de passe : " + error.message);
     f.reset(); toast("Mot de passe modifié.");
   } },
     h("label", { class: "f" }, "Mot de passe actuel", h("input", { id: "c_cur", name: "c_cur", type: "password", required: true, autocomplete: "current-password" })),
     h("label", { class: "f" }, "Nouveau mot de passe", h("input", { id: "c_new", name: "c_new", type: "password", required: true, minlength: "8", autocomplete: "new-password" })),
     h("label", { class: "f" }, "Confirmer", h("input", { id: "c_conf", name: "c_conf", type: "password", required: true, minlength: "8", autocomplete: "new-password" })),
-    h("div", null, h("button", { class: "btn primary", type: "submit" }, "Changer le mot de passe")));
+    cap, h("div", null, h("button", { class: "btn primary", type: "submit" }, "Changer le mot de passe")));
   return [section("Mot de passe", "Connecté avec " + AUTH_EMAIL + ". Utilisez au moins 8 caractères.", form),
     section("Session", "Dernière connexion : " + (ME.lastLogin ? new Date(ME.lastLogin).toLocaleString(LOCALE) : "maintenant") + ".", h("button", { class: "btn", type: "button", onclick: logout }, "Se déconnecter de cet appareil"))];
 };
@@ -14806,6 +14832,7 @@ renderAuth = function () {
     h("button", { type: "button", "aria-pressed": String(m === "signup"), onclick: () => setMode("signup") }, "Créer une entreprise"));
   if (m === "signup" && empDevice) { S.auth = { mode: "login", email: S.auth.email }; return renderAuth(); }
   const field = (lbl, id, type, ac, extra = {}) => h("label", { class: "f" }, lbl, h("input", { id, name: id, type, required: true, autocomplete: ac, ...extra }));
+  const cap = ["login", "signup", "join", "forgot"].includes(m) ? captchaBox() : null;
   let body;
   if (m === "recover") {
     body = [h("h2", null, "Nouveau mot de passe"), msg,
@@ -14822,10 +14849,11 @@ renderAuth = function () {
     body = [h("h2", null, "Mot de passe oublié"), msg,
       h("form", { class: "stack", onsubmit: async ev => {
         ev.preventDefault(); const f = ev.target, email = f.f_email.value.trim().toLowerCase();
-        wait(f, true); const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: appLink() }); wait(f, false);
+        const ct = captchaTok(cap); if (ct === null) return toast(CAPTCHA_WAIT);
+        wait(f, true); const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: appLink(), captchaToken: ct }); wait(f, false);
         if (error) return fail(FR(error.message));
         S.auth = { mode: "forgot", info: "Si un compte existe pour " + email + ", un courriel avec un lien a été envoyé. Vérifiez aussi les indésirables." }; renderAuth();
-      } }, field("Courriel", "f_email", "email", "username", { value: S.auth.email || "" }), h("button", { class: "btn dark wide", type: "submit" }, "Recevoir un lien")),
+      } }, field("Courriel", "f_email", "email", "username", { value: S.auth.email || "" }), cap, h("button", { class: "btn dark wide", type: "submit" }, "Recevoir un lien")),
       h("button", { class: "linkbtn", type: "button", onclick: () => setMode("login") }, "Retour à la connexion")];
   } else if (m === "join") {
     body = [h("h2", null, "Première connexion"), seg, msg,
@@ -14834,12 +14862,13 @@ renderAuth = function () {
         ev.preventDefault(); const f = ev.target, email = f.j_email.value.trim().toLowerCase();
         if (f.j_pw.value.length < 8) return fail("Le mot de passe doit contenir au moins 8 caractères.");
         if (f.j_pw.value !== f.j_conf.value) return fail("Les deux mots de passe ne correspondent pas.");
-        wait(f, true); const { data, error } = await sb.auth.signUp({ email, password: f.j_pw.value, options: { emailRedirectTo: appLink() } }); wait(f, false);
+        const ct = captchaTok(cap); if (ct === null) return toast(CAPTCHA_WAIT);
+        wait(f, true); const { data, error } = await sb.auth.signUp({ email, password: f.j_pw.value, options: { emailRedirectTo: appLink(), captchaToken: ct } }); wait(f, false);
         if (error) return fail(FR(error.message));
         if (!data.session) { S.auth = { mode: "login", email, info: "Presque fini ! Ouvrez le courriel de confirmation envoyé à " + email + ", puis connectez-vous." }; return renderAuth(); }
         cloudBoot();
       } }, field("Courriel", "j_email", "email", "username", { value: S.auth.email || "" }), field("Mot de passe (8 caractères minimum)", "j_pw", "password", "new-password", { minlength: "8" }),
-        field("Confirmer le mot de passe", "j_conf", "password", "new-password", { minlength: "8" }), h("button", { class: "btn dark wide", type: "submit" }, "Créer mon accès")),
+        field("Confirmer le mot de passe", "j_conf", "password", "new-password", { minlength: "8" }), cap, h("button", { class: "btn dark wide", type: "submit" }, "Créer mon accès")),
       h("button", { class: "linkbtn", type: "button", onclick: () => setMode("login") }, "J'ai déjà créé mon mot de passe")];
   } else if (m === "signup") {
     body = [h("h2", null, PLANS_ON ? "Essai gratuit de 14 jours" : "Créer votre entreprise"), seg, msg,
@@ -14848,25 +14877,27 @@ renderAuth = function () {
         if (!f.s_org.value.trim() || !f.s_name.value.trim()) return fail("Entrez le nom de l'entreprise et votre nom.");
         if (f.s_pw.value.length < 8) return fail("Le mot de passe doit contenir au moins 8 caractères.");
         if (!f.s_terms.checked) return fail("Acceptez les conditions d'utilisation pour continuer.");
-        wait(f, true); const { data, error } = await sb.auth.signUp({ email, password: f.s_pw.value, options: { emailRedirectTo: appLink(), data: { name: f.s_name.value.trim(), org_name: f.s_org.value.trim() } } }); wait(f, false);
+        const ct = captchaTok(cap); if (ct === null) return toast(CAPTCHA_WAIT);
+        wait(f, true); const { data, error } = await sb.auth.signUp({ email, password: f.s_pw.value, options: { emailRedirectTo: appLink(), captchaToken: ct, data: { name: f.s_name.value.trim(), org_name: f.s_org.value.trim() } } }); wait(f, false);
         if (error) return fail(FR(error.message));
         if (!data.session) { S.auth = { mode: "login", email, info: "Compte créé ! Ouvrez le courriel de confirmation envoyé à " + email + ", puis connectez-vous." }; return renderAuth(); }
         cloudBoot();
       } }, field("Nom de l'entreprise", "s_org", "text", "organization"), field("Votre nom", "s_name", "text", "name"), field("Courriel", "s_email", "email", "email"),
         field("Mot de passe (8 caractères minimum)", "s_pw", "password", "new-password", { minlength: "8" }),
         h("label", { class: "chk" }, h("input", { id: "s_terms", name: "s_terms", type: "checkbox" }), h("span", null, "J'accepte les ", legalLink("conditions.html", "conditions d'utilisation"), " et la ", legalLink("confidentialite.html", "politique de confidentialité"), ".")),
-        h("button", { class: "btn dark wide", type: "submit" }, "Créer mon entreprise")),
+        cap, h("button", { class: "btn dark wide", type: "submit" }, "Créer mon entreprise")),
       PLANS_ON ? h("p", { class: "note" }, "Aucune carte de crédit demandée pendant l'essai.") : null].filter(Boolean);
   } else {
     body = [h("h2", null, "Bon retour"), seg, msg,
       h("form", { class: "stack", onsubmit: async ev => {
         ev.preventDefault(); const f = ev.target, email = f.l_email.value.trim().toLowerCase();
-        wait(f, true); const { error } = await sb.auth.signInWithPassword({ email, password: f.l_pw.value }); wait(f, false);
+        const ct = captchaTok(cap); if (ct === null) return toast(CAPTCHA_WAIT);
+        wait(f, true); const { error } = await sb.auth.signInWithPassword({ email, password: f.l_pw.value, options: { captchaToken: ct } }); wait(f, false);
         if (error) { S.auth = { mode: "login", email, err: FR(error.message) }; return renderAuth(); }
         S.auth = { mode: "login" }; cloudBoot();
       } }, field("Courriel", "l_email", "email", "username", { value: S.auth.email || "" }), field("Mot de passe", "l_pw", "password", "current-password"),
         h("div", { class: "row" }, h("span", { class: "spacer" }), h("button", { class: "linkbtn", type: "button", onclick: () => setMode("forgot") }, "Mot de passe oublié ?")),
-        h("button", { class: "btn dark wide", type: "submit" }, "Se connecter"))];
+        cap, h("button", { class: "btn dark wide", type: "submit" }, "Se connecter"))];
   }
   body.push(langPick());
   card.replaceChildren(...body.filter(Boolean));
