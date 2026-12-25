@@ -14347,6 +14347,7 @@ const ARRS = ["employees", "projects", "entries", "docs", "receipts", "leaves", 
 const OPS_COLLS = ["clients", "teams", "plans"], Q_COLLS = ["quotes", "qtemplates", "products"];
 const MAPS = { active: "active", bank: "bank", vacPaid: "vacpaid", docSeen: "docseen" }, REV = { active: "active", bank: "bank", vacpaid: "vacPaid", docseen: "docSeen" };
 let SNAP = new Map(), USNAP = new Map(), OSNAP = "", busy = Promise.resolve(), chan = null, reloadT = null, retryT = null, AUTH_EMAIL = "", offline = false, recovering = false;
+let lastFull = Date.now(), rtQ = new Map(), rtT = null; /* mises à jour en direct ligne par ligne (voir onRecChange) */
 /* « Lu par » : désactivé tout seul si supabase-ameliorations.sql n'a pas encore été lancé */
 let NOSEEN = false, jwtRetry = false;
 /* Tickets : si supabase-tickets.sql n'a pas été lancé, ils restent sur l'appareil et on prévient une seule fois */
@@ -14442,7 +14443,7 @@ async function loadAll() {
     let k = null; try { k = JSON.parse(localStorage.getItem(grpKey(g)) || "null"); } catch (e) {}
     if (k) { g.colls.forEach(c => { if (Array.isArray(k[c])) nd[c] = k[c]; }); if (!g.off) opsBack = true; }
   }
-  D = nd; SNAP = snap;
+  D = nd; SNAP = snap; lastFull = Date.now();
   if (applyPending() || opsBack) save();
 }
 const isDenied = e => e && (e.code === "42501" || /row-level security|permission|interdit|réservé/i.test(e.message || ""));
@@ -14971,9 +14972,57 @@ function scheduleReload(ms = 600) {
     /* Ne pas redessiner pendant qu'on remplit un champ (ex. calendrier ouvert sur cellulaire) : on réessaie plus tard */
     const fe = document.activeElement;
     if (fe && fe.closest?.("#view, dialog") && /^(INPUT|SELECT|TEXTAREA)$/.test(fe.tagName) && fe.type !== "checkbox" && fe.type !== "radio") return scheduleReload(3000);
-    try { await busy; await loadAll(); if (ME?.role === "admin" || can.manage()) await loadPeople(MY_ID).then(() => { ME = A.users.find(u => u.id === MY_ID) || ME; }); render(); }
+    try { await busy; rtQ.clear(); await loadAll(); if (ME?.role === "admin" || can.manage()) await loadPeople(MY_ID).then(() => { ME = A.users.find(u => u.id === MY_ID) || ME; }); render(); }
     catch (e) { console.warn(e); }
   }, ms);
+}
+/* Mises à jour en direct, ligne par ligne : au lieu de relire toute l'entreprise chez chaque personne connectée à chaque changement,
+   on applique seulement la ligne reçue (et on ignore l'écho de nos propres changements). Au moindre doute (donnée absente du message,
+   hors ligne, zone « sin », collection inconnue…), on relit tout comme avant. Une relecture complète a aussi lieu au plus toutes les 10 minutes
+   pour rattraper un message perdu. */
+const canon = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(i => [i, x[i]])) : x);
+function onRecChange(p) {
+  const r = p?.eventType === "DELETE" ? p.old : p?.new;
+  if (!r || typeof r.coll !== "string" || r.id == null) return scheduleReload();
+  const k = r.coll + "|" + r.id;
+  if (p.eventType === "DELETE") rtQ.set(k, { coll: r.coll, id: String(r.id), del: true });
+  else if (r.data && typeof r.data === "object") rtQ.set(k, { coll: r.coll, id: String(r.id), data: r.data });
+  else return scheduleReload();
+  clearTimeout(rtT); rtT = setTimeout(applyRt, 400);
+}
+function rtRemove(c, id) {
+  if (ARRS.includes(c)) { D[c] = (D[c] || []).filter(x => String(x.id) !== id); if (c === "shifts") D.shDel = (D.shDel || []).filter(x => String(x.id) !== id); }
+  else if (REV[c] && D[REV[c]]) delete D[REV[c]][id];
+}
+function rtPut(c, id, data) {
+  if (ARRS.includes(c)) {
+    const tgt = c === "shifts" && data.removed ? (D.shDel ||= []) : (D[c] ||= []);
+    if (c === "shifts") { const other = tgt === D.shDel ? D.shifts : D.shDel, j = (other || []).findIndex(x => String(x.id) === id); if (j >= 0) other.splice(j, 1); }
+    const i = tgt.findIndex(x => String(x.id) === id); let d = data;
+    if (c === "employees" && i >= 0) { d = { ...data }; for (const k of ["sin", "address", "birth"]) if (k in tgt[i]) d[k] = tgt[i][k]; }
+    if (i < 0) tgt.push(d); else tgt[i] = d;
+  } else if (REV[c]) (D[REV[c]] ||= {})[id] = data;
+}
+async function applyRt() {
+  if (!ORG || !rtQ.size) return;
+  const fe = document.activeElement;
+  if (fe && fe.closest?.("#view, dialog") && /^(INPUT|SELECT|TEXTAREA)$/.test(fe.tagName) && fe.type !== "checkbox" && fe.type !== "radio") { rtT = setTimeout(applyRt, 3000); return; }
+  try {
+    await settle();
+    const q = [...rtQ.values()]; rtQ.clear(); if (!q.length) return;
+    let pend = null; try { pend = localStorage.getItem(pendKey()); } catch (e) {}
+    if (Date.now() - lastFull > 10 * 60e3 || offline || pend || LGROUPS.some(g => g.off) || q.some(x => !(ARRS.includes(x.coll) || REV[x.coll]))) return scheduleReload(0);
+    let changed = false;
+    for (const x of q) {
+      const key = x.coll + "|" + x.id;
+      if (skipColl(x.coll)) continue;
+      if (x.del) { if (!SNAP.has(key)) continue; rtRemove(x.coll, x.id); SNAP.delete(key); changed = true; continue; }
+      const old = SNAP.get(key);
+      if (old != null) { let o = null; try { o = JSON.parse(old); } catch (e) {} if (o && canon(o) === canon(x.data)) continue; }
+      rtPut(x.coll, x.id, x.data); SNAP.set(key, JSON.stringify(x.data)); changed = true;
+    }
+    if (changed) { D.teams.sort(teamSort); render(); }
+  } catch (e) { console.warn(e); scheduleReload(0); }
 }
 async function reloadOrg() {
   await settle(); const gen = saveGen;
@@ -14983,7 +15032,7 @@ async function reloadOrg() {
 function subscribe() {
   if (chan) sb.removeChannel(chan);
   chan = sb.channel("org-" + ORG.id)
-    .on("postgres_changes", { event: "*", schema: "public", table: "records", filter: "org_id=eq." + ORG.id }, () => scheduleReload())
+    .on("postgres_changes", { event: "*", schema: "public", table: "records", filter: "org_id=eq." + ORG.id }, onRecChange)
     .on("postgres_changes", { event: "*", schema: "public", table: "members", filter: "org_id=eq." + ORG.id }, () => scheduleReload())
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orgs", filter: "id=eq." + ORG.id }, () => reloadOrg())
     .subscribe();
