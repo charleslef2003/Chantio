@@ -107,7 +107,8 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 <li><b>Google</b> (United States), only if a manager connects their account: sending quotes through Gmail and syncing Google Calendar (see section 3). Job and appointment details added to the calendar (address, client name and contact, first names of assigned employees) are then kept by Google in that manager's calendar, under Google's terms.</li>
 <li><b>GitHub Pages</b> (United States): hosting of the application code. No company data is stored there.</li>
 <li><b>OpenStreetMap</b> (United Kingdom): placing jobs on the map. Only the job site address is sent to the geocoding service (Nominatim).</li>
-<li><b>Cloudflare</b> (United States): delivery of the map library. No company data is transmitted.</li>
+<li><b>Anthropic</b> (United States), only if a manager uses the AI Assistant: their question and a summary of the company's data (tasks, projects, quotes, invoices, teams, employee and client names) are sent to Anthropic to produce the answer. Under Anthropic's commercial terms, this data is not used to train its models. The AI Assistant is only available to administrators and directors.</li>
+<li><b>Cloudflare</b> (United States): delivery of the map library (no company data is transmitted) and anti-bot verification (Turnstile) at sign-in and sign-up: Cloudflare then receives technical browser signals, such as the IP address, to confirm that the visitor is a person.</li>
 <li><b>Browser push services</b> (Google, Apple, Mozilla): delivering notifications to devices that enabled them. Notification content is end-to-end encrypted.</li>
 </ul>
 
@@ -120,7 +121,7 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 </ul>
 
 <h2>7. Retention</h2>
-<p>Information is kept as long as the client company uses Chantio. The administrator can delete an employee file or the entire company at any time (My account › Company). Deleted data is removed from backups within 30 days. Google data is deleted as soon as the user disconnects their Google account.</p>
+<p>Information is kept as long as the client company uses Chantio. The administrator can delete an employee file at any time and download a copy of the company's data (My account › Company). Complete deletion of the company and its data is requested by email to support@chantio.ca from the administrator's address; we process it within 30 days. Deleted data is then removed from backups within a further 30 days. Google data is deleted as soon as the user disconnects their Google account.</p>
 
 <h2>8. Your rights</h2>
 <p>You may request <b>access</b> to your information, its <b>correction</b>, its <b>deletion</b>, or a <b>copy</b> in a common format. Employees should first contact their employer's privacy officer (shown in Chantio, My account). We respond to any request within 30 days.</p>

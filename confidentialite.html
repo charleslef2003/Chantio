@@ -49,6 +49,7 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 <tr><td>Position (si activée par l'employeur)</td><td>Position GPS au moment du pointage seulement</td><td>Confirmer la présence sur le chantier. Jamais suivie en continu.</td></tr>
 <tr><td>Fichiers</td><td>Photos de factures, documents, formations</td><td>Remboursements et communication interne</td></tr>
 <tr><td>Clients et soumissions</td><td>Nom, courriel, téléphone et adresse des clients de l'entreprise, soumissions, signatures</td><td>Préparer, envoyer et faire signer les soumissions, planifier les jobs</td></tr>
+<tr><td>Assistant IA (facultatif)</td><td>Les questions posées à l'assistant et le résumé des données de l'entreprise joint à chaque question</td><td>Répondre, ajouter des tâches ou ouvrir un écran à la demande du gestionnaire (voir la section 5)</td></tr>
 <tr><td>Compte Google connecté (facultatif)</td><td>Adresse courriel du compte Google, autorisation d'accès (chiffrée), événements de l'agenda</td><td>Envoyer les soumissions depuis l'adresse de l'utilisateur et synchroniser son agenda (voir la section 3)</td></tr>
 </table>
 <p>Nous ne vendons aucun renseignement personnel et ne faisons aucune publicité ciblée.</p>
@@ -84,7 +85,8 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 <li><b>Google</b> (États-Unis), seulement si un gestionnaire connecte son compte : envoi des soumissions par Gmail et synchronisation de Google Agenda (voir la section 3). Les détails des jobs et des rendez-vous ajoutés à l'agenda (adresse, nom et coordonnées du client, prénoms des employés assignés) sont alors conservés par Google dans l'agenda de ce gestionnaire, selon les règles de Google.</li>
 <li><b>GitHub Pages</b> (États-Unis) : hébergement du code de l'application. Aucune donnée d'entreprise n'y est stockée.</li>
 <li><b>OpenStreetMap</b> (Royaume-Uni) : placer les jobs sur la carte. Seule l'adresse des travaux est transmise au service de géolocalisation (Nominatim), et les fonds de carte sont téléchargés de ses serveurs.</li>
-<li><b>Cloudflare</b> (États-Unis) : téléchargement de la bibliothèque qui affiche la carte. Aucune donnée d'entreprise n'est transmise.</li>
+<li><b>Anthropic</b> (États-Unis), seulement si un gestionnaire utilise l'Assistant IA : sa question et un résumé des données de l'entreprise (tâches, projets, soumissions, factures, équipes, noms des employés et des clients) sont envoyés à Anthropic pour produire la réponse. Selon les conditions commerciales d'Anthropic, ces données ne servent pas à entraîner ses modèles. L'Assistant IA n'est offert qu'aux administrateurs et directeurs.</li>
+<li><b>Cloudflare</b> (États-Unis) : téléchargement de la bibliothèque qui affiche la carte (aucune donnée d'entreprise n'est transmise) et vérification anti-robot (Turnstile) à la connexion et à l'inscription : Cloudflare reçoit alors des signaux techniques du navigateur, comme l'adresse IP, pour confirmer qu'il s'agit d'une personne.</li>
 <li><b>Services de notifications des navigateurs</b> (Google, Apple, Mozilla) : livraison des notifications sur les appareils qui les ont activées. Le contenu des notifications est chiffré de bout en bout.</li>
 </ul>
 
@@ -97,7 +99,7 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertic
 </ul>
 
 <h2>7. Conservation</h2>
-<p>Les renseignements sont conservés tant que l'entreprise cliente utilise Chantio. L'administrateur peut supprimer une fiche d'employé ou l'entreprise au complet en tout temps (Mon compte › Entreprise). Les données supprimées disparaissent des copies de sauvegarde dans un délai maximal de 30 jours.</p>
+<p>Les renseignements sont conservés tant que l'entreprise cliente utilise Chantio. L'administrateur peut supprimer une fiche d'employé en tout temps et télécharger une copie des données de l'entreprise (Mon compte › Entreprise). La suppression complète de l'entreprise et de ses données se demande par courriel à support@chantio.ca, à partir de l'adresse de l'administrateur ; nous la traitons dans un délai maximal de 30 jours. Les données supprimées disparaissent ensuite des copies de sauvegarde dans un délai maximal de 30 jours.</p>
 
 <h2>8. Vos droits</h2>
 <p>Vous pouvez demander l'<b>accès</b> à vos renseignements, leur <b>rectification</b>, leur <b>suppression</b> ou une <b>copie</b> dans un format courant. Si vous êtes employé, adressez-vous d'abord au responsable de la protection des renseignements personnels de votre employeur (affiché dans Chantio, Mon compte). Nous répondons à toute demande dans un délai de 30 jours.</p>
