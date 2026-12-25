@@ -65,7 +65,7 @@ Object.assign(EN, {
 "(carré avec une flèche), puis": "(square with an arrow), then",
 "(chaque jour)": "(each day)",
 "(entrée": "(clock-in",
-"(ex. PO pour Polysurface)": "(e.g. PO for Polysurface)",
+"(ex. PO pour Plancher Optimal)": "(e.g. PO for Optimal Floors)",
 "(facultatif, modifiable dans chaque soumission)": "(optional, can be changed in each quote)",
 "(garantie, délais, inclusions)": "(warranty, timelines, inclusions)",
 "(h / semaine)": "(h / week)",
@@ -13868,7 +13868,7 @@ function aJobSettings() {
     saveAccounts(); toast("Réglages des projets enregistrés." + (nextJobCode() ? " Prochain numéro : " + nextJobCode() : "")); render(false);
   } },
     h("h3", { style: "grid-column:1/-1;margin:0" }, "Numéro de projet"),
-    h("label", { class: "f" }, h("span", null, "Abréviation ", h("span", { class: "hint" }, "(ex. PO pour Polysurface)")),
+    h("label", { class: "f" }, h("span", null, "Abréviation ", h("span", { class: "hint" }, "(ex. PO pour Plancher Optimal)")),
       h("input", { id: "o_jpre", name: "o_jpre", maxlength: "6", autocapitalize: "characters", autocomplete: "off", placeholder: "PO", value: s.jobPrefix || "", style: "text-transform:uppercase", oninput: prev })),
     h("label", { class: "f" }, "Premier numéro", h("input", { id: "o_jstart", name: "o_jstart", type: "number", min: "0", step: "1", value: s.jobStart ?? 1, oninput: prev })),
     h("p", { class: "note", style: "grid-column:1/-1;margin:0" }, h("b", { id: "o_jprev" }, jobCodeExample(s.jobPrefix, s.jobStart ?? 1)),
